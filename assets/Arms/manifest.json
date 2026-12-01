@@ -1,0 +1,3168 @@
+[
+ {
+  "side": "Left",
+  "part": "01_Shoulder",
+  "finger": null,
+  "segment": null,
+  "object_name": "Left_01_Shoulder",
+  "file": "Left/01_Shoulder/Left_01_Shoulder.gltf",
+  "triangle_count": 9678,
+  "cap_triangle_count": 1329,
+  "original_surface_triangles": 8349,
+  "bbox_min": [
+   0.173037,
+   -0.05105,
+   0.425475
+  ],
+  "bbox_max": [
+   0.310543,
+   0.121695,
+   0.536933
+  ],
+  "pivot": [
+   0.233248,
+   0.040895,
+   0.493814
+  ],
+  "pivot_gltf_yup": [
+   0.233248,
+   0.493814,
+   -0.040895
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 0,
+   "name": "Left_C0_body",
+   "point": [
+    0.216373,
+    0.041482,
+    0.483847
+   ],
+   "normal": [
+    0.508848,
+    0.013996,
+    -0.860743
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 2,
+   "name": "Left_C1_shoulder_upper",
+   "point": [
+    0.2352,
+    0.042,
+    0.452
+   ],
+   "normal": [
+    0.508848,
+    0.013996,
+    -0.860743
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 1,
+    "name": "Left_CF_capeflap",
+    "point": [
+     0.224526,
+     0.041706,
+     0.470055
+    ],
+    "normal": [
+     0.508848,
+     0.013996,
+     -0.860743
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 3.0719530030864917e-08,
+  "pivot_distance_to_proximal_plane_m": 9.798103712058137e-09,
+  "gltf_bytes": 2360,
+  "bin_bytes": 272468,
+  "notes": "Contains a ~1.6 cm stub of the cape that is fused to the deltoid armour (between the body cut and the cape-flap cut); the hanging cape flap itself was removed and left with the body. Caps: body cut (proximal), cape-flap cut, shoulder/upper-arm cut (distal)."
+ },
+ {
+  "side": "Left",
+  "part": "02_UpperArm",
+  "finger": null,
+  "segment": null,
+  "object_name": "Left_02_UpperArm",
+  "file": "Left/02_UpperArm/Left_02_UpperArm.gltf",
+  "triangle_count": 16894,
+  "cap_triangle_count": 764,
+  "original_surface_triangles": 16130,
+  "bbox_min": [
+   0.189151,
+   -0.030773,
+   0.334251
+  ],
+  "bbox_max": [
+   0.326793,
+   0.124103,
+   0.478255
+  ],
+  "pivot": [
+   0.233871,
+   0.044972,
+   0.451263
+  ],
+  "pivot_gltf_yup": [
+   0.233871,
+   0.451263,
+   -0.044972
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 2,
+   "name": "Left_C1_shoulder_upper",
+   "point": [
+    0.2352,
+    0.042,
+    0.452
+   ],
+   "normal": [
+    0.508848,
+    0.013996,
+    -0.860743
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 3,
+   "name": "Left_C2_upper_elbow",
+   "point": [
+    0.289103,
+    0.0431,
+    0.358295
+   ],
+   "normal": [
+    0.539022,
+    0.046002,
+    -0.841034
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 3.0719530030864917e-08,
+  "pivot_distance_to_proximal_plane_m": 1.3297385268308363e-08,
+  "gltf_bytes": 2365,
+  "bin_bytes": 416340,
+  "notes": ""
+ },
+ {
+  "side": "Left",
+  "part": "03_Elbow",
+  "finger": null,
+  "segment": null,
+  "object_name": "Left_03_Elbow",
+  "file": "Left/03_Elbow/Left_03_Elbow.gltf",
+  "triangle_count": 21812,
+  "cap_triangle_count": 811,
+  "original_surface_triangles": 21001,
+  "bbox_min": [
+   0.250475,
+   -0.030359,
+   0.250208
+  ],
+  "bbox_max": [
+   0.3888,
+   0.12281,
+   0.38341
+  ],
+  "pivot": [
+   0.290288,
+   0.045474,
+   0.359184
+  ],
+  "pivot_gltf_yup": [
+   0.290288,
+   0.359184,
+   -0.045474
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 3,
+   "name": "Left_C2_upper_elbow",
+   "point": [
+    0.289103,
+    0.0431,
+    0.358295
+   ],
+   "normal": [
+    0.539022,
+    0.046002,
+    -0.841034
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 4,
+   "name": "Left_C3_elbow_forearm",
+   "point": [
+    0.3421,
+    0.03161,
+    0.28336
+   ],
+   "normal": [
+    0.567678,
+    0.06233,
+    -0.820888
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 3.032166517868973e-08,
+  "pivot_distance_to_proximal_plane_m": 2.0749701089284311e-10,
+  "gltf_bytes": 2358,
+  "bin_bytes": 557464,
+  "notes": ""
+ },
+ {
+  "side": "Left",
+  "part": "04_Forearm",
+  "finger": null,
+  "segment": null,
+  "object_name": "Left_04_Forearm",
+  "file": "Left/04_Forearm/Left_04_Forearm.gltf",
+  "triangle_count": 27944,
+  "cap_triangle_count": 676,
+  "original_surface_triangles": 27268,
+  "bbox_min": [
+   0.295398,
+   -0.081458,
+   0.082683
+  ],
+  "bbox_max": [
+   0.495775,
+   0.104579,
+   0.315523
+  ],
+  "pivot": [
+   0.34104,
+   0.033981,
+   0.282807
+  ],
+  "pivot_gltf_yup": [
+   0.34104,
+   0.282807,
+   -0.033981
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 4,
+   "name": "Left_C3_elbow_forearm",
+   "point": [
+    0.3421,
+    0.03161,
+    0.28336
+   ],
+   "normal": [
+    0.567678,
+    0.06233,
+    -0.820888
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 5,
+   "name": "Left_C4_forearm_wrist",
+   "point": [
+    0.464429,
+    -0.038173,
+    0.104965
+   ],
+   "normal": [
+    0.539697,
+    -0.329815,
+    -0.774564
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 3.003425064207477e-08,
+  "pivot_distance_to_proximal_plane_m": 1.3438473687793148e-08,
+  "gltf_bytes": 2366,
+  "bin_bytes": 672272,
+  "notes": ""
+ },
+ {
+  "side": "Left",
+  "part": "05_Wrist",
+  "finger": null,
+  "segment": null,
+  "object_name": "Left_05_Wrist",
+  "file": "Left/05_Wrist/Left_05_Wrist.gltf",
+  "triangle_count": 5122,
+  "cap_triangle_count": 528,
+  "original_surface_triangles": 4594,
+  "bbox_min": [
+   0.432431,
+   -0.086622,
+   0.063108
+  ],
+  "bbox_max": [
+   0.504547,
+   0.003497,
+   0.128468
+  ],
+  "pivot": [
+   0.464104,
+   -0.039375,
+   0.105251
+  ],
+  "pivot_gltf_yup": [
+   0.464104,
+   0.105251,
+   0.039375
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 5,
+   "name": "Left_C4_forearm_wrist",
+   "point": [
+    0.464429,
+    -0.038173,
+    0.104965
+   ],
+   "normal": [
+    0.539697,
+    -0.329815,
+    -0.774564
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 6,
+   "name": "Left_C5_wrist_hand",
+   "point": [
+    0.481157,
+    -0.048396,
+    0.080959
+   ],
+   "normal": [
+    0.539697,
+    -0.329815,
+    -0.774564
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.5359765015432458e-08,
+  "pivot_distance_to_proximal_plane_m": 2.984298446797912e-08,
+  "gltf_bytes": 2353,
+  "bin_bytes": 137516,
+  "notes": ""
+ },
+ {
+  "side": "Left",
+  "part": "06_Hand",
+  "finger": null,
+  "segment": null,
+  "object_name": "Left_06_Hand",
+  "file": "Left/06_Hand/Left_06_Hand.gltf",
+  "triangle_count": 9954,
+  "cap_triangle_count": 645,
+  "original_surface_triangles": 9309,
+  "bbox_min": [
+   0.453903,
+   -0.129794,
+   -0.003104
+  ],
+  "bbox_max": [
+   0.541416,
+   -0.01003,
+   0.099047
+  ],
+  "pivot": [
+   0.479898,
+   -0.049311,
+   0.080471
+  ],
+  "pivot_gltf_yup": [
+   0.479898,
+   0.080471,
+   0.049311
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 6,
+   "name": "Left_C5_wrist_hand",
+   "point": [
+    0.481157,
+    -0.048396,
+    0.080959
+   ],
+   "normal": [
+    0.539697,
+    -0.329815,
+    -0.774564
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 7,
+   "name": "Left_MCP_fingers",
+   "point": [
+    0.532559,
+    -0.063144,
+    0.021397
+   ],
+   "normal": [
+    0.884318,
+    -0.07182,
+    -0.461329
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 8,
+    "name": "Left_Thumb_root",
+    "point": [
+     0.476536,
+     -0.117088,
+     0.030731
+    ],
+    "normal": [
+     -0.021143,
+     -0.584204,
+     -0.811332
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 3.0719530030864917e-08,
+  "pivot_distance_to_proximal_plane_m": 8.55016495213308e-10,
+  "gltf_bytes": 2348,
+  "bin_bytes": 255692,
+  "notes": ""
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Index",
+  "segment": "01_Proximal",
+  "object_name": "Left_Index_01_Proximal",
+  "file": "Left/07_Fingers/Index/Left_Index_01_Proximal.gltf",
+  "triangle_count": 2502,
+  "cap_triangle_count": 368,
+  "original_surface_triangles": 2134,
+  "bbox_min": [
+   0.518123,
+   -0.131252,
+   -0.024715
+  ],
+  "bbox_max": [
+   0.554493,
+   -0.090788,
+   0.033468
+  ],
+  "pivot": [
+   0.526641,
+   -0.103754,
+   0.016376
+  ],
+  "pivot_gltf_yup": [
+   0.526641,
+   0.016376,
+   0.103754
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 7,
+   "name": "Left_MCP_fingers",
+   "point": [
+    0.532559,
+    -0.063144,
+    0.021397
+   ],
+   "normal": [
+    0.884318,
+    -0.07182,
+    -0.461329
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 20,
+   "name": "Left_Index_PIP",
+   "point": [
+    0.5436,
+    -0.119,
+    -0.0206
+   ],
+   "normal": [
+    0.253545,
+    -0.273949,
+    -0.927721
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 13,
+    "name": "Left_Mid_Middle_Index",
+    "point": [
+     0.526652,
+     -0.097337,
+     -0.023615
+    ],
+    "normal": [
+     -0.394017,
+     -0.910275,
+     0.127082
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 6.109930694719878e-08,
+  "pivot_distance_to_proximal_plane_m": 1.907787298537772e-08,
+  "gltf_bytes": 2387,
+  "bin_bytes": 69828,
+  "notes": "Proximal phalanx incl. the knuckle cap; fused side-by-side with neighbouring finger(s), separated along groove midline plane(s) (lateral caps listed in other_cut_planes)."
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Index",
+  "segment": "02_Middle",
+  "object_name": "Left_Index_02_Middle",
+  "file": "Left/07_Fingers/Index/Left_Index_02_Middle.gltf",
+  "triangle_count": 1238,
+  "cap_triangle_count": 236,
+  "original_surface_triangles": 1002,
+  "bbox_min": [
+   0.532597,
+   -0.135154,
+   -0.04211
+  ],
+  "bbox_max": [
+   0.555854,
+   -0.105537,
+   -0.016352
+  ],
+  "pivot": [
+   0.543586,
+   -0.119033,
+   -0.020594
+  ],
+  "pivot_gltf_yup": [
+   0.543586,
+   -0.020594,
+   0.119033
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 20,
+   "name": "Left_Index_PIP",
+   "point": [
+    0.5436,
+    -0.119,
+    -0.0206
+   ],
+   "normal": [
+    0.253545,
+    -0.273949,
+    -0.927721
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 21,
+   "name": "Left_Index_DIP",
+   "point": [
+    0.545198,
+    -0.12344,
+    -0.039763
+   ],
+   "normal": [
+    -0.062018,
+    -0.197702,
+    -0.978298
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 13,
+    "name": "Left_Mid_Middle_Index",
+    "point": [
+     0.526652,
+     -0.097337,
+     -0.023615
+    ],
+    "normal": [
+     -0.394017,
+     -0.910275,
+     0.127082
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 5.986600370988526e-08,
+  "pivot_distance_to_proximal_plane_m": 1.2424370177738189e-08,
+  "gltf_bytes": 2377,
+  "bin_bytes": 37124,
+  "notes": "PIP boundary lies inside the fused zone; placed at the measured centreline bend between knuckle and free finger (bisector plane)."
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Index",
+  "segment": "03_Distal",
+  "object_name": "Left_Index_03_Distal",
+  "file": "Left/07_Fingers/Index/Left_Index_03_Distal.gltf",
+  "triangle_count": 1302,
+  "cap_triangle_count": 90,
+  "original_surface_triangles": 1212,
+  "bbox_min": [
+   0.531994,
+   -0.136578,
+   -0.070398
+  ],
+  "bbox_max": [
+   0.555831,
+   -0.112606,
+   -0.037296
+  ],
+  "pivot": [
+   0.545756,
+   -0.123907,
+   -0.039704
+  ],
+  "pivot_gltf_yup": [
+   0.545756,
+   -0.039704,
+   0.123907
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 21,
+   "name": "Left_Index_DIP",
+   "point": [
+    0.545198,
+    -0.12344,
+    -0.039763
+   ],
+   "normal": [
+    -0.062018,
+    -0.197702,
+    -0.978298
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.666000493116826e-08,
+  "pivot_distance_to_proximal_plane_m": 4.342528987353494e-09,
+  "gltf_bytes": 2381,
+  "bin_bytes": 34788,
+  "notes": ""
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Middle",
+  "segment": "01_Proximal",
+  "object_name": "Left_Middle_01_Proximal",
+  "file": "Left/07_Fingers/Middle/Left_Middle_01_Proximal.gltf",
+  "triangle_count": 2956,
+  "cap_triangle_count": 522,
+  "original_surface_triangles": 2434,
+  "bbox_min": [
+   0.51899,
+   -0.105829,
+   -0.025346
+  ],
+  "bbox_max": [
+   0.560537,
+   -0.065894,
+   0.038557
+  ],
+  "pivot": [
+   0.529797,
+   -0.079453,
+   0.018643
+  ],
+  "pivot_gltf_yup": [
+   0.529797,
+   0.018643,
+   0.079453
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 7,
+   "name": "Left_MCP_fingers",
+   "point": [
+    0.532559,
+    -0.063144,
+    0.021397
+   ],
+   "normal": [
+    0.884318,
+    -0.07182,
+    -0.461329
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 18,
+   "name": "Left_Middle_PIP",
+   "point": [
+    0.5487,
+    -0.0933,
+    -0.0214
+   ],
+   "normal": [
+    0.264138,
+    -0.2139,
+    -0.940467
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 11,
+    "name": "Left_Mid_Ring_Middle",
+    "point": [
+     0.532433,
+     -0.071535,
+     -0.018147
+    ],
+    "normal": [
+     -0.361858,
+     -0.930222,
+     0.0612
+    ]
+   },
+   {
+    "cut_id": 13,
+    "name": "Left_Mid_Middle_Index",
+    "point": [
+     0.526652,
+     -0.097337,
+     -0.023615
+    ],
+    "normal": [
+     -0.394017,
+     -0.910275,
+     0.127082
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 6.109930694719878e-08,
+  "pivot_distance_to_proximal_plane_m": 1.7400789027342475e-08,
+  "gltf_bytes": 2391,
+  "bin_bytes": 87080,
+  "notes": "Proximal phalanx incl. the knuckle cap; fused side-by-side with neighbouring finger(s), separated along groove midline plane(s) (lateral caps listed in other_cut_planes)."
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Middle",
+  "segment": "02_Middle",
+  "object_name": "Left_Middle_02_Middle",
+  "file": "Left/07_Fingers/Middle/Left_Middle_02_Middle.gltf",
+  "triangle_count": 1792,
+  "cap_triangle_count": 318,
+  "original_surface_triangles": 1474,
+  "bbox_min": [
+   0.538521,
+   -0.109011,
+   -0.051082
+  ],
+  "bbox_max": [
+   0.561733,
+   -0.078523,
+   -0.017516
+  ],
+  "pivot": [
+   0.54952,
+   -0.092203,
+   -0.021419
+  ],
+  "pivot_gltf_yup": [
+   0.54952,
+   -0.021419,
+   0.092203
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 18,
+   "name": "Left_Middle_PIP",
+   "point": [
+    0.5487,
+    -0.0933,
+    -0.0214
+   ],
+   "normal": [
+    0.264138,
+    -0.2139,
+    -0.940467
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 19,
+   "name": "Left_Middle_DIP",
+   "point": [
+    0.550528,
+    -0.096609,
+    -0.049131
+   ],
+   "normal": [
+    -0.117378,
+    -0.116633,
+    -0.986215
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 11,
+    "name": "Left_Mid_Ring_Middle",
+    "point": [
+     0.532433,
+     -0.071535,
+     -0.018147
+    ],
+    "normal": [
+     -0.361858,
+     -0.930222,
+     0.0612
+    ]
+   },
+   {
+    "cut_id": 13,
+    "name": "Left_Mid_Middle_Index",
+    "point": [
+     0.526652,
+     -0.097337,
+     -0.023615
+    ],
+    "normal": [
+     -0.394017,
+     -0.910275,
+     0.127082
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.5017125321037383e-08,
+  "pivot_distance_to_proximal_plane_m": 6.7295007928450145e-09,
+  "gltf_bytes": 2388,
+  "bin_bytes": 55040,
+  "notes": "PIP boundary lies inside the fused zone; placed at the measured centreline bend between knuckle and free finger (bisector plane)."
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Middle",
+  "segment": "03_Distal",
+  "object_name": "Left_Middle_03_Distal",
+  "file": "Left/07_Fingers/Middle/Left_Middle_03_Distal.gltf",
+  "triangle_count": 1272,
+  "cap_triangle_count": 89,
+  "original_surface_triangles": 1183,
+  "bbox_min": [
+   0.537486,
+   -0.108811,
+   -0.078914
+  ],
+  "bbox_max": [
+   0.561457,
+   -0.085584,
+   -0.04739
+  ],
+  "pivot": [
+   0.55149,
+   -0.09683,
+   -0.049219
+  ],
+  "pivot_gltf_yup": [
+   0.55149,
+   -0.049219,
+   0.09683
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 19,
+   "name": "Left_Middle_DIP",
+   "point": [
+    0.550528,
+    -0.096609,
+    -0.049131
+   ],
+   "normal": [
+    -0.117378,
+    -0.116633,
+    -0.986215
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.4901161193847656e-08,
+  "pivot_distance_to_proximal_plane_m": 5.945504897761876e-09,
+  "gltf_bytes": 2383,
+  "bin_bytes": 34352,
+  "notes": ""
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Pinky",
+  "segment": "01_Proximal",
+  "object_name": "Left_Pinky_01_Proximal",
+  "file": "Left/07_Fingers/Pinky/Left_Pinky_01_Proximal.gltf",
+  "triangle_count": 2406,
+  "cap_triangle_count": 402,
+  "original_surface_triangles": 2004,
+  "bbox_min": [
+   0.521842,
+   -0.053043,
+   -0.023939
+  ],
+  "bbox_max": [
+   0.553083,
+   -0.023091,
+   0.033888
+  ],
+  "pivot": [
+   0.530179,
+   -0.035022,
+   0.012458
+  ],
+  "pivot_gltf_yup": [
+   0.530179,
+   0.012458,
+   0.035022
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 7,
+   "name": "Left_MCP_fingers",
+   "point": [
+    0.532559,
+    -0.063144,
+    0.021397
+   ],
+   "normal": [
+    0.884318,
+    -0.07182,
+    -0.461329
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 14,
+   "name": "Left_Pinky_PIP",
+   "point": [
+    0.5419,
+    -0.0368,
+    -0.0215
+   ],
+   "normal": [
+    0.23691,
+    -0.046009,
+    -0.970442
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 12,
+    "name": "Left_Mid_Pinky_Ring",
+    "point": [
+     0.537888,
+     -0.047179,
+     -0.012983
+    ],
+    "normal": [
+     -0.350272,
+     -0.935862,
+     0.038376
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.343172506551582e-08,
+  "pivot_distance_to_proximal_plane_m": 4.761794248839268e-10,
+  "gltf_bytes": 2388,
+  "bin_bytes": 71236,
+  "notes": "Proximal phalanx incl. the knuckle cap; fused side-by-side with neighbouring finger(s), separated along groove midline plane(s) (lateral caps listed in other_cut_planes)."
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Pinky",
+  "segment": "02_Middle",
+  "object_name": "Left_Pinky_02_Middle",
+  "file": "Left/07_Fingers/Pinky/Left_Pinky_02_Middle.gltf",
+  "triangle_count": 790,
+  "cap_triangle_count": 165,
+  "original_surface_triangles": 625,
+  "bbox_min": [
+   0.532299,
+   -0.048757,
+   -0.039435
+  ],
+  "bbox_max": [
+   0.551793,
+   -0.025439,
+   -0.019082
+  ],
+  "pivot": [
+   0.541799,
+   -0.03687,
+   -0.021521
+  ],
+  "pivot_gltf_yup": [
+   0.541799,
+   -0.021521,
+   0.03687
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 14,
+   "name": "Left_Pinky_PIP",
+   "point": [
+    0.5419,
+    -0.0368,
+    -0.0215
+   ],
+   "normal": [
+    0.23691,
+    -0.046009,
+    -0.970442
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 15,
+   "name": "Left_Pinky_DIP",
+   "point": [
+    0.542279,
+    -0.038198,
+    -0.038123
+   ],
+   "normal": [
+    -0.093604,
+    -0.089791,
+    -0.991552
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.343172506551582e-08,
+  "pivot_distance_to_proximal_plane_m": 1.5983637543398078e-09,
+  "gltf_bytes": 2376,
+  "bin_bytes": 24260,
+  "notes": "PIP boundary lies inside the fused zone; placed at the measured centreline bend between knuckle and free finger (bisector plane)."
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Pinky",
+  "segment": "03_Distal",
+  "object_name": "Left_Pinky_03_Distal",
+  "file": "Left/07_Fingers/Pinky/Left_Pinky_03_Distal.gltf",
+  "triangle_count": 1156,
+  "cap_triangle_count": 77,
+  "original_surface_triangles": 1079,
+  "bbox_min": [
+   0.530164,
+   -0.049924,
+   -0.064015
+  ],
+  "bbox_max": [
+   0.551622,
+   -0.027729,
+   -0.036952
+  ],
+  "pivot": [
+   0.542867,
+   -0.038016,
+   -0.038195
+  ],
+  "pivot_gltf_yup": [
+   0.542867,
+   -0.038195,
+   0.038016
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 15,
+   "name": "Left_Pinky_DIP",
+   "point": [
+    0.542279,
+    -0.038198,
+    -0.038123
+   ],
+   "normal": [
+    -0.093604,
+    -0.089791,
+    -0.991552
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.343172506551582e-08,
+  "pivot_distance_to_proximal_plane_m": 4.071300169458431e-09,
+  "gltf_bytes": 2376,
+  "bin_bytes": 31448,
+  "notes": ""
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Ring",
+  "segment": "01_Proximal",
+  "object_name": "Left_Ring_01_Proximal",
+  "file": "Left/07_Fingers/Ring/Left_Ring_01_Proximal.gltf",
+  "triangle_count": 2694,
+  "cap_triangle_count": 529,
+  "original_surface_triangles": 2165,
+  "bbox_min": [
+   0.52084,
+   -0.08006,
+   -0.023724
+  ],
+  "bbox_max": [
+   0.558911,
+   -0.040749,
+   0.038523
+  ],
+  "pivot": [
+   0.530485,
+   -0.055862,
+   0.016289
+  ],
+  "pivot_gltf_yup": [
+   0.530485,
+   0.016289,
+   0.055862
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 7,
+   "name": "Left_MCP_fingers",
+   "point": [
+    0.532559,
+    -0.063144,
+    0.021397
+   ],
+   "normal": [
+    0.884318,
+    -0.07182,
+    -0.461329
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 16,
+   "name": "Left_Ring_PIP",
+   "point": [
+    0.5483,
+    -0.0651,
+    -0.0196
+   ],
+   "normal": [
+    0.261376,
+    -0.220649,
+    -0.939679
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 11,
+    "name": "Left_Mid_Ring_Middle",
+    "point": [
+     0.532433,
+     -0.071535,
+     -0.018147
+    ],
+    "normal": [
+     -0.361858,
+     -0.930222,
+     0.0612
+    ]
+   },
+   {
+    "cut_id": 12,
+    "name": "Left_Mid_Pinky_Ring",
+    "point": [
+     0.537888,
+     -0.047179,
+     -0.012983
+    ],
+    "normal": [
+     -0.350272,
+     -0.935862,
+     0.038376
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.5914446649389902e-08,
+  "pivot_distance_to_proximal_plane_m": 3.756248147029559e-08,
+  "gltf_bytes": 2381,
+  "bin_bytes": 80324,
+  "notes": "Proximal phalanx incl. the knuckle cap; fused side-by-side with neighbouring finger(s), separated along groove midline plane(s) (lateral caps listed in other_cut_planes)."
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Ring",
+  "segment": "02_Middle",
+  "object_name": "Left_Ring_02_Middle",
+  "file": "Left/07_Fingers/Ring/Left_Ring_02_Middle.gltf",
+  "triangle_count": 1622,
+  "cap_triangle_count": 271,
+  "original_surface_triangles": 1351,
+  "bbox_min": [
+   0.537593,
+   -0.080128,
+   -0.048954
+  ],
+  "bbox_max": [
+   0.560336,
+   -0.052104,
+   -0.014221
+  ],
+  "pivot": [
+   0.548353,
+   -0.064732,
+   -0.019672
+  ],
+  "pivot_gltf_yup": [
+   0.548353,
+   -0.019672,
+   0.064732
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 16,
+   "name": "Left_Ring_PIP",
+   "point": [
+    0.5483,
+    -0.0651,
+    -0.0196
+   ],
+   "normal": [
+    0.261376,
+    -0.220649,
+    -0.939679
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 17,
+   "name": "Left_Ring_DIP",
+   "point": [
+    0.54945,
+    -0.067326,
+    -0.047395
+   ],
+   "normal": [
+    -0.121069,
+    -0.082163,
+    -0.989238
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 11,
+    "name": "Left_Mid_Ring_Middle",
+    "point": [
+     0.532433,
+     -0.071535,
+     -0.018147
+    ],
+    "normal": [
+     -0.361858,
+     -0.930222,
+     0.0612
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.5017125321037383e-08,
+  "pivot_distance_to_proximal_plane_m": 5.1466308020073435e-09,
+  "gltf_bytes": 2379,
+  "bin_bytes": 48068,
+  "notes": "PIP boundary lies inside the fused zone; placed at the measured centreline bend between knuckle and free finger (bisector plane)."
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Ring",
+  "segment": "03_Distal",
+  "object_name": "Left_Ring_03_Distal",
+  "file": "Left/07_Fingers/Ring/Left_Ring_03_Distal.gltf",
+  "triangle_count": 1256,
+  "cap_triangle_count": 85,
+  "original_surface_triangles": 1171,
+  "bbox_min": [
+   0.536465,
+   -0.079047,
+   -0.07574
+  ],
+  "bbox_max": [
+   0.560071,
+   -0.056585,
+   -0.045991
+  ],
+  "pivot": [
+   0.550072,
+   -0.067411,
+   -0.047464
+  ],
+  "pivot_gltf_yup": [
+   0.550072,
+   -0.047464,
+   0.067411
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 17,
+   "name": "Left_Ring_DIP",
+   "point": [
+    0.54945,
+    -0.067326,
+    -0.047395
+   ],
+   "normal": [
+    -0.121069,
+    -0.082163,
+    -0.989238
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.1780402431327275e-08,
+  "pivot_distance_to_proximal_plane_m": 8.947644122844832e-09,
+  "gltf_bytes": 2373,
+  "bin_bytes": 34096,
+  "notes": ""
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Thumb",
+  "segment": "01_Metacarpal",
+  "object_name": "Left_Thumb_01_Metacarpal",
+  "file": "Left/07_Fingers/Thumb/Left_Thumb_01_Metacarpal.gltf",
+  "triangle_count": 1434,
+  "cap_triangle_count": 229,
+  "original_surface_triangles": 1205,
+  "bbox_min": [
+   0.460829,
+   -0.141124,
+   0.006148
+  ],
+  "bbox_max": [
+   0.492934,
+   -0.104718,
+   0.039803
+  ],
+  "pivot": [
+   0.476975,
+   -0.1169,
+   0.030584
+  ],
+  "pivot_gltf_yup": [
+   0.476975,
+   0.030584,
+   0.1169
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 8,
+   "name": "Left_Thumb_root",
+   "point": [
+    0.476536,
+    -0.117088,
+    0.030731
+   ],
+   "normal": [
+    -0.021143,
+    -0.584204,
+    -0.811332
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 9,
+   "name": "Left_Thumb_MCP",
+   "point": [
+    0.47624,
+    -0.130038,
+    0.013172
+   ],
+   "normal": [
+    -0.006364,
+    -0.602172,
+    -0.798341
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 7.580416294672432e-09,
+  "pivot_distance_to_proximal_plane_m": 7.230734656589032e-11,
+  "gltf_bytes": 2390,
+  "bin_bytes": 40604,
+  "notes": "Starts where the thumb cross-section separates from the palm; the thenar part merged with the palm stays in 06_Hand."
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Thumb",
+  "segment": "02_Proximal",
+  "object_name": "Left_Thumb_02_Proximal",
+  "file": "Left/07_Fingers/Thumb/Left_Thumb_02_Proximal.gltf",
+  "triangle_count": 1136,
+  "cap_triangle_count": 204,
+  "original_surface_triangles": 932,
+  "bbox_min": [
+   0.462443,
+   -0.150405,
+   -0.00873
+  ],
+  "bbox_max": [
+   0.489382,
+   -0.120708,
+   0.021517
+  ],
+  "pivot": [
+   0.475779,
+   -0.130886,
+   0.013816
+  ],
+  "pivot_gltf_yup": [
+   0.475779,
+   0.013816,
+   0.130886
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 9,
+   "name": "Left_Thumb_MCP",
+   "point": [
+    0.47624,
+    -0.130038,
+    0.013172
+   ],
+   "normal": [
+    -0.006364,
+    -0.602172,
+    -0.798341
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 10,
+   "name": "Left_Thumb_IP",
+   "point": [
+    0.476223,
+    -0.141093,
+    -0.00124
+   ],
+   "normal": [
+    0.004218,
+    -0.614772,
+    -0.788694
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 7.508562660518692e-09,
+  "pivot_distance_to_proximal_plane_m": 8.448766141018992e-09,
+  "gltf_bytes": 2383,
+  "bin_bytes": 33120,
+  "notes": "Thumb IP joint has no clear seam: placed at 4.4 cm along the free thumb (about 70% of its 6.2 cm free length) - proportional estimate, flagged."
+ },
+ {
+  "side": "Left",
+  "part": "07_Fingers",
+  "finger": "Thumb",
+  "segment": "03_Distal",
+  "object_name": "Left_Thumb_03_Distal",
+  "file": "Left/07_Fingers/Thumb/Left_Thumb_03_Distal.gltf",
+  "triangle_count": 1000,
+  "cap_triangle_count": 95,
+  "original_surface_triangles": 905,
+  "bbox_min": [
+   0.464446,
+   -0.156183,
+   -0.018017
+  ],
+  "bbox_max": [
+   0.487888,
+   -0.131502,
+   0.006037
+  ],
+  "pivot": [
+   0.476242,
+   -0.140975,
+   -0.001332
+  ],
+  "pivot_gltf_yup": [
+   0.476242,
+   -0.001332,
+   0.140975
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 10,
+   "name": "Left_Thumb_IP",
+   "point": [
+    0.476223,
+    -0.141093,
+    -0.00124
+   ],
+   "normal": [
+    0.004218,
+    -0.614772,
+    -0.788694
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 4.6566128730773926e-09,
+  "pivot_distance_to_proximal_plane_m": 7.152652314429105e-10,
+  "gltf_bytes": 2378,
+  "bin_bytes": 27504,
+  "notes": "Thumb IP joint has no clear seam: placed at 4.4 cm along the free thumb (about 70% of its 6.2 cm free length) - proportional estimate, flagged."
+ },
+ {
+  "side": "Right",
+  "part": "01_Shoulder",
+  "finger": null,
+  "segment": null,
+  "object_name": "Right_01_Shoulder",
+  "file": "Right/01_Shoulder/Right_01_Shoulder.gltf",
+  "triangle_count": 12826,
+  "cap_triangle_count": 1529,
+  "original_surface_triangles": 11297,
+  "bbox_min": [
+   -0.317134,
+   -0.071105,
+   0.425235
+  ],
+  "bbox_max": [
+   -0.173439,
+   0.121847,
+   0.538493
+  ],
+  "pivot": [
+   -0.23839,
+   0.034939,
+   0.496708
+  ],
+  "pivot_gltf_yup": [
+   -0.23839,
+   0.496708,
+   -0.034939
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 22,
+   "name": "Right_C0_body",
+   "point": [
+    -0.216394,
+    0.041483,
+    0.483811
+   ],
+   "normal": [
+    -0.508848,
+    0.013996,
+    -0.860743
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 25,
+   "name": "Right_C1_shoulder_upper",
+   "point": [
+    -0.2352,
+    0.042,
+    0.452
+   ],
+   "normal": [
+    -0.508848,
+    0.013996,
+    -0.860743
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 23,
+    "name": "Right_CF0_capeflap",
+    "point": [
+     -0.231135,
+     0.041888,
+     0.458876
+    ],
+    "normal": [
+     -0.508848,
+     0.013996,
+     -0.860743
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 2.9802322387695312e-08,
+  "pivot_distance_to_proximal_plane_m": 1.9132566558832664e-08,
+  "gltf_bytes": 2368,
+  "bin_bytes": 356668,
+  "notes": "Contains a ~2.9 cm stub of the cape fused to the deltoid armour (the right cape is fused over a longer band than the left). Hanging cape flap removed (stays with the body). Body cut also closes an internal cloth/armour cavity (cap with a hole)."
+ },
+ {
+  "side": "Right",
+  "part": "02_UpperArm",
+  "finger": null,
+  "segment": null,
+  "object_name": "Right_02_UpperArm",
+  "file": "Right/02_UpperArm/Right_02_UpperArm.gltf",
+  "triangle_count": 17852,
+  "cap_triangle_count": 776,
+  "original_surface_triangles": 17076,
+  "bbox_min": [
+   -0.326124,
+   -0.031508,
+   0.333408
+  ],
+  "bbox_max": [
+   -0.18875,
+   0.124463,
+   0.478341
+  ],
+  "pivot": [
+   -0.234142,
+   0.044513,
+   0.451416
+  ],
+  "pivot_gltf_yup": [
+   -0.234142,
+   0.451416,
+   -0.044513
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 25,
+   "name": "Right_C1_shoulder_upper",
+   "point": [
+    -0.2352,
+    0.042,
+    0.452
+   ],
+   "normal": [
+    -0.508848,
+    0.013996,
+    -0.860743
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 26,
+   "name": "Right_C2_upper_elbow",
+   "point": [
+    -0.289642,
+    0.043146,
+    0.357454
+   ],
+   "normal": [
+    -0.539022,
+    0.046002,
+    -0.841034
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 3.003425064207477e-08,
+  "pivot_distance_to_proximal_plane_m": 2.07755325558074e-08,
+  "gltf_bytes": 2371,
+  "bin_bytes": 436264,
+  "notes": ""
+ },
+ {
+  "side": "Right",
+  "part": "03_Elbow",
+  "finger": null,
+  "segment": null,
+  "object_name": "Right_03_Elbow",
+  "file": "Right/03_Elbow/Right_03_Elbow.gltf",
+  "triangle_count": 26780,
+  "cap_triangle_count": 991,
+  "original_surface_triangles": 25789,
+  "bbox_min": [
+   -0.393162,
+   -0.030255,
+   0.250669
+  ],
+  "bbox_max": [
+   -0.250945,
+   0.122919,
+   0.392582
+  ],
+  "pivot": [
+   -0.290649,
+   0.046607,
+   0.358289
+  ],
+  "pivot_gltf_yup": [
+   -0.290649,
+   0.358289,
+   -0.046607
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 26,
+   "name": "Right_C2_upper_elbow",
+   "point": [
+    -0.289642,
+    0.043146,
+    0.357454
+   ],
+   "normal": [
+    -0.539022,
+    0.046002,
+    -0.841034
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 27,
+   "name": "Right_C3_elbow_forearm",
+   "point": [
+    -0.342103,
+    0.03161,
+    0.283355
+   ],
+   "normal": [
+    -0.567678,
+    0.06233,
+    -0.820888
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 24,
+    "name": "Right_CF1_capeflap",
+    "point": [
+     -0.29072,
+     0.043238,
+     0.355772
+    ],
+    "normal": [
+     -0.539022,
+     0.046002,
+     -0.841034
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 3.003425064207477e-08,
+  "pivot_distance_to_proximal_plane_m": 2.367229737741932e-08,
+  "gltf_bytes": 2363,
+  "bin_bytes": 690984,
+  "notes": "The tip of the right cape flap is fused to the elbow armour; the flap was cut just above that fusion (extra cap CF1), so a small cloth fin remains attached to this part."
+ },
+ {
+  "side": "Right",
+  "part": "04_Forearm",
+  "finger": null,
+  "segment": null,
+  "object_name": "Right_04_Forearm",
+  "file": "Right/04_Forearm/Right_04_Forearm.gltf",
+  "triangle_count": 29120,
+  "cap_triangle_count": 738,
+  "original_surface_triangles": 28382,
+  "bbox_min": [
+   -0.495509,
+   -0.081683,
+   0.082686
+  ],
+  "bbox_max": [
+   -0.295095,
+   0.104855,
+   0.316461
+  ],
+  "pivot": [
+   -0.341327,
+   0.033687,
+   0.282976
+  ],
+  "pivot_gltf_yup": [
+   -0.341327,
+   0.282976,
+   -0.033687
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 27,
+   "name": "Right_C3_elbow_forearm",
+   "point": [
+    -0.342103,
+    0.03161,
+    0.283355
+   ],
+   "normal": [
+    -0.567678,
+    0.06233,
+    -0.820888
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 28,
+   "name": "Right_C4_forearm_wrist",
+   "point": [
+    -0.464429,
+    -0.038173,
+    0.104965
+   ],
+   "normal": [
+    -0.539697,
+    -0.329815,
+    -0.774564
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 2.986047320518992e-08,
+  "pivot_distance_to_proximal_plane_m": 3.907893866221101e-08,
+  "gltf_bytes": 2372,
+  "bin_bytes": 706400,
+  "notes": ""
+ },
+ {
+  "side": "Right",
+  "part": "05_Wrist",
+  "finger": null,
+  "segment": null,
+  "object_name": "Right_05_Wrist",
+  "file": "Right/05_Wrist/Right_05_Wrist.gltf",
+  "triangle_count": 4994,
+  "cap_triangle_count": 523,
+  "original_surface_triangles": 4471,
+  "bbox_min": [
+   -0.505115,
+   -0.087301,
+   0.063667
+  ],
+  "bbox_max": [
+   -0.432026,
+   0.00327,
+   0.12876
+  ],
+  "pivot": [
+   -0.463644,
+   -0.039716,
+   0.105075
+  ],
+  "pivot_gltf_yup": [
+   -0.463644,
+   0.105075,
+   0.039716
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 28,
+   "name": "Right_C4_forearm_wrist",
+   "point": [
+    -0.464429,
+    -0.038173,
+    0.104965
+   ],
+   "normal": [
+    -0.539697,
+    -0.329815,
+    -0.774564
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 29,
+   "name": "Right_C5_wrist_hand",
+   "point": [
+    -0.48116,
+    -0.048398,
+    0.080954
+   ],
+   "normal": [
+    -0.539697,
+    -0.329815,
+    -0.774564
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.4901161193847656e-08,
+  "pivot_distance_to_proximal_plane_m": 1.9902049575186757e-08,
+  "gltf_bytes": 2355,
+  "bin_bytes": 134220,
+  "notes": ""
+ },
+ {
+  "side": "Right",
+  "part": "06_Hand",
+  "finger": null,
+  "segment": null,
+  "object_name": "Right_06_Hand",
+  "file": "Right/06_Hand/Right_06_Hand.gltf",
+  "triangle_count": 10164,
+  "cap_triangle_count": 604,
+  "original_surface_triangles": 9560,
+  "bbox_min": [
+   -0.542026,
+   -0.130559,
+   -0.003092
+  ],
+  "bbox_max": [
+   -0.453663,
+   -0.009255,
+   0.099146
+  ],
+  "pivot": [
+   -0.479694,
+   -0.050172,
+   0.080688
+  ],
+  "pivot_gltf_yup": [
+   -0.479694,
+   0.080688,
+   0.050172
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 29,
+   "name": "Right_C5_wrist_hand",
+   "point": [
+    -0.48116,
+    -0.048398,
+    0.080954
+   ],
+   "normal": [
+    -0.539697,
+    -0.329815,
+    -0.774564
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 30,
+   "name": "Right_MCP_fingers",
+   "point": [
+    -0.532508,
+    -0.063144,
+    0.021339
+   ],
+   "normal": [
+    -0.874973,
+    -0.078666,
+    -0.477738
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 31,
+    "name": "Right_Thumb_root",
+    "point": [
+     -0.477583,
+     -0.117298,
+     0.030105
+    ],
+    "normal": [
+     0.055453,
+     -0.55129,
+     -0.832469
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.4901161193847656e-08,
+  "pivot_distance_to_proximal_plane_m": 1.560727964604997e-08,
+  "gltf_bytes": 2352,
+  "bin_bytes": 256120,
+  "notes": ""
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Index",
+  "segment": "01_Proximal",
+  "object_name": "Right_Index_01_Proximal",
+  "file": "Right/07_Fingers/Index/Right_Index_01_Proximal.gltf",
+  "triangle_count": 2346,
+  "cap_triangle_count": 345,
+  "original_surface_triangles": 2001,
+  "bbox_min": [
+   -0.553445,
+   -0.129547,
+   -0.020434
+  ],
+  "bbox_max": [
+   -0.516815,
+   -0.091027,
+   0.032965
+  ],
+  "pivot": [
+   -0.525966,
+   -0.10426,
+   0.016128
+  ],
+  "pivot_gltf_yup": [
+   -0.525966,
+   0.016128,
+   0.10426
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 30,
+   "name": "Right_MCP_fingers",
+   "point": [
+    -0.532508,
+    -0.063144,
+    0.021339
+   ],
+   "normal": [
+    -0.874973,
+    -0.078666,
+    -0.477738
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 43,
+   "name": "Right_Index_PIP",
+   "point": [
+    -0.542106,
+    -0.118718,
+    -0.015608
+   ],
+   "normal": [
+    -0.280388,
+    -0.304525,
+    -0.910301
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 36,
+    "name": "Right_Mid_Middle_Index",
+    "point": [
+     -0.52665,
+     -0.097342,
+     -0.023614
+    ],
+    "normal": [
+     0.385043,
+     -0.916522,
+     0.108298
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.5359765015432458e-08,
+  "pivot_distance_to_proximal_plane_m": 1.3563682038642e-08,
+  "gltf_bytes": 2392,
+  "bin_bytes": 65340,
+  "notes": "Proximal phalanx incl. the knuckle cap; fused side-by-side with neighbouring finger(s), separated along groove midline plane(s) (lateral caps listed in other_cut_planes)."
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Index",
+  "segment": "02_Middle",
+  "object_name": "Right_Index_02_Middle",
+  "file": "Right/07_Fingers/Index/Right_Index_02_Middle.gltf",
+  "triangle_count": 1524,
+  "cap_triangle_count": 259,
+  "original_surface_triangles": 1265,
+  "bbox_min": [
+   -0.556482,
+   -0.135278,
+   -0.041288
+  ],
+  "bbox_max": [
+   -0.531352,
+   -0.104294,
+   -0.010954
+  ],
+  "pivot": [
+   -0.542501,
+   -0.117781,
+   -0.0158
+  ],
+  "pivot_gltf_yup": [
+   -0.542501,
+   -0.0158,
+   0.117781
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 43,
+   "name": "Right_Index_PIP",
+   "point": [
+    -0.542106,
+    -0.118718,
+    -0.015608
+   ],
+   "normal": [
+    -0.280388,
+    -0.304525,
+    -0.910301
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 44,
+   "name": "Right_Index_DIP",
+   "point": [
+    -0.545417,
+    -0.123318,
+    -0.039541
+   ],
+   "normal": [
+    0.10814,
+    -0.096726,
+    -0.989419
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 36,
+    "name": "Right_Mid_Middle_Index",
+    "point": [
+     -0.52665,
+     -0.097342,
+     -0.023614
+    ],
+    "normal": [
+     0.385043,
+     -0.916522,
+     0.108298
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 6.009737063550347e-08,
+  "pivot_distance_to_proximal_plane_m": 1.1579450037875732e-08,
+  "gltf_bytes": 2385,
+  "bin_bytes": 44248,
+  "notes": "Distal boundary (DIP) mirrored from the left index (no geometric minimum on the right index). PIP boundary lies inside the fused zone; placed at the measured centreline bend between knuckle and free finger (bisector plane)."
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Index",
+  "segment": "03_Distal",
+  "object_name": "Right_Index_03_Distal",
+  "file": "Right/07_Fingers/Index/Right_Index_03_Distal.gltf",
+  "triangle_count": 1352,
+  "cap_triangle_count": 88,
+  "original_surface_triangles": 1264,
+  "bbox_min": [
+   -0.556492,
+   -0.136442,
+   -0.069632
+  ],
+  "bbox_max": [
+   -0.531878,
+   -0.111763,
+   -0.037886
+  ],
+  "pivot": [
+   -0.545843,
+   -0.123468,
+   -0.039573
+  ],
+  "pivot_gltf_yup": [
+   -0.545843,
+   -0.039573,
+   0.123468
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 44,
+   "name": "Right_Index_DIP",
+   "point": [
+    -0.545417,
+    -0.123318,
+    -0.039541
+   ],
+   "normal": [
+    0.10814,
+    -0.096726,
+    -0.989419
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.5359765015432458e-08,
+  "pivot_distance_to_proximal_plane_m": 7.112230461959069e-11,
+  "gltf_bytes": 2381,
+  "bin_bytes": 35376,
+  "notes": "Right index DIP has no measurable cross-section minimum; the cut was placed at the mirrored position of the left index DIP (flagged approximation)."
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Middle",
+  "segment": "01_Proximal",
+  "object_name": "Right_Middle_01_Proximal",
+  "file": "Right/07_Fingers/Middle/Right_Middle_01_Proximal.gltf",
+  "triangle_count": 2474,
+  "cap_triangle_count": 449,
+  "original_surface_triangles": 2025,
+  "bbox_min": [
+   -0.557935,
+   -0.104881,
+   -0.021249
+  ],
+  "bbox_max": [
+   -0.518108,
+   -0.063607,
+   0.039448
+  ],
+  "pivot": [
+   -0.529411,
+   -0.078991,
+   0.018277
+  ],
+  "pivot_gltf_yup": [
+   -0.529411,
+   0.018277,
+   0.078991
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 30,
+   "name": "Right_MCP_fingers",
+   "point": [
+    -0.532508,
+    -0.063144,
+    0.021339
+   ],
+   "normal": [
+    -0.874973,
+    -0.078666,
+    -0.477738
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 41,
+   "name": "Right_Middle_PIP",
+   "point": [
+    -0.546887,
+    -0.090821,
+    -0.016493
+   ],
+   "normal": [
+    -0.306244,
+    -0.240679,
+    -0.921026
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 34,
+    "name": "Right_Mid_Ring_Middle",
+    "point": [
+     -0.534847,
+     -0.072181,
+     -0.022592
+    ],
+    "normal": [
+     0.381977,
+     -0.918531,
+     0.101954
+    ]
+   },
+   {
+    "cut_id": 36,
+    "name": "Right_Mid_Middle_Index",
+    "point": [
+     -0.52665,
+     -0.097342,
+     -0.023614
+    ],
+    "normal": [
+     0.385043,
+     -0.916522,
+     0.108298
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 6.365778659755961e-08,
+  "pivot_distance_to_proximal_plane_m": 2.215462046543243e-08,
+  "gltf_bytes": 2394,
+  "bin_bytes": 75836,
+  "notes": "Proximal phalanx incl. the knuckle cap; fused side-by-side with neighbouring finger(s), separated along groove midline plane(s) (lateral caps listed in other_cut_planes)."
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Middle",
+  "segment": "02_Middle",
+  "object_name": "Right_Middle_02_Middle",
+  "file": "Right/07_Fingers/Middle/Right_Middle_02_Middle.gltf",
+  "triangle_count": 1902,
+  "cap_triangle_count": 305,
+  "original_surface_triangles": 1597,
+  "bbox_min": [
+   -0.561762,
+   -0.10822,
+   -0.049203
+  ],
+  "bbox_max": [
+   -0.534777,
+   -0.076721,
+   -0.011707
+  ],
+  "pivot": [
+   -0.546552,
+   -0.090984,
+   -0.016563
+  ],
+  "pivot_gltf_yup": [
+   -0.546552,
+   -0.016563,
+   0.090984
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 41,
+   "name": "Right_Middle_PIP",
+   "point": [
+    -0.546887,
+    -0.090821,
+    -0.016493
+   ],
+   "normal": [
+    -0.306244,
+    -0.240679,
+    -0.921026
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 42,
+   "name": "Right_Middle_DIP",
+   "point": [
+    -0.550845,
+    -0.096451,
+    -0.047336
+   ],
+   "normal": [
+    0.078621,
+    -0.137977,
+    -0.98731
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 34,
+    "name": "Right_Mid_Ring_Middle",
+    "point": [
+     -0.534847,
+     -0.072181,
+     -0.022592
+    ],
+    "normal": [
+     0.381977,
+     -0.918531,
+     0.101954
+    ]
+   },
+   {
+    "cut_id": 36,
+    "name": "Right_Mid_Middle_Index",
+    "point": [
+     -0.52665,
+     -0.097342,
+     -0.023614
+    ],
+    "normal": [
+     0.385043,
+     -0.916522,
+     0.108298
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 6.032785648812933e-08,
+  "pivot_distance_to_proximal_plane_m": 2.0797426403910686e-08,
+  "gltf_bytes": 2391,
+  "bin_bytes": 56980,
+  "notes": "PIP boundary lies inside the fused zone; placed at the measured centreline bend between knuckle and free finger (bisector plane)."
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Middle",
+  "segment": "03_Distal",
+  "object_name": "Right_Middle_03_Distal",
+  "file": "Right/07_Fingers/Middle/Right_Middle_03_Distal.gltf",
+  "triangle_count": 1374,
+  "cap_triangle_count": 77,
+  "original_surface_triangles": 1297,
+  "bbox_min": [
+   -0.561848,
+   -0.109476,
+   -0.078748
+  ],
+  "bbox_max": [
+   -0.537385,
+   -0.085044,
+   -0.045614
+  ],
+  "pivot": [
+   -0.55181,
+   -0.096589,
+   -0.047394
+  ],
+  "pivot_gltf_yup": [
+   -0.55181,
+   -0.047394,
+   0.096589
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 42,
+   "name": "Right_Middle_DIP",
+   "point": [
+    -0.550845,
+    -0.096451,
+    -0.047336
+   ],
+   "normal": [
+    0.078621,
+    -0.137977,
+    -0.98731
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.343172506551582e-08,
+  "pivot_distance_to_proximal_plane_m": 5.289922299096914e-10,
+  "gltf_bytes": 2386,
+  "bin_bytes": 35924,
+  "notes": ""
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Pinky",
+  "segment": "01_Proximal",
+  "object_name": "Right_Pinky_01_Proximal",
+  "file": "Right/07_Fingers/Pinky/Right_Pinky_01_Proximal.gltf",
+  "triangle_count": 1698,
+  "cap_triangle_count": 344,
+  "original_surface_triangles": 1354,
+  "bbox_min": [
+   -0.55199,
+   -0.05201,
+   -0.019069
+  ],
+  "bbox_max": [
+   -0.521273,
+   -0.023139,
+   0.03382
+  ],
+  "pivot": [
+   -0.530195,
+   -0.034696,
+   0.012418
+  ],
+  "pivot_gltf_yup": [
+   -0.530195,
+   0.012418,
+   0.034696
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 30,
+   "name": "Right_MCP_fingers",
+   "point": [
+    -0.532508,
+    -0.063144,
+    0.021339
+   ],
+   "normal": [
+    -0.874973,
+    -0.078666,
+    -0.477738
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 37,
+   "name": "Right_Pinky_PIP",
+   "point": [
+    -0.541405,
+    -0.036347,
+    -0.01591
+   ],
+   "normal": [
+    -0.312175,
+    -0.009377,
+    -0.949978
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 35,
+    "name": "Right_Mid_Pinky_Ring",
+    "point": [
+     -0.537995,
+     -0.046701,
+     -0.012882
+    ],
+    "normal": [
+     0.356118,
+     -0.933111,
+     0.049837
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 2.3853496955439368e-08,
+  "pivot_distance_to_proximal_plane_m": 1.707416961635455e-08,
+  "gltf_bytes": 2392,
+  "bin_bytes": 50956,
+  "notes": "Proximal phalanx incl. the knuckle cap; fused side-by-side with neighbouring finger(s), separated along groove midline plane(s) (lateral caps listed in other_cut_planes)."
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Pinky",
+  "segment": "02_Middle",
+  "object_name": "Right_Pinky_02_Middle",
+  "file": "Right/07_Fingers/Pinky/Right_Pinky_02_Middle.gltf",
+  "triangle_count": 1428,
+  "cap_triangle_count": 279,
+  "original_surface_triangles": 1149,
+  "bbox_min": [
+   -0.557189,
+   -0.054918,
+   -0.040039
+  ],
+  "bbox_max": [
+   -0.531785,
+   -0.02556,
+   -0.012277
+  ],
+  "pivot": [
+   -0.541458,
+   -0.037284,
+   -0.015883
+  ],
+  "pivot_gltf_yup": [
+   -0.541458,
+   -0.015883,
+   0.037284
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 37,
+   "name": "Right_Pinky_PIP",
+   "point": [
+    -0.541405,
+    -0.036347,
+    -0.01591
+   ],
+   "normal": [
+    -0.312175,
+    -0.009377,
+    -0.949978
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 38,
+   "name": "Right_Pinky_DIP",
+   "point": [
+    -0.542996,
+    -0.037825,
+    -0.038846
+   ],
+   "normal": [
+    0.10636,
+    -0.060604,
+    -0.992479
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 35,
+    "name": "Right_Mid_Pinky_Ring",
+    "point": [
+     -0.537995,
+     -0.046701,
+     -0.012882
+    ],
+    "normal": [
+     0.356118,
+     -0.933111,
+     0.049837
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 2.3853496955439368e-08,
+  "pivot_distance_to_proximal_plane_m": 2.141011029754738e-09,
+  "gltf_bytes": 2389,
+  "bin_bytes": 43192,
+  "notes": "PIP boundary lies inside the fused zone; placed at the measured centreline bend between knuckle and free finger (bisector plane)."
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Pinky",
+  "segment": "03_Distal",
+  "object_name": "Right_Pinky_03_Distal",
+  "file": "Right/07_Fingers/Pinky/Right_Pinky_03_Distal.gltf",
+  "triangle_count": 1124,
+  "cap_triangle_count": 77,
+  "original_surface_triangles": 1047,
+  "bbox_min": [
+   -0.553227,
+   -0.048905,
+   -0.064301
+  ],
+  "bbox_max": [
+   -0.530239,
+   -0.027586,
+   -0.037692
+  ],
+  "pivot": [
+   -0.543596,
+   -0.038199,
+   -0.038887
+  ],
+  "pivot_gltf_yup": [
+   -0.543596,
+   -0.038887,
+   0.038199
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 38,
+   "name": "Right_Pinky_DIP",
+   "point": [
+    -0.542996,
+    -0.037825,
+    -0.038846
+   ],
+   "normal": [
+    0.10636,
+    -0.060604,
+    -0.992479
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.343172506551582e-08,
+  "pivot_distance_to_proximal_plane_m": 4.2898364153748803e-10,
+  "gltf_bytes": 2377,
+  "bin_bytes": 30136,
+  "notes": ""
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Ring",
+  "segment": "01_Proximal",
+  "object_name": "Right_Ring_01_Proximal",
+  "file": "Right/07_Fingers/Ring/Right_Ring_01_Proximal.gltf",
+  "triangle_count": 2334,
+  "cap_triangle_count": 475,
+  "original_surface_triangles": 1859,
+  "bbox_min": [
+   -0.5588,
+   -0.07876,
+   -0.023486
+  ],
+  "bbox_max": [
+   -0.519729,
+   -0.039796,
+   0.039136
+  ],
+  "pivot": [
+   -0.531123,
+   -0.053962,
+   0.017291
+  ],
+  "pivot_gltf_yup": [
+   -0.531123,
+   0.017291,
+   0.053962
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 30,
+   "name": "Right_MCP_fingers",
+   "point": [
+    -0.532508,
+    -0.063144,
+    0.021339
+   ],
+   "normal": [
+    -0.874973,
+    -0.078666,
+    -0.477738
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 39,
+   "name": "Right_Ring_PIP",
+   "point": [
+    -0.548439,
+    -0.064114,
+    -0.019474
+   ],
+   "normal": [
+    -0.291432,
+    -0.169224,
+    -0.941504
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 34,
+    "name": "Right_Mid_Ring_Middle",
+    "point": [
+     -0.534847,
+     -0.072181,
+     -0.022592
+    ],
+    "normal": [
+     0.381977,
+     -0.918531,
+     0.101954
+    ]
+   },
+   {
+    "cut_id": 35,
+    "name": "Right_Mid_Pinky_Ring",
+    "point": [
+     -0.537995,
+     -0.046701,
+     -0.012882
+    ],
+    "normal": [
+     0.356118,
+     -0.933111,
+     0.049837
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 6.365778659755961e-08,
+  "pivot_distance_to_proximal_plane_m": 3.97584248141257e-09,
+  "gltf_bytes": 2390,
+  "bin_bytes": 70644,
+  "notes": "Proximal phalanx incl. the knuckle cap; fused side-by-side with neighbouring finger(s), separated along groove midline plane(s) (lateral caps listed in other_cut_planes)."
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Ring",
+  "segment": "02_Middle",
+  "object_name": "Right_Ring_02_Middle",
+  "file": "Right/07_Fingers/Ring/Right_Ring_02_Middle.gltf",
+  "triangle_count": 1558,
+  "cap_triangle_count": 272,
+  "original_surface_triangles": 1286,
+  "bbox_min": [
+   -0.561017,
+   -0.079976,
+   -0.049466
+  ],
+  "bbox_max": [
+   -0.537338,
+   -0.05149,
+   -0.015571
+  ],
+  "pivot": [
+   -0.548156,
+   -0.064047,
+   -0.019573
+  ],
+  "pivot_gltf_yup": [
+   -0.548156,
+   -0.019573,
+   0.064047
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 39,
+   "name": "Right_Ring_PIP",
+   "point": [
+    -0.548439,
+    -0.064114,
+    -0.019474
+   ],
+   "normal": [
+    -0.291432,
+    -0.169224,
+    -0.941504
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 40,
+   "name": "Right_Ring_DIP",
+   "point": [
+    -0.549838,
+    -0.067491,
+    -0.047466
+   ],
+   "normal": [
+    0.136111,
+    -0.112769,
+    -0.984255
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 34,
+    "name": "Right_Mid_Ring_Middle",
+    "point": [
+     -0.534847,
+     -0.072181,
+     -0.022592
+    ],
+    "normal": [
+     0.381977,
+     -0.918531,
+     0.101954
+    ]
+   },
+   {
+    "cut_id": 35,
+    "name": "Right_Mid_Pinky_Ring",
+    "point": [
+     -0.537995,
+     -0.046701,
+     -0.012882
+    ],
+    "normal": [
+     0.356118,
+     -0.933111,
+     0.049837
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.5359765015432458e-08,
+  "pivot_distance_to_proximal_plane_m": 8.098242213779418e-09,
+  "gltf_bytes": 2383,
+  "bin_bytes": 46532,
+  "notes": "PIP boundary lies inside the fused zone; placed at the measured centreline bend between knuckle and free finger (bisector plane)."
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Ring",
+  "segment": "03_Distal",
+  "object_name": "Right_Ring_03_Distal",
+  "file": "Right/07_Fingers/Ring/Right_Ring_03_Distal.gltf",
+  "triangle_count": 1372,
+  "cap_triangle_count": 82,
+  "original_surface_triangles": 1290,
+  "bbox_min": [
+   -0.561059,
+   -0.079587,
+   -0.077178
+  ],
+  "bbox_max": [
+   -0.535604,
+   -0.057119,
+   -0.045684
+  ],
+  "pivot": [
+   -0.550739,
+   -0.067694,
+   -0.047567
+  ],
+  "pivot_gltf_yup": [
+   -0.550739,
+   -0.047567,
+   0.067694
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 40,
+   "name": "Right_Ring_DIP",
+   "point": [
+    -0.549838,
+    -0.067491,
+    -0.047466
+   ],
+   "normal": [
+    0.136111,
+    -0.112769,
+    -0.984255
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.343172506551582e-08,
+  "pivot_distance_to_proximal_plane_m": 3.93869066270887e-09,
+  "gltf_bytes": 2380,
+  "bin_bytes": 36744,
+  "notes": ""
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Thumb",
+  "segment": "01_Metacarpal",
+  "object_name": "Right_Thumb_01_Metacarpal",
+  "file": "Right/07_Fingers/Thumb/Right_Thumb_01_Metacarpal.gltf",
+  "triangle_count": 1388,
+  "cap_triangle_count": 219,
+  "original_surface_triangles": 1169,
+  "bbox_min": [
+   -0.493182,
+   -0.141274,
+   0.005357
+  ],
+  "bbox_max": [
+   -0.461108,
+   -0.104322,
+   0.038782
+  ],
+  "pivot": [
+   -0.477267,
+   -0.117028,
+   0.029947
+  ],
+  "pivot_gltf_yup": [
+   -0.477267,
+   0.029947,
+   0.117028
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 31,
+   "name": "Right_Thumb_root",
+   "point": [
+    -0.477583,
+    -0.117298,
+    0.030105
+   ],
+   "normal": [
+    0.055453,
+    -0.55129,
+    -0.832469
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 32,
+   "name": "Right_Thumb_MCP",
+   "point": [
+    -0.476636,
+    -0.129726,
+    0.012498
+   ],
+   "normal": [
+    0.031929,
+    -0.600966,
+    -0.798637
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 9.313225746154785e-09,
+  "pivot_distance_to_proximal_plane_m": 5.030714165718802e-09,
+  "gltf_bytes": 2393,
+  "bin_bytes": 39496,
+  "notes": "Starts where the thumb cross-section separates from the palm; the thenar part merged with the palm stays in 06_Hand."
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Thumb",
+  "segment": "02_Proximal",
+  "object_name": "Right_Thumb_02_Proximal",
+  "file": "Right/07_Fingers/Thumb/Right_Thumb_02_Proximal.gltf",
+  "triangle_count": 1150,
+  "cap_triangle_count": 204,
+  "original_surface_triangles": 946,
+  "bbox_min": [
+   -0.489087,
+   -0.150452,
+   -0.009805
+  ],
+  "bbox_max": [
+   -0.463548,
+   -0.120101,
+   0.021146
+  ],
+  "pivot": [
+   -0.476236,
+   -0.13066,
+   0.013217
+  ],
+  "pivot_gltf_yup": [
+   -0.476236,
+   0.013217,
+   0.13066
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 32,
+   "name": "Right_Thumb_MCP",
+   "point": [
+    -0.476636,
+    -0.129726,
+    0.012498
+   ],
+   "normal": [
+    0.031929,
+    -0.600966,
+    -0.798637
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 33,
+   "name": "Right_Thumb_IP",
+   "point": [
+    -0.476247,
+    -0.141065,
+    -0.001757
+   ],
+   "normal": [
+    0.010569,
+    -0.64368,
+    -0.765222
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.5359765015432458e-08,
+  "pivot_distance_to_proximal_plane_m": 3.9621378547863295e-09,
+  "gltf_bytes": 2386,
+  "bin_bytes": 33396,
+  "notes": "Thumb IP joint has no clear seam: placed at 4.4 cm along the free thumb (about 70% of its 6.2 cm free length) - proportional estimate, flagged."
+ },
+ {
+  "side": "Right",
+  "part": "07_Fingers",
+  "finger": "Thumb",
+  "segment": "03_Distal",
+  "object_name": "Right_Thumb_03_Distal",
+  "file": "Right/07_Fingers/Thumb/Right_Thumb_03_Distal.gltf",
+  "triangle_count": 930,
+  "cap_triangle_count": 94,
+  "original_surface_triangles": 836,
+  "bbox_min": [
+   -0.487391,
+   -0.156379,
+   -0.017895
+  ],
+  "bbox_max": [
+   -0.464603,
+   -0.131449,
+   0.00611
+  ],
+  "pivot": [
+   -0.475959,
+   -0.140989,
+   -0.001817
+  ],
+  "pivot_gltf_yup": [
+   -0.475959,
+   -0.001817,
+   0.140989
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 33,
+   "name": "Right_Thumb_IP",
+   "point": [
+    -0.476247,
+    -0.141065,
+    -0.001757
+   ],
+   "normal": [
+    0.010569,
+    -0.64368,
+    -0.765222
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "max_vertex_deviation_from_source_m": 1.5160832589344864e-08,
+  "pivot_distance_to_proximal_plane_m": 4.5833476748749534e-09,
+  "gltf_bytes": 2380,
+  "bin_bytes": 25836,
+  "notes": "Thumb IP joint has no clear seam: placed at 4.4 cm along the free thumb (about 70% of its 6.2 cm free length) - proportional estimate, flagged."
+ }
+]
