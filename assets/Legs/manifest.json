@@ -1,0 +1,4986 @@
+[
+ {
+  "side": "Left",
+  "part": "Belt_Pouch_Left",
+  "category": "accessory",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Belt_Pouch_Left",
+  "file": "Accessories/Belt_Pouch_Left/Belt_Pouch_Left.gltf",
+  "triangle_count": 8872,
+  "cap_triangle_count": 382,
+  "original_surface_triangles": 8490,
+  "bbox_min": [
+   0.13128,
+   -0.057954,
+   0.116118
+  ],
+  "bbox_max": [
+   0.205616,
+   0.04991,
+   0.228063
+  ],
+  "pivot": [
+   0.153554,
+   -0.002208,
+   0.164841
+  ],
+  "pivot_gltf_yup": [
+   0.153554,
+   0.164841,
+   0.002208
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 1,
+   "name": "ACC_Belt_Pouch_Left",
+   "type": "plane",
+   "point": [
+    0.165645,
+    -0.003944,
+    0.13747
+   ],
+   "normal": [
+    0.914674,
+    -0.0018,
+    0.404188
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.00032885419040376535,
+  "max_vertex_deviation_from_source_m": 7.590671621316748e-09,
+  "pivot_distance_to_proximal_plane_m": 1.4482325737252832e-07,
+  "gltf_bytes": 2362,
+  "bin_bytes": 230384,
+  "notes": "Pouch hanging on the belt at the left (+X) hip; detached with a planar cut 31 mm inside its outer face (normal (0.915,-0.002,0.404)), the last clean section before the pouch back fuses with the belt/hip plate."
+ },
+ {
+  "side": "Right",
+  "part": "Belt_Pouch_Right",
+  "category": "accessory",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Belt_Pouch_Right",
+  "file": "Accessories/Belt_Pouch_Right/Belt_Pouch_Right.gltf",
+  "triangle_count": 18586,
+  "cap_triangle_count": 651,
+  "original_surface_triangles": 17935,
+  "bbox_min": [
+   -0.213445,
+   -0.100139,
+   0.101116
+  ],
+  "bbox_max": [
+   -0.112498,
+   0.109434,
+   0.22705
+  ],
+  "pivot": [
+   -0.148156,
+   0.00373,
+   0.157545
+  ],
+  "pivot_gltf_yup": [
+   -0.148156,
+   0.157545,
+   -0.00373
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 2,
+   "name": "ACC_Belt_Pouch_Right_front",
+   "type": "plane",
+   "point": [
+    -0.164038,
+    -0.048531,
+    0.127153
+   ],
+   "normal": [
+    -0.803962,
+    -0.377282,
+    0.459678
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [
+   {
+    "cut_id": 3,
+    "name": "ACC_Belt_Pouch_Right_back",
+    "type": "plane",
+    "point": [
+     -0.167024,
+     0.019983,
+     0.15497
+    ],
+    "normal": [
+     -0.788854,
+     0.526769,
+     0.316581
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0006076177342448761,
+  "max_vertex_deviation_from_source_m": 5.584099865450429e-09,
+  "pivot_distance_to_proximal_plane_m": 0.018515173378043988,
+  "gltf_bytes": 2369,
+  "bin_bytes": 470108,
+  "notes": "FLAG: on the right (-X) hip the belt carries TWO pouches (front and back); both are in this one part (planar cuts 41 mm and 38 mm inside their outer faces). Pivot = area centroid of both attachment caps."
+ },
+ {
+  "side": "Left",
+  "part": "01_Hip",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_01_Hip",
+  "file": "Left/01_Hip/Left_01_Hip.gltf",
+  "triangle_count": 14178,
+  "cap_triangle_count": 992,
+  "original_surface_triangles": 13186,
+  "bbox_min": [
+   0.027351,
+   -0.122005,
+   -0.054951
+  ],
+  "bbox_max": [
+   0.200006,
+   0.09935,
+   0.051323
+  ],
+  "pivot": [
+   0.103312,
+   -0.009831,
+   0.008822
+  ],
+  "pivot_gltf_yup": [
+   0.103312,
+   0.008822,
+   0.009831
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 4,
+   "name": "Left_C0_hip",
+   "type": "plane",
+   "point": [
+    0.06,
+    0.0,
+    -0.015
+   ],
+   "normal": [
+    0.481919,
+    0.0,
+    -0.876216
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 30,
+   "name": "Left_C1_hip_thigh",
+   "type": "plane",
+   "point": [
+    0.1144,
+    -0.0066,
+    -0.04
+   ],
+   "normal": [
+    0.160021,
+    -0.044006,
+    -0.986132
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0014249297098145829,
+  "max_vertex_deviation_from_source_m": 6.096833338452854e-09,
+  "pivot_distance_to_proximal_plane_m": 7.232780457888666e-09,
+  "gltf_bytes": 2349,
+  "bin_bytes": 365036,
+  "notes": "Top of the thigh between the hip cut (groin crease / hip line; belt, crotch plate and pelvis stay on the body) and the hip/thigh cut."
+ },
+ {
+  "side": "Left",
+  "part": "02_Thigh",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_02_Thigh",
+  "file": "Left/02_Thigh/Left_02_Thigh.gltf",
+  "triangle_count": 32184,
+  "cap_triangle_count": 2482,
+  "original_surface_triangles": 29702,
+  "bbox_min": [
+   0.029985,
+   -0.122448,
+   -0.239108
+  ],
+  "bbox_max": [
+   0.208446,
+   0.099414,
+   -0.02521
+  ],
+  "pivot": [
+   0.114658,
+   -0.007177,
+   -0.039932
+  ],
+  "pivot_gltf_yup": [
+   0.114658,
+   -0.039932,
+   0.007177
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 30,
+   "name": "Left_C1_hip_thigh",
+   "type": "plane",
+   "point": [
+    0.1144,
+    -0.0066,
+    -0.04
+   ],
+   "normal": [
+    0.160021,
+    -0.044006,
+    -0.986132
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 31,
+   "name": "Left_C2_thigh_knee",
+   "type": "plane",
+   "point": [
+    0.1449,
+    -0.0149,
+    -0.228
+   ],
+   "normal": [
+    0.160021,
+    -0.044006,
+    -0.986132
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.004710915373050697,
+  "max_vertex_deviation_from_source_m": 8.72428344694256e-09,
+  "pivot_distance_to_proximal_plane_m": 1.5116990815464961e-09,
+  "gltf_bytes": 2364,
+  "bin_bytes": 775248,
+  "notes": "Leg section between two planar cuts; carries the smooth patches left by the features extracted from it."
+ },
+ {
+  "side": "Left",
+  "part": "03_Knee",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_03_Knee",
+  "file": "Left/03_Knee/Left_03_Knee.gltf",
+  "triangle_count": 41806,
+  "cap_triangle_count": 3655,
+  "original_surface_triangles": 38151,
+  "bbox_min": [
+   0.084252,
+   -0.106881,
+   -0.436805
+  ],
+  "bbox_max": [
+   0.239743,
+   0.08617,
+   -0.216338
+  ],
+  "pivot": [
+   0.145722,
+   -0.017009,
+   -0.227772
+  ],
+  "pivot_gltf_yup": [
+   0.145722,
+   -0.227772,
+   0.017009
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 31,
+   "name": "Left_C2_thigh_knee",
+   "type": "plane",
+   "point": [
+    0.1449,
+    -0.0149,
+    -0.228
+   ],
+   "normal": [
+    0.160021,
+    -0.044006,
+    -0.986132
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 32,
+   "name": "Left_C3_knee_shin",
+   "type": "plane",
+   "point": [
+    0.1799,
+    -0.0138,
+    -0.425
+   ],
+   "normal": [
+    0.154975,
+    0.06399,
+    -0.985844
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0028065334504580315,
+  "max_vertex_deviation_from_source_m": 1.076274538678386e-08,
+  "pivot_distance_to_proximal_plane_m": 4.15792393318958e-09,
+  "gltf_bytes": 2361,
+  "bin_bytes": 1095636,
+  "notes": "Leg section between two planar cuts; carries the smooth patches left by the features extracted from it."
+ },
+ {
+  "side": "Left",
+  "part": "04_Shin",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_04_Shin",
+  "file": "Left/04_Shin/Left_04_Shin.gltf",
+  "triangle_count": 41698,
+  "cap_triangle_count": 8335,
+  "original_surface_triangles": 33363,
+  "bbox_min": [
+   0.103208,
+   -0.091306,
+   -0.719604
+  ],
+  "bbox_max": [
+   0.250236,
+   0.111901,
+   -0.413151
+  ],
+  "pivot": [
+   0.172697,
+   0.00197,
+   -0.425109
+  ],
+  "pivot_gltf_yup": [
+   0.172697,
+   -0.425109,
+   -0.00197
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 32,
+   "name": "Left_C3_knee_shin",
+   "type": "plane",
+   "point": [
+    0.1799,
+    -0.0138,
+    -0.425
+   ],
+   "normal": [
+    0.154975,
+    0.06399,
+    -0.985844
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 33,
+   "name": "Left_C4_shin_ankle",
+   "type": "plane",
+   "point": [
+    0.191111,
+    0.035815,
+    -0.716299
+   ],
+   "normal": [
+    0.035005,
+    0.050007,
+    -0.998135
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.004025588926457397,
+  "max_vertex_deviation_from_source_m": 2.1569085453435706e-08,
+  "pivot_distance_to_proximal_plane_m": 5.529624653050633e-09,
+  "gltf_bytes": 2358,
+  "bin_bytes": 1034860,
+  "notes": "Leg section between two planar cuts; carries the smooth patches left by the features extracted from it."
+ },
+ {
+  "side": "Left",
+  "part": "05_Ankle",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_05_Ankle",
+  "file": "Left/05_Ankle/Left_05_Ankle.gltf",
+  "triangle_count": 17012,
+  "cap_triangle_count": 3272,
+  "original_surface_triangles": 13740,
+  "bbox_min": [
+   0.149405,
+   -0.048354,
+   -0.853068
+  ],
+  "bbox_max": [
+   0.258764,
+   0.126682,
+   -0.712497
+  ],
+  "pivot": [
+   0.196612,
+   0.038717,
+   -0.715961
+  ],
+  "pivot_gltf_yup": [
+   0.196612,
+   -0.715961,
+   -0.038717
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 33,
+   "name": "Left_C4_shin_ankle",
+   "type": "plane",
+   "point": [
+    0.191111,
+    0.035815,
+    -0.716299
+   ],
+   "normal": [
+    0.035005,
+    0.050007,
+    -0.998135
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 34,
+   "name": "Left_C5_ankle_foot",
+   "type": "plane",
+   "point": [
+    0.21,
+    -0.060189,
+    -0.800674
+   ],
+   "normal": [
+    0.0,
+    -0.269964,
+    -0.962871
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0010894895585829105,
+  "max_vertex_deviation_from_source_m": 1.5596730644083963e-08,
+  "pivot_distance_to_proximal_plane_m": 4.374391541886501e-07,
+  "gltf_bytes": 2362,
+  "bin_bytes": 468376,
+  "notes": "Leg section between two planar cuts; carries the smooth patches left by the features extracted from it."
+ },
+ {
+  "side": "Left",
+  "part": "06_Foot",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_06_Foot",
+  "file": "Left/06_Foot/Left_06_Foot.gltf",
+  "triangle_count": 21528,
+  "cap_triangle_count": 2218,
+  "original_surface_triangles": 19310,
+  "bbox_min": [
+   0.157806,
+   -0.100724,
+   -0.951297
+  ],
+  "bbox_max": [
+   0.298077,
+   0.032,
+   -0.803992
+  ],
+  "pivot": [
+   0.209563,
+   -0.00319,
+   -0.816655
+  ],
+  "pivot_gltf_yup": [
+   0.209563,
+   -0.816655,
+   0.00319
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 34,
+   "name": "Left_C5_ankle_foot",
+   "type": "plane",
+   "point": [
+    0.21,
+    -0.060189,
+    -0.800674
+   ],
+   "normal": [
+    0.0,
+    -0.269964,
+    -0.962871
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 35,
+   "name": "Left_C6_foot_heel",
+   "type": "plane",
+   "point": [
+    0.215,
+    0.032,
+    -0.9
+   ],
+   "normal": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 36,
+    "name": "Left_T0_toe_root",
+    "type": "plane",
+    "point": [
+     0.235,
+     -0.0943,
+     -0.925
+    ],
+    "normal": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0013270003329546465,
+  "max_vertex_deviation_from_source_m": 3.1719686972235105e-08,
+  "pivot_distance_to_proximal_plane_m": 1.6017948125876535e-08,
+  "gltf_bytes": 2359,
+  "bin_bytes": 558064,
+  "notes": "Main foot / instep between the ankle cut, the heel cut and the toe-root cut. Carries the smooth patches of the two foot bolts."
+ },
+ {
+  "side": "Left",
+  "part": "07_Heel",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_07_Heel",
+  "file": "Left/07_Heel/Left_07_Heel.gltf",
+  "triangle_count": 11670,
+  "cap_triangle_count": 1485,
+  "original_surface_triangles": 10185,
+  "bbox_min": [
+   0.152625,
+   0.032,
+   -0.950558
+  ],
+  "bbox_max": [
+   0.25981,
+   0.13825,
+   -0.826521
+  ],
+  "pivot": [
+   0.204801,
+   0.032,
+   -0.881994
+  ],
+  "pivot_gltf_yup": [
+   0.204801,
+   -0.881994,
+   -0.032
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 35,
+   "name": "Left_C6_foot_heel",
+   "type": "plane",
+   "point": [
+    0.215,
+    0.032,
+    -0.9
+   ],
+   "normal": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0009041030101823487,
+  "max_vertex_deviation_from_source_m": 3.0707687010593857e-08,
+  "pivot_distance_to_proximal_plane_m": 1.5199184411063271e-09,
+  "gltf_bytes": 2354,
+  "bin_bytes": 305124,
+  "notes": "Leg section between two planar cuts; carries the smooth patches left by the features extracted from it."
+ },
+ {
+  "side": "Left",
+  "part": "Ankle_Achilles_Bracket",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Ankle_Achilles_Bracket",
+  "file": "Left/05_Ankle/Features/Left_Ankle_Achilles_Bracket.gltf",
+  "triangle_count": 1196,
+  "cap_triangle_count": 511,
+  "original_surface_triangles": 685,
+  "bbox_min": [
+   0.178742,
+   0.1073,
+   -0.827942
+  ],
+  "bbox_max": [
+   0.222312,
+   0.115302,
+   -0.772285
+  ],
+  "pivot": [
+   0.200901,
+   0.1073,
+   -0.800517
+  ],
+  "pivot_gltf_yup": [
+   0.200901,
+   -0.800517,
+   -0.1073
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 23,
+   "name": "Left_Ankle_Achilles_Bracket",
+   "type": "plane",
+   "point": [
+    0.2,
+    0.1073,
+    -0.81
+   ],
+   "normal": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 5.85729652246212e-06,
+  "max_vertex_deviation_from_source_m": 9.275634696447409e-09,
+  "pivot_distance_to_proximal_plane_m": 1.5974044864641712e-09,
+  "gltf_bytes": 2401,
+  "bin_bytes": 38536,
+  "notes": "Block/bracket on the back of the ankle (between the two back fins); planar cut at its base."
+ },
+ {
+  "side": "Left",
+  "part": "Ankle_Ball_Inner",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Ankle_Ball_Inner",
+  "file": "Left/05_Ankle/Features/Left_Ankle_Ball_Inner.gltf",
+  "triangle_count": 2420,
+  "cap_triangle_count": 206,
+  "original_surface_triangles": 2214,
+  "bbox_min": [
+   0.14367,
+   0.002753,
+   -0.854508
+  ],
+  "bbox_max": [
+   0.167994,
+   0.075211,
+   -0.785178
+  ],
+  "pivot": [
+   0.158674,
+   0.038867,
+   -0.819749
+  ],
+  "pivot_gltf_yup": [
+   0.158674,
+   -0.819749,
+   -0.038867
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 16,
+   "name": "Left_Ankle_Ball_Inner",
+   "type": "plane",
+   "point": [
+    0.155222,
+    0.0529,
+    -0.806874
+   ],
+   "normal": [
+    -0.965886,
+    0.0,
+    -0.258969
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 3.213311173687577e-05,
+  "max_vertex_deviation_from_source_m": 2.870499553824608e-08,
+  "pivot_distance_to_proximal_plane_m": 2.6973069072689856e-07,
+  "gltf_bytes": 2386,
+  "bin_bytes": 61880,
+  "notes": "Large ringed ankle ball/disc, inner side; planar cut at its base."
+ },
+ {
+  "side": "Left",
+  "part": "Ankle_Ball_Outer",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Ankle_Ball_Outer",
+  "file": "Left/05_Ankle/Features/Left_Ankle_Ball_Outer.gltf",
+  "triangle_count": 2450,
+  "cap_triangle_count": 199,
+  "original_surface_triangles": 2251,
+  "bbox_min": [
+   0.240091,
+   0.005785,
+   -0.837926
+  ],
+  "bbox_max": [
+   0.265593,
+   0.079485,
+   -0.764381
+  ],
+  "pivot": [
+   0.249997,
+   0.042667,
+   -0.801326
+  ],
+  "pivot_gltf_yup": [
+   0.249997,
+   -0.801326,
+   -0.042667
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 15,
+   "name": "Left_Ankle_Ball_Outer",
+   "type": "plane",
+   "point": [
+    0.252678,
+    0.038,
+    -0.811326
+   ],
+   "normal": [
+    0.965886,
+    0.0,
+    0.258969
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 3.3888361025867165e-05,
+  "max_vertex_deviation_from_source_m": 9.939732876617507e-09,
+  "pivot_distance_to_proximal_plane_m": 2.8480450499530907e-07,
+  "gltf_bytes": 2386,
+  "bin_bytes": 62316,
+  "notes": "Large ringed ankle ball/disc, outer side; planar cut at its base."
+ },
+ {
+  "side": "Left",
+  "part": "Ankle_Bolt_Inner",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Ankle_Bolt_Inner",
+  "file": "Left/05_Ankle/Features/Left_Ankle_Bolt_Inner.gltf",
+  "triangle_count": 724,
+  "cap_triangle_count": 122,
+  "original_surface_triangles": 602,
+  "bbox_min": [
+   0.158321,
+   0.055652,
+   -0.768467
+  ],
+  "bbox_max": [
+   0.169819,
+   0.083221,
+   -0.729225
+  ],
+  "pivot": [
+   0.164197,
+   0.070817,
+   -0.747288
+  ],
+  "pivot_gltf_yup": [
+   0.164197,
+   -0.747288,
+   -0.070817
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 18,
+   "name": "Left_Ankle_Bolt_Inner",
+   "type": "plane",
+   "point": [
+    0.162955,
+    0.066176,
+    -0.739906
+   ],
+   "normal": [
+    -0.909137,
+    0.404061,
+    0.101015
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 2.717845819943367e-06,
+  "max_vertex_deviation_from_source_m": 2.55888317886809e-08,
+  "pivot_distance_to_proximal_plane_m": 3.495336947331208e-08,
+  "gltf_bytes": 2380,
+  "bin_bytes": 19960,
+  "notes": "Smaller ball above the inner ankle ball; planar cut at its base."
+ },
+ {
+  "side": "Left",
+  "part": "Ankle_Bolt_Outer",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Ankle_Bolt_Outer",
+  "file": "Left/05_Ankle/Features/Left_Ankle_Bolt_Outer.gltf",
+  "triangle_count": 992,
+  "cap_triangle_count": 150,
+  "original_surface_triangles": 842,
+  "bbox_min": [
+   0.228631,
+   0.043939,
+   -0.763929
+  ],
+  "bbox_max": [
+   0.239618,
+   0.08684,
+   -0.722201
+  ],
+  "pivot": [
+   0.234035,
+   0.065303,
+   -0.743182
+  ],
+  "pivot_gltf_yup": [
+   0.234035,
+   -0.743182,
+   -0.065303
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 17,
+   "name": "Left_Ankle_Bolt_Outer",
+   "type": "plane",
+   "point": [
+    0.239034,
+    0.054017,
+    -0.758283
+   ],
+   "normal": [
+    0.965935,
+    0.182988,
+    0.182988
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 3.0228483572102997e-06,
+  "max_vertex_deviation_from_source_m": 1.9110121594271678e-08,
+  "pivot_distance_to_proximal_plane_m": 7.260037720568241e-08,
+  "gltf_bytes": 2379,
+  "bin_bytes": 27520,
+  "notes": "Smaller ball above the outer ankle ball; planar cut at its base."
+ },
+ {
+  "side": "Left",
+  "part": "Ankle_Fin_Inner",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Ankle_Fin_Inner",
+  "file": "Left/05_Ankle/Features/Left_Ankle_Fin_Inner.gltf",
+  "triangle_count": 1662,
+  "cap_triangle_count": 382,
+  "original_surface_triangles": 1280,
+  "bbox_min": [
+   0.167347,
+   -0.036105,
+   -0.811494
+  ],
+  "bbox_max": [
+   0.186964,
+   0.122283,
+   -0.763213
+  ],
+  "pivot": [
+   0.177931,
+   0.0364,
+   -0.790969
+  ],
+  "pivot_gltf_yup": [
+   0.177931,
+   -0.790969,
+   -0.0364
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 21,
+   "name": "Left_Ankle_Fin_Inner#0",
+   "type": "plane",
+   "point": [
+    0.180229,
+    -0.028861,
+    -0.8
+   ],
+   "normal": [
+    -0.685801,
+    -0.727789,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [
+   {
+    "cut_id": 22,
+    "name": "Left_Ankle_Fin_Inner#1",
+    "type": "plane",
+    "point": [
+     0.178221,
+     0.106779,
+     -0.772
+    ],
+    "normal": [
+     -0.707107,
+     0.707107,
+     0.0
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 5.651528937257403e-06,
+  "max_vertex_deviation_from_source_m": 2.7832409967714928e-08,
+  "pivot_distance_to_proximal_plane_m": 0.0459207042558599,
+  "gltf_bytes": 2381,
+  "bin_bytes": 50420,
+  "notes": "Inner fin plates: the front fin and the back fin of the inner ankle (two planar cuts) in one part; pivot = area centroid of both caps."
+ },
+ {
+  "side": "Left",
+  "part": "Ankle_Fin_Outer",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Ankle_Fin_Outer",
+  "file": "Left/05_Ankle/Features/Left_Ankle_Fin_Outer.gltf",
+  "triangle_count": 1844,
+  "cap_triangle_count": 397,
+  "original_surface_triangles": 1447,
+  "bbox_min": [
+   0.211324,
+   -0.024523,
+   -0.816536
+  ],
+  "bbox_max": [
+   0.255709,
+   0.126996,
+   -0.749397
+  ],
+  "pivot": [
+   0.2333,
+   0.039129,
+   -0.784854
+  ],
+  "pivot_gltf_yup": [
+   0.2333,
+   -0.784854,
+   -0.039129
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 19,
+   "name": "Left_Ankle_Fin_Outer#0",
+   "type": "plane",
+   "point": [
+    0.251864,
+    -0.009783,
+    -0.802598
+   ],
+   "normal": [
+    0.872639,
+    -0.452813,
+    0.182924
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [
+   {
+    "cut_id": 20,
+    "name": "Left_Ankle_Fin_Outer#1",
+    "type": "plane",
+    "point": [
+     0.219515,
+     0.103522,
+     -0.792781
+    ],
+    "normal": [
+     0.812102,
+     0.55407,
+     0.183023
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 9.594909786316003e-06,
+  "max_vertex_deviation_from_source_m": 6.0462627569034776e-09,
+  "pivot_distance_to_proximal_plane_m": 0.035101785251245445,
+  "gltf_bytes": 2380,
+  "bin_bytes": 54872,
+  "notes": "Outer fin plates: the front fin and the back fin of the outer ankle (two planar cuts) in one part; pivot = area centroid of both caps."
+ },
+ {
+  "side": "Left",
+  "part": "Ankle_Front_Plate",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Ankle_Front_Plate",
+  "file": "Left/05_Ankle/Features/Left_Ankle_Front_Plate.gltf",
+  "triangle_count": 2290,
+  "cap_triangle_count": 243,
+  "original_surface_triangles": 2047,
+  "bbox_min": [
+   0.180517,
+   -0.047058,
+   -0.79894
+  ],
+  "bbox_max": [
+   0.250978,
+   -0.019375,
+   -0.711637
+  ],
+  "pivot": [
+   0.211264,
+   -0.026388,
+   -0.757684
+  ],
+  "pivot_gltf_yup": [
+   0.211264,
+   -0.757684,
+   0.026388
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 14,
+   "name": "Left_Ankle_Front_Plate",
+   "type": "plane",
+   "point": [
+    0.200053,
+    -0.0285,
+    -0.757818
+   ],
+   "normal": [
+    0.182966,
+    -0.977816,
+    0.101981
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 2.6798489743570086e-05,
+  "max_vertex_deviation_from_source_m": 1.8782949833939105e-08,
+  "pivot_distance_to_proximal_plane_m": 2.5621595858936876e-07,
+  "gltf_bytes": 2390,
+  "bin_bytes": 62604,
+  "notes": "Front ankle cover plate (trapezoid); planar cut at its base."
+ },
+ {
+  "side": "Left",
+  "part": "Calf_Pistons",
+  "category": "feature",
+  "parent_section": "04_Shin",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Calf_Pistons",
+  "file": "Left/04_Shin/Features/Left_Calf_Pistons.gltf",
+  "triangle_count": 11410,
+  "cap_triangle_count": 3300,
+  "original_surface_triangles": 8110,
+  "bbox_min": [
+   0.156763,
+   0.018697,
+   -0.769156
+  ],
+  "bbox_max": [
+   0.218658,
+   0.121379,
+   -0.577885
+  ],
+  "pivot": [
+   0.183879,
+   0.087507,
+   -0.682737
+  ],
+  "pivot_gltf_yup": [
+   0.183879,
+   -0.682737,
+   -0.087507
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 27,
+   "name": "Left_Calf_Pistons",
+   "type": "height_field_relief",
+   "view_center": [
+    0.18,
+    0.06,
+    -0.62
+   ],
+   "view_dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "u_range": [
+    -0.07,
+    0.0695
+   ],
+   "v_range": [
+    -0.15,
+    0.15
+   ],
+   "inpaint": "plate(t=0.005,base=row)",
+   "eps": 0.0011
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 4.391133135427011e-05,
+  "max_vertex_deviation_from_source_m": 1.1927356591702031e-08,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2374,
+  "bin_bytes": 298412,
+  "notes": "All vertical piston rods of the calf (two rods + their lower sleeve) in one part. Relief cut; base patch follows the interpolated calf surface."
+ },
+ {
+  "side": "Left",
+  "part": "Calf_Strap",
+  "category": "feature",
+  "parent_section": "04_Shin",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Calf_Strap",
+  "file": "Left/04_Shin/Features/Left_Calf_Strap.gltf",
+  "triangle_count": 3558,
+  "cap_triangle_count": 1035,
+  "original_surface_triangles": 2523,
+  "bbox_min": [
+   0.149414,
+   0.088935,
+   -0.579603
+  ],
+  "bbox_max": [
+   0.215516,
+   0.114182,
+   -0.517916
+  ],
+  "pivot": [
+   0.181754,
+   0.10591,
+   -0.548914
+  ],
+  "pivot_gltf_yup": [
+   0.181754,
+   -0.548914,
+   -0.10591
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 26,
+   "name": "Left_Calf_Strap",
+   "type": "height_field_relief",
+   "view_center": [
+    0.18,
+    0.06,
+    -0.62
+   ],
+   "view_dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "u_range": [
+    -0.07,
+    0.0695
+   ],
+   "v_range": [
+    -0.15,
+    0.15
+   ],
+   "inpaint": "plate(t=0.003,base=row)",
+   "eps": 0.0008
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 8.088364366170038e-06,
+  "max_vertex_deviation_from_source_m": 2.7878216268849895e-08,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2370,
+  "bin_bytes": 95076,
+  "notes": "Horizontal strap band on the back of the calf (relief cut)."
+ },
+ {
+  "side": "Left",
+  "part": "Foot_Bolt_Inner",
+  "category": "feature",
+  "parent_section": "06_Foot",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Foot_Bolt_Inner",
+  "file": "Left/06_Foot/Features/Left_Foot_Bolt_Inner.gltf",
+  "triangle_count": 460,
+  "cap_triangle_count": 168,
+  "original_surface_triangles": 292,
+  "bbox_min": [
+   0.162637,
+   -0.013373,
+   -0.886587
+  ],
+  "bbox_max": [
+   0.1696,
+   0.027211,
+   -0.855938
+  ],
+  "pivot": [
+   0.165229,
+   0.010411,
+   -0.866952
+  ],
+  "pivot_gltf_yup": [
+   0.165229,
+   -0.866952,
+   -0.010411
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 25,
+   "name": "Left_Foot_Bolt_Inner",
+   "type": "height_field_relief",
+   "view_center": [
+    0.17,
+    0.02,
+    -0.865
+   ],
+   "view_dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "u_range": [
+    -0.035,
+    0.035
+   ],
+   "v_range": [
+    -0.035,
+    0.035
+   ],
+   "inpaint": "plate(t=0.003,base=row)",
+   "eps": 0.0008
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 3.8359084325662155e-07,
+  "max_vertex_deviation_from_source_m": 9.929477342131635e-09,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2376,
+  "bin_bytes": 14120,
+  "notes": "Small round bolt low on the inner side of the foot; shallow relief, cut with a circular height-field relief mask."
+ },
+ {
+  "side": "Left",
+  "part": "Foot_Bolt_Outer",
+  "category": "feature",
+  "parent_section": "06_Foot",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Foot_Bolt_Outer",
+  "file": "Left/06_Foot/Features/Left_Foot_Bolt_Outer.gltf",
+  "triangle_count": 1144,
+  "cap_triangle_count": 406,
+  "original_surface_triangles": 738,
+  "bbox_min": [
+   0.253872,
+   -0.004731,
+   -0.89413
+  ],
+  "bbox_max": [
+   0.261471,
+   0.038473,
+   -0.849793
+  ],
+  "pivot": [
+   0.257238,
+   0.016987,
+   -0.87207
+  ],
+  "pivot_gltf_yup": [
+   0.257238,
+   -0.87207,
+   -0.016987
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 24,
+   "name": "Left_Foot_Bolt_Outer",
+   "type": "height_field_relief",
+   "view_center": [
+    0.25,
+    0.02,
+    -0.868
+   ],
+   "view_dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "u_range": [
+    -0.035,
+    0.035
+   ],
+   "v_range": [
+    -0.035,
+    0.035
+   ],
+   "inpaint": "plate(t=0.003,base=row)",
+   "eps": 0.0008
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 1.4809876843344492e-06,
+  "max_vertex_deviation_from_source_m": 2.4795278619324426e-08,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2377,
+  "bin_bytes": 30736,
+  "notes": "Small round bolt low on the outer side of the foot (below/behind the ankle ball); shallow relief, cut with a circular height-field relief mask."
+ },
+ {
+  "side": "Left",
+  "part": "Knee_Bolts_Inner",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Knee_Bolts_Inner",
+  "file": "Left/03_Knee/Features/Left_Knee_Bolts_Inner.gltf",
+  "triangle_count": 1180,
+  "cap_triangle_count": 207,
+  "original_surface_triangles": 973,
+  "bbox_min": [
+   0.085527,
+   -0.032823,
+   -0.285867
+  ],
+  "bbox_max": [
+   0.101749,
+   0.039385,
+   -0.244291
+  ],
+  "pivot": [
+   0.093554,
+   0.004097,
+   -0.263516
+  ],
+  "pivot_gltf_yup": [
+   0.093554,
+   -0.263516,
+   -0.004097
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 10,
+   "name": "Left_Knee_Bolts_Inner#0",
+   "type": "plane",
+   "point": [
+    0.090477,
+    -0.012695,
+    -0.25263
+   ],
+   "normal": [
+    -0.995387,
+    -0.061024,
+    -0.074029
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [
+   {
+    "cut_id": 11,
+    "name": "Left_Knee_Bolts_Inner#1",
+    "type": "plane",
+    "point": [
+     0.092491,
+     0.02889,
+     -0.254774
+    ],
+    "normal": [
+     -0.896967,
+     0.369986,
+     -0.241991
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 2.8038516105348424e-06,
+  "max_vertex_deviation_from_source_m": 4.639004428210261e-09,
+  "pivot_distance_to_proximal_plane_m": 0.003281637226678956,
+  "gltf_bytes": 2384,
+  "bin_bytes": 33800,
+  "notes": "The pair of balls above the inner knee disc (two planar cuts, one per ball); pivot = area centroid of both attachment caps."
+ },
+ {
+  "side": "Left",
+  "part": "Knee_Bolts_Outer",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Knee_Bolts_Outer",
+  "file": "Left/03_Knee/Features/Left_Knee_Bolts_Outer.gltf",
+  "triangle_count": 1474,
+  "cap_triangle_count": 263,
+  "original_surface_triangles": 1211,
+  "bbox_min": [
+   0.194153,
+   -0.022457,
+   -0.269276
+  ],
+  "bbox_max": [
+   0.212861,
+   0.047652,
+   -0.226788
+  ],
+  "pivot": [
+   0.202956,
+   0.015396,
+   -0.246574
+  ],
+  "pivot_gltf_yup": [
+   0.202956,
+   -0.246574,
+   -0.015396
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 8,
+   "name": "Left_Knee_Bolts_Outer#0",
+   "type": "plane",
+   "point": [
+    0.2082,
+    -0.007,
+    -0.243
+   ],
+   "normal": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [
+   {
+    "cut_id": 9,
+    "name": "Left_Knee_Bolts_Outer#1",
+    "type": "plane",
+    "point": [
+     0.203986,
+     0.016646,
+     -0.25717
+    ],
+    "normal": [
+     0.957094,
+     0.277027,
+     0.085008
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 3.9824349797583885e-06,
+  "max_vertex_deviation_from_source_m": 3.422706747097283e-09,
+  "pivot_distance_to_proximal_plane_m": 0.005243621540069576,
+  "gltf_bytes": 2383,
+  "bin_bytes": 42220,
+  "notes": "The pair of balls above the outer knee disc (two planar cuts, one per ball); pivot = area centroid of both attachment caps."
+ },
+ {
+  "side": "Left",
+  "part": "Knee_Disc_Inner",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Knee_Disc_Inner",
+  "file": "Left/03_Knee/Features/Left_Knee_Disc_Inner.gltf",
+  "triangle_count": 2626,
+  "cap_triangle_count": 193,
+  "original_surface_triangles": 2433,
+  "bbox_min": [
+   0.091684,
+   -0.057447,
+   -0.360114
+  ],
+  "bbox_max": [
+   0.104617,
+   0.02034,
+   -0.280686
+  ],
+  "pivot": [
+   0.103903,
+   -0.018568,
+   -0.32091
+  ],
+  "pivot_gltf_yup": [
+   0.103903,
+   -0.32091,
+   0.018568
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 7,
+   "name": "Left_Knee_Disc_Inner",
+   "type": "plane",
+   "point": [
+    0.103698,
+    -0.01218,
+    -0.31152
+   ],
+   "normal": [
+    -0.999838,
+    -0.009998,
+    -0.014998
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 2.9392819607854888e-05,
+  "max_vertex_deviation_from_source_m": 1.834966026416124e-09,
+  "pivot_distance_to_proximal_plane_m": 4.8639714064974745e-08,
+  "gltf_bytes": 2383,
+  "bin_bytes": 66636,
+  "notes": "Large ringed disc on the inner knee; planar cut at its base."
+ },
+ {
+  "side": "Left",
+  "part": "Knee_Disc_Outer",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Knee_Disc_Outer",
+  "file": "Left/03_Knee/Features/Left_Knee_Disc_Outer.gltf",
+  "triangle_count": 2842,
+  "cap_triangle_count": 213,
+  "original_surface_triangles": 2629,
+  "bbox_min": [
+   0.2177,
+   -0.054394,
+   -0.360347
+  ],
+  "bbox_max": [
+   0.232701,
+   0.028881,
+   -0.277258
+  ],
+  "pivot": [
+   0.2177,
+   -0.012714,
+   -0.318484
+  ],
+  "pivot_gltf_yup": [
+   0.2177,
+   -0.318484,
+   0.012714
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 6,
+   "name": "Left_Knee_Disc_Outer",
+   "type": "plane",
+   "point": [
+    0.2177,
+    -0.015,
+    -0.321
+   ],
+   "normal": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 4.563417369163853e-05,
+  "max_vertex_deviation_from_source_m": 6.067183033644889e-09,
+  "pivot_distance_to_proximal_plane_m": 4.577636714131472e-09,
+  "gltf_bytes": 2380,
+  "bin_bytes": 72188,
+  "notes": "Large ringed disc on the outer knee; planar cut at its base."
+ },
+ {
+  "side": "Left",
+  "part": "Knee_Hinge_Back",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Knee_Hinge_Back",
+  "file": "Left/03_Knee/Features/Left_Knee_Hinge_Back.gltf",
+  "triangle_count": 7188,
+  "cap_triangle_count": 1526,
+  "original_surface_triangles": 5662,
+  "bbox_min": [
+   0.114981,
+   0.018885,
+   -0.370095
+  ],
+  "bbox_max": [
+   0.183032,
+   0.070684,
+   -0.266927
+  ],
+  "pivot": [
+   0.146208,
+   0.050768,
+   -0.319686
+  ],
+  "pivot_gltf_yup": [
+   0.146208,
+   -0.319686,
+   -0.050768
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 13,
+   "name": "Left_Knee_Hinge_Back",
+   "type": "height_field_relief",
+   "view_center": [
+    0.155,
+    0.06,
+    -0.31
+   ],
+   "view_dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "u_range": [
+    -0.05,
+    0.05
+   ],
+   "v_range": [
+    -0.08,
+    0.08
+   ],
+   "inpaint": "plate(t=0.004,base=row)",
+   "eps": 0.0008
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 1.6220876092826717e-05,
+  "max_vertex_deviation_from_source_m": 1.1403432461459492e-08,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2386,
+  "bin_bytes": 189432,
+  "notes": "U-shaped hinge bracket behind the knee (two vertical arms + lower cross-bar), cut along its base with a height-field relief cut; the base gets a smooth patch that follows the interpolated knee surface."
+ },
+ {
+  "side": "Left",
+  "part": "Kneecap",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Kneecap",
+  "file": "Left/03_Knee/Features/Left_Kneecap.gltf",
+  "triangle_count": 6128,
+  "cap_triangle_count": 354,
+  "original_surface_triangles": 5774,
+  "bbox_min": [
+   0.12917,
+   -0.1295,
+   -0.405582
+  ],
+  "bbox_max": [
+   0.220305,
+   -0.068674,
+   -0.251205
+  ],
+  "pivot": [
+   0.175815,
+   -0.080178,
+   -0.328897
+  ],
+  "pivot_gltf_yup": [
+   0.175815,
+   -0.328897,
+   0.080178
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 12,
+   "name": "Left_Kneecap",
+   "type": "plane",
+   "point": [
+    0.148746,
+    -0.087435,
+    -0.3188
+   ],
+   "normal": [
+    0.258969,
+    -0.965886,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.00029902802422137904,
+  "max_vertex_deviation_from_source_m": 1.5984809979515454e-08,
+  "pivot_distance_to_proximal_plane_m": 2.3265688125616996e-07,
+  "gltf_bytes": 2360,
+  "bin_bytes": 157440,
+  "notes": "Big hexagonal front knee plate; planar cut at the deepest offset where the plate section is still an isolated closed loop."
+ },
+ {
+  "side": "Left",
+  "part": "Shin_Plate",
+  "category": "feature",
+  "parent_section": "04_Shin",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Shin_Plate",
+  "file": "Left/04_Shin/Features/Left_Shin_Plate.gltf",
+  "triangle_count": 11882,
+  "cap_triangle_count": 4478,
+  "original_surface_triangles": 7404,
+  "bbox_min": [
+   0.126976,
+   -0.091415,
+   -0.713623
+  ],
+  "bbox_max": [
+   0.229045,
+   -0.007907,
+   -0.441896
+  ],
+  "pivot": [
+   0.184586,
+   -0.050683,
+   -0.550339
+  ],
+  "pivot_gltf_yup": [
+   0.184586,
+   -0.550339,
+   0.050683
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 28,
+   "name": "Left_Shin_Plate",
+   "type": "height_field_relief",
+   "view_center": [
+    0.17,
+    -0.06,
+    -0.55
+   ],
+   "view_dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "u_range": [
+    -0.07,
+    0.0695
+   ],
+   "v_range": [
+    -0.18,
+    0.18
+   ],
+   "inpaint": "plate(t=0.003,base=row)",
+   "eps": 0.0008
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 3.8544417013107804e-05,
+  "max_vertex_deviation_from_source_m": 1.8660116529809877e-08,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2370,
+  "bin_bytes": 298300,
+  "notes": "Ridged front shin plate incl. the ribbed block near the ankle (relief cut)."
+ },
+ {
+  "side": "Left",
+  "part": "Thigh_Strap",
+  "category": "feature",
+  "parent_section": "02_Thigh",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Thigh_Strap",
+  "file": "Left/02_Thigh/Features/Left_Thigh_Strap.gltf",
+  "triangle_count": 4134,
+  "cap_triangle_count": 1561,
+  "original_surface_triangles": 2573,
+  "bbox_min": [
+   0.038793,
+   0.022371,
+   -0.143444
+  ],
+  "bbox_max": [
+   0.19518,
+   0.098735,
+   -0.065613
+  ],
+  "pivot": [
+   0.11436,
+   0.072415,
+   -0.107875
+  ],
+  "pivot_gltf_yup": [
+   0.11436,
+   -0.107875,
+   -0.072415
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 29,
+   "name": "Left_Thigh_Strap",
+   "type": "generalised_cylinder",
+   "axis_point": [
+    0.116,
+    -0.007,
+    -0.05
+   ],
+   "axis_dir": [
+    0.160021,
+    -0.044006,
+    -0.986132
+   ],
+   "ref_dir": [
+    0.007049,
+    0.999031,
+    -0.043438
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 9.410212965680343e-06,
+  "max_vertex_deviation_from_source_m": 8.12776924897455e-09,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2371,
+  "bin_bytes": 111492,
+  "notes": "Horizontal strap band around the back of the thigh, cut on a cylinder around the thigh axis (background interpolated column-wise across the band)."
+ },
+ {
+  "side": "Left",
+  "part": "08_Toes",
+  "category": "toe",
+  "parent_section": null,
+  "finger": null,
+  "segment": "01_Base",
+  "toe": "Inner",
+  "object_name": "Left_Toe_Inner_01_Base",
+  "file": "Left/08_Toes/Inner/Left_Toe_Inner_01_Base.gltf",
+  "triangle_count": 3688,
+  "cap_triangle_count": 778,
+  "original_surface_triangles": 2910,
+  "bbox_min": [
+   0.168374,
+   -0.131709,
+   -0.951093
+  ],
+  "bbox_max": [
+   0.236,
+   -0.0943,
+   -0.870494
+  ],
+  "pivot": [
+   0.204757,
+   -0.0943,
+   -0.916401
+  ],
+  "pivot_gltf_yup": [
+   0.204757,
+   -0.916401,
+   0.0943
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 36,
+   "name": "Left_T0_toe_root",
+   "type": "plane",
+   "point": [
+    0.235,
+    -0.0943,
+    -0.925
+   ],
+   "normal": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 41,
+   "name": "Left_Toe_Inner_seam",
+   "type": "plane",
+   "point": [
+    0.2074,
+    -0.128,
+    -0.925
+   ],
+   "normal": [
+    -0.141001,
+    -0.990009,
+    0.0
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 38,
+    "name": "Left_T2_middle_inner",
+    "type": "plane",
+    "point": [
+     0.236,
+     -0.105,
+     -0.925
+    ],
+    "normal": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.00011310311971820045,
+  "max_vertex_deviation_from_source_m": 1.9075863761156258e-08,
+  "pivot_distance_to_proximal_plane_m": 9.310245518978633e-09,
+  "gltf_bytes": 2388,
+  "bin_bytes": 108272,
+  "notes": "Inner claw base plate; split at the visible plate seam."
+ },
+ {
+  "side": "Left",
+  "part": "08_Toes",
+  "category": "toe",
+  "parent_section": null,
+  "finger": null,
+  "segment": "02_Tip",
+  "toe": "Inner",
+  "object_name": "Left_Toe_Inner_02_Tip",
+  "file": "Left/08_Toes/Inner/Left_Toe_Inner_02_Tip.gltf",
+  "triangle_count": 4808,
+  "cap_triangle_count": 140,
+  "original_surface_triangles": 4668,
+  "bbox_min": [
+   0.181143,
+   -0.22185,
+   -0.951147
+  ],
+  "bbox_max": [
+   0.238989,
+   -0.12426,
+   -0.892041
+  ],
+  "pivot": [
+   0.207578,
+   -0.128025,
+   -0.926048
+  ],
+  "pivot_gltf_yup": [
+   0.207578,
+   -0.926048,
+   0.128025
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 41,
+   "name": "Left_Toe_Inner_seam",
+   "type": "plane",
+   "point": [
+    0.2074,
+    -0.128,
+    -0.925
+   ],
+   "normal": [
+    -0.141001,
+    -0.990009,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0001316680825210161,
+  "max_vertex_deviation_from_source_m": 1.5617324396464846e-08,
+  "pivot_distance_to_proximal_plane_m": 3.028055050480232e-09,
+  "gltf_bytes": 2385,
+  "bin_bytes": 121776,
+  "notes": "Inner claw tip plate; split at the visible plate seam."
+ },
+ {
+  "side": "Left",
+  "part": "08_Toes",
+  "category": "toe",
+  "parent_section": null,
+  "finger": null,
+  "segment": "01_Base",
+  "toe": "Middle",
+  "object_name": "Left_Toe_Middle_01_Base",
+  "file": "Left/08_Toes/Middle/Left_Toe_Middle_01_Base.gltf",
+  "triangle_count": 2302,
+  "cap_triangle_count": 1853,
+  "original_surface_triangles": 449,
+  "bbox_min": [
+   0.236,
+   -0.1083,
+   -0.951094
+  ],
+  "bbox_max": [
+   0.2565,
+   -0.0943,
+   -0.8747
+  ],
+  "pivot": [
+   0.246795,
+   -0.0943,
+   -0.915872
+  ],
+  "pivot_gltf_yup": [
+   0.246795,
+   -0.915872,
+   0.0943
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 36,
+   "name": "Left_T0_toe_root",
+   "type": "plane",
+   "point": [
+    0.235,
+    -0.0943,
+    -0.925
+   ],
+   "normal": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 40,
+   "name": "Left_Toe_Middle_seam",
+   "type": "plane",
+   "point": [
+    0.246,
+    -0.1083,
+    -0.905
+   ],
+   "normal": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 37,
+    "name": "Left_T1_outer_middle",
+    "type": "plane",
+    "point": [
+     0.2565,
+     -0.11,
+     -0.925
+    ],
+    "normal": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "cut_id": 38,
+    "name": "Left_T2_middle_inner",
+    "type": "plane",
+    "point": [
+     0.236,
+     -0.105,
+     -0.925
+    ],
+    "normal": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 1.7879043583044786e-05,
+  "max_vertex_deviation_from_source_m": 2.2968429427554053e-08,
+  "pivot_distance_to_proximal_plane_m": 1.676082611590246e-08,
+  "gltf_bytes": 2394,
+  "bin_bytes": 84084,
+  "notes": "Middle toe is a short recessed plate between the two claws; separated from the claws along the grooves (planes x=+-0.2565 and x=+-0.236)."
+ },
+ {
+  "side": "Left",
+  "part": "08_Toes",
+  "category": "toe",
+  "parent_section": null,
+  "finger": null,
+  "segment": "02_Tip",
+  "toe": "Middle",
+  "object_name": "Left_Toe_Middle_02_Tip",
+  "file": "Left/08_Toes/Middle/Left_Toe_Middle_02_Tip.gltf",
+  "triangle_count": 2366,
+  "cap_triangle_count": 1172,
+  "original_surface_triangles": 1194,
+  "bbox_min": [
+   0.236,
+   -0.145142,
+   -0.950899
+  ],
+  "bbox_max": [
+   0.2565,
+   -0.1083,
+   -0.886596
+  ],
+  "pivot": [
+   0.246993,
+   -0.1083,
+   -0.921767
+  ],
+  "pivot_gltf_yup": [
+   0.246993,
+   -0.921767,
+   0.1083
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 40,
+   "name": "Left_Toe_Middle_seam",
+   "type": "plane",
+   "point": [
+    0.246,
+    -0.1083,
+    -0.905
+   ],
+   "normal": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 1.1655134385963855e-05,
+  "max_vertex_deviation_from_source_m": 1.9728245551103212e-08,
+  "pivot_distance_to_proximal_plane_m": 4.291534488887194e-10,
+  "gltf_bytes": 2387,
+  "bin_bytes": 77524,
+  "notes": "FLAG: the short recessed middle toe plate has no visible base/tip seam; cut at ~55% of its free length (plane y=-0.1083, normal -Y)."
+ },
+ {
+  "side": "Left",
+  "part": "08_Toes",
+  "category": "toe",
+  "parent_section": null,
+  "finger": null,
+  "segment": "01_Base",
+  "toe": "Outer",
+  "object_name": "Left_Toe_Outer_01_Base",
+  "file": "Left/08_Toes/Outer/Left_Toe_Outer_01_Base.gltf",
+  "triangle_count": 2858,
+  "cap_triangle_count": 976,
+  "original_surface_triangles": 1882,
+  "bbox_min": [
+   0.2565,
+   -0.132844,
+   -0.951218
+  ],
+  "bbox_max": [
+   0.301093,
+   -0.0943,
+   -0.876031
+  ],
+  "pivot": [
+   0.272452,
+   -0.0943,
+   -0.919162
+  ],
+  "pivot_gltf_yup": [
+   0.272452,
+   -0.919162,
+   0.0943
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 36,
+   "name": "Left_T0_toe_root",
+   "type": "plane",
+   "point": [
+    0.235,
+    -0.0943,
+    -0.925
+   ],
+   "normal": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 39,
+   "name": "Left_Toe_Outer_seam",
+   "type": "plane",
+   "point": [
+    0.2775,
+    -0.127,
+    -0.925
+   ],
+   "normal": [
+    0.268108,
+    -0.963389,
+    0.0
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 37,
+    "name": "Left_T1_outer_middle",
+    "type": "plane",
+    "point": [
+     0.2565,
+     -0.11,
+     -0.925
+    ],
+    "normal": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 6.979219761703141e-05,
+  "max_vertex_deviation_from_source_m": 2.215023925382527e-08,
+  "pivot_distance_to_proximal_plane_m": 1.676082611590246e-08,
+  "gltf_bytes": 2389,
+  "bin_bytes": 87772,
+  "notes": "Outer claw base plate; split at the visible plate seam."
+ },
+ {
+  "side": "Left",
+  "part": "08_Toes",
+  "category": "toe",
+  "parent_section": null,
+  "finger": null,
+  "segment": "02_Tip",
+  "toe": "Outer",
+  "object_name": "Left_Toe_Outer_02_Tip",
+  "file": "Left/08_Toes/Outer/Left_Toe_Outer_02_Tip.gltf",
+  "triangle_count": 4284,
+  "cap_triangle_count": 482,
+  "original_surface_triangles": 3802,
+  "bbox_min": [
+   0.2565,
+   -0.199729,
+   -0.951421
+  ],
+  "bbox_max": [
+   0.306489,
+   -0.120434,
+   -0.893065
+  ],
+  "pivot": [
+   0.27662,
+   -0.127245,
+   -0.924973
+  ],
+  "pivot_gltf_yup": [
+   0.27662,
+   -0.924973,
+   0.127245
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 39,
+   "name": "Left_Toe_Outer_seam",
+   "type": "plane",
+   "point": [
+    0.2775,
+    -0.127,
+    -0.925
+   ],
+   "normal": [
+    0.268108,
+    -0.963389,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 9.071535803691223e-05,
+  "max_vertex_deviation_from_source_m": 2.408169658661436e-08,
+  "pivot_distance_to_proximal_plane_m": 2.6765357338516624e-09,
+  "gltf_bytes": 2384,
+  "bin_bytes": 114120,
+  "notes": "Outer claw tip plate; split at the visible plate seam."
+ },
+ {
+  "side": "Right",
+  "part": "01_Hip",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_01_Hip",
+  "file": "Right/01_Hip/Right_01_Hip.gltf",
+  "triangle_count": 14020,
+  "cap_triangle_count": 1301,
+  "original_surface_triangles": 12719,
+  "bbox_min": [
+   -0.19511,
+   -0.12223,
+   -0.054269
+  ],
+  "bbox_max": [
+   -0.025848,
+   0.099162,
+   0.053691
+  ],
+  "pivot": [
+   -0.102806,
+   -0.009865,
+   0.008544
+  ],
+  "pivot_gltf_yup": [
+   -0.102806,
+   0.008544,
+   0.009865
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 5,
+   "name": "Right_C0_hip",
+   "type": "plane",
+   "point": [
+    -0.06,
+    0.0,
+    -0.015
+   ],
+   "normal": [
+    -0.481919,
+    0.0,
+    -0.876216
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 67,
+   "name": "Right_C1_hip_thigh",
+   "type": "plane",
+   "point": [
+    -0.114288,
+    -0.006569,
+    -0.03931
+   ],
+   "normal": [
+    -0.160021,
+    -0.044006,
+    -0.986132
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0014091573013703933,
+  "max_vertex_deviation_from_source_m": 6.846804155536887e-09,
+  "pivot_distance_to_proximal_plane_m": 1.0395745635854992e-08,
+  "gltf_bytes": 2353,
+  "bin_bytes": 376408,
+  "notes": "Top of the thigh between the hip cut (groin crease / hip line; belt, crotch plate and pelvis stay on the body) and the hip/thigh cut."
+ },
+ {
+  "side": "Right",
+  "part": "02_Thigh",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_02_Thigh",
+  "file": "Right/02_Thigh/Right_02_Thigh.gltf",
+  "triangle_count": 33978,
+  "cap_triangle_count": 2966,
+  "original_surface_triangles": 31012,
+  "bbox_min": [
+   -0.208273,
+   -0.122521,
+   -0.239139
+  ],
+  "bbox_max": [
+   -0.029213,
+   0.09928,
+   -0.02281
+  ],
+  "pivot": [
+   -0.112873,
+   -0.007631,
+   -0.039492
+  ],
+  "pivot_gltf_yup": [
+   -0.112873,
+   -0.039492,
+   0.007631
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 67,
+   "name": "Right_C1_hip_thigh",
+   "type": "plane",
+   "point": [
+    -0.114288,
+    -0.006569,
+    -0.03931
+   ],
+   "normal": [
+    -0.160021,
+    -0.044006,
+    -0.986132
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 68,
+   "name": "Right_C2_thigh_knee",
+   "type": "plane",
+   "point": [
+    -0.1449,
+    -0.0149,
+    -0.228
+   ],
+   "normal": [
+    -0.160021,
+    -0.044006,
+    -0.986132
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.004696481346729076,
+  "max_vertex_deviation_from_source_m": 9.043400627519415e-09,
+  "pivot_distance_to_proximal_plane_m": 2.8407095025340286e-07,
+  "gltf_bytes": 2368,
+  "bin_bytes": 837148,
+  "notes": "Leg section between two planar cuts; carries the smooth patches left by the features extracted from it."
+ },
+ {
+  "side": "Right",
+  "part": "03_Knee",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_03_Knee",
+  "file": "Right/03_Knee/Right_03_Knee.gltf",
+  "triangle_count": 43278,
+  "cap_triangle_count": 3658,
+  "original_surface_triangles": 39620,
+  "bbox_min": [
+   -0.239392,
+   -0.107227,
+   -0.436869
+  ],
+  "bbox_max": [
+   -0.084254,
+   0.085148,
+   -0.216138
+  ],
+  "pivot": [
+   -0.146004,
+   -0.017555,
+   -0.227702
+  ],
+  "pivot_gltf_yup": [
+   -0.146004,
+   -0.227702,
+   0.017555
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 68,
+   "name": "Right_C2_thigh_knee",
+   "type": "plane",
+   "point": [
+    -0.1449,
+    -0.0149,
+    -0.228
+   ],
+   "normal": [
+    -0.160021,
+    -0.044006,
+    -0.986132
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 69,
+   "name": "Right_C3_knee_shin",
+   "type": "plane",
+   "point": [
+    -0.1799,
+    -0.0138,
+    -0.425
+   ],
+   "normal": [
+    -0.154975,
+    0.06399,
+    -0.985844
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.00282259055871552,
+  "max_vertex_deviation_from_source_m": 1.3771864861673259e-08,
+  "pivot_distance_to_proximal_plane_m": 5.105587813907398e-09,
+  "gltf_bytes": 2362,
+  "bin_bytes": 1124372,
+  "notes": "Leg section between two planar cuts; carries the smooth patches left by the features extracted from it."
+ },
+ {
+  "side": "Right",
+  "part": "04_Shin",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_04_Shin",
+  "file": "Right/04_Shin/Right_04_Shin.gltf",
+  "triangle_count": 41922,
+  "cap_triangle_count": 8181,
+  "original_surface_triangles": 33741,
+  "bbox_min": [
+   -0.250646,
+   -0.0917,
+   -0.719307
+  ],
+  "bbox_max": [
+   -0.103135,
+   0.113128,
+   -0.413158
+  ],
+  "pivot": [
+   -0.172734,
+   0.001639,
+   -0.425124
+  ],
+  "pivot_gltf_yup": [
+   -0.172734,
+   -0.425124,
+   -0.001639
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 69,
+   "name": "Right_C3_knee_shin",
+   "type": "plane",
+   "point": [
+    -0.1799,
+    -0.0138,
+    -0.425
+   ],
+   "normal": [
+    -0.154975,
+    0.06399,
+    -0.985844
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 70,
+   "name": "Right_C4_shin_ankle",
+   "type": "plane",
+   "point": [
+    -0.1911,
+    0.0358,
+    -0.716
+   ],
+   "normal": [
+    -0.035005,
+    0.050007,
+    -0.998135
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0040244393313000745,
+  "max_vertex_deviation_from_source_m": 1.644700911552187e-08,
+  "pivot_distance_to_proximal_plane_m": 2.7880042426727154e-09,
+  "gltf_bytes": 2366,
+  "bin_bytes": 1043980,
+  "notes": "Leg section between two planar cuts; carries the smooth patches left by the features extracted from it."
+ },
+ {
+  "side": "Right",
+  "part": "05_Ankle",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_05_Ankle",
+  "file": "Right/05_Ankle/Right_05_Ankle.gltf",
+  "triangle_count": 16958,
+  "cap_triangle_count": 3375,
+  "original_surface_triangles": 13583,
+  "bbox_min": [
+   -0.259282,
+   -0.046358,
+   -0.852236
+  ],
+  "bbox_max": [
+   -0.150441,
+   0.126307,
+   -0.712203
+  ],
+  "pivot": [
+   -0.196594,
+   0.037936,
+   -0.7157
+  ],
+  "pivot_gltf_yup": [
+   -0.196594,
+   -0.7157,
+   -0.037936
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 70,
+   "name": "Right_C4_shin_ankle",
+   "type": "plane",
+   "point": [
+    -0.1911,
+    0.0358,
+    -0.716
+   ],
+   "normal": [
+    -0.035005,
+    0.050007,
+    -0.998135
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 71,
+   "name": "Right_C5_ankle_foot",
+   "type": "plane",
+   "point": [
+    -0.21,
+    -0.06,
+    -0.8
+   ],
+   "normal": [
+    -0.0,
+    -0.269964,
+    -0.962871
+   ]
+  },
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0010879091692384366,
+  "max_vertex_deviation_from_source_m": 1.5610820406697975e-08,
+  "pivot_distance_to_proximal_plane_m": 3.2733300452710955e-08,
+  "gltf_bytes": 2366,
+  "bin_bytes": 472404,
+  "notes": "Leg section between two planar cuts; carries the smooth patches left by the features extracted from it."
+ },
+ {
+  "side": "Right",
+  "part": "06_Foot",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_06_Foot",
+  "file": "Right/06_Foot/Right_06_Foot.gltf",
+  "triangle_count": 22466,
+  "cap_triangle_count": 2330,
+  "original_surface_triangles": 20136,
+  "bbox_min": [
+   -0.298284,
+   -0.100606,
+   -0.951055
+  ],
+  "bbox_max": [
+   -0.1574,
+   0.032,
+   -0.803825
+  ],
+  "pivot": [
+   -0.209831,
+   -0.002836,
+   -0.816027
+  ],
+  "pivot_gltf_yup": [
+   -0.209831,
+   -0.816027,
+   0.002836
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 71,
+   "name": "Right_C5_ankle_foot",
+   "type": "plane",
+   "point": [
+    -0.21,
+    -0.06,
+    -0.8
+   ],
+   "normal": [
+    -0.0,
+    -0.269964,
+    -0.962871
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 72,
+   "name": "Right_C6_foot_heel",
+   "type": "plane",
+   "point": [
+    -0.215,
+    0.032,
+    -0.9
+   ],
+   "normal": [
+    -0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 73,
+    "name": "Right_T0_toe_root",
+    "type": "plane",
+    "point": [
+     -0.235,
+     -0.094,
+     -0.925
+    ],
+    "normal": [
+     -0.0,
+     -1.0,
+     0.0
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.001327257858449383,
+  "max_vertex_deviation_from_source_m": 2.205823975859084e-08,
+  "pivot_distance_to_proximal_plane_m": 5.220972557062886e-09,
+  "gltf_bytes": 2360,
+  "bin_bytes": 588876,
+  "notes": "Main foot / instep between the ankle cut, the heel cut and the toe-root cut. Carries the smooth patches of the two foot bolts."
+ },
+ {
+  "side": "Right",
+  "part": "07_Heel",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_07_Heel",
+  "file": "Right/07_Heel/Right_07_Heel.gltf",
+  "triangle_count": 11674,
+  "cap_triangle_count": 1472,
+  "original_surface_triangles": 10202,
+  "bbox_min": [
+   -0.260291,
+   0.032,
+   -0.951093
+  ],
+  "bbox_max": [
+   -0.152261,
+   0.138494,
+   -0.825794
+  ],
+  "pivot": [
+   -0.205143,
+   0.032,
+   -0.881542
+  ],
+  "pivot_gltf_yup": [
+   -0.205143,
+   -0.881542,
+   -0.032
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 72,
+   "name": "Right_C6_foot_heel",
+   "type": "plane",
+   "point": [
+    -0.215,
+    0.032,
+    -0.9
+   ],
+   "normal": [
+    -0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0009139029922923539,
+  "max_vertex_deviation_from_source_m": 1.5408172431989652e-08,
+  "pivot_distance_to_proximal_plane_m": 1.5199184411063271e-09,
+  "gltf_bytes": 2356,
+  "bin_bytes": 306812,
+  "notes": "Leg section between two planar cuts; carries the smooth patches left by the features extracted from it."
+ },
+ {
+  "side": "Right",
+  "part": "Ankle_Achilles_Bracket",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Ankle_Achilles_Bracket",
+  "file": "Right/05_Ankle/Features/Right_Ankle_Achilles_Bracket.gltf",
+  "triangle_count": 1366,
+  "cap_triangle_count": 538,
+  "original_surface_triangles": 828,
+  "bbox_min": [
+   -0.224121,
+   0.106891,
+   -0.828318
+  ],
+  "bbox_max": [
+   -0.178602,
+   0.114683,
+   -0.771229
+  ],
+  "pivot": [
+   -0.201688,
+   0.106893,
+   -0.801736
+  ],
+  "pivot_gltf_yup": [
+   -0.201688,
+   -0.801736,
+   -0.106893
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 59,
+   "name": "Right_Ankle_Achilles_Bracket",
+   "type": "plane",
+   "point": [
+    -0.2,
+    0.106893,
+    -0.81
+   ],
+   "normal": [
+    -0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 6.004847605588736e-06,
+  "max_vertex_deviation_from_source_m": 2.0162564011991842e-08,
+  "pivot_distance_to_proximal_plane_m": 4.4636726398428195e-09,
+  "gltf_bytes": 2408,
+  "bin_bytes": 43012,
+  "notes": "Block/bracket on the back of the ankle (between the two back fins); planar cut at its base."
+ },
+ {
+  "side": "Right",
+  "part": "Ankle_Ball_Inner",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Ankle_Ball_Inner",
+  "file": "Right/05_Ankle/Features/Right_Ankle_Ball_Inner.gltf",
+  "triangle_count": 2404,
+  "cap_triangle_count": 195,
+  "original_surface_triangles": 2209,
+  "bbox_min": [
+   -0.169235,
+   0.001977,
+   -0.853706
+  ],
+  "bbox_max": [
+   -0.143502,
+   0.077168,
+   -0.783608
+  ],
+  "pivot": [
+   -0.159788,
+   0.039417,
+   -0.818469
+  ],
+  "pivot_gltf_yup": [
+   -0.159788,
+   -0.818469,
+   -0.039417
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 52,
+   "name": "Right_Ankle_Ball_Inner",
+   "type": "plane",
+   "point": [
+    -0.156581,
+    0.0529,
+    -0.80651
+   ],
+   "normal": [
+    0.965886,
+    0.0,
+    -0.258969
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 3.610744101673383e-05,
+  "max_vertex_deviation_from_source_m": 5.878279283146916e-09,
+  "pivot_distance_to_proximal_plane_m": 8.006128736706697e-08,
+  "gltf_bytes": 2391,
+  "bin_bytes": 60952,
+  "notes": "Large ringed ankle ball/disc, inner side; planar cut at its base."
+ },
+ {
+  "side": "Right",
+  "part": "Ankle_Ball_Outer",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Ankle_Ball_Outer",
+  "file": "Right/05_Ankle/Features/Right_Ankle_Ball_Outer.gltf",
+  "triangle_count": 2348,
+  "cap_triangle_count": 207,
+  "original_surface_triangles": 2141,
+  "bbox_min": [
+   -0.265527,
+   0.007187,
+   -0.837277
+  ],
+  "bbox_max": [
+   -0.240922,
+   0.079578,
+   -0.765037
+  ],
+  "pivot": [
+   -0.250611,
+   0.043109,
+   -0.801174
+  ],
+  "pivot_gltf_yup": [
+   -0.250611,
+   -0.801174,
+   -0.043109
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 51,
+   "name": "Right_Ankle_Ball_Outer",
+   "type": "plane",
+   "point": [
+    -0.253289,
+    0.038,
+    -0.811162
+   ],
+   "normal": [
+    -0.965886,
+    0.0,
+    0.258969
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 3.069077140310906e-05,
+  "max_vertex_deviation_from_source_m": 1.3360697385060962e-08,
+  "pivot_distance_to_proximal_plane_m": 2.496353828920425e-07,
+  "gltf_bytes": 2388,
+  "bin_bytes": 60296,
+  "notes": "Large ringed ankle ball/disc, outer side; planar cut at its base."
+ },
+ {
+  "side": "Right",
+  "part": "Ankle_Bolt_Inner",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Ankle_Bolt_Inner",
+  "file": "Right/05_Ankle/Features/Right_Ankle_Bolt_Inner.gltf",
+  "triangle_count": 614,
+  "cap_triangle_count": 112,
+  "original_surface_triangles": 502,
+  "bbox_min": [
+   -0.168966,
+   0.05786,
+   -0.766788
+  ],
+  "bbox_max": [
+   -0.158378,
+   0.083762,
+   -0.729257
+  ],
+  "pivot": [
+   -0.1638,
+   0.07198,
+   -0.746652
+  ],
+  "pivot_gltf_yup": [
+   -0.1638,
+   -0.746652,
+   -0.07198
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 54,
+   "name": "Right_Ankle_Bolt_Inner",
+   "type": "plane",
+   "point": [
+    -0.16214,
+    0.066538,
+    -0.739816
+   ],
+   "normal": [
+    0.909137,
+    0.404061,
+    0.101015
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 2.154027862515804e-06,
+  "max_vertex_deviation_from_source_m": 2.575180058886524e-08,
+  "pivot_distance_to_proximal_plane_m": 4.1055640076503863e-07,
+  "gltf_bytes": 2382,
+  "bin_bytes": 18372,
+  "notes": "Smaller ball above the inner ankle ball; planar cut at its base."
+ },
+ {
+  "side": "Right",
+  "part": "Ankle_Bolt_Outer",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Ankle_Bolt_Outer",
+  "file": "Right/05_Ankle/Features/Right_Ankle_Bolt_Outer.gltf",
+  "triangle_count": 1098,
+  "cap_triangle_count": 150,
+  "original_surface_triangles": 948,
+  "bbox_min": [
+   -0.239446,
+   0.041975,
+   -0.765691
+  ],
+  "bbox_max": [
+   -0.227385,
+   0.086068,
+   -0.72059
+  ],
+  "pivot": [
+   -0.233085,
+   0.064089,
+   -0.743291
+  ],
+  "pivot_gltf_yup": [
+   -0.233085,
+   -0.743291,
+   -0.064089
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 53,
+   "name": "Right_Ankle_Bolt_Outer",
+   "type": "plane",
+   "point": [
+    -0.237914,
+    0.053805,
+    -0.758495
+   ],
+   "normal": [
+    -0.965935,
+    0.182988,
+    0.182988
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 4.914913095264913e-06,
+  "max_vertex_deviation_from_source_m": 1.7925962127879336e-08,
+  "pivot_distance_to_proximal_plane_m": 4.275732038974342e-07,
+  "gltf_bytes": 2383,
+  "bin_bytes": 29500,
+  "notes": "Smaller ball above the outer ankle ball; planar cut at its base."
+ },
+ {
+  "side": "Right",
+  "part": "Ankle_Fin_Inner",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Ankle_Fin_Inner",
+  "file": "Right/05_Ankle/Features/Right_Ankle_Fin_Inner.gltf",
+  "triangle_count": 1686,
+  "cap_triangle_count": 383,
+  "original_surface_triangles": 1303,
+  "bbox_min": [
+   -0.188302,
+   -0.037649,
+   -0.81111
+  ],
+  "bbox_max": [
+   -0.166505,
+   0.12286,
+   -0.761755
+  ],
+  "pivot": [
+   -0.178444,
+   0.032381,
+   -0.790173
+  ],
+  "pivot_gltf_yup": [
+   -0.178444,
+   -0.790173,
+   -0.032381
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 57,
+   "name": "Right_Ankle_Fin_Inner#0",
+   "type": "plane",
+   "point": [
+    -0.180092,
+    -0.029006,
+    -0.8
+   ],
+   "normal": [
+    0.685801,
+    -0.727789,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [
+   {
+    "cut_id": 58,
+    "name": "Right_Ankle_Fin_Inner#1",
+    "type": "plane",
+    "point": [
+     -0.178354,
+     0.106646,
+     -0.772
+    ],
+    "normal": [
+     0.707107,
+     0.707107,
+     0.0
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 6.186194529465898e-06,
+  "max_vertex_deviation_from_source_m": 1.8511358127186895e-08,
+  "pivot_distance_to_proximal_plane_m": 0.0435460646662989,
+  "gltf_bytes": 2384,
+  "bin_bytes": 50436,
+  "notes": "Inner fin plates: the front fin and the back fin of the inner ankle (two planar cuts) in one part; pivot = area centroid of both caps."
+ },
+ {
+  "side": "Right",
+  "part": "Ankle_Fin_Outer",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Ankle_Fin_Outer",
+  "file": "Right/05_Ankle/Features/Right_Ankle_Fin_Outer.gltf",
+  "triangle_count": 1976,
+  "cap_triangle_count": 425,
+  "original_surface_triangles": 1551,
+  "bbox_min": [
+   -0.255682,
+   -0.026621,
+   -0.816349
+  ],
+  "bbox_max": [
+   -0.212753,
+   0.127464,
+   -0.750277
+  ],
+  "pivot": [
+   -0.234442,
+   0.032879,
+   -0.783518
+  ],
+  "pivot_gltf_yup": [
+   -0.234442,
+   -0.783518,
+   -0.032879
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 55,
+   "name": "Right_Ankle_Fin_Outer#0",
+   "type": "plane",
+   "point": [
+    -0.251975,
+    -0.009841,
+    -0.802574
+   ],
+   "normal": [
+    -0.872639,
+    -0.452813,
+    0.182924
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [
+   {
+    "cut_id": 56,
+    "name": "Right_Ankle_Fin_Outer#1",
+    "type": "plane",
+    "point": [
+     -0.220226,
+     0.104007,
+     -0.792621
+    ],
+    "normal": [
+     -0.812102,
+     0.55407,
+     0.183023
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 9.100423238629039e-06,
+  "max_vertex_deviation_from_source_m": 2.817856068279639e-08,
+  "pivot_distance_to_proximal_plane_m": 0.031158516521670794,
+  "gltf_bytes": 2386,
+  "bin_bytes": 59568,
+  "notes": "Outer fin plates: the front fin and the back fin of the outer ankle (two planar cuts) in one part; pivot = area centroid of both caps."
+ },
+ {
+  "side": "Right",
+  "part": "Ankle_Front_Plate",
+  "category": "feature",
+  "parent_section": "05_Ankle",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Ankle_Front_Plate",
+  "file": "Right/05_Ankle/Features/Right_Ankle_Front_Plate.gltf",
+  "triangle_count": 1934,
+  "cap_triangle_count": 218,
+  "original_surface_triangles": 1716,
+  "bbox_min": [
+   -0.249809,
+   -0.046815,
+   -0.797342
+  ],
+  "bbox_max": [
+   -0.181641,
+   -0.021717,
+   -0.714253
+  ],
+  "pivot": [
+   -0.212878,
+   -0.028566,
+   -0.762743
+  ],
+  "pivot_gltf_yup": [
+   -0.212878,
+   -0.762743,
+   0.028566
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 50,
+   "name": "Right_Ankle_Front_Plate",
+   "type": "plane",
+   "point": [
+    -0.200403,
+    -0.030366,
+    -0.757623
+   ],
+   "normal": [
+    -0.182966,
+    -0.977816,
+    0.101981
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 1.9574786918993376e-05,
+  "max_vertex_deviation_from_source_m": 4.233630017901318e-09,
+  "pivot_distance_to_proximal_plane_m": 5.6909136069609526e-08,
+  "gltf_bytes": 2388,
+  "bin_bytes": 53460,
+  "notes": "Front ankle cover plate (trapezoid); planar cut at its base."
+ },
+ {
+  "side": "Right",
+  "part": "Calf_Pistons",
+  "category": "feature",
+  "parent_section": "04_Shin",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Calf_Pistons",
+  "file": "Right/04_Shin/Features/Right_Calf_Pistons.gltf",
+  "triangle_count": 11564,
+  "cap_triangle_count": 3318,
+  "original_surface_triangles": 8246,
+  "bbox_min": [
+   -0.218168,
+   0.018726,
+   -0.769056
+  ],
+  "bbox_max": [
+   -0.1563,
+   0.12168,
+   -0.577889
+  ],
+  "pivot": [
+   -0.182724,
+   0.086401,
+   -0.681907
+  ],
+  "pivot_gltf_yup": [
+   -0.182724,
+   -0.681907,
+   -0.086401
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 63,
+   "name": "Right_Calf_Pistons#0",
+   "type": "height_field_relief",
+   "view_center": [
+    -0.18,
+    0.06,
+    -0.62
+   ],
+   "view_dir": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "u_range": [
+    -0.07,
+    0.0695
+   ],
+   "v_range": [
+    -0.15,
+    0.15
+   ],
+   "inpaint": "plate(t=0.005,base=row)",
+   "eps": 0.0011
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [
+   {
+    "cut_id": 64,
+    "name": "Right_Calf_Pistons#1",
+    "type": "height_field_relief",
+    "view_center": [
+     -0.18,
+     0.06,
+     -0.62
+    ],
+    "view_dir": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "u_range": [
+     -0.07,
+     0.0695
+    ],
+    "v_range": [
+     -0.15,
+     0.15
+    ],
+    "inpaint": "plate(t=0.005,base=row)",
+    "eps": 0.0011
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 4.420795535935051e-05,
+  "max_vertex_deviation_from_source_m": 8.43659902973349e-09,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2377,
+  "bin_bytes": 301128,
+  "notes": "All vertical piston rods of the calf (two rods + their lower sleeve) in one part. Relief cut; base patch follows the interpolated calf surface. Contains a few faces of the flat patch left by the inner back ankle fin cut (the rod sleeve touches it)."
+ },
+ {
+  "side": "Right",
+  "part": "Calf_Strap",
+  "category": "feature",
+  "parent_section": "04_Shin",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Calf_Strap",
+  "file": "Right/04_Shin/Features/Right_Calf_Strap.gltf",
+  "triangle_count": 2838,
+  "cap_triangle_count": 943,
+  "original_surface_triangles": 1895,
+  "bbox_min": [
+   -0.213515,
+   0.088149,
+   -0.578091
+  ],
+  "bbox_max": [
+   -0.150413,
+   0.114361,
+   -0.519409
+  ],
+  "pivot": [
+   -0.181687,
+   0.106451,
+   -0.549045
+  ],
+  "pivot_gltf_yup": [
+   -0.181687,
+   -0.549045,
+   -0.106451
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 62,
+   "name": "Right_Calf_Strap",
+   "type": "height_field_relief",
+   "view_center": [
+    -0.18,
+    0.06,
+    -0.62
+   ],
+   "view_dir": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "u_range": [
+    -0.07,
+    0.0695
+   ],
+   "v_range": [
+    -0.15,
+    0.15
+   ],
+   "inpaint": "plate(t=0.003,base=row)",
+   "eps": 0.0008
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 7.324248178728648e-06,
+  "max_vertex_deviation_from_source_m": 1.925692755716567e-08,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2370,
+  "bin_bytes": 76228,
+  "notes": "Horizontal strap band on the back of the calf (relief cut)."
+ },
+ {
+  "side": "Right",
+  "part": "Foot_Bolt_Inner",
+  "category": "feature",
+  "parent_section": "06_Foot",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Foot_Bolt_Inner",
+  "file": "Right/06_Foot/Features/Right_Foot_Bolt_Inner.gltf",
+  "triangle_count": 856,
+  "cap_triangle_count": 285,
+  "original_surface_triangles": 571,
+  "bbox_min": [
+   -0.174538,
+   -0.014328,
+   -0.900521
+  ],
+  "bbox_max": [
+   -0.162683,
+   0.02741,
+   -0.856099
+  ],
+  "pivot": [
+   -0.166283,
+   0.008073,
+   -0.878876
+  ],
+  "pivot_gltf_yup": [
+   -0.166283,
+   -0.878876,
+   -0.008073
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 61,
+   "name": "Right_Foot_Bolt_Inner",
+   "type": "height_field_relief",
+   "view_center": [
+    -0.17,
+    0.02,
+    -0.865
+   ],
+   "view_dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "u_range": [
+    -0.035,
+    0.035
+   ],
+   "v_range": [
+    -0.035,
+    0.035
+   ],
+   "inpaint": "plate(t=0.003,base=row)",
+   "eps": 0.0008
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 8.147638823518007e-07,
+  "max_vertex_deviation_from_source_m": 5.90355115606591e-09,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2382,
+  "bin_bytes": 26096,
+  "notes": "Small round bolt low on the inner side of the foot; shallow relief, cut with a circular height-field relief mask."
+ },
+ {
+  "side": "Right",
+  "part": "Foot_Bolt_Outer",
+  "category": "feature",
+  "parent_section": "06_Foot",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Foot_Bolt_Outer",
+  "file": "Right/06_Foot/Features/Right_Foot_Bolt_Outer.gltf",
+  "triangle_count": 1012,
+  "cap_triangle_count": 379,
+  "original_surface_triangles": 633,
+  "bbox_min": [
+   -0.261435,
+   -0.003861,
+   -0.893834
+  ],
+  "bbox_max": [
+   -0.253425,
+   0.037754,
+   -0.8498
+  ],
+  "pivot": [
+   -0.257444,
+   0.01715,
+   -0.872034
+  ],
+  "pivot_gltf_yup": [
+   -0.257444,
+   -0.872034,
+   -0.01715
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 60,
+   "name": "Right_Foot_Bolt_Outer",
+   "type": "height_field_relief",
+   "view_center": [
+    -0.25,
+    0.02,
+    -0.868
+   ],
+   "view_dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "u_range": [
+    -0.035,
+    0.035
+   ],
+   "v_range": [
+    -0.035,
+    0.035
+   ],
+   "inpaint": "plate(t=0.003,base=row)",
+   "eps": 0.0008
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 1.1312100999940609e-06,
+  "max_vertex_deviation_from_source_m": 2.4753577747890082e-08,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2378,
+  "bin_bytes": 26520,
+  "notes": "Small round bolt low on the outer side of the foot (below/behind the ankle ball); shallow relief, cut with a circular height-field relief mask."
+ },
+ {
+  "side": "Right",
+  "part": "Knee_Bolts_Inner",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Knee_Bolts_Inner",
+  "file": "Right/03_Knee/Features/Right_Knee_Bolts_Inner.gltf",
+  "triangle_count": 1116,
+  "cap_triangle_count": 201,
+  "original_surface_triangles": 915,
+  "bbox_min": [
+   -0.10227,
+   -0.031735,
+   -0.285844
+  ],
+  "bbox_max": [
+   -0.086051,
+   0.03936,
+   -0.244138
+  ],
+  "pivot": [
+   -0.093838,
+   0.004819,
+   -0.263309
+  ],
+  "pivot_gltf_yup": [
+   -0.093838,
+   -0.263309,
+   -0.004819
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 46,
+   "name": "Right_Knee_Bolts_Inner#0",
+   "type": "plane",
+   "point": [
+    -0.090573,
+    -0.012689,
+    -0.252623
+   ],
+   "normal": [
+    0.995387,
+    -0.061024,
+    -0.074029
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [
+   {
+    "cut_id": 47,
+    "name": "Right_Knee_Bolts_Inner#1",
+    "type": "plane",
+    "point": [
+     -0.093033,
+     0.028666,
+     -0.254628
+    ],
+    "normal": [
+     0.896967,
+     0.369986,
+     -0.241991
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 2.6703117858873593e-06,
+  "max_vertex_deviation_from_source_m": 5.083796461818717e-09,
+  "pivot_distance_to_proximal_plane_m": 0.0035276844078851945,
+  "gltf_bytes": 2382,
+  "bin_bytes": 32424,
+  "notes": "The pair of balls above the inner knee disc (two planar cuts, one per ball); pivot = area centroid of both attachment caps."
+ },
+ {
+  "side": "Right",
+  "part": "Knee_Bolts_Outer",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Knee_Bolts_Outer",
+  "file": "Right/03_Knee/Features/Right_Knee_Bolts_Outer.gltf",
+  "triangle_count": 1270,
+  "cap_triangle_count": 234,
+  "original_surface_triangles": 1036,
+  "bbox_min": [
+   -0.21293,
+   -0.02196,
+   -0.26852
+  ],
+  "bbox_max": [
+   -0.196076,
+   0.045892,
+   -0.227497
+  ],
+  "pivot": [
+   -0.203958,
+   0.013865,
+   -0.247202
+  ],
+  "pivot_gltf_yup": [
+   -0.203958,
+   -0.247202,
+   -0.013865
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 44,
+   "name": "Right_Knee_Bolts_Outer#0",
+   "type": "plane",
+   "point": [
+    -0.207726,
+    -0.007,
+    -0.243
+   ],
+   "normal": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [
+   {
+    "cut_id": 45,
+    "name": "Right_Knee_Bolts_Outer#1",
+    "type": "plane",
+    "point": [
+     -0.205271,
+     0.017018,
+     -0.257056
+    ],
+    "normal": [
+     -0.957094,
+     0.277027,
+     0.085008
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 3.1601169974139083e-06,
+  "max_vertex_deviation_from_source_m": 6.3355080894499614e-09,
+  "pivot_distance_to_proximal_plane_m": 0.00376841251945495,
+  "gltf_bytes": 2386,
+  "bin_bytes": 36900,
+  "notes": "The pair of balls above the outer knee disc (two planar cuts, one per ball); pivot = area centroid of both attachment caps."
+ },
+ {
+  "side": "Right",
+  "part": "Knee_Disc_Inner",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Knee_Disc_Inner",
+  "file": "Right/03_Knee/Features/Right_Knee_Disc_Inner.gltf",
+  "triangle_count": 2626,
+  "cap_triangle_count": 206,
+  "original_surface_triangles": 2420,
+  "bbox_min": [
+   -0.104879,
+   -0.058091,
+   -0.36012
+  ],
+  "bbox_max": [
+   -0.091951,
+   0.020395,
+   -0.280479
+  ],
+  "pivot": [
+   -0.104172,
+   -0.018864,
+   -0.320991
+  ],
+  "pivot_gltf_yup": [
+   -0.104172,
+   -0.320991,
+   0.018864
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 43,
+   "name": "Right_Knee_Disc_Inner",
+   "type": "plane",
+   "point": [
+    -0.103963,
+    -0.012177,
+    -0.311516
+   ],
+   "normal": [
+    0.999838,
+    -0.009998,
+    -0.014998
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 3.03657968114129e-05,
+  "max_vertex_deviation_from_source_m": 1.2437602080068308e-08,
+  "pivot_distance_to_proximal_plane_m": 1.975702124395063e-08,
+  "gltf_bytes": 2389,
+  "bin_bytes": 66316,
+  "notes": "Large ringed disc on the inner knee; planar cut at its base."
+ },
+ {
+  "side": "Right",
+  "part": "Knee_Disc_Outer",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Knee_Disc_Outer",
+  "file": "Right/03_Knee/Features/Right_Knee_Disc_Outer.gltf",
+  "triangle_count": 3006,
+  "cap_triangle_count": 223,
+  "original_surface_triangles": 2783,
+  "bbox_min": [
+   -0.232453,
+   -0.054834,
+   -0.36141
+  ],
+  "bbox_max": [
+   -0.217018,
+   0.029449,
+   -0.276437
+  ],
+  "pivot": [
+   -0.217018,
+   -0.012445,
+   -0.318667
+  ],
+  "pivot_gltf_yup": [
+   -0.217018,
+   -0.318667,
+   0.012445
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 42,
+   "name": "Right_Knee_Disc_Outer",
+   "type": "plane",
+   "point": [
+    -0.217018,
+    -0.015,
+    -0.321
+   ],
+   "normal": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 4.8606434684868946e-05,
+  "max_vertex_deviation_from_source_m": 1.488842435264353e-08,
+  "pivot_distance_to_proximal_plane_m": 8.232116710527038e-09,
+  "gltf_bytes": 2388,
+  "bin_bytes": 74900,
+  "notes": "Large ringed disc on the outer knee; planar cut at its base."
+ },
+ {
+  "side": "Right",
+  "part": "Knee_Hinge_Back",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Knee_Hinge_Back",
+  "file": "Right/03_Knee/Features/Right_Knee_Hinge_Back.gltf",
+  "triangle_count": 6740,
+  "cap_triangle_count": 1518,
+  "original_surface_triangles": 5222,
+  "bbox_min": [
+   -0.18203,
+   0.016897,
+   -0.370115
+  ],
+  "bbox_max": [
+   -0.115454,
+   0.070909,
+   -0.266915
+  ],
+  "pivot": [
+   -0.145952,
+   0.050379,
+   -0.320384
+  ],
+  "pivot_gltf_yup": [
+   -0.145952,
+   -0.320384,
+   -0.050379
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 49,
+   "name": "Right_Knee_Hinge_Back",
+   "type": "height_field_relief",
+   "view_center": [
+    -0.155,
+    0.06,
+    -0.31
+   ],
+   "view_dir": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "u_range": [
+    -0.05,
+    0.05
+   ],
+   "v_range": [
+    -0.08,
+    0.08
+   ],
+   "inpaint": "plate(t=0.005,base=row)",
+   "eps": 0.0011
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 1.8825365210803304e-05,
+  "max_vertex_deviation_from_source_m": 1.0508386399433502e-08,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2391,
+  "bin_bytes": 179064,
+  "notes": "U-shaped hinge bracket behind the knee (two vertical arms + lower cross-bar), cut along its base with a height-field relief cut; the base gets a smooth patch that follows the interpolated knee surface."
+ },
+ {
+  "side": "Right",
+  "part": "Kneecap",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Kneecap",
+  "file": "Right/03_Knee/Features/Right_Kneecap.gltf",
+  "triangle_count": 5776,
+  "cap_triangle_count": 354,
+  "original_surface_triangles": 5422,
+  "bbox_min": [
+   -0.221125,
+   -0.129788,
+   -0.409583
+  ],
+  "bbox_max": [
+   -0.128761,
+   -0.069643,
+   -0.252102
+  ],
+  "pivot": [
+   -0.176339,
+   -0.081464,
+   -0.32876
+  ],
+  "pivot_gltf_yup": [
+   -0.176339,
+   -0.32876,
+   0.081464
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 48,
+   "name": "Right_Kneecap",
+   "type": "plane",
+   "point": [
+    -0.149103,
+    -0.088767,
+    -0.3188
+   ],
+   "normal": [
+    -0.258969,
+    -0.965886,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.00028705557940442514,
+  "max_vertex_deviation_from_source_m": 6.8698251300881755e-09,
+  "pivot_distance_to_proximal_plane_m": 3.835883083790764e-07,
+  "gltf_bytes": 2363,
+  "bin_bytes": 148160,
+  "notes": "Big hexagonal front knee plate; planar cut at the deepest offset where the plate section is still an isolated closed loop."
+ },
+ {
+  "side": "Right",
+  "part": "Shin_Plate",
+  "category": "feature",
+  "parent_section": "04_Shin",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Shin_Plate",
+  "file": "Right/04_Shin/Features/Right_Shin_Plate.gltf",
+  "triangle_count": 11690,
+  "cap_triangle_count": 4356,
+  "original_surface_triangles": 7334,
+  "bbox_min": [
+   -0.229549,
+   -0.091803,
+   -0.713607
+  ],
+  "bbox_max": [
+   -0.126963,
+   -0.006495,
+   -0.441895
+  ],
+  "pivot": [
+   -0.184358,
+   -0.050946,
+   -0.549714
+  ],
+  "pivot_gltf_yup": [
+   -0.184358,
+   -0.549714,
+   0.050946
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 65,
+   "name": "Right_Shin_Plate",
+   "type": "height_field_relief",
+   "view_center": [
+    -0.17,
+    -0.06,
+    -0.55
+   ],
+   "view_dir": [
+    -0.0,
+    -1.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "u_range": [
+    -0.07,
+    0.0695
+   ],
+   "v_range": [
+    -0.18,
+    0.18
+   ],
+   "inpaint": "plate(t=0.003,base=row)",
+   "eps": 0.0008
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 3.8281928038242426e-05,
+  "max_vertex_deviation_from_source_m": 7.79946888963736e-09,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2370,
+  "bin_bytes": 294012,
+  "notes": "Ridged front shin plate incl. the ribbed block near the ankle (relief cut)."
+ },
+ {
+  "side": "Right",
+  "part": "Right_Thigh_Pouch",
+  "category": "accessory",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Thigh_Pouch",
+  "file": "Accessories/Right_Thigh_Pouch/Right_Thigh_Pouch.gltf",
+  "triangle_count": 15006,
+  "cap_triangle_count": 515,
+  "original_surface_triangles": 14491,
+  "bbox_min": [
+   -0.257983,
+   -0.086879,
+   -0.175939
+  ],
+  "bbox_max": [
+   -0.186135,
+   0.051357,
+   0.055824
+  ],
+  "pivot": [
+   -0.198128,
+   -0.015136,
+   -0.07218
+  ],
+  "pivot_gltf_yup": [
+   -0.198128,
+   -0.07218,
+   0.015136
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 0,
+   "name": "ACC_Right_Thigh_Pouch",
+   "type": "plane",
+   "point": [
+    -0.201202,
+    -0.02599,
+    -0.104332
+   ],
+   "normal": [
+    -0.99588,
+    0.0202,
+    0.088398
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0012691351765971774,
+  "max_vertex_deviation_from_source_m": 8.379187083442687e-09,
+  "pivot_distance_to_proximal_plane_m": 9.019105742325353e-08,
+  "gltf_bytes": 2371,
+  "bin_bytes": 372660,
+  "notes": "FLAG: long magazine pouch on the right (-X) thigh incl. its two top flaps/buckles. Its strap could not be isolated as a separate raised band on the pouch side (it is moulded flush into the thigh armour); the strap band on the back of the right thigh is exported as Right_Thigh_Strap. Detached with one planar cut 49 mm inside (parallel to) its outer face, where its section is still a clean closed rectangle just before it merges with the thigh. Cut made on the body copy before the leg cuts."
+ },
+ {
+  "side": "Right",
+  "part": "Thigh_Strap",
+  "category": "feature",
+  "parent_section": "02_Thigh",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Thigh_Strap",
+  "file": "Right/02_Thigh/Features/Right_Thigh_Strap.gltf",
+  "triangle_count": 4882,
+  "cap_triangle_count": 1736,
+  "original_surface_triangles": 3146,
+  "bbox_min": [
+   -0.199012,
+   0.023609,
+   -0.143445
+  ],
+  "bbox_max": [
+   -0.039017,
+   0.099036,
+   -0.063659
+  ],
+  "pivot": [
+   -0.116653,
+   0.071956,
+   -0.106924
+  ],
+  "pivot_gltf_yup": [
+   -0.116653,
+   -0.106924,
+   -0.071956
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 66,
+   "name": "Right_Thigh_Strap",
+   "type": "generalised_cylinder",
+   "axis_point": [
+    -0.116,
+    -0.007,
+    -0.05
+   ],
+   "axis_dir": [
+    -0.160021,
+    -0.044006,
+    -0.986132
+   ],
+   "ref_dir": [
+    -0.007049,
+    0.999031,
+    -0.043438
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 1.3244420088140093e-05,
+  "max_vertex_deviation_from_source_m": 6.948112928051569e-09,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 2373,
+  "bin_bytes": 132620,
+  "notes": "Horizontal strap band around the back of the thigh, cut on a cylinder around the thigh axis (background interpolated column-wise across the band). The strap runs under the thigh pouch, so it also carries a small piece of the flat patch left by the pouch cut."
+ },
+ {
+  "side": "Right",
+  "part": "08_Toes",
+  "category": "toe",
+  "parent_section": null,
+  "finger": null,
+  "segment": "01_Base",
+  "toe": "Inner",
+  "object_name": "Right_Toe_Inner_01_Base",
+  "file": "Right/08_Toes/Inner/Right_Toe_Inner_01_Base.gltf",
+  "triangle_count": 3654,
+  "cap_triangle_count": 750,
+  "original_surface_triangles": 2904,
+  "bbox_min": [
+   -0.236,
+   -0.1318,
+   -0.951067
+  ],
+  "bbox_max": [
+   -0.169003,
+   -0.094,
+   -0.870976
+  ],
+  "pivot": [
+   -0.204873,
+   -0.094,
+   -0.916373
+  ],
+  "pivot_gltf_yup": [
+   -0.204873,
+   -0.916373,
+   0.094
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 73,
+   "name": "Right_T0_toe_root",
+   "type": "plane",
+   "point": [
+    -0.235,
+    -0.094,
+    -0.925
+   ],
+   "normal": [
+    -0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 78,
+   "name": "Right_Toe_Inner_seam",
+   "type": "plane",
+   "point": [
+    -0.2074,
+    -0.128,
+    -0.925
+   ],
+   "normal": [
+    0.141001,
+    -0.990009,
+    0.0
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 75,
+    "name": "Right_T2_middle_inner",
+    "type": "plane",
+    "point": [
+     -0.236,
+     -0.105,
+     -0.925
+    ],
+    "normal": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0001131488992344142,
+  "max_vertex_deviation_from_source_m": 2.489078445768404e-08,
+  "pivot_distance_to_proximal_plane_m": 3.2186508180931384e-09,
+  "gltf_bytes": 2393,
+  "bin_bytes": 107492,
+  "notes": "Inner claw base plate; split at the visible plate seam."
+ },
+ {
+  "side": "Right",
+  "part": "08_Toes",
+  "category": "toe",
+  "parent_section": null,
+  "finger": null,
+  "segment": "02_Tip",
+  "toe": "Inner",
+  "object_name": "Right_Toe_Inner_02_Tip",
+  "file": "Right/08_Toes/Inner/Right_Toe_Inner_02_Tip.gltf",
+  "triangle_count": 5054,
+  "cap_triangle_count": 135,
+  "original_surface_triangles": 4919,
+  "bbox_min": [
+   -0.24005,
+   -0.221976,
+   -0.951368
+  ],
+  "bbox_max": [
+   -0.1825,
+   -0.124454,
+   -0.89302
+  ],
+  "pivot": [
+   -0.208518,
+   -0.128159,
+   -0.92604
+  ],
+  "pivot_gltf_yup": [
+   -0.208518,
+   -0.92604,
+   0.128159
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 78,
+   "name": "Right_Toe_Inner_seam",
+   "type": "plane",
+   "point": [
+    -0.2074,
+    -0.128,
+    -0.925
+   ],
+   "normal": [
+    0.141001,
+    -0.990009,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.00013261324709937746,
+  "max_vertex_deviation_from_source_m": 3.0002866679845827e-08,
+  "pivot_distance_to_proximal_plane_m": 2.763365724179484e-09,
+  "gltf_bytes": 2388,
+  "bin_bytes": 126132,
+  "notes": "Inner claw tip plate; split at the visible plate seam."
+ },
+ {
+  "side": "Right",
+  "part": "08_Toes",
+  "category": "toe",
+  "parent_section": null,
+  "finger": null,
+  "segment": "01_Base",
+  "toe": "Middle",
+  "object_name": "Right_Toe_Middle_01_Base",
+  "file": "Right/08_Toes/Middle/Right_Toe_Middle_01_Base.gltf",
+  "triangle_count": 2260,
+  "cap_triangle_count": 1787,
+  "original_surface_triangles": 473,
+  "bbox_min": [
+   -0.2565,
+   -0.1086,
+   -0.950948
+  ],
+  "bbox_max": [
+   -0.236,
+   -0.094,
+   -0.874957
+  ],
+  "pivot": [
+   -0.246828,
+   -0.094,
+   -0.915925
+  ],
+  "pivot_gltf_yup": [
+   -0.246828,
+   -0.915925,
+   0.094
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 73,
+   "name": "Right_T0_toe_root",
+   "type": "plane",
+   "point": [
+    -0.235,
+    -0.094,
+    -0.925
+   ],
+   "normal": [
+    -0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 77,
+   "name": "Right_Toe_Middle_seam",
+   "type": "plane",
+   "point": [
+    -0.246,
+    -0.1086,
+    -0.905
+   ],
+   "normal": [
+    -0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 74,
+    "name": "Right_T1_outer_middle",
+    "type": "plane",
+    "point": [
+     -0.2565,
+     -0.11,
+     -0.925
+    ],
+    "normal": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "cut_id": 75,
+    "name": "Right_T2_middle_inner",
+    "type": "plane",
+    "point": [
+     -0.236,
+     -0.105,
+     -0.925
+    ],
+    "normal": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 1.832025349163915e-05,
+  "max_vertex_deviation_from_source_m": 1.3498763436965472e-08,
+  "pivot_distance_to_proximal_plane_m": 3.2186508180931384e-09,
+  "gltf_bytes": 2393,
+  "bin_bytes": 82232,
+  "notes": "Middle toe is a short recessed plate between the two claws; separated from the claws along the grooves (planes x=+-0.2565 and x=+-0.236)."
+ },
+ {
+  "side": "Right",
+  "part": "08_Toes",
+  "category": "toe",
+  "parent_section": null,
+  "finger": null,
+  "segment": "02_Tip",
+  "toe": "Middle",
+  "object_name": "Right_Toe_Middle_02_Tip",
+  "file": "Right/08_Toes/Middle/Right_Toe_Middle_02_Tip.gltf",
+  "triangle_count": 2212,
+  "cap_triangle_count": 1107,
+  "original_surface_triangles": 1105,
+  "bbox_min": [
+   -0.2565,
+   -0.143437,
+   -0.951032
+  ],
+  "bbox_max": [
+   -0.236,
+   -0.1086,
+   -0.887744
+  ],
+  "pivot": [
+   -0.246971,
+   -0.1086,
+   -0.922908
+  ],
+  "pivot_gltf_yup": [
+   -0.246971,
+   -0.922908,
+   0.1086
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 77,
+   "name": "Right_Toe_Middle_seam",
+   "type": "plane",
+   "point": [
+    -0.246,
+    -0.1086,
+    -0.905
+   ],
+   "normal": [
+    -0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 1.179016072532291e-05,
+  "max_vertex_deviation_from_source_m": 2.362118547204824e-08,
+  "pivot_distance_to_proximal_plane_m": 1.9431114217649537e-09,
+  "gltf_bytes": 2391,
+  "bin_bytes": 72792,
+  "notes": "FLAG: the short recessed middle toe plate has no visible base/tip seam; cut at ~55% of its free length (plane y=-0.1083, normal -Y)."
+ },
+ {
+  "side": "Right",
+  "part": "08_Toes",
+  "category": "toe",
+  "parent_section": null,
+  "finger": null,
+  "segment": "01_Base",
+  "toe": "Outer",
+  "object_name": "Right_Toe_Outer_01_Base",
+  "file": "Right/08_Toes/Outer/Right_Toe_Outer_01_Base.gltf",
+  "triangle_count": 2802,
+  "cap_triangle_count": 955,
+  "original_surface_triangles": 1847,
+  "bbox_min": [
+   -0.301029,
+   -0.132844,
+   -0.951166
+  ],
+  "bbox_max": [
+   -0.2565,
+   -0.094,
+   -0.876463
+  ],
+  "pivot": [
+   -0.272943,
+   -0.094,
+   -0.919653
+  ],
+  "pivot_gltf_yup": [
+   -0.272943,
+   -0.919653,
+   0.094
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 73,
+   "name": "Right_T0_toe_root",
+   "type": "plane",
+   "point": [
+    -0.235,
+    -0.094,
+    -0.925
+   ],
+   "normal": [
+    -0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  "distal_cut_plane": {
+   "cut_id": 76,
+   "name": "Right_Toe_Outer_seam",
+   "type": "plane",
+   "point": [
+    -0.2775,
+    -0.127,
+    -0.925
+   ],
+   "normal": [
+    -0.268108,
+    -0.963389,
+    0.0
+   ]
+  },
+  "other_cut_planes": [
+   {
+    "cut_id": 74,
+    "name": "Right_T1_outer_middle",
+    "type": "plane",
+    "point": [
+     -0.2565,
+     -0.11,
+     -0.925
+    ],
+    "normal": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 7.071224753414196e-05,
+  "max_vertex_deviation_from_source_m": 1.8737746342761038e-08,
+  "pivot_distance_to_proximal_plane_m": 3.2186508180931384e-09,
+  "gltf_bytes": 2390,
+  "bin_bytes": 86028,
+  "notes": "Outer claw base plate; split at the visible plate seam."
+ },
+ {
+  "side": "Right",
+  "part": "08_Toes",
+  "category": "toe",
+  "parent_section": null,
+  "finger": null,
+  "segment": "02_Tip",
+  "toe": "Outer",
+  "object_name": "Right_Toe_Outer_02_Tip",
+  "file": "Right/08_Toes/Outer/Right_Toe_Outer_02_Tip.gltf",
+  "triangle_count": 4394,
+  "cap_triangle_count": 438,
+  "original_surface_triangles": 3956,
+  "bbox_min": [
+   -0.307021,
+   -0.200189,
+   -0.951418
+  ],
+  "bbox_max": [
+   -0.2565,
+   -0.120452,
+   -0.89298
+  ],
+  "pivot": [
+   -0.276734,
+   -0.127213,
+   -0.924663
+  ],
+  "pivot_gltf_yup": [
+   -0.276734,
+   -0.924663,
+   0.127213
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 76,
+   "name": "Right_Toe_Outer_seam",
+   "type": "plane",
+   "point": [
+    -0.2775,
+    -0.127,
+    -0.925
+   ],
+   "normal": [
+    -0.268108,
+    -0.963389,
+    0.0
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 9.119356841811688e-05,
+  "max_vertex_deviation_from_source_m": 1.589378779263029e-08,
+  "pivot_distance_to_proximal_plane_m": 4.47956811556083e-09,
+  "gltf_bytes": 2390,
+  "bin_bytes": 115356,
+  "notes": "Outer claw tip plate; split at the visible plate seam."
+ }
+]
