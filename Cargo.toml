@@ -1,0 +1,21 @@
+[package]
+name = "bevy_game"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+
+[dependencies]
+# Pinned to the version the bevy-skills in .claude/skills target.
+bevy = "0.20.1"
+
+# Small optimization for our own code in debug builds.
+[profile.dev]
+opt-level = 1
+
+# Fully optimize dependencies (Bevy) even in debug builds; they compile once.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
