@@ -17,9 +17,9 @@
 			"mesh":0,
 			"name":"Left_04_Forearm",
 			"translation":[
-				0.3410395383834839,
-				0.2828066945075989,
-				-0.03398103266954422
+				0.3081464171409607,
+				0.33417943120002747,
+				-0.02904633805155754
 			]
 		}
 	],
@@ -91,61 +91,61 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":15769,
+			"count":19356,
 			"max":[
-				0.15473589301109314,
-				0.03271609544754028,
-				0.11543859541416168
+				0.18692056834697723,
+				-0.001615422428585589,
+				0.11222738027572632
 			],
 			"min":[
-				-0.045641690492630005,
-				-0.20012401044368744,
-				-0.07059749215841293
+				-0.024236422032117844,
+				-0.2606421709060669,
+				-0.0693986639380455
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":15769,
+			"count":19356,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":15769,
+			"count":19356,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":83832,
+			"count":102744,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":189228,
+			"byteLength":232272,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":189228,
-			"byteOffset":189228,
+			"byteLength":232272,
+			"byteOffset":232272,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":126152,
-			"byteOffset":378456,
+			"byteLength":154848,
+			"byteOffset":464544,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":167664,
-			"byteOffset":504608,
+			"byteLength":205488,
+			"byteOffset":619392,
 			"target":34963
 		}
 	],
@@ -157,7 +157,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":672272,
+			"byteLength":824880,
 			"uri":"Left_04_Forearm.bin"
 		}
 	]

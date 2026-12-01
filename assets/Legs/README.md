@@ -2,6 +2,8 @@
 
 Both legs of the Meshy-AI character `Crimson Shadow Sentinel` (`Meshy_AI_Crimson_Shadow_Sentinel_20261201_texture.fbx`, object `Mesh_0`, 1,205,606 triangles, one watertight triangulated surface, one UV map, one PBR material) were separated from the hips down into the **69 user-approved parts**: per leg 7 sections + 6 toe plates + 6 knee features + 8 ankle features + 2 foot features + 3 shin/calf features + 1 thigh feature = 33, plus 3 worn accessories. Every part is a watertight glTF 2.0 file (`.gltf` + `.bin`) sharing one texture folder. `Mesh_0` was never edited (same 602,779 verts / 1,205,606 faces, same bbox, identical vertex-coordinate and UV checksums before and after) and the 42 arm parts / `assets/Arms/` were not touched.
 
+> **Knee v2 (latest):** the knee was re-separated into 15 groove-exact rigid components per leg (85 leg parts in total now). The v1 knee rows in the tables below (`*_03_Knee`, `*_Knee_Bolts_*`, `*_Knee_Disc_*`, `*_Knee_Hinge_Back`, `*_Kneecap`) are historical; see **Knee mechanism v2** at the end of this file.
+
 ## Conventions
 
 * **Left / Right = the character's own side.** The character faces **-Y**, so **Left = +X**, **Right = -X** (`_inspection/ZZ_03_left_right_convention_front_labels.png`). Verified numerically: every `Left_*` part has its bbox centre at x > 0, every `Right_*` part at x < 0, `Belt_Pouch_Left` at +X, `Belt_Pouch_Right` and `Right_Thigh_Pouch` at -X.
@@ -271,3 +273,136 @@ Each glTF node carries its pivot translation, so rotating a part's root entity r
 * `Legs_Separated.blend`: 127.03 MB
 * `manifest.json`: 0.11 MB
 * total `Legs/` (before this README): 182.63 MB
+
+## Knee mechanism v2 (component-exact knee, both legs)
+
+The straight knee band `<S>_03_Knee` and the knee features of v1 were re-separated **from the original surface** into **15 rigid components per knee** that follow the real plate grooves. The 14 old knee entries (`<S>_03_Knee`, `<S>_Knee_Bolts_Outer/_Inner`, `<S>_Knee_Disc_Outer/_Inner`, `<S>_Knee_Hinge_Back`, `<S>_Kneecap`) were replaced by 30 new ones, so the leg set now has **85 parts** (69 - 14 + 30). All other 55 leg parts, `Mesh_0`, the arms and `assets/Arms/` are untouched (proof below). v1 is backed up byte-identical in `Downloads/Crimson_Shadow_Sentinel_extracted/Legs_v1_backup/` (185 files) and the scene before this job in `Crimson_Shadow_Sentinel_before_knee_v2_backup.blend`; the full working scene (v1 knee objects in hidden `Legs_knee_v1_old`, working meshes in hidden `_knee_v2_work`) is `Crimson_Shadow_Sentinel_knee_v2_work.blend` in the same folder.
+
+### How the knee works (inferred from the measured geometry)
+
+![schematic](_inspection/knee_v2_00_mechanism_schematic_measured_pivots.png)
+
+* **Main joint = rotary motor at the disc axis.** The two large ringed discs are coaxial. The knee bend axis is the least-squares line through four measured circle centres (base groove + face ring groove of both discs):
+  * Left: point (+0.1618, -0.0167, -0.3200), direction (+0.9874, +0.1137, +0.1102); line-fit residuals 0.307, 0.203, 0.282, 0.178 mm; outer disc base groove r = 46.50 mm (rms 1.28 mm), face ring r = 25.86 mm (rms 0.72 mm); inner disc base groove r = 47.31 mm (rms 1.55), face ring r = 26.63 mm (rms 0.69); axis vs disc normals 4.7 / 1.8 deg.
+  * Right: point (-0.1620, -0.0169, -0.3204), direction (-0.9873, +0.1127, +0.1119); line-fit residuals 0.858, 0.693, 0.185, 0.180 mm; outer disc base groove r = 46.29 mm (rms 1.47 mm), face ring r = 25.73 mm (rms 0.69 mm); inner disc base groove r = 46.86 mm (rms 1.38), face ring r = 26.77 mm (rms 0.69); axis vs disc normals 4.8 / 1.7 deg.
+* **Thigh side** (rigid with the thigh): `Housing_Upper` (all plates above the disc/knuckle line), the four bolt heads, and the two side knuckles.
+* **Shin side** (rotates with the shin about the knee axis): `Housing_Lower` (pointed lower plates, shin-front strip, back side plates), the `Kneecap` shield with its side wings, the `Link_Mount_Lower` bracket and the `Link_End_Knob` that sits on it.
+* **Axle**: the discs (motor covers) rotate about the knee axis; their pivot is their own centre on the axis.
+* **Rear spring/damper linkage (the "springs on the back middle joint")**: a U-shaped link (`Link_Arms` = two ribbed vertical arms + top bridge + the web between them) hangs from a pin at its top bridge on the thigh; its lower end engages the `Link_End_Knob` pin on the shin; the `Link_Crossblock` (cylinder between the arms at axis height) rides in the window of the link. Measured: bridge pin to knob pin = 118.3 mm (L) / 119.6 mm (R) at 0 deg, but 81.5 / 44.0 / 33.6 / 66.5 mm at 30 / 60 / 90 / 120 deg flexion (L). A rigid two-pin link cannot close this chain, so the rear unit must telescope (spring/damper) - that is the most consistent reading of the "spring" elements. For rigging: parent `Link_Arms` + `Link_Crossblock` to the thigh at the bridge pin and drive them with a damped-track/stretch towards the knob pin, or simply keep them on the thigh (as in the articulation test).
+* Polycentric/four-bar readings were checked against the measured pivots (cf. the four-bar knee literature below) and rejected: the two candidate pivot pairs (back bolt <-> knuckle bulb, bridge <-> end knob) change length by about 54 mm and 84 mm during flexion, so neither forms a rigid four-bar link.
+
+### Components per knee
+
+`moves_with`: thigh / shin / axle / linkage / static_to_housing_upper. Pivot = node origin (Blender world coords in `manifest.json`). Tris = total, cap = hidden caps + reconstructed patches, recon = reconstructed (UV-transferred) visible patches. Exactness = seam polyline vs detected groove-bottom points (mean / max mm), crease fraction = share of 1 mm seam samples where a concave groove bottom (>= 0.15 mm deep) was detected; the rest is bridged (length in mm).
+
+| object | moves_with | pivot | tris | cap | recon | mean mm | max mm | crease frac | bridged mm |
+|---|---|---|---|---|---|---|---|---|---|
+| `Left_Knee_Bolt_Outer_Front` | static_to_housing_upper | (+0.2016, -0.0058, -0.2443) | 1,858 | 634 | 0 | 0.100 | 0.276 | 0.86 | 19 |
+| `Left_Knee_Bolt_Outer_Back` | static_to_housing_upper | (+0.1930, +0.0265, -0.2484) | 1,978 | 573 | 0 | 0.096 | 0.267 | 0.67 | 42 |
+| `Left_Knee_Bolt_Inner_Front` | static_to_housing_upper | (+0.0974, -0.0183, -0.2616) | 1,844 | 657 | 0 | 0.095 | 0.290 | 0.90 | 13 |
+| `Left_Knee_Bolt_Inner_Back` | static_to_housing_upper | (+0.1001, +0.0164, -0.2672) | 1,912 | 658 | 0 | 0.091 | 0.415 | 0.85 | 20 |
+| `Left_Knee_Disc_Outer` | axle | (+0.2032, -0.0119, -0.3154) | 6,278 | 1,290 | 0 | 0.101 | 0.319 | 0.90 | 33 |
+| `Left_Knee_Disc_Inner` | axle | (+0.1204, -0.0215, -0.3246) | 6,372 | 1,321 | 0 | 0.092 | 0.355 | 0.88 | 33 |
+| `Left_Knee_Side_Knuckle_Outer` | static_to_housing_upper | (+0.1908, +0.0427, -0.3266) | 2,758 | 704 | 0 | 0.098 | 0.348 | 0.86 | 23 |
+| `Left_Knee_Side_Knuckle_Inner` | static_to_housing_upper | (+0.1300, +0.0339, -0.3368) | 1,974 | 514 | 0 | 0.092 | 0.306 | 0.96 | 6 |
+| `Left_Knee_Link_End_Knob` | shin | (+0.1585, +0.0483, -0.3556) | 1,258 | 564 | 0 | 0.109 | 0.294 | 0.89 | 12 |
+| `Left_Knee_Link_Crossblock` | linkage (rides on Link_Arms) | (+0.1525, +0.0484, -0.3141) | 1,058 | 463 | 0 | 0.097 | 0.294 | 0.85 | 18 |
+| `Left_Knee_Link_Mount_Lower` | shin | (+0.1618, -0.0167, -0.3200) | 1,804 | 578 | 0 | 0.085 | 0.263 | 0.90 | 15 |
+| `Left_Knee_Link_Arms` | linkage | (+0.1479, +0.0467, -0.2377) | 6,644 | 1,400 | 0 | 0.102 | 0.393 | 0.91 | 15 |
+| `Left_Kneecap` | shin | (+0.1618, -0.0167, -0.3200) | 11,094 | 2,192 | 0 | 0.100 | 0.399 | 0.83 | 65 |
+| `Left_03_Knee_Housing_Upper` | thigh | (+0.1618, -0.0167, -0.3200) | 17,786 | 8,505 | 7,536 | realized boundary->seams 0.327 | (p95 0.67) | - | - |
+| `Left_03_Knee_Housing_Lower` | shin | (+0.1618, -0.0167, -0.3200) | 21,130 | 7,772 | 6,738 | realized boundary->seams 0.271 | (p95 0.51) | - | - |
+| `Right_Knee_Bolt_Outer_Front` | static_to_housing_upper | (-0.2019, -0.0054, -0.2451) | 1,790 | 636 | 0 | 0.078 | 0.269 | 0.88 | 16 |
+| `Right_Knee_Bolt_Outer_Back` | static_to_housing_upper | (-0.1927, +0.0250, -0.2488) | 2,056 | 658 | 0 | 0.089 | 0.311 | 0.90 | 12 |
+| `Right_Knee_Bolt_Inner_Front` | static_to_housing_upper | (-0.0972, -0.0184, -0.2611) | 1,772 | 667 | 0 | 0.101 | 0.315 | 0.88 | 16 |
+| `Right_Knee_Bolt_Inner_Back` | static_to_housing_upper | (-0.1008, +0.0154, -0.2681) | 1,924 | 622 | 0 | 0.092 | 0.345 | 0.83 | 23 |
+| `Right_Knee_Disc_Outer` | axle | (-0.2033, -0.0122, -0.3157) | 6,322 | 1,244 | 0 | 0.097 | 0.373 | 0.96 | 13 |
+| `Right_Knee_Disc_Inner` | axle | (-0.1206, -0.0216, -0.3251) | 6,482 | 1,368 | 0 | 0.108 | 0.372 | 0.82 | 51 |
+| `Right_Knee_Side_Knuckle_Outer` | static_to_housing_upper | (-0.1884, +0.0414, -0.3260) | 2,526 | 635 | 0 | 0.095 | 0.318 | 0.86 | 21 |
+| `Right_Knee_Side_Knuckle_Inner` | static_to_housing_upper | (-0.1255, +0.0344, -0.3359) | 2,100 | 516 | 0 | 0.086 | 0.252 | 0.87 | 18 |
+| `Right_Knee_Link_End_Knob` | shin | (-0.1587, +0.0492, -0.3548) | 1,248 | 524 | 0 | 0.095 | 0.304 | 0.87 | 15 |
+| `Right_Knee_Link_Crossblock` | linkage (rides on Link_Arms) | (-0.1524, +0.0492, -0.3152) | 1,038 | 485 | 0 | 0.089 | 0.334 | 0.88 | 14 |
+| `Right_Knee_Link_Mount_Lower` | shin | (-0.1620, -0.0169, -0.3204) | 1,906 | 602 | 0 | 0.095 | 0.305 | 0.85 | 23 |
+| `Right_Knee_Link_Arms` | linkage | (-0.1432, +0.0461, -0.2362) | 6,274 | 1,370 | 0 | 0.101 | 0.361 | 0.83 | 27 |
+| `Right_Kneecap` | shin | (-0.1620, -0.0169, -0.3204) | 11,574 | 2,301 | 0 | 0.102 | 0.571 | 0.75 | 96 |
+| `Right_03_Knee_Housing_Upper` | thigh | (-0.1620, -0.0169, -0.3204) | 17,530 | 8,491 | 7,489 | realized boundary->seams 0.284 | (p95 0.52) | - | - |
+| `Right_03_Knee_Housing_Lower` | shin | (-0.1620, -0.0169, -0.3204) | 21,754 | 7,829 | 6,789 | realized boundary->seams 0.300 | (p95 0.61) | - | - |
+
+Totals: Left knee 85,748 tris, Right knee 86,296 tris (v1 knee parts: Left 63,244, Right 63,812 incl. caps). Seam files: `_inspection/knee_v2_seams/<object>_seam.json` (26 files: label-boundary points + nearest working-mesh vertex index, groove-bottom points, crease depth, final seam points, bridged spans). The realized cut boundary lies on average 0.23-0.36 mm from the seam polyline (p95 0.45-1.0 mm): linear zero-set interpolation on ~2 mm triangles plus 8 % edge snapping to avoid slivers.
+
+### Expected components that do NOT exist as separate pieces (evidence)
+
+* **`Knee_Axle_Hub_*`**: the radial height profile of each disc about its axis has exactly one concave crease, the base groove at r = 46-48 mm (mean concavity +43..+61 1/m); between the disc rim (r ~ 37 mm) and that groove the wall falls monotonically (h 21.6 -> 8.4 mm) with no shoulder or second crease. The only other groove is a shallow 0.8 mm decorative ring on the disc face (r = 25.9 / 26.6 mm). So the disc sits directly in the housing; the old planar cut had simply left the lower 4-6 mm of the disc wall on the housing. The disc now goes down to the groove (= the "motor"), no hub part. (`knee_v2_L_02`, `knee_v2_L_06`).
+* **`Knee_Link_Arm_Outer/_Inner` as separate parts**: the arms run into the top bridge without any groove (boundary concavity 7 and 37 1/m with 22 % / 57 % crease coverage, versus 55-90 1/m and > 85 % on real grooves); the web between the arms above the crossblock is also continuous with the bridge (7 1/m). They are one rigid U piece -> `Knee_Link_Arms`. Cutting the arms apart would cut through the middle of a plate.
+* **`Knee_Spring_*`**: there are no coil springs on the mesh. The ribbed, spring-like vertical elements at the back are (a) the two link arms (in `Link_Arms`) and (b) the stems of the side knuckles. The stem joins its knuckle bulb without a groove (mean concavity 13-39 1/m along the neck, 0-43 % crease coverage), so bulb + stem = one piece (`Side_Knuckle_*`). The spring function is the telescoping rear link (see above).
+* **`Knee_Rear_Drum_*`**: the large oval "drums" seen from the back are the two discs seen edge-on (back view x = 0.20-0.235 m = disc x-range; horizontal sections `knee_v2_L_06` show no separate body).
+* **`Knee_Link_Mount_Upper`**: the bridge attaches directly to a ~12 mm strip of the housing under the C2 cut; that strip is not groove-bounded on its upper side (it is cut by the old C2 plane) and stays on `Housing_Upper`.
+* **`03_Knee_Housing_Core`**: the knee is a closed shell; there is no central body in the geometry, so no core part.
+* Added (exists, groove-bounded): **`Knee_Link_Mount_Lower`** (bracket under the knob). The **Kneecap** was re-cut along its groove and now includes its two hexagonal side wings (one continuous plate; v1 had cut it with a plane through the plate).
+
+### Method (exactness protocol)
+
+1. **Working region**: union of the original-surface faces of the 7 old knee parts (caps discarded); faces split only by old feature cuts were restored to the unsplit `Mesh_0` triangle, faces split by the old C2/C3 section planes keep their knee-side pieces, so the outer boundary with `02_Thigh` / `04_Shin` is exactly unchanged (Left 52,674 / Right 53,258 source faces, 1 island each). C2/C3 are capped planar again.
+2. **Crease field**: per-edge signed dihedral angle and per-vertex concavity (mean neighbour offset along the normal within 2.5 mm, + = groove) on the vertex/edge index arrays (`knee_v2_L_02`, `_L_03`, `_R_02`).
+3. **Component regions**: concave-crease region growing (non-groove vertices with concavity < 15 1/m, components >= 25 vertices) + Meyer watershed on the concavity field = automatic plates (`knee_v2_L_04`); merged plates were split by seeded watershed restricted to the plate, and each split was accepted only if the separating boundary is a real groove. Plates were then grouped into components (`knee_v2_L_05`). The right knee was seeded by mirroring the left labels (median mirror distance 0.9 mm) and re-segmented on its own crease field (`knee_v2_R_05`).
+4. **Seam = groove bottom**: the region boundary is resampled at 1 mm; for every sample the surface is sectioned by the plane normal to the boundary and the groove bottom is the deepest point below the +-2.5 mm chord (depth >= 0.15 mm, search +-4 mm). Outliers (> 3.5 mm jump or > 0.6 mm from the running median) are rejected and bridged by interpolating the offsets; the polyline is smoothed with sigma = 0.7 mm. Overlays: `knee_v2_L_10` (incl. the red-line region), `knee_v2_R_10`.
+5. **Cut**: zero set of the signed distance to the seam polyline, cut exactly through the triangles (UVs and custom normals interpolated). Components are extracted one by one; groove strips left beside an earlier seam are absorbed by the geodesically nearest remaining region, and seam portions that run along an earlier seam reuse it exactly, so no sliver strips remain between neighbours.
+6. **Caps**: every loop is closed by a constrained-Delaunay patch (projection along the component's mean normal, harmonic height), recessed 0.8 mm under the component's own surface so it never shows through; the neighbour receives the same patch reversed (coincident, watertight). The housing halves are separated through the synthetic patches only (harmonic field +1 upper / -1 lower; 0 original faces split) and closed by one joint cap. Housing patches that become visible when parts move got UVs transferred from the nearest original armour faces (`recon` column); hidden caps use the dark cap patch.
+
+### Articulation test
+
+Shin-side parts rotated about the measured axis by 0/30/60/90/120 deg (shin swings backwards), discs rotate in place, thigh-side parts and the rear link stay. Pictures: `knee_v2_L_58`..`_L_63`, `knee_v2_R_60`..`_R_64`. No see-through holes open at any angle (every part is closed; what becomes visible are the recessed patches). Interpenetrations (expected for rigid shells): from 60 deg the upper back plates of the shin and the link mount/knob pass into the rear link and the thigh back; at 120 deg the shin back plates intersect the thigh; the kneecap swings under the knee and its upper edge passes inside the lower thigh front.
+
+### Verification (measured)
+
+* **Left**: 52,674 source faces; original-surface area work 0.117851232 m^2 vs parts 0.117851232 m^2 (|diff| 1.2e-11 m^2, max per source face 7.1e-10 m^2); missing 2 (Mesh_0 micro-triangles < 1e-10 m^2 removed by the degenerate-face cleanup), extra 0, in exactly one part 50,012, split by a seam 2,660; max distance of an original vertex from its source triangle plane 2.0e-07 m.
+* **Right**: 53,258 source faces; original-surface area work 0.118497841 m^2 vs parts 0.118497842 m^2 (|diff| 7.2e-10 m^2, max per source face 1.7e-08 m^2); missing 7 (Mesh_0 micro-triangles < 1e-10 m^2 removed by the degenerate-face cleanup), extra 0, in exactly one part 50,662, split by a seam 2,589; max distance of an original vertex from its source triangle plane 2.2e-06 m.
+* All 30 parts: 0 boundary, 0 non-manifold, 0 inconsistent-winding edges, 1 island, positive volume. Degenerate faces (< 1e-10 m^2): 0 in 28 parts; 1 (Left) / 3 (Right) original `Mesh_0` micro-triangles remain in `Housing_Upper` (collapsing them broke manifoldness, so they were kept).
+* All 30 glTF files re-imported: identical triangle counts, world bbox and pivot difference 0.0; buffers match `byteLength`; `NORMAL` + `TEXCOORD_0` present; every image URI resolves into `Legs/textures/` (not rewritten or duplicated). Note: files in `<S>/03_Knee/` are two folders deep, so they use `../../textures/` (the brief said depth 3 -> `../../../textures`, which would not resolve); `<S>/03_Knee/Features/` use `../../../textures/`.
+* Untouched: `Mesh_0` 602,779 verts / 1,205,606 faces, same bbox, coordinate md5 `ebc6e7ab3d1a4b8f665c6faa17f7d398`, UV md5 `26e7b796c82803a1ee7da609c9bc89bb`; all 160 other objects of the scene (non-knee leg parts, accessories, `_leg_work`, arm parts, `Arms_v1_old`, arm work objects, camera, light) have identical vertex/loop/UV/matrix checksums, collections and visibility; file hashes: all 301 files outside the replaced knee files, `manifest.json` and this README are byte-identical (incl. every file in `assets/Arms/`). The v1 knee objects keep their geometry (renamed `*_v1`, hidden collection `Legs_knee_v1_old`).
+* Left/Right/Inner/Outer: every `Left_*` knee part has x > 0, every `Right_*` x < 0; each `*_Inner` part has a smaller |x| than its `*_Outer` partner (pivots in the table).
+* Manifest: 85 entries (69 - 14 + 30); the 55 kept entries are identical in content; new entries carry the viewer fields plus `moves_with`, `joint_axis`, `pivots`, `seam_files`, `exactness`.
+
+### Decisions taken while you were asleep
+
+* Components follow grooves strictly: where no groove exists (arms/bridge, bulb/stem, disc/hub) nothing was split, even where the brief listed a part.
+* Kneecap and discs were re-cut (names kept) because their v1 planar cuts went through the middle of the plate / left the disc wall on the housing.
+* Bolts are named Front/Back (front and back heads differ by 32-35 mm in Y but only 4-6 mm in Z).
+* Side knuckles: rigid with the thigh (pivot = centre of the bulb). A spring-strut reading (pin at the back bolt, eye on the shin) was tested and rejected: the strut would have to shorten from 80 mm to 26 mm at 60 deg.
+* Rear link: modelled as a thigh-pinned telescoping spring/damper unit (see mechanism).
+* The narrow shin-front strip below the kneecap (about 17 x 28 mm, separated from the kneecap by a groove of mean concavity 55 1/m) belongs to `Housing_Lower`, not to the kneecap.
+* `Legs_Separated.blend` is written with `bpy.data.libraries.write` (compressed) and contains only the leg scene (Mesh_0 hidden, `Legs/...`, hidden `_leg_work` and `_knee_v2_work`), not the arms; the v1 knee objects are not in it.
+
+### Approximations and limitations
+
+* Grooves fade in places; there the seam is bridged by interpolating the groove offsets of the neighbouring samples (bridged mm column). Largest: Right_Kneecap 96 mm and Left_Kneecap 65 mm (the kneecap wing corners merge smoothly into the housing), Right_Disc_Inner 51 mm, Left_Bolt_Outer_Back 42 mm (its upper back side blends into the plate behind it). Right_Kneecap max deviation 0.571 mm (> 0.5 mm target) at one wing corner.
+* The kneecap's lowest front tip and the link bridge's top strip were already on `04_Shin` / under the C2 cut in v1; the outer knee boundary was kept exactly, so those bits stay where they were.
+* The rear linkage cannot be closed with rigid parts (length change above); the pictures show it following the thigh.
+* The crossblock surface is a shallow relief (its cap lies 0.8 mm under it; volume 5e-7 m^3) - it reads as a solid cylinder only from the back.
+* Patch UVs are transferred per corner from the closest original face: armour-like at the border, slightly smeared in the middle of large patches. Hidden caps use the dark cap patch.
+* Small pre-existing noisy "hair" triangles along some grooves of the AI mesh stay as they are (original geometry).
+
+### Research (sources)
+
+* Segmentation: [Lee et al. 2005, Mesh scissoring with minima rule and part salience](https://cg.postech.ac.kr/papers/mesh_scissoring.pdf); [Shamir 2008, survey on mesh segmentation](https://www.cs.princeton.edu/courses/archive/fall10/cos526/papers/shamir08.pdf); [Lai et al., Fast mesh segmentation using random walks](https://rosinpl.github.io/resources/papers/segmentation-SPM.pdf); [3D mesh segmentation for CAD](https://www.cad-journal.net/files/vol_4/CAD_4(6)_2007_827-841.pdf); [CGAL SDF + graph-cut segmentation](https://doc.cgal.org/latest/Surface_mesh_segmentation/index.html); [Lee/Lee/Shamir/Cohen-Or/Seidel - intelligent mesh scissoring using 3D snakes (geodesic active contours)](https://www.cs.tau.ac.il/~dcor/online_papers/papers/cagd05a.pdf); [Easy Mesh Cutting](https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.353.4226&rep=rep1&type=pdf); Funkhouser et al. 2004 minimum-cost scissoring and the arms v2 tooling (`assets/Arms/README.md`).
+* Knee mechanisms: [Kim/Park/Han 2015, energy-efficient knee joint for load carrying](https://link.springer.com/article/10.1007/s12206-014-1003-8); [4-bar knee assist exoskeleton (IECON 2016)](https://doi.org/10.1109/iecon.2016.7793059); [Han & Hong, spring-assisted parallel four-bar linkages in a humanoid](https://romela.org/wp-content/uploads/2015/05/Development-of-a-full-sized-bipedal-humanoid-robot-utilizing-spring-assisted-parallel-four-bar-linkages-with-synchronized-actuation.pdf); [polycentric knee exoskeleton with electro-hydraulic actuator](https://www.mdpi.com/1424-8220/20/1/211); [bio-inspired knee for a hydraulic quadruped (IIT)](https://iit-dlslab.github.io/papers/khan15icara.pdf).
+* Blender API: `mathutils.geometry.delaunay_2d_cdt`, `mathutils.bvhtree`, `bpy.data.libraries.write`, glTF exporter RNA (introspected live in Blender 5.3).
+
+### Most informative pictures
+
+* `_inspection/knee_v2_00_mechanism_schematic_measured_pivots.png`
+* `_inspection/knee_v2_L_02_crease_heatmap_concavity_r2.5mm_6views.png`
+* `_inspection/knee_v2_L_05_component_map_vertex_labels.png`
+* `_inspection/knee_v2_L_10_seam_loops_overlay_outer_redline_back_inner_front.png`
+* `_inspection/knee_v2_R_10_seam_loops_overlay_outer_back_inner.png`
+* `_inspection/knee_v2_L_51_back_linkage_and_side_knuckles_isolated_6views.png`
+* `_inspection/knee_v2_L_50_exploded_colour_coded_15_components.png`
+* `_inspection/knee_v2_R_50_exploded_colour_coded_15_components.png`
+* `_inspection/knee_v2_L_70_ORIGINAL_Mesh_0_outer_back_front_material.png`
+* `_inspection/knee_v2_L_71_REASSEMBLED_parts_same_views_material.png`
+* `_inspection/knee_v2_L_62_articulation_090deg_outer_back_below_inner.png`
+* `_inspection/knee_v2_R_63_articulation_120deg_outer_back.png`
+
+### File sizes after knee v2
+
+`Left` 7.35 MiB, `Right` 7.47 MiB, `textures` 10.69 MiB (unchanged), `_inspection` 63.1 MiB (37 new `knee_v2_*` pictures + 26 seam files, 0.66 MiB), `Legs_Separated.blend` 105.8 MiB (was 121.1 MiB; compressed, legs only), `manifest.json` 0.15 MiB.

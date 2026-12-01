@@ -1,0 +1,164 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.3.43",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Left_03_Knee_Housing_Upper",
+      "translation": [
+        0.1618374139070511,
+        -0.31998446583747864,
+        0.01668578013777733
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "Material.001",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Left_03_Knee_Housing_Upper",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "Image_2",
+      "uri": "../../textures/Image_2.png"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "Image_0",
+      "uri": "../../textures/Image_0.jpg"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "texture_0_metallic-texture_0_roughness",
+      "uri": "../../textures/texture_0_metallic-texture_0_roughness.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 11520,
+      "max": [
+        0.04926294460892677,
+        0.10364631563425064,
+        0.09019511938095093
+      ],
+      "min": [
+        -0.07758500427007675,
+        -0.012511922977864742,
+        -0.08035733550786972
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 11520,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 11520,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 53358,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 138240,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 138240,
+      "byteOffset": 138240,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 92160,
+      "byteOffset": 276480,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 106716,
+      "byteOffset": 368640,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 475356,
+      "uri": "Left_03_Knee_Housing_Upper.bin"
+    }
+  ]
+}

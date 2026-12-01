@@ -1,0 +1,164 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.3.43",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Right_Knee_Bolt_Inner_Back",
+      "translation": [
+        -0.10078386217355728,
+        -0.26814112067222595,
+        -0.015356652438640594
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "Material.001",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Right_Knee_Bolt_Inner_Back",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "Image_2",
+      "uri": "../../../textures/Image_2.png"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "Image_0",
+      "uri": "../../../textures/Image_0.jpg"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "texture_0_metallic-texture_0_roughness",
+      "uri": "../../../textures/texture_0_metallic-texture_0_roughness.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 1227,
+      "max": [
+        0.011684862896800041,
+        0.021246502175927162,
+        0.02466258965432644
+      ],
+      "min": [
+        -0.016006631776690483,
+        -0.024883370846509933,
+        -0.024417731910943985
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 1227,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 1227,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 5772,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 14724,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 14724,
+      "byteOffset": 14724,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 9816,
+      "byteOffset": 29448,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11544,
+      "byteOffset": 39264,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 50808,
+      "uri": "Right_Knee_Bolt_Inner_Back.bin"
+    }
+  ]
+}

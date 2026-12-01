@@ -289,52 +289,39 @@
  },
  {
   "side": "Left",
-  "part": "03_Knee",
+  "part": "03_Knee_Housing_Lower",
   "category": "section",
   "parent_section": null,
   "finger": null,
   "segment": null,
   "toe": null,
-  "object_name": "Left_03_Knee",
-  "file": "Left/03_Knee/Left_03_Knee.gltf",
-  "triangle_count": 41806,
-  "cap_triangle_count": 3655,
-  "original_surface_triangles": 38151,
+  "object_name": "Left_03_Knee_Housing_Lower",
+  "file": "Left/03_Knee/Left_03_Knee_Housing_Lower.gltf",
+  "triangle_count": 21130,
+  "cap_triangle_count": 7772,
+  "original_surface_triangles": 13358,
+  "reconstructed_visible_triangles": 6738,
   "bbox_min": [
-   0.084252,
-   -0.106881,
+   0.10337,
+   -0.090961,
    -0.436805
   ],
   "bbox_max": [
    0.239743,
    0.08617,
-   -0.216338
+   -0.301467
   ],
   "pivot": [
-   0.145722,
-   -0.017009,
-   -0.227772
+   0.161837,
+   -0.016686,
+   -0.319984
   ],
   "pivot_gltf_yup": [
-   0.145722,
-   -0.227772,
-   0.017009
+   0.161837,
+   -0.319984,
+   0.016686
   ],
-  "proximal_cut_plane": {
-   "cut_id": 31,
-   "name": "Left_C2_thigh_knee",
-   "type": "plane",
-   "point": [
-    0.1449,
-    -0.0149,
-    -0.228
-   ],
-   "normal": [
-    0.160021,
-    -0.044006,
-    -0.986132
-   ]
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": {
    "cut_id": 32,
    "name": "Left_C3_knee_shin",
@@ -355,12 +342,162 @@
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 0.0028065334504580315,
-  "max_vertex_deviation_from_source_m": 1.076274538678386e-08,
-  "pivot_distance_to_proximal_plane_m": 4.15792393318958e-09,
-  "gltf_bytes": 2361,
-  "bin_bytes": 1095636,
-  "notes": "Leg section between two planar cuts; carries the smooth patches left by the features extracted from it."
+  "signed_volume_m3": 0.001359323323889605,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 8.160873451188225e-09,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3084,
+  "bin_bytes": 563836,
+  "notes": "Shin-side plates of the knee housing (the pointed lower plates, the shin-front strip below the kneecap and the back plates beside the link mount). Rigid with the shin; rotates about the knee axis.",
+  "moves_with": "shin",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.161837,
+     -0.016686,
+     -0.319984
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Disc_Outer_seam.json",
+   "_inspection/knee_v2_seams/Left_Knee_Disc_Inner_seam.json",
+   "_inspection/knee_v2_seams/Left_Knee_Side_Knuckle_Outer_seam.json",
+   "_inspection/knee_v2_seams/Left_Knee_Side_Knuckle_Inner_seam.json",
+   "_inspection/knee_v2_seams/Left_Knee_Link_Mount_Lower_seam.json",
+   "_inspection/knee_v2_seams/Left_Knee_Link_Arms_seam.json",
+   "_inspection/knee_v2_seams/Left_Kneecap_seam.json"
+  ],
+  "exactness": {
+   "note": "housing boundary = union of the bordering feature seams (+ unchanged C2/C3 section planes); see those seam files",
+   "realized_boundary_points": 736,
+   "realized_to_seam_mean_mm": 0.2714,
+   "realized_to_seam_p95_mm": 0.5079,
+   "realized_to_groove_median_mm": 0.3098
+  }
+ },
+ {
+  "side": "Left",
+  "part": "03_Knee_Housing_Upper",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_03_Knee_Housing_Upper",
+  "file": "Left/03_Knee/Left_03_Knee_Housing_Upper.gltf",
+  "triangle_count": 17786,
+  "cap_triangle_count": 8505,
+  "original_surface_triangles": 9281,
+  "reconstructed_visible_triangles": 7536,
+  "bbox_min": [
+   0.084252,
+   -0.106881,
+   -0.332496
+  ],
+  "bbox_max": [
+   0.2111,
+   0.063672,
+   -0.216338
+  ],
+  "pivot": [
+   0.161837,
+   -0.016686,
+   -0.319984
+  ],
+  "pivot_gltf_yup": [
+   0.161837,
+   -0.319984,
+   0.016686
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 31,
+   "name": "Left_C2_thigh_knee",
+   "type": "plane",
+   "point": [
+    0.1449,
+    -0.0149,
+    -0.228
+   ],
+   "normal": [
+    0.160021,
+    -0.044006,
+    -0.986132
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0010038281124194715,
+  "degenerate_faces": 1,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.0047175050278885e-07,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3086,
+  "bin_bytes": 475356,
+  "notes": "Thigh-side plates of the knee housing (all groove-bounded plates above the disc/knuckle line incl. the strip under the C2 cut). Boundary = the seams of the bordering components; closed by their (recessed) caps and by a joint cap that runs only through synthetic patches (no original face split). Rigid with the thigh.",
+  "moves_with": "thigh",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.161837,
+     -0.016686,
+     -0.319984
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Bolt_Outer_Front_seam.json",
+   "_inspection/knee_v2_seams/Left_Knee_Bolt_Outer_Back_seam.json",
+   "_inspection/knee_v2_seams/Left_Knee_Bolt_Inner_Front_seam.json",
+   "_inspection/knee_v2_seams/Left_Knee_Bolt_Inner_Back_seam.json",
+   "_inspection/knee_v2_seams/Left_Knee_Disc_Outer_seam.json",
+   "_inspection/knee_v2_seams/Left_Knee_Disc_Inner_seam.json",
+   "_inspection/knee_v2_seams/Left_Knee_Side_Knuckle_Outer_seam.json",
+   "_inspection/knee_v2_seams/Left_Knee_Link_Arms_seam.json",
+   "_inspection/knee_v2_seams/Left_Kneecap_seam.json"
+  ],
+  "exactness": {
+   "note": "housing boundary = union of the bordering feature seams (+ unchanged C2/C3 section planes); see those seam files",
+   "realized_boundary_points": 956,
+   "realized_to_seam_mean_mm": 0.3271,
+   "realized_to_seam_p95_mm": 0.6655,
+   "realized_to_groove_median_mm": 0.3551
+  }
  },
  {
   "side": "Left",
@@ -1490,157 +1627,359 @@
  },
  {
   "side": "Left",
-  "part": "Knee_Bolts_Inner",
+  "part": "Knee_Bolt_Inner_Back",
   "category": "feature",
   "parent_section": "03_Knee",
   "finger": null,
   "segment": null,
   "toe": null,
-  "object_name": "Left_Knee_Bolts_Inner",
-  "file": "Left/03_Knee/Features/Left_Knee_Bolts_Inner.gltf",
-  "triangle_count": 1180,
-  "cap_triangle_count": 207,
-  "original_surface_triangles": 973,
+  "object_name": "Left_Knee_Bolt_Inner_Back",
+  "file": "Left/03_Knee/Features/Left_Knee_Bolt_Inner_Back.gltf",
+  "triangle_count": 1912,
+  "cap_triangle_count": 658,
+  "original_surface_triangles": 1254,
+  "reconstructed_visible_triangles": 0,
   "bbox_min": [
-   0.085527,
-   -0.032823,
-   -0.285867
+   0.08896,
+   -0.003937,
+   -0.291013
   ],
   "bbox_max": [
-   0.101749,
-   0.039385,
-   -0.244291
+   0.114625,
+   0.040201,
+   -0.246964
   ],
   "pivot": [
-   0.093554,
-   0.004097,
-   -0.263516
+   0.100053,
+   0.016358,
+   -0.267195
   ],
   "pivot_gltf_yup": [
-   0.093554,
-   -0.263516,
-   -0.004097
+   0.100053,
+   -0.267195,
+   -0.016358
   ],
-  "proximal_cut_plane": {
-   "cut_id": 10,
-   "name": "Left_Knee_Bolts_Inner#0",
-   "type": "plane",
-   "point": [
-    0.090477,
-    -0.012695,
-    -0.25263
-   ],
-   "normal": [
-    -0.995387,
-    -0.061024,
-    -0.074029
-   ]
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": null,
-  "other_cut_planes": [
-   {
-    "cut_id": 11,
-    "name": "Left_Knee_Bolts_Inner#1",
-    "type": "plane",
-    "point": [
-     0.092491,
-     0.02889,
-     -0.254774
-    ],
-    "normal": [
-     -0.896967,
-     0.369986,
-     -0.241991
-    ]
-   }
-  ],
+  "other_cut_planes": [],
   "watertight": true,
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 2.8038516105348424e-06,
-  "max_vertex_deviation_from_source_m": 4.639004428210261e-09,
-  "pivot_distance_to_proximal_plane_m": 0.003281637226678956,
-  "gltf_bytes": 2384,
-  "bin_bytes": 33800,
-  "notes": "The pair of balls above the inner knee disc (two planar cuts, one per ball); pivot = area centroid of both attachment caps."
+  "signed_volume_m3": 8.96296261076745e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.0166160408230382e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3085,
+  "bin_bytes": 49872,
+  "notes": "Back (larger) round bolt head above the inner disc.",
+  "moves_with": "static_to_housing_upper",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.100053,
+     0.016358,
+     -0.267195
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Bolt_Inner_Back_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0914,
+   "max_mm": 0.4152,
+   "crease_fraction": 0.8485,
+   "n_points": 132,
+   "bridged_mm": 20.0,
+   "realized_boundary_points": 178,
+   "realized_to_seam_mean_mm": 0.2559,
+   "realized_to_seam_p95_mm": 0.4882,
+   "realized_to_groove_median_mm": 0.3042
+  }
  },
  {
   "side": "Left",
-  "part": "Knee_Bolts_Outer",
+  "part": "Knee_Bolt_Inner_Front",
   "category": "feature",
   "parent_section": "03_Knee",
   "finger": null,
   "segment": null,
   "toe": null,
-  "object_name": "Left_Knee_Bolts_Outer",
-  "file": "Left/03_Knee/Features/Left_Knee_Bolts_Outer.gltf",
-  "triangle_count": 1474,
-  "cap_triangle_count": 263,
-  "original_surface_triangles": 1211,
+  "object_name": "Left_Knee_Bolt_Inner_Front",
+  "file": "Left/03_Knee/Features/Left_Knee_Bolt_Inner_Front.gltf",
+  "triangle_count": 1844,
+  "cap_triangle_count": 657,
+  "original_surface_triangles": 1187,
+  "reconstructed_visible_triangles": 0,
   "bbox_min": [
-   0.194153,
-   -0.022457,
-   -0.269276
+   0.085527,
+   -0.036355,
+   -0.279436
   ],
   "bbox_max": [
-   0.212861,
-   0.047652,
-   -0.226788
+   0.105982,
+   -0.001085,
+   -0.243064
   ],
   "pivot": [
-   0.202956,
-   0.015396,
-   -0.246574
+   0.097403,
+   -0.018346,
+   -0.261605
   ],
   "pivot_gltf_yup": [
-   0.202956,
-   -0.246574,
-   -0.015396
+   0.097403,
+   -0.261605,
+   0.018346
   ],
-  "proximal_cut_plane": {
-   "cut_id": 8,
-   "name": "Left_Knee_Bolts_Outer#0",
-   "type": "plane",
-   "point": [
-    0.2082,
-    -0.007,
-    -0.243
-   ],
-   "normal": [
-    1.0,
-    0.0,
-    0.0
-   ]
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": null,
-  "other_cut_planes": [
-   {
-    "cut_id": 9,
-    "name": "Left_Knee_Bolts_Outer#1",
-    "type": "plane",
-    "point": [
-     0.203986,
-     0.016646,
-     -0.25717
-    ],
-    "normal": [
-     0.957094,
-     0.277027,
-     0.085008
-    ]
-   }
-  ],
+  "other_cut_planes": [],
   "watertight": true,
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 3.9824349797583885e-06,
-  "max_vertex_deviation_from_source_m": 3.422706747097283e-09,
-  "pivot_distance_to_proximal_plane_m": 0.005243621540069576,
-  "gltf_bytes": 2383,
-  "bin_bytes": 42220,
-  "notes": "The pair of balls above the outer knee disc (two planar cuts, one per ball); pivot = area centroid of both attachment caps."
+  "signed_volume_m3": 5.999380608142112e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.4557179206796675e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3088,
+  "bin_bytes": 45976,
+  "notes": "Front round bolt head above the inner disc.",
+  "moves_with": "static_to_housing_upper",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.097403,
+     -0.018346,
+     -0.261605
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Bolt_Inner_Front_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0947,
+   "max_mm": 0.2901,
+   "crease_fraction": 0.9015,
+   "n_points": 132,
+   "bridged_mm": 13.0,
+   "realized_boundary_points": 149,
+   "realized_to_seam_mean_mm": 0.2509,
+   "realized_to_seam_p95_mm": 0.4552,
+   "realized_to_groove_median_mm": 0.3165
+  }
+ },
+ {
+  "side": "Left",
+  "part": "Knee_Bolt_Outer_Back",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Knee_Bolt_Outer_Back",
+  "file": "Left/03_Knee/Features/Left_Knee_Bolt_Outer_Back.gltf",
+  "triangle_count": 1978,
+  "cap_triangle_count": 573,
+  "original_surface_triangles": 1405,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   0.182574,
+   0.005942,
+   -0.27142
+  ],
+  "bbox_max": [
+   0.205418,
+   0.049334,
+   -0.226912
+  ],
+  "pivot": [
+   0.192952,
+   0.026543,
+   -0.248413
+  ],
+  "pivot_gltf_yup": [
+   0.192952,
+   -0.248413,
+   -0.026543
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 1.0812680867912307e-05,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.6346112791397758e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3086,
+  "bin_bytes": 52988,
+  "notes": "Back (larger) round bolt head above the outer disc; the groove fades on its upper back side (bridged).",
+  "moves_with": "static_to_housing_upper",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.192952,
+     0.026543,
+     -0.248413
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Bolt_Outer_Back_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0958,
+   "max_mm": 0.2669,
+   "crease_fraction": 0.6667,
+   "n_points": 126,
+   "bridged_mm": 42.0,
+   "realized_boundary_points": 221,
+   "realized_to_seam_mean_mm": 0.4953,
+   "realized_to_seam_p95_mm": 2.0314,
+   "realized_to_groove_median_mm": 0.4351
+  }
+ },
+ {
+  "side": "Left",
+  "part": "Knee_Bolt_Outer_Front",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Knee_Bolt_Outer_Front",
+  "file": "Left/03_Knee/Features/Left_Knee_Bolt_Outer_Front.gltf",
+  "triangle_count": 1858,
+  "cap_triangle_count": 634,
+  "original_surface_triangles": 1224,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   0.19577,
+   -0.023167,
+   -0.26398
+  ],
+  "bbox_max": [
+   0.212861,
+   0.012581,
+   -0.22378
+  ],
+  "pivot": [
+   0.201637,
+   -0.00581,
+   -0.244307
+  ],
+  "pivot_gltf_yup": [
+   0.201637,
+   -0.244307,
+   0.00581
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 7.603908639955573e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.461138931542095e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3088,
+  "bin_bytes": 48268,
+  "notes": "Front round bolt head above the outer disc (one of the two balls of v1 Knee_Bolts_Outer), cut on its groove ring.",
+  "moves_with": "static_to_housing_upper",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.201637,
+     -0.00581,
+     -0.244307
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Bolt_Outer_Front_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.1004,
+   "max_mm": 0.2757,
+   "crease_fraction": 0.8623,
+   "n_points": 138,
+   "bridged_mm": 19.0,
+   "realized_boundary_points": 152,
+   "realized_to_seam_mean_mm": 0.2707,
+   "realized_to_seam_p95_mm": 0.4721,
+   "realized_to_groove_median_mm": 0.3262
+  }
  },
  {
   "side": "Left",
@@ -1652,56 +1991,84 @@
   "toe": null,
   "object_name": "Left_Knee_Disc_Inner",
   "file": "Left/03_Knee/Features/Left_Knee_Disc_Inner.gltf",
-  "triangle_count": 2626,
-  "cap_triangle_count": 193,
-  "original_surface_triangles": 2433,
+  "triangle_count": 6372,
+  "cap_triangle_count": 1321,
+  "original_surface_triangles": 5051,
+  "reconstructed_visible_triangles": 0,
   "bbox_min": [
    0.091684,
-   -0.057447,
-   -0.360114
+   -0.067663,
+   -0.376969
   ],
   "bbox_max": [
-   0.104617,
-   0.02034,
-   -0.280686
+   0.130097,
+   0.024971,
+   -0.276402
   ],
   "pivot": [
-   0.103903,
-   -0.018568,
-   -0.32091
+   0.120446,
+   -0.021452,
+   -0.324603
   ],
   "pivot_gltf_yup": [
-   0.103903,
-   -0.32091,
-   0.018568
+   0.120446,
+   -0.324603,
+   0.021452
   ],
-  "proximal_cut_plane": {
-   "cut_id": 7,
-   "name": "Left_Knee_Disc_Inner",
-   "type": "plane",
-   "point": [
-    0.103698,
-    -0.01218,
-    -0.31152
-   ],
-   "normal": [
-    -0.999838,
-    -0.009998,
-    -0.014998
-   ]
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": null,
   "other_cut_planes": [],
   "watertight": true,
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 2.9392819607854888e-05,
-  "max_vertex_deviation_from_source_m": 1.834966026416124e-09,
-  "pivot_distance_to_proximal_plane_m": 4.8639714064974745e-08,
-  "gltf_bytes": 2383,
-  "bin_bytes": 66636,
-  "notes": "Large ringed disc on the inner knee; planar cut at its base."
+  "signed_volume_m3": 0.00012171896939474975,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.0383000842727483e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3072,
+  "bin_bytes": 161848,
+  "notes": "Inner large ringed disc incl. side wall down to the base groove. Rotates about the knee axis (axle).",
+  "moves_with": "axle",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.120446,
+     -0.021452,
+     -0.324603
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Disc_Inner_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.092,
+   "max_mm": 0.3553,
+   "crease_fraction": 0.8813,
+   "n_points": 278,
+   "bridged_mm": 33.0,
+   "realized_boundary_points": 387,
+   "realized_to_seam_mean_mm": 0.2799,
+   "realized_to_seam_p95_mm": 0.4964,
+   "realized_to_groove_median_mm": 0.3166
+  }
  },
  {
   "side": "Left",
@@ -1713,132 +2080,688 @@
   "toe": null,
   "object_name": "Left_Knee_Disc_Outer",
   "file": "Left/03_Knee/Features/Left_Knee_Disc_Outer.gltf",
-  "triangle_count": 2842,
-  "cap_triangle_count": 213,
-  "original_surface_triangles": 2629,
+  "triangle_count": 6278,
+  "cap_triangle_count": 1290,
+  "original_surface_triangles": 4988,
+  "reconstructed_visible_triangles": 0,
   "bbox_min": [
-   0.2177,
-   -0.054394,
-   -0.360347
+   0.189975,
+   -0.05628,
+   -0.362359
   ],
   "bbox_max": [
    0.232701,
-   0.028881,
-   -0.277258
+   0.035717,
+   -0.267988
   ],
   "pivot": [
-   0.2177,
-   -0.012714,
-   -0.318484
+   0.203229,
+   -0.01192,
+   -0.315366
   ],
   "pivot_gltf_yup": [
-   0.2177,
-   -0.318484,
-   0.012714
+   0.203229,
+   -0.315366,
+   0.01192
   ],
-  "proximal_cut_plane": {
-   "cut_id": 6,
-   "name": "Left_Knee_Disc_Outer",
-   "type": "plane",
-   "point": [
-    0.2177,
-    -0.015,
-    -0.321
-   ],
-   "normal": [
-    1.0,
-    0.0,
-    0.0
-   ]
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": null,
   "other_cut_planes": [],
   "watertight": true,
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 4.563417369163853e-05,
-  "max_vertex_deviation_from_source_m": 6.067183033644889e-09,
-  "pivot_distance_to_proximal_plane_m": 4.577636714131472e-09,
-  "gltf_bytes": 2380,
-  "bin_bytes": 72188,
-  "notes": "Large ringed disc on the outer knee; planar cut at its base."
+  "signed_volume_m3": 0.00013751255462533511,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.688821387764051e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3070,
+  "bin_bytes": 161188,
+  "notes": "Large ringed disc (the knee motor cover) incl. its side wall down to the base groove (v1 planar cut left a 4-6 mm band of the wall on the housing). Rotates about the knee axis (axle).",
+  "moves_with": "axle",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.203229,
+     -0.01192,
+     -0.315366
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Disc_Outer_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.1009,
+   "max_mm": 0.3188,
+   "crease_fraction": 0.8972,
+   "n_points": 321,
+   "bridged_mm": 33.0,
+   "realized_boundary_points": 384,
+   "realized_to_seam_mean_mm": 0.2414,
+   "realized_to_seam_p95_mm": 0.4822,
+   "realized_to_groove_median_mm": 0.2921
+  }
  },
  {
   "side": "Left",
-  "part": "Knee_Hinge_Back",
+  "part": "Knee_Link_Arms",
   "category": "feature",
   "parent_section": "03_Knee",
   "finger": null,
   "segment": null,
   "toe": null,
-  "object_name": "Left_Knee_Hinge_Back",
-  "file": "Left/03_Knee/Features/Left_Knee_Hinge_Back.gltf",
-  "triangle_count": 7188,
-  "cap_triangle_count": 1526,
-  "original_surface_triangles": 5662,
+  "object_name": "Left_Knee_Link_Arms",
+  "file": "Left/03_Knee/Features/Left_Knee_Link_Arms.gltf",
+  "triangle_count": 6644,
+  "cap_triangle_count": 1400,
+  "original_surface_triangles": 5244,
+  "reconstructed_visible_triangles": 0,
   "bbox_min": [
-   0.114981,
-   0.018885,
-   -0.370095
+   0.113308,
+   0.031809,
+   -0.368307
   ],
   "bbox_max": [
-   0.183032,
+   0.185692,
    0.070684,
-   -0.266927
+   -0.231845
   ],
   "pivot": [
-   0.146208,
-   0.050768,
-   -0.319686
+   0.147935,
+   0.046698,
+   -0.237691
   ],
   "pivot_gltf_yup": [
-   0.146208,
-   -0.319686,
-   -0.050768
+   0.147935,
+   -0.237691,
+   -0.046698
   ],
-  "proximal_cut_plane": {
-   "cut_id": 13,
-   "name": "Left_Knee_Hinge_Back",
-   "type": "height_field_relief",
-   "view_center": [
-    0.155,
-    0.06,
-    -0.31
-   ],
-   "view_dir": [
-    0.0,
-    1.0,
-    0.0
-   ],
-   "up": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "u_range": [
-    -0.05,
-    0.05
-   ],
-   "v_range": [
-    -0.08,
-    0.08
-   ],
-   "inpaint": "plate(t=0.004,base=row)",
-   "eps": 0.0008
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": null,
   "other_cut_planes": [],
   "watertight": true,
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 1.6220876092826717e-05,
-  "max_vertex_deviation_from_source_m": 1.1403432461459492e-08,
+  "signed_volume_m3": 4.226043511749647e-05,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.303929616531697e-17,
   "pivot_distance_to_proximal_plane_m": null,
-  "gltf_bytes": 2386,
-  "bin_bytes": 189432,
-  "notes": "U-shaped hinge bracket behind the knee (two vertical arms + lower cross-bar), cut along its base with a height-field relief cut; the base gets a smooth patch that follows the interpolated knee surface."
+  "gltf_bytes": 3070,
+  "bin_bytes": 183224,
+  "notes": "The rear U link: both vertical arms (the ribbed, spring-like bars) + the top bridge + the web between them above the crossblock. The arms run into the bridge without any groove, so they are one rigid piece. Pinned to the thigh at the bridge; its lower end engages the End_Knob on the shin.",
+  "moves_with": "linkage",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.147935,
+     0.046698,
+     -0.237691
+    ]
+   },
+   {
+    "name": "bridge_pin_thigh",
+    "point": [
+     0.147935,
+     0.046698,
+     -0.237691
+    ],
+    "axis": [
+     0.987388,
+     0.113688,
+     0.110181
+    ],
+    "parent": "thigh (Housing_Upper)"
+   },
+   {
+    "name": "end_knob_pin_shin",
+    "point": [
+     0.158534,
+     0.0483,
+     -0.355579
+    ],
+    "axis": [
+     0.987388,
+     0.113688,
+     0.110181
+    ],
+    "parent": "shin (Link_End_Knob)"
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Link_Arms_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.1023,
+   "max_mm": 0.3926,
+   "crease_fraction": 0.9074,
+   "n_points": 162,
+   "bridged_mm": 15.0,
+   "realized_boundary_points": 670,
+   "realized_to_seam_mean_mm": 0.2752,
+   "realized_to_seam_p95_mm": 0.5066,
+   "realized_to_groove_median_mm": 0.3246
+  }
+ },
+ {
+  "side": "Left",
+  "part": "Knee_Link_Crossblock",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Knee_Link_Crossblock",
+  "file": "Left/03_Knee/Features/Left_Knee_Link_Crossblock.gltf",
+  "triangle_count": 1058,
+  "cap_triangle_count": 463,
+  "original_surface_triangles": 595,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   0.141893,
+   0.032317,
+   -0.33821
+  ],
+  "bbox_max": [
+   0.162693,
+   0.057069,
+   -0.297947
+  ],
+  "pivot": [
+   0.152468,
+   0.048357,
+   -0.31414
+  ],
+  "pivot_gltf_yup": [
+   0.152468,
+   -0.31414,
+   -0.048357
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 4.970851822273481e-07,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.303929616531697e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3077,
+  "bin_bytes": 30092,
+  "notes": "Cylindrical block between the two link arms at knee-axis height (sliding spring/damper block). Rides on Link_Arms.",
+  "moves_with": "linkage (rides on Link_Arms)",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.152468,
+     0.048357,
+     -0.31414
+    ]
+   },
+   {
+    "name": "rides_on_link_arms",
+    "point": [
+     0.152468,
+     0.048357,
+     -0.31414
+    ],
+    "axis": [
+     0.987388,
+     0.113688,
+     0.110181
+    ],
+    "parent": "Link_Arms"
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Link_Crossblock_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0974,
+   "max_mm": 0.2936,
+   "crease_fraction": 0.8525,
+   "n_points": 122,
+   "bridged_mm": 18.0,
+   "realized_boundary_points": 141,
+   "realized_to_seam_mean_mm": 0.2483,
+   "realized_to_seam_p95_mm": 0.4762,
+   "realized_to_groove_median_mm": 0.3367
+  }
+ },
+ {
+  "side": "Left",
+  "part": "Knee_Link_End_Knob",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Knee_Link_End_Knob",
+  "file": "Left/03_Knee/Features/Left_Knee_Link_End_Knob.gltf",
+  "triangle_count": 1258,
+  "cap_triangle_count": 564,
+  "original_surface_triangles": 694,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   0.144398,
+   0.051581,
+   -0.370113
+  ],
+  "bbox_max": [
+   0.170801,
+   0.066775,
+   -0.337577
+  ],
+  "pivot": [
+   0.158534,
+   0.0483,
+   -0.355579
+  ],
+  "pivot_gltf_yup": [
+   0.158534,
+   -0.355579,
+   -0.0483
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 2.258708173290056e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 1.9231036034461635e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3076,
+  "bin_bytes": 34012,
+  "notes": "Rounded knob under the crossblock between the lower ends of the arms; sits on the lower mount (shin pin of the rear link).",
+  "moves_with": "shin",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.158534,
+     0.0483,
+     -0.355579
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Link_End_Knob_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.1088,
+   "max_mm": 0.2937,
+   "crease_fraction": 0.8899,
+   "n_points": 109,
+   "bridged_mm": 12.0,
+   "realized_boundary_points": 134,
+   "realized_to_seam_mean_mm": 0.2677,
+   "realized_to_seam_p95_mm": 0.5144,
+   "realized_to_groove_median_mm": 0.3658
+  }
+ },
+ {
+  "side": "Left",
+  "part": "Knee_Link_Mount_Lower",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Knee_Link_Mount_Lower",
+  "file": "Left/03_Knee/Features/Left_Knee_Link_Mount_Lower.gltf",
+  "triangle_count": 1804,
+  "cap_triangle_count": 578,
+  "original_surface_triangles": 1226,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   0.142206,
+   0.051971,
+   -0.415035
+  ],
+  "bbox_max": [
+   0.178114,
+   0.084098,
+   -0.361315
+  ],
+  "pivot": [
+   0.161837,
+   -0.016686,
+   -0.319984
+  ],
+  "pivot_gltf_yup": [
+   0.161837,
+   -0.319984,
+   0.016686
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 5.887153963601346e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.1141942363467336e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3086,
+  "bin_bytes": 47944,
+  "notes": "Raised rectangular bracket on the back of the shin under the end knob (shin-side mount of the rear link).",
+  "moves_with": "shin",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.161837,
+     -0.016686,
+     -0.319984
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Link_Mount_Lower_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.085,
+   "max_mm": 0.2631,
+   "crease_fraction": 0.9045,
+   "n_points": 157,
+   "bridged_mm": 15.0,
+   "realized_boundary_points": 204,
+   "realized_to_seam_mean_mm": 0.2561,
+   "realized_to_seam_p95_mm": 0.5252,
+   "realized_to_groove_median_mm": 0.3003
+  }
+ },
+ {
+  "side": "Left",
+  "part": "Knee_Side_Knuckle_Inner",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Knee_Side_Knuckle_Inner",
+  "file": "Left/03_Knee/Features/Left_Knee_Side_Knuckle_Inner.gltf",
+  "triangle_count": 1974,
+  "cap_triangle_count": 514,
+  "original_surface_triangles": 1460,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   0.10921,
+   0.012811,
+   -0.359153
+  ],
+  "bbox_max": [
+   0.133063,
+   0.057974,
+   -0.279305
+  ],
+  "pivot": [
+   0.130005,
+   0.033946,
+   -0.336848
+  ],
+  "pivot_gltf_yup": [
+   0.130005,
+   -0.336848,
+   -0.033946
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 6.057541184113378e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 1.9434323941802667e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3093,
+  "bin_bytes": 52196,
+  "notes": "Mirror of the outer side knuckle on the inner side (bulb + stem between the inner disc and the inner link arm). Rigid with the thigh.",
+  "moves_with": "static_to_housing_upper",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.130005,
+     0.033946,
+     -0.336848
+    ]
+   },
+   {
+    "name": "bulb_boss_centre",
+    "point": [
+     0.130005,
+     0.033946,
+     -0.336848
+    ],
+    "axis": [
+     0.987388,
+     0.113688,
+     0.110181
+    ],
+    "parent": "thigh (rigid with Housing_Upper; stem ends under Bolt_Inner_Back)"
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Side_Knuckle_Inner_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0918,
+   "max_mm": 0.3059,
+   "crease_fraction": 0.9562,
+   "n_points": 137,
+   "bridged_mm": 6.0,
+   "realized_boundary_points": 232,
+   "realized_to_seam_mean_mm": 0.2964,
+   "realized_to_seam_p95_mm": 0.5166,
+   "realized_to_groove_median_mm": 0.3239
+  }
+ },
+ {
+  "side": "Left",
+  "part": "Knee_Side_Knuckle_Outer",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Left_Knee_Side_Knuckle_Outer",
+  "file": "Left/03_Knee/Features/Left_Knee_Side_Knuckle_Outer.gltf",
+  "triangle_count": 2758,
+  "cap_triangle_count": 704,
+  "original_surface_triangles": 2054,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   0.175223,
+   -0.008253,
+   -0.350334
+  ],
+  "bbox_max": [
+   0.198832,
+   0.063768,
+   -0.259439
+  ],
+  "pivot": [
+   0.190755,
+   0.042716,
+   -0.326615
+  ],
+  "pivot_gltf_yup": [
+   0.190755,
+   -0.326615,
+   -0.042716
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 6.223275672428577e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.688821387764051e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3090,
+  "bin_bytes": 77540,
+  "notes": "The user's red-line region: a teardrop lever plate behind the outer disc - rounded knuckle (bulb) at axis height + its stem running up under the back bolt - bounded by the disc groove, the bolt ring, the link-arm groove (the red line) and the lower plates. The bulb has no groove separating it from the stem, so bulb+stem are one rigid piece. Rigid with the thigh.",
+  "moves_with": "static_to_housing_upper",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.190755,
+     0.042716,
+     -0.326615
+    ]
+   },
+   {
+    "name": "bulb_boss_centre",
+    "point": [
+     0.190755,
+     0.042716,
+     -0.326615
+    ],
+    "axis": [
+     0.987388,
+     0.113688,
+     0.110181
+    ],
+    "parent": "thigh (rigid with Housing_Upper; stem ends under Bolt_Outer_Back)"
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Knee_Side_Knuckle_Outer_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0982,
+   "max_mm": 0.3484,
+   "crease_fraction": 0.8623,
+   "n_points": 167,
+   "bridged_mm": 23.0,
+   "realized_boundary_points": 390,
+   "realized_to_seam_mean_mm": 0.2829,
+   "realized_to_seam_p95_mm": 0.5551,
+   "realized_to_groove_median_mm": 0.3337
+  }
  },
  {
   "side": "Left",
@@ -1850,56 +2773,84 @@
   "toe": null,
   "object_name": "Left_Kneecap",
   "file": "Left/03_Knee/Features/Left_Kneecap.gltf",
-  "triangle_count": 6128,
-  "cap_triangle_count": 354,
-  "original_surface_triangles": 5774,
+  "triangle_count": 11094,
+  "cap_triangle_count": 2192,
+  "original_surface_triangles": 8902,
+  "reconstructed_visible_triangles": 0,
   "bbox_min": [
-   0.12917,
+   0.120397,
    -0.1295,
-   -0.405582
+   -0.405095
   ],
   "bbox_max": [
    0.220305,
-   -0.068674,
+   -0.017083,
    -0.251205
   ],
   "pivot": [
-   0.175815,
-   -0.080178,
-   -0.328897
+   0.161837,
+   -0.016686,
+   -0.319984
   ],
   "pivot_gltf_yup": [
-   0.175815,
-   -0.328897,
-   0.080178
+   0.161837,
+   -0.319984,
+   0.016686
   ],
-  "proximal_cut_plane": {
-   "cut_id": 12,
-   "name": "Left_Kneecap",
-   "type": "plane",
-   "point": [
-    0.148746,
-    -0.087435,
-    -0.3188
-   ],
-   "normal": [
-    0.258969,
-    -0.965886,
-    0.0
-   ]
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": null,
   "other_cut_planes": [],
   "watertight": true,
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 0.00029902802422137904,
-  "max_vertex_deviation_from_source_m": 1.5984809979515454e-08,
-  "pivot_distance_to_proximal_plane_m": 2.3265688125616996e-07,
-  "gltf_bytes": 2360,
-  "bin_bytes": 157440,
-  "notes": "Big hexagonal front knee plate; planar cut at the deepest offset where the plate section is still an isolated closed loop."
+  "signed_volume_m3": 0.00048464956316313264,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.938187887435717e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3047,
+  "bin_bytes": 289700,
+  "notes": "Hexagonal front shield incl. its two side wings (one groove-bounded plate wrapping round the front; v1 had cut it with a plane through the plate). Re-cut along its groove; name kept. Rigid with the shin. Its lower front tip was already on 04_Shin (old C3 cut) and stays there.",
+  "moves_with": "shin",
+  "joint_axis": {
+   "point": [
+    0.161837,
+    -0.016686,
+    -0.319984
+   ],
+   "direction": [
+    0.987388,
+    0.113688,
+    0.110181
+   ],
+   "flexion_sign": 1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     0.161837,
+     -0.016686,
+     -0.319984
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Left_Kneecap_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.1003,
+   "max_mm": 0.3992,
+   "crease_fraction": 0.832,
+   "n_points": 387,
+   "bridged_mm": 65.0,
+   "realized_boundary_points": 686,
+   "realized_to_seam_mean_mm": 0.2776,
+   "realized_to_seam_p95_mm": 0.5059,
+   "realized_to_groove_median_mm": 0.3228
+  }
  },
  {
   "side": "Left",
@@ -2666,52 +3617,39 @@
  },
  {
   "side": "Right",
-  "part": "03_Knee",
+  "part": "03_Knee_Housing_Lower",
   "category": "section",
   "parent_section": null,
   "finger": null,
   "segment": null,
   "toe": null,
-  "object_name": "Right_03_Knee",
-  "file": "Right/03_Knee/Right_03_Knee.gltf",
-  "triangle_count": 43278,
-  "cap_triangle_count": 3658,
-  "original_surface_triangles": 39620,
+  "object_name": "Right_03_Knee_Housing_Lower",
+  "file": "Right/03_Knee/Right_03_Knee_Housing_Lower.gltf",
+  "triangle_count": 21754,
+  "cap_triangle_count": 7829,
+  "original_surface_triangles": 13925,
+  "reconstructed_visible_triangles": 6789,
   "bbox_min": [
    -0.239392,
-   -0.107227,
+   -0.091087,
    -0.436869
   ],
   "bbox_max": [
-   -0.084254,
+   -0.103389,
    0.085148,
-   -0.216138
+   -0.296704
   ],
   "pivot": [
-   -0.146004,
-   -0.017555,
-   -0.227702
+   -0.161961,
+   -0.016885,
+   -0.32038
   ],
   "pivot_gltf_yup": [
-   -0.146004,
-   -0.227702,
-   0.017555
+   -0.161961,
+   -0.32038,
+   0.016885
   ],
-  "proximal_cut_plane": {
-   "cut_id": 68,
-   "name": "Right_C2_thigh_knee",
-   "type": "plane",
-   "point": [
-    -0.1449,
-    -0.0149,
-    -0.228
-   ],
-   "normal": [
-    -0.160021,
-    -0.044006,
-    -0.986132
-   ]
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": {
    "cut_id": 69,
    "name": "Right_C3_knee_shin",
@@ -2732,12 +3670,163 @@
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 0.00282259055871552,
-  "max_vertex_deviation_from_source_m": 1.3771864861673259e-08,
-  "pivot_distance_to_proximal_plane_m": 5.105587813907398e-09,
-  "gltf_bytes": 2362,
-  "bin_bytes": 1124372,
-  "notes": "Leg section between two planar cuts; carries the smooth patches left by the features extracted from it."
+  "signed_volume_m3": 0.0013572927668566298,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 8.511361963729281e-07,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3092,
+  "bin_bytes": 578524,
+  "notes": "Shin-side plates of the knee housing (the pointed lower plates, the shin-front strip below the kneecap and the back plates beside the link mount). Rigid with the shin; rotates about the knee axis.",
+  "moves_with": "shin",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.161961,
+     -0.016885,
+     -0.32038
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Disc_Outer_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Disc_Inner_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Side_Knuckle_Outer_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Side_Knuckle_Inner_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Link_Mount_Lower_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Link_Arms_seam.json",
+   "_inspection/knee_v2_seams/Right_Kneecap_seam.json"
+  ],
+  "exactness": {
+   "note": "housing boundary = union of the bordering feature seams (+ unchanged C2/C3 section planes); see those seam files",
+   "realized_boundary_points": 785,
+   "realized_to_seam_mean_mm": 0.2998,
+   "realized_to_seam_p95_mm": 0.6111,
+   "realized_to_groove_median_mm": 0.3349
+  }
+ },
+ {
+  "side": "Right",
+  "part": "03_Knee_Housing_Upper",
+  "category": "section",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_03_Knee_Housing_Upper",
+  "file": "Right/03_Knee/Right_03_Knee_Housing_Upper.gltf",
+  "triangle_count": 17530,
+  "cap_triangle_count": 8491,
+  "original_surface_triangles": 9039,
+  "reconstructed_visible_triangles": 7489,
+  "bbox_min": [
+   -0.211481,
+   -0.107227,
+   -0.332525
+  ],
+  "bbox_max": [
+   -0.084254,
+   0.063859,
+   -0.216138
+  ],
+  "pivot": [
+   -0.161961,
+   -0.016885,
+   -0.32038
+  ],
+  "pivot_gltf_yup": [
+   -0.161961,
+   -0.32038,
+   0.016885
+  ],
+  "proximal_cut_plane": {
+   "cut_id": 68,
+   "name": "Right_C2_thigh_knee",
+   "type": "plane",
+   "point": [
+    -0.1449,
+    -0.0149,
+    -0.228
+   ],
+   "normal": [
+    -0.160021,
+    -0.044006,
+    -0.986132
+   ]
+  },
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 0.0010021862160924633,
+  "degenerate_faces": 3,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.1549643207776693e-06,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3093,
+  "bin_bytes": 463644,
+  "notes": "Thigh-side plates of the knee housing (all groove-bounded plates above the disc/knuckle line incl. the strip under the C2 cut). Boundary = the seams of the bordering components; closed by their (recessed) caps and by a joint cap that runs only through synthetic patches (no original face split). Rigid with the thigh.",
+  "moves_with": "thigh",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.161961,
+     -0.016885,
+     -0.32038
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Bolt_Outer_Front_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Bolt_Outer_Back_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Bolt_Inner_Front_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Bolt_Inner_Back_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Disc_Outer_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Disc_Inner_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Side_Knuckle_Outer_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Side_Knuckle_Inner_seam.json",
+   "_inspection/knee_v2_seams/Right_Knee_Link_Arms_seam.json",
+   "_inspection/knee_v2_seams/Right_Kneecap_seam.json"
+  ],
+  "exactness": {
+   "note": "housing boundary = union of the bordering feature seams (+ unchanged C2/C3 section planes); see those seam files",
+   "realized_boundary_points": 799,
+   "realized_to_seam_mean_mm": 0.2839,
+   "realized_to_seam_p95_mm": 0.5204,
+   "realized_to_groove_median_mm": 0.3385
+  }
  },
  {
   "side": "Right",
@@ -3898,157 +4987,359 @@
  },
  {
   "side": "Right",
-  "part": "Knee_Bolts_Inner",
+  "part": "Knee_Bolt_Inner_Back",
   "category": "feature",
   "parent_section": "03_Knee",
   "finger": null,
   "segment": null,
   "toe": null,
-  "object_name": "Right_Knee_Bolts_Inner",
-  "file": "Right/03_Knee/Features/Right_Knee_Bolts_Inner.gltf",
-  "triangle_count": 1116,
-  "cap_triangle_count": 201,
-  "original_surface_triangles": 915,
+  "object_name": "Right_Knee_Bolt_Inner_Back",
+  "file": "Right/03_Knee/Features/Right_Knee_Bolt_Inner_Back.gltf",
+  "triangle_count": 1924,
+  "cap_triangle_count": 622,
+  "original_surface_triangles": 1302,
+  "reconstructed_visible_triangles": 0,
   "bbox_min": [
-   -0.10227,
-   -0.031735,
-   -0.285844
+   -0.11679,
+   -0.009306,
+   -0.293025
   ],
   "bbox_max": [
-   -0.086051,
-   0.03936,
-   -0.244138
+   -0.089099,
+   0.039774,
+   -0.246895
   ],
   "pivot": [
-   -0.093838,
-   0.004819,
-   -0.263309
+   -0.100784,
+   0.015357,
+   -0.268141
   ],
   "pivot_gltf_yup": [
-   -0.093838,
-   -0.263309,
-   -0.004819
+   -0.100784,
+   -0.268141,
+   -0.015357
   ],
-  "proximal_cut_plane": {
-   "cut_id": 46,
-   "name": "Right_Knee_Bolts_Inner#0",
-   "type": "plane",
-   "point": [
-    -0.090573,
-    -0.012689,
-    -0.252623
-   ],
-   "normal": [
-    0.995387,
-    -0.061024,
-    -0.074029
-   ]
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": null,
-  "other_cut_planes": [
-   {
-    "cut_id": 47,
-    "name": "Right_Knee_Bolts_Inner#1",
-    "type": "plane",
-    "point": [
-     -0.093033,
-     0.028666,
-     -0.254628
-    ],
-    "normal": [
-     0.896967,
-     0.369986,
-     -0.241991
-    ]
-   }
-  ],
+  "other_cut_planes": [],
   "watertight": true,
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 2.6703117858873593e-06,
-  "max_vertex_deviation_from_source_m": 5.083796461818717e-09,
-  "pivot_distance_to_proximal_plane_m": 0.0035276844078851945,
-  "gltf_bytes": 2382,
-  "bin_bytes": 32424,
-  "notes": "The pair of balls above the inner knee disc (two planar cuts, one per ball); pivot = area centroid of both attachment caps."
+  "signed_volume_m3": 8.837506558412631e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.0383000842727483e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3091,
+  "bin_bytes": 50808,
+  "notes": "Back (larger) round bolt head above the inner disc.",
+  "moves_with": "static_to_housing_upper",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.100784,
+     0.015357,
+     -0.268141
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Bolt_Inner_Back_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0925,
+   "max_mm": 0.3453,
+   "crease_fraction": 0.8345,
+   "n_points": 139,
+   "bridged_mm": 23.0,
+   "realized_boundary_points": 178,
+   "realized_to_seam_mean_mm": 0.2703,
+   "realized_to_seam_p95_mm": 0.5008,
+   "realized_to_groove_median_mm": 0.3322
+  }
  },
  {
   "side": "Right",
-  "part": "Knee_Bolts_Outer",
+  "part": "Knee_Bolt_Inner_Front",
   "category": "feature",
   "parent_section": "03_Knee",
   "finger": null,
   "segment": null,
   "toe": null,
-  "object_name": "Right_Knee_Bolts_Outer",
-  "file": "Right/03_Knee/Features/Right_Knee_Bolts_Outer.gltf",
-  "triangle_count": 1270,
-  "cap_triangle_count": 234,
-  "original_surface_triangles": 1036,
+  "object_name": "Right_Knee_Bolt_Inner_Front",
+  "file": "Right/03_Knee/Features/Right_Knee_Bolt_Inner_Front.gltf",
+  "triangle_count": 1772,
+  "cap_triangle_count": 667,
+  "original_surface_triangles": 1105,
+  "reconstructed_visible_triangles": 0,
   "bbox_min": [
-   -0.21293,
-   -0.02196,
-   -0.26852
+   -0.106067,
+   -0.03581,
+   -0.279832
   ],
   "bbox_max": [
-   -0.196076,
-   0.045892,
-   -0.227497
+   -0.086051,
+   -0.000748,
+   -0.241314
   ],
   "pivot": [
-   -0.203958,
-   0.013865,
-   -0.247202
+   -0.097203,
+   -0.018396,
+   -0.261075
   ],
   "pivot_gltf_yup": [
-   -0.203958,
-   -0.247202,
-   -0.013865
+   -0.097203,
+   -0.261075,
+   0.018396
   ],
-  "proximal_cut_plane": {
-   "cut_id": 44,
-   "name": "Right_Knee_Bolts_Outer#0",
-   "type": "plane",
-   "point": [
-    -0.207726,
-    -0.007,
-    -0.243
-   ],
-   "normal": [
-    -1.0,
-    0.0,
-    0.0
-   ]
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": null,
-  "other_cut_planes": [
-   {
-    "cut_id": 45,
-    "name": "Right_Knee_Bolts_Outer#1",
-    "type": "plane",
-    "point": [
-     -0.205271,
-     0.017018,
-     -0.257056
-    ],
-    "normal": [
-     -0.957094,
-     0.277027,
-     0.085008
-    ]
-   }
-  ],
+  "other_cut_planes": [],
   "watertight": true,
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 3.1601169974139083e-06,
-  "max_vertex_deviation_from_source_m": 6.3355080894499614e-09,
-  "pivot_distance_to_proximal_plane_m": 0.00376841251945495,
-  "gltf_bytes": 2386,
-  "bin_bytes": 36900,
-  "notes": "The pair of balls above the outer knee disc (two planar cuts, one per ball); pivot = area centroid of both attachment caps."
+  "signed_volume_m3": 5.770919002522007e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.4570731733952744e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3087,
+  "bin_bytes": 44584,
+  "notes": "Front round bolt head above the inner disc.",
+  "moves_with": "static_to_housing_upper",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.097203,
+     -0.018396,
+     -0.261075
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Bolt_Inner_Front_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.1007,
+   "max_mm": 0.3148,
+   "crease_fraction": 0.8779,
+   "n_points": 131,
+   "bridged_mm": 16.0,
+   "realized_boundary_points": 147,
+   "realized_to_seam_mean_mm": 0.2623,
+   "realized_to_seam_p95_mm": 0.4858,
+   "realized_to_groove_median_mm": 0.3118
+  }
+ },
+ {
+  "side": "Right",
+  "part": "Knee_Bolt_Outer_Back",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Knee_Bolt_Outer_Back",
+  "file": "Right/03_Knee/Features/Right_Knee_Bolt_Outer_Back.gltf",
+  "triangle_count": 2056,
+  "cap_triangle_count": 658,
+  "original_surface_triangles": 1398,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   -0.206003,
+   0.004439,
+   -0.272923
+  ],
+  "bbox_max": [
+   -0.184374,
+   0.048889,
+   -0.227486
+  ],
+  "pivot": [
+   -0.192715,
+   0.025037,
+   -0.248752
+  ],
+  "pivot_gltf_yup": [
+   -0.192715,
+   -0.248752,
+   -0.025037
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 1.2057244555585558e-05,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.1982199047143602e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3093,
+  "bin_bytes": 53808,
+  "notes": "Back (larger) round bolt head above the outer disc; the groove fades on its upper back side (bridged).",
+  "moves_with": "static_to_housing_upper",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.192715,
+     0.025037,
+     -0.248752
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Bolt_Outer_Back_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.089,
+   "max_mm": 0.3108,
+   "crease_fraction": 0.9,
+   "n_points": 120,
+   "bridged_mm": 12.0,
+   "realized_boundary_points": 162,
+   "realized_to_seam_mean_mm": 0.2299,
+   "realized_to_seam_p95_mm": 0.45,
+   "realized_to_groove_median_mm": 0.2855
+  }
+ },
+ {
+  "side": "Right",
+  "part": "Knee_Bolt_Outer_Front",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Knee_Bolt_Outer_Front",
+  "file": "Right/03_Knee/Features/Right_Knee_Bolt_Outer_Front.gltf",
+  "triangle_count": 1790,
+  "cap_triangle_count": 636,
+  "original_surface_triangles": 1154,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   -0.21293,
+   -0.022631,
+   -0.265665
+  ],
+  "bbox_max": [
+   -0.195211,
+   0.012775,
+   -0.224561
+  ],
+  "pivot": [
+   -0.201885,
+   -0.005438,
+   -0.24511
+  ],
+  "pivot_gltf_yup": [
+   -0.201885,
+   -0.24511,
+   0.005438
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 7.168948695057387e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.6942423986264785e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3094,
+  "bin_bytes": 45908,
+  "notes": "Front round bolt head above the outer disc (one of the two balls of v1 Knee_Bolts_Outer), cut on its groove ring.",
+  "moves_with": "static_to_housing_upper",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.201885,
+     -0.005438,
+     -0.24511
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Bolt_Outer_Front_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0779,
+   "max_mm": 0.2689,
+   "crease_fraction": 0.8841,
+   "n_points": 138,
+   "bridged_mm": 16.0,
+   "realized_boundary_points": 148,
+   "realized_to_seam_mean_mm": 0.2612,
+   "realized_to_seam_p95_mm": 0.4674,
+   "realized_to_groove_median_mm": 0.3305
+  }
  },
  {
   "side": "Right",
@@ -4060,56 +5351,84 @@
   "toe": null,
   "object_name": "Right_Knee_Disc_Inner",
   "file": "Right/03_Knee/Features/Right_Knee_Disc_Inner.gltf",
-  "triangle_count": 2626,
-  "cap_triangle_count": 206,
-  "original_surface_triangles": 2420,
+  "triangle_count": 6482,
+  "cap_triangle_count": 1368,
+  "original_surface_triangles": 5114,
+  "reconstructed_visible_triangles": 0,
   "bbox_min": [
-   -0.104879,
-   -0.058091,
-   -0.36012
+   -0.130469,
+   -0.067657,
+   -0.37737
   ],
   "bbox_max": [
    -0.091951,
-   0.020395,
-   -0.280479
+   0.024559,
+   -0.277374
   ],
   "pivot": [
-   -0.104172,
-   -0.018864,
-   -0.320991
+   -0.120581,
+   -0.02161,
+   -0.325068
   ],
   "pivot_gltf_yup": [
-   -0.104172,
-   -0.320991,
-   0.018864
+   -0.120581,
+   -0.325068,
+   0.02161
   ],
-  "proximal_cut_plane": {
-   "cut_id": 43,
-   "name": "Right_Knee_Disc_Inner",
-   "type": "plane",
-   "point": [
-    -0.103963,
-    -0.012177,
-    -0.311516
-   ],
-   "normal": [
-    0.999838,
-    -0.009998,
-    -0.014998
-   ]
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": null,
   "other_cut_planes": [],
   "watertight": true,
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 3.03657968114129e-05,
-  "max_vertex_deviation_from_source_m": 1.2437602080068308e-08,
-  "pivot_distance_to_proximal_plane_m": 1.975702124395063e-08,
-  "gltf_bytes": 2389,
-  "bin_bytes": 66316,
-  "notes": "Large ringed disc on the inner knee; planar cut at its base."
+  "signed_volume_m3": 0.00012082489459759662,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.2388774861825667e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3075,
+  "bin_bytes": 161900,
+  "notes": "Inner large ringed disc incl. side wall down to the base groove. Rotates about the knee axis (axle).",
+  "moves_with": "axle",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.120581,
+     -0.02161,
+     -0.325068
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Disc_Inner_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.1075,
+   "max_mm": 0.372,
+   "crease_fraction": 0.8159,
+   "n_points": 277,
+   "bridged_mm": 51.0,
+   "realized_boundary_points": 440,
+   "realized_to_seam_mean_mm": 0.3574,
+   "realized_to_seam_p95_mm": 1.0262,
+   "realized_to_groove_median_mm": 0.3448
+  }
  },
  {
   "side": "Right",
@@ -4121,132 +5440,688 @@
   "toe": null,
   "object_name": "Right_Knee_Disc_Outer",
   "file": "Right/03_Knee/Features/Right_Knee_Disc_Outer.gltf",
-  "triangle_count": 3006,
-  "cap_triangle_count": 223,
-  "original_surface_triangles": 2783,
+  "triangle_count": 6322,
+  "cap_triangle_count": 1244,
+  "original_surface_triangles": 5078,
+  "reconstructed_visible_triangles": 0,
   "bbox_min": [
    -0.232453,
-   -0.054834,
-   -0.36141
+   -0.057467,
+   -0.364214
   ],
   "bbox_max": [
-   -0.217018,
-   0.029449,
-   -0.276437
+   -0.190144,
+   0.035801,
+   -0.26904
   ],
   "pivot": [
-   -0.217018,
-   -0.012445,
-   -0.318667
+   -0.20334,
+   -0.01216,
+   -0.315692
   ],
   "pivot_gltf_yup": [
-   -0.217018,
-   -0.318667,
-   0.012445
+   -0.20334,
+   -0.315692,
+   0.01216
   ],
-  "proximal_cut_plane": {
-   "cut_id": 42,
-   "name": "Right_Knee_Disc_Outer",
-   "type": "plane",
-   "point": [
-    -0.217018,
-    -0.015,
-    -0.321
-   ],
-   "normal": [
-    -1.0,
-    0.0,
-    0.0
-   ]
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": null,
   "other_cut_planes": [],
   "watertight": true,
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 4.8606434684868946e-05,
-  "max_vertex_deviation_from_source_m": 1.488842435264353e-08,
-  "pivot_distance_to_proximal_plane_m": 8.232116710527038e-09,
-  "gltf_bytes": 2388,
-  "bin_bytes": 74900,
-  "notes": "Large ringed disc on the outer knee; planar cut at its base."
+  "signed_volume_m3": 0.00013782712478846993,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.5234805564600116e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3076,
+  "bin_bytes": 156908,
+  "notes": "Large ringed disc (the knee motor cover) incl. its side wall down to the base groove (v1 planar cut left a 4-6 mm band of the wall on the housing). Rotates about the knee axis (axle).",
+  "moves_with": "axle",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.20334,
+     -0.01216,
+     -0.315692
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Disc_Outer_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0966,
+   "max_mm": 0.3727,
+   "crease_fraction": 0.9587,
+   "n_points": 315,
+   "bridged_mm": 13.0,
+   "realized_boundary_points": 356,
+   "realized_to_seam_mean_mm": 0.2508,
+   "realized_to_seam_p95_mm": 0.4687,
+   "realized_to_groove_median_mm": 0.3029
+  }
  },
  {
   "side": "Right",
-  "part": "Knee_Hinge_Back",
+  "part": "Knee_Link_Arms",
   "category": "feature",
   "parent_section": "03_Knee",
   "finger": null,
   "segment": null,
   "toe": null,
-  "object_name": "Right_Knee_Hinge_Back",
-  "file": "Right/03_Knee/Features/Right_Knee_Hinge_Back.gltf",
-  "triangle_count": 6740,
-  "cap_triangle_count": 1518,
-  "original_surface_triangles": 5222,
+  "object_name": "Right_Knee_Link_Arms",
+  "file": "Right/03_Knee/Features/Right_Knee_Link_Arms.gltf",
+  "triangle_count": 6274,
+  "cap_triangle_count": 1370,
+  "original_surface_triangles": 4904,
+  "reconstructed_visible_triangles": 0,
   "bbox_min": [
-   -0.18203,
-   0.016897,
-   -0.370115
+   -0.184086,
+   0.03423,
+   -0.366667
   ],
   "bbox_max": [
-   -0.115454,
+   -0.114133,
    0.070909,
-   -0.266915
+   -0.231242
   ],
   "pivot": [
-   -0.145952,
-   0.050379,
-   -0.320384
+   -0.14315,
+   0.046073,
+   -0.236198
   ],
   "pivot_gltf_yup": [
-   -0.145952,
-   -0.320384,
-   -0.050379
+   -0.14315,
+   -0.236198,
+   -0.046073
   ],
-  "proximal_cut_plane": {
-   "cut_id": 49,
-   "name": "Right_Knee_Hinge_Back",
-   "type": "height_field_relief",
-   "view_center": [
-    -0.155,
-    0.06,
-    -0.31
-   ],
-   "view_dir": [
-    -0.0,
-    1.0,
-    0.0
-   ],
-   "up": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "u_range": [
-    -0.05,
-    0.05
-   ],
-   "v_range": [
-    -0.08,
-    0.08
-   ],
-   "inpaint": "plate(t=0.005,base=row)",
-   "eps": 0.0011
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": null,
   "other_cut_planes": [],
   "watertight": true,
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 1.8825365210803304e-05,
-  "max_vertex_deviation_from_source_m": 1.0508386399433502e-08,
+  "signed_volume_m3": 4.1496591972354196e-05,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.4557179206796675e-17,
   "pivot_distance_to_proximal_plane_m": null,
-  "gltf_bytes": 2391,
-  "bin_bytes": 179064,
-  "notes": "U-shaped hinge bracket behind the knee (two vertical arms + lower cross-bar), cut along its base with a height-field relief cut; the base gets a smooth patch that follows the interpolated knee surface."
+  "gltf_bytes": 3074,
+  "bin_bytes": 173612,
+  "notes": "The rear U link: both vertical arms (the ribbed, spring-like bars) + the top bridge + the web between them above the crossblock. The arms run into the bridge without any groove, so they are one rigid piece. Pinned to the thigh at the bridge; its lower end engages the End_Knob on the shin.",
+  "moves_with": "linkage",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.14315,
+     0.046073,
+     -0.236198
+    ]
+   },
+   {
+    "name": "bridge_pin_thigh",
+    "point": [
+     -0.14315,
+     0.046073,
+     -0.236198
+    ],
+    "axis": [
+     -0.987311,
+     0.112726,
+     0.11185
+    ],
+    "parent": "thigh (Housing_Upper)"
+   },
+   {
+    "name": "end_knob_pin_shin",
+    "point": [
+     -0.158663,
+     0.049151,
+     -0.354759
+    ],
+    "axis": [
+     -0.987311,
+     0.112726,
+     0.11185
+    ],
+    "parent": "shin (Link_End_Knob)"
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Link_Arms_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.1013,
+   "max_mm": 0.3611,
+   "crease_fraction": 0.8291,
+   "n_points": 158,
+   "bridged_mm": 27.0,
+   "realized_boundary_points": 640,
+   "realized_to_seam_mean_mm": 0.2877,
+   "realized_to_seam_p95_mm": 0.5599,
+   "realized_to_groove_median_mm": 0.3322
+  }
+ },
+ {
+  "side": "Right",
+  "part": "Knee_Link_Crossblock",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Knee_Link_Crossblock",
+  "file": "Right/03_Knee/Features/Right_Knee_Link_Crossblock.gltf",
+  "triangle_count": 1038,
+  "cap_triangle_count": 485,
+  "original_surface_triangles": 553,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   -0.163283,
+   0.03547,
+   -0.338193
+  ],
+  "bbox_max": [
+   -0.141856,
+   0.056947,
+   -0.297274
+  ],
+  "pivot": [
+   -0.152419,
+   0.049224,
+   -0.315171
+  ],
+  "pivot_gltf_yup": [
+   -0.152419,
+   -0.315171,
+   -0.049224
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 5.014521718223043e-07,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.303929616531697e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3084,
+  "bin_bytes": 29652,
+  "notes": "Cylindrical block between the two link arms at knee-axis height (sliding spring/damper block). Rides on Link_Arms.",
+  "moves_with": "linkage (rides on Link_Arms)",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.152419,
+     0.049224,
+     -0.315171
+    ]
+   },
+   {
+    "name": "rides_on_link_arms",
+    "point": [
+     -0.152419,
+     0.049224,
+     -0.315171
+    ],
+    "axis": [
+     -0.987311,
+     0.112726,
+     0.11185
+    ],
+    "parent": "Link_Arms"
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Link_Crossblock_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0895,
+   "max_mm": 0.3335,
+   "crease_fraction": 0.8761,
+   "n_points": 113,
+   "bridged_mm": 14.0,
+   "realized_boundary_points": 147,
+   "realized_to_seam_mean_mm": 0.2496,
+   "realized_to_seam_p95_mm": 0.4822,
+   "realized_to_groove_median_mm": 0.3153
+  }
+ },
+ {
+  "side": "Right",
+  "part": "Knee_Link_End_Knob",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Knee_Link_End_Knob",
+  "file": "Right/03_Knee/Features/Right_Knee_Link_End_Knob.gltf",
+  "triangle_count": 1248,
+  "cap_triangle_count": 524,
+  "original_surface_triangles": 724,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   -0.17225,
+   0.051012,
+   -0.36915
+  ],
+  "bbox_max": [
+   -0.144806,
+   0.06678,
+   -0.3376
+  ],
+  "pivot": [
+   -0.158663,
+   0.049151,
+   -0.354759
+  ],
+  "pivot_gltf_yup": [
+   -0.158663,
+   -0.354759,
+   -0.049151
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 2.410868719451969e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.4557179206796675e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3082,
+  "bin_bytes": 35104,
+  "notes": "Rounded knob under the crossblock between the lower ends of the arms; sits on the lower mount (shin pin of the rear link).",
+  "moves_with": "shin",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.158663,
+     0.049151,
+     -0.354759
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Link_End_Knob_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0953,
+   "max_mm": 0.3043,
+   "crease_fraction": 0.8739,
+   "n_points": 119,
+   "bridged_mm": 15.0,
+   "realized_boundary_points": 144,
+   "realized_to_seam_mean_mm": 0.2391,
+   "realized_to_seam_p95_mm": 0.4851,
+   "realized_to_groove_median_mm": 0.2925
+  }
+ },
+ {
+  "side": "Right",
+  "part": "Knee_Link_Mount_Lower",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Knee_Link_Mount_Lower",
+  "file": "Right/03_Knee/Features/Right_Knee_Link_Mount_Lower.gltf",
+  "triangle_count": 1906,
+  "cap_triangle_count": 602,
+  "original_surface_triangles": 1304,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   -0.177383,
+   0.051304,
+   -0.415235
+  ],
+  "bbox_max": [
+   -0.142601,
+   0.084645,
+   -0.360782
+  ],
+  "pivot": [
+   -0.161961,
+   -0.016885,
+   -0.32038
+  ],
+  "pivot_gltf_yup": [
+   -0.161961,
+   -0.32038,
+   0.016885
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 6.37857223237977e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.0220370516854658e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3092,
+  "bin_bytes": 50732,
+  "notes": "Raised rectangular bracket on the back of the shin under the end knob (shin-side mount of the rear link).",
+  "moves_with": "shin",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.161961,
+     -0.016885,
+     -0.32038
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Link_Mount_Lower_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0946,
+   "max_mm": 0.305,
+   "crease_fraction": 0.8516,
+   "n_points": 155,
+   "bridged_mm": 23.0,
+   "realized_boundary_points": 224,
+   "realized_to_seam_mean_mm": 0.2454,
+   "realized_to_seam_p95_mm": 0.4828,
+   "realized_to_groove_median_mm": 0.3015
+  }
+ },
+ {
+  "side": "Right",
+  "part": "Knee_Side_Knuckle_Inner",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Knee_Side_Knuckle_Inner",
+  "file": "Right/03_Knee/Features/Right_Knee_Side_Knuckle_Inner.gltf",
+  "triangle_count": 2100,
+  "cap_triangle_count": 516,
+  "original_surface_triangles": 1584,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   -0.13256,
+   0.011979,
+   -0.358724
+  ],
+  "bbox_max": [
+   -0.114181,
+   0.0577,
+   -0.274566
+  ],
+  "pivot": [
+   -0.125494,
+   0.034382,
+   -0.335868
+  ],
+  "pivot_gltf_yup": [
+   -0.125494,
+   -0.335868,
+   -0.034382
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 5.91341653248696e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.087089182034596e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3100,
+  "bin_bytes": 55096,
+  "notes": "Mirror of the outer side knuckle on the inner side (bulb + stem between the inner disc and the inner link arm). Rigid with the thigh.",
+  "moves_with": "static_to_housing_upper",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.125494,
+     0.034382,
+     -0.335868
+    ]
+   },
+   {
+    "name": "bulb_boss_centre",
+    "point": [
+     -0.125494,
+     0.034382,
+     -0.335868
+    ],
+    "axis": [
+     -0.987311,
+     0.112726,
+     0.11185
+    ],
+    "parent": "thigh (rigid with Housing_Upper; stem ends under Bolt_Inner_Back)"
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Side_Knuckle_Inner_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0855,
+   "max_mm": 0.2522,
+   "crease_fraction": 0.8705,
+   "n_points": 139,
+   "bridged_mm": 18.0,
+   "realized_boundary_points": 248,
+   "realized_to_seam_mean_mm": 0.3154,
+   "realized_to_seam_p95_mm": 1.013,
+   "realized_to_groove_median_mm": 0.3382
+  }
+ },
+ {
+  "side": "Right",
+  "part": "Knee_Side_Knuckle_Outer",
+  "category": "feature",
+  "parent_section": "03_Knee",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Right_Knee_Side_Knuckle_Outer",
+  "file": "Right/03_Knee/Features/Right_Knee_Side_Knuckle_Outer.gltf",
+  "triangle_count": 2526,
+  "cap_triangle_count": 635,
+  "original_surface_triangles": 1891,
+  "reconstructed_visible_triangles": 0,
+  "bbox_min": [
+   -0.198914,
+   -0.006336,
+   -0.349697
+  ],
+  "bbox_max": [
+   -0.175797,
+   0.06376,
+   -0.263106
+  ],
+  "pivot": [
+   -0.188365,
+   0.041385,
+   -0.32604
+  ],
+  "pivot_gltf_yup": [
+   -0.188365,
+   -0.32604,
+   -0.041385
+  ],
+  "proximal_cut_plane": null,
+  "distal_cut_plane": null,
+  "other_cut_planes": [],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "signed_volume_m3": 6.5290175964647225e-06,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.1982199047143602e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3100,
+  "bin_bytes": 71380,
+  "notes": "The user's red-line region: a teardrop lever plate behind the outer disc - rounded knuckle (bulb) at axis height + its stem running up under the back bolt - bounded by the disc groove, the bolt ring, the link-arm groove (the red line) and the lower plates. The bulb has no groove separating it from the stem, so bulb+stem are one rigid piece. Rigid with the thigh.",
+  "moves_with": "static_to_housing_upper",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.188365,
+     0.041385,
+     -0.32604
+    ]
+   },
+   {
+    "name": "bulb_boss_centre",
+    "point": [
+     -0.188365,
+     0.041385,
+     -0.32604
+    ],
+    "axis": [
+     -0.987311,
+     0.112726,
+     0.11185
+    ],
+    "parent": "thigh (rigid with Housing_Upper; stem ends under Bolt_Outer_Back)"
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Knee_Side_Knuckle_Outer_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.0949,
+   "max_mm": 0.3184,
+   "crease_fraction": 0.8618,
+   "n_points": 152,
+   "bridged_mm": 21.0,
+   "realized_boundary_points": 313,
+   "realized_to_seam_mean_mm": 0.3156,
+   "realized_to_seam_p95_mm": 0.6866,
+   "realized_to_groove_median_mm": 0.3155
+  }
  },
  {
   "side": "Right",
@@ -4258,56 +6133,84 @@
   "toe": null,
   "object_name": "Right_Kneecap",
   "file": "Right/03_Knee/Features/Right_Kneecap.gltf",
-  "triangle_count": 5776,
-  "cap_triangle_count": 354,
-  "original_surface_triangles": 5422,
+  "triangle_count": 11574,
+  "cap_triangle_count": 2301,
+  "original_surface_triangles": 9273,
+  "reconstructed_visible_triangles": 0,
   "bbox_min": [
    -0.221125,
    -0.129788,
-   -0.409583
+   -0.405879
   ],
   "bbox_max": [
-   -0.128761,
-   -0.069643,
+   -0.115285,
+   -0.016188,
    -0.252102
   ],
   "pivot": [
-   -0.176339,
-   -0.081464,
-   -0.32876
+   -0.161961,
+   -0.016885,
+   -0.32038
   ],
   "pivot_gltf_yup": [
-   -0.176339,
-   -0.32876,
-   0.081464
+   -0.161961,
+   -0.32038,
+   0.016885
   ],
-  "proximal_cut_plane": {
-   "cut_id": 48,
-   "name": "Right_Kneecap",
-   "type": "plane",
-   "point": [
-    -0.149103,
-    -0.088767,
-    -0.3188
-   ],
-   "normal": [
-    -0.258969,
-    -0.965886,
-    0.0
-   ]
-  },
+  "proximal_cut_plane": null,
   "distal_cut_plane": null,
   "other_cut_planes": [],
   "watertight": true,
   "non_manifold_edges": 0,
   "boundary_edges": 0,
   "inconsistent_winding_edges": 0,
-  "signed_volume_m3": 0.00028705557940442514,
-  "max_vertex_deviation_from_source_m": 6.8698251300881755e-09,
-  "pivot_distance_to_proximal_plane_m": 3.835883083790764e-07,
-  "gltf_bytes": 2363,
-  "bin_bytes": 148160,
-  "notes": "Big hexagonal front knee plate; planar cut at the deepest offset where the plate section is still an isolated closed loop."
+  "signed_volume_m3": 0.0004980786357484433,
+  "degenerate_faces": 0,
+  "islands": 1,
+  "max_vertex_deviation_from_source_m": 2.648841432653648e-17,
+  "pivot_distance_to_proximal_plane_m": null,
+  "gltf_bytes": 3054,
+  "bin_bytes": 301188,
+  "notes": "Hexagonal front shield incl. its two side wings (one groove-bounded plate wrapping round the front; v1 had cut it with a plane through the plate). Re-cut along its groove; name kept. Rigid with the shin. Its lower front tip was already on 04_Shin (old C3 cut) and stays there.",
+  "moves_with": "shin",
+  "joint_axis": {
+   "point": [
+    -0.161961,
+    -0.016885,
+    -0.32038
+   ],
+   "direction": [
+    -0.987311,
+    0.112726,
+    0.11185
+   ],
+   "flexion_sign": -1.0,
+   "note": "knee bend axis = line through the outer and inner disc centres (base-groove + face-ring-groove circle fits); positive flexion (times flexion_sign) swings the shin backwards"
+  },
+  "pivots": [
+   {
+    "name": "part_origin",
+    "point": [
+     -0.161961,
+     -0.016885,
+     -0.32038
+    ]
+   }
+  ],
+  "seam_files": [
+   "_inspection/knee_v2_seams/Right_Kneecap_seam.json"
+  ],
+  "exactness": {
+   "mean_mm": 0.1018,
+   "max_mm": 0.5706,
+   "crease_fraction": 0.7532,
+   "n_points": 389,
+   "bridged_mm": 96.0,
+   "realized_boundary_points": 763,
+   "realized_to_seam_mean_mm": 0.2881,
+   "realized_to_seam_p95_mm": 0.5925,
+   "realized_to_groove_median_mm": 0.3473
+  }
  },
  {
   "side": "Right",
