@@ -8,7 +8,7 @@ The hidden body under them is in `../Body/`.
 |---|---|---|---|---|---|---|
 | Hood | `Hood/Cape_Hood.gltf` | 112,426 | 78,972 | 31,815 (820 cm²) | 1,639 | rigid, follows `Body_Head` |
 | Mantle | `Mantle/Cape_Mantle.gltf` | 283,812 | 239,486 (incl. 4 fill) | 42,687 (947 cm²) | 1,639 | **static fallback; runtime uses Cape/Cloth** |
-| Mantle_Cloth | `Cloth/Cape_Mantle_Cloth.gltf` | 7,884 (rounds 2-3) | - (retopology) | - | - | simulated, pinned to `Body_Torso` (see `Cloth/cloth_spec.json`) |
+| Mantle_Cloth | `Cloth/Cape_Mantle_Cloth.gltf` | 7,884 (rounds 2-4) | - (retopology) | - | - | simulated, pinned to `Body_Torso` (see `Cloth/cloth_spec.json`) |
 
 # Stage 2: the runtime cloth (`Cloth/`)
 
@@ -18,7 +18,202 @@ particles, seam welds, colliders, recommended XPBD parameters, render flags and 
 Textures: `textures/Cape_Cloth_basecolor.png` (alpha = cut-out mask), `Cape_Cloth_normal.png` (tangent space, OpenGL +Y),
 `Cape_Cloth_metallicRoughness.png` (G = roughness, B = metallic), all 2048².
 
-## Round 3 (review fixes) - current state
+## Round 6 (v7 refit) - current state
+
+The hood, static mantle and cloth rest pose were refit to the v7 body (procedural neck rings, stepped collar, Meshy pauldrons).
+Only POSITION / NORMAL (and the cloth TANGENT) bytes and POSITION min/max changed; index buffers, UVs, COLOR_0 pin weights, node names,
+pivots and file paths are unchanged. **Cloth runtime contract vs round 3: verified byte-identical** (4,276 vertices, vertex order, indices,
+TEXCOORD_0, COLOR_0, seam_weld_groups, nodes, materials). `cloth_spec.json` is now **version 5** (colliders changed).
+Backup before this round: `Downloads\Crimson_Shadow_Sentinel_extracted\Cape_v6_backup_before_r6\`. Blender copy: `Cape_Separated_v7.blend`.
+**Meshy:** no cape call (the 21 round-6 calls were for the body armour, see `../Body/README.md`).
+
+### Method
+- **Hood / mantle:** grid-blurred growth field (v3 body -> v7 body) applied to the round-3 cape, then the v5 layer-preserving push limited
+  to points that were outside the body in round 3, then a BVH untangle with long-edge exclusion.
+- **Cloth:** v5 rest pose + the neck ring carried with the refit hood (45 mm falloff) + 300 Jacobi edge-length relaxation iterations toward
+  the round-3 lengths with a >= 2.9 mm clearance re-push every 20 iterations.
+- **Colliders:** spheres moved with the armour (radius capped for >= 3.6 mm rest clearance); the 4 v5 torso hulls were replaced by
+  **24 hulls**: CoACD decomposition of the v7 torso, greedy merge while each merged hull stays within 5.5 mm of the real armour (torso + head
+  + shoulder / upper-arm parts, sampled where the cloth can reach), <= 32 planes, trimmed for 2.1 mm rest clearance. 68 colliders in total
+  (round 5 tried 415 CoACD hulls).
+
+### Targets (failures first)
+
+| | round 3 / limit | v5 cape on v7 body | **v7 refit** | |
+|---|---|---|---|---|
+| Hood self-intersection pairs | 0 | 983 | **291** | **fails** |
+| Hood-mantle pairs | <= 766 | 2,229 | **2,713** | **fails** |
+| Mantle volume vs round 3 | ±3 % | - | **-6.4 %** | **fails** (hood +2.3 %, pass) |
+| Silhouette IoU vs round 3, hood front-back / sides | >= 0.95 | - | **0.885 / 0.919** | **fails** (mantle 0.951 / 0.963, pass) |
+| Cloth rest edge-length change vs round 3, p99 / max | <= 1 % / 3 % | - | **3.02 % / 16.1 %** | **fails** |
+| Cloth rest clearance to the body, vertices / 15 samples per triangle | >= 2.6 mm | - | 2.90 mm / **1.64 mm (28 samples below)** | **samples fail** |
+| Arms test stretch p99 / max | <= 2.34 % / 29.9 % | - | **2.86 % / 39.9 %** | **fails** |
+| Body penetration p99 per region (motion, Torso_back_lower) | <= 3 mm | - | **3.52 mm** (max 3.75) | **fails** (round 4: 3.4 mm, same region, original torso) |
+| Mantle self-intersection pairs | <= 989 (0 in neck) | 2,710 | 711 | pass (neck count not measured separately) |
+| Hood-head / mantle-head / mantle-torso pairs | <= 364 / 210 / 1,130 | 679 / 271 / 3,207 | 76 / 76 / 136 | pass |
+| Cloth move from round 3, max | <= 30 mm | - | 8.4 mm | pass |
+| Hull surface outside the armour (cloth-reachable), max | <= 6 mm, few hulls | - | 5.44 mm, 24 hulls | pass |
+| Settle / motion stretch p99 | <= 1.53 % / 2.12 % | - | 1.18 % / 1.87 % | pass |
+| Settle / motion stretch max | <= 23.0 % / 23.7 % | - | 20.6 % / 20.6 % | pass |
+| Body penetration max, all tests | <= 6 mm | - | 0 / 3.75 / 1.59 mm | pass |
+| Cloth self-intersections per frame, max | <= 5 | - | 1 / 1 / 5 | pass |
+
+Pictures: `_inspection/v7_cape_{front,back,tq,side,throat,neck_back,shoulder_L,shoulder_R}_r3_vs_v7.png` (round-3 cape vs the refit, both on
+the v7 body; the round-3 cape is pierced by the new pauldrons and collar).
+
+## Round 5 (v6 fix-up)
+
+**Result: the cape files are unchanged from round 4 (v5).** Hood, mantle and cloth positions, `cloth_spec.json` (version 4, 48 colliders)
+and every glTF / .bin are byte-identical to `Downloads\Crimson_Shadow_Sentinel_extracted\Cape_v5_backup_before_fixup\` (173 files, hash-verified).
+Every round-5 cape method that was tried did worse than v5 on at least one hard target, so none was exported. No `Cape_Separated_v6.blend`
+was written, because nothing changed. **Meshy:** no API call (0 credits).
+
+### What was tried (all in the scratchpad, not exported)
+
+1. **One shared smooth field from the round-3 cape.** Hood, mantle and cloth move together, in small steps, with a Gaussian-smoothed displacement grid.
+
+   | Variant (sigma) | Hood self | Mantle self | Hood–mantle | Hood–head | Mantle–head | Mantle–torso | Volume hood / mantle | IoU hood f-b / sides |
+   |---|---|---|---|---|---|---|---|---|
+   | v5 (kept) | 983 | 2,710 | 2,229 | 410 | 347 | 1,130 | -11 % / -10 % | 0.950 / 0.956 |
+   | k-NN field, 20 mm | 790 | 1,038 | 2,385 | 76 | 67 | 614 | +3.5 % / -10.7 % | 0.884 / 0.903 |
+   | grid field, 25 mm | 671 | 1,285 | 3,410 | 77 | 68 | 373 | +3.5 % / -7.4 % | not measured |
+   | grid field, 40 mm | 755 | 1,305 | 3,247 | 74 | 60 | 278 | +2.7 % / -1.2 % | 0.819 / 0.867 |
+
+   The hood self-intersections stay in the neck scarf (z 0.69 m, x ±0.05-0.095 m). There, 59 hood triangles flipped, so the stepped field
+   still folds locally. Hood–mantle got worse and the silhouette IoU fell below 0.95. The throat shards (D1) look about the same: `scratchpad/v6/comp/cape_throat_v5_vs_6c.png`.
+2. **Cloth on the moved hood:** the v5 stage-2 push gave edge p99 7.8 % and max 24.7 %. A PBD pass (edge lengths + vertex/sample clearance) diverged to p99 10 %.
+3. **CoACD pauldron/collar hulls** (D9): 415 convex hulls, max 4.91 mm outside the real armour. In the cloth tests they broke the simulation
+   (stretch max 313 % / 430 %, body penetration 18.9 / 28.1 mm, self-intersections up to 5,759), so they were rejected.
+
+### Round-4 cape on the v6 body
+
+The v6 body changed only near the armour seams. Checked against it:
+
+| | v5 body | v6 body | target |
+|---|---|---|---|
+| Cloth vertex clearance min | 2.72 mm | 2.73 mm (0 vertices < 2.6 mm) | >= 2.6 mm |
+| Cloth samples < 2.6 mm (min) | 772 (0.91 mm) | 745 (0.91 mm) | 0 |
+| Edge change p99 / max | 1.01 / 6.03 % | unchanged | <= 1 / 3 % |
+| Hood–head / Mantle–head / Mantle–torso pairs | 410 / 347 / 1,130 | 284 / 306 / 1,299 | <= 364 / 210 / 1,130 |
+
+Cloth tests on the v6 body (round-3 settings, the v4 colliders; tag V6B). The cloth is driven by the same primitive colliders as in round 4, so it moves the same; the body penetration is measured against the v6 meshes:
+
+| Test | Stretch p99 R3 / v5 / v6 | Stretch max R3 / v5 / v6 | Body pen p99 / max, v6 | Primitive pen, v6 | Self max, v6 | Targets |
+|---|---|---|---|---|---|---|
+| settle | 1.23 / 1.39 / 1.39 % | 18.0 / 21.4 / 21.4 % | 0.4 / 0.4 mm | 0.0 mm | 1 | p99 <= 1.53 %; max <= R3 + 5 pp (ok) |
+| motion | 1.82 / 1.59 / 1.59 % | 18.7 / 21.4 / 21.4 % | 3.4 / 3.4 mm | 0.0 mm | 0 | p99 <= 2.12 %; max <= R3 + 5 pp (ok) |
+| arms | 2.04 / 3.07 / 3.07 % | 24.9 / 36.0 / 36.0 % | 1.2 / 1.3 mm | 0.3 mm | 5 | p99 <= 2.34 % (fails); max <= R3 + 5 pp (fails) |
+
+Motion test, lower back: 3.4 / 3.4 mm, still over the 3 mm p99 target. That region is original (kept) torso, so v6 did not change it.
+
+### Open (round 5)
+- D1 throat shards, hood/mantle self-intersections (983 / 2,710), hood–mantle 2,229, volumes -11 % / -10 %.
+- Cloth: 745 samples < 2.6 mm, max edge change 6.0 %, arms-test stretch p99 3.07 %, motion lower back 3.4 mm.
+- D9 pauldron hulls: still the v4 hand-built hulls (up to 26.6 mm proud); the CoACD set was rejected.
+- Details: `../Body/_inspection/v6_defect_log.md`.
+
+
+## Body v5 refit (round 4)
+
+The body under the cape became v5 (full-height armour: segmented helmet, neck rings, collar plates, pauldrons, upper chest and
+back plates; see `../Body/README.md`). The armour sits further out than v3, so the whole cape layer was moved OUTWARD.
+Runtime contract kept: node names, pivots, file paths, UVs, materials and topology of all three parts; for the cloth also the
+vertex count (4,276), vertex order, index buffer, TEXCOORD_0, COLOR_0 pin weights and `seam_weld_groups` (hash-checked against
+round 3). Only positions (and normals) changed. Backup of round 3: `Downloads\Crimson_Shadow_Sentinel_extracted\Cape_r3_backup_before_body_v5\`.
+Blender file: `Cape_Separated_v5.blend` (new copy; `Cape_Separated.blend` untouched).
+
+### Method
+
+- Hood and static mantle: smooth 3D push field. Where the cape is closer than the clearance to the v5 body, the needed push is
+  spread with a max-kernel (radius max(20 mm, 4 x push)) and a Gaussian direction field (sigma 15 mm), no plateau.
+  Laplacian untangling was tried and rejected (it shrank the cap by up to 143 mm).
+- Cloth: start from the round-3 rest pose. Neck-ring vertices that sit on the hood follow the moved hood's outer vertices
+  (smooth 45 mm falloff around them); the throat part of the ring hugs the neck as in round 3. Then 8 clearance pushes
+  (vertices + 15 samples per triangle, target 2.7 mm) and 300 passes of Jacobi edge-length relaxation that re-push any vertex
+  that drops under the clearance. PBD, L-BFGS and a Blender cloth settle were tried and diverged.
+- Colliders (`cloth_spec.json` version 4, 48 colliders): the round-3 spheres are moved by the local armour offset (median over
+  each sphere's contact zone) with the radius capped for 3.6 mm rest clearance; the 24 arm hulls are unchanged; 4 new convex
+  hulls cover the new armour (32-plane k-means on hull facet normals, HalfspaceIntersection, planes trimmed for 2.1 mm rest clearance).
+
+### Hood and static mantle
+
+| | Hood | Mantle |
+|---|---|---|
+| Push max / p95 | 27.4 / 16.3 mm | 28.6 / 14.4 mm |
+| Silhouette IoU vs round 3 (front-back / sides) | 0.9495 / 0.9562 | 0.9999 / 0.9952 |
+| Volume round 3 -> v5 (m³) | 0.004287 -> 0.003827 (-11 %) | 0.009725 -> 0.008747 (-10 %) |
+| Tris / verts | 112,426 / 45,758 (unchanged) | 283,812 / 142,298 (unchanged) |
+
+Triangle-pair intersections (round 3 -> v5):
+
+| Pair | Round 3 | v5 |
+|---|---|---|
+| Hood self | 0 | 983 |
+| Mantle self | 989 | 2,710 |
+| Hood-Mantle | 766 | 2,229 |
+| Hood-Head | 364 | 410 |
+| Mantle-Head | 210 | 347 |
+| Mantle-Torso | 4,442 | 1,130 |
+
+The new self-intersections sit inside the scarf around the neck; small crinkles show at the throat through the face opening.
+
+### Cloth rest pose
+
+| | Value |
+|---|---|
+| Vertex clearance min | 2.72 mm (0 vertices under 2.6 mm) |
+| Sample clearance min (15 per triangle, ~118k) | 0.91 mm (772 samples under 2.6 mm) |
+| Neck-ring vertices on the hood | 1.60-1.77 mm off the hood |
+| Edge length change vs round 3, p95 / p99 / max | 0.24 % / 1.01 % / 6.03 % |
+| Move from round 3, p95 / max | 0.44 / 8.4 mm |
+
+### Colliders
+
+| Collider | Change |
+|---|---|
+| Spheres (20) | centres moved <= 2.9 mm; `head_c26` radius 0.05 -> 0.0488, `c40` 0.05 -> 0.0494 |
+| Arm hulls (24) | unchanged; rest clearance min 2.098 mm |
+| `torso_L_pauldron` (new) | 32 planes / 56 verts, 6 trims, bulge past armour max / p95 21.4 / 14.8 mm |
+| `torso_R_pauldron` (new) | 32 planes / 60 verts, 0 trims, 26.6 / 24.1 mm |
+| `torso_collar_front` (new) | 32 planes / 40 verts, 5 trims, 16.7 / 11.1 mm |
+| `torso_collar_back` (new) | 32 planes / 60 verts, 0 trims, 9.3 / 7.1 mm |
+
+Without the pauldron hulls the motion test gave 30 mm penetration, so they were kept.
+
+### Validation, round 3 -> v5 (same 3 tests, round-3 settings, Blender 5.3)
+
+| Test | Stretch p99 | Stretch max | Body pen p99 / max | Self max | Speed max | Free-edge disp | Compress max |
+|---|---|---|---|---|---|---|---|
+| settle | 1.23 -> 1.39 % | 18.0 -> 21.4 % | 2.6 / 2.8 -> 0.4 / 0.4 mm | 5 -> 1 | 0.40 -> 0.47 m/s | 7.5 -> 6.8 mm | 64.2 -> 64.0 % |
+| motion | 1.82 -> 1.59 % | 18.7 -> 21.4 % | 3.7 / 4.0 -> 3.4 / 3.4 mm | 5 -> 0 | 2.02 -> 2.34 m/s | 7.5 -> 5.9 mm | 72.6 -> 67.7 % |
+| arms | 2.04 -> 3.07 % | 24.9 -> 36.0 % | 2.0 / 2.4 -> 1.2 / 1.3 mm | 5 -> 5 | 0.52 -> 0.72 m/s | 9.8 -> 9.4 mm | 74.1 -> 73.9 % |
+
+Collider-primitive penetration: 0 in settle and motion, 0.3 mm in arms.
+
+Per region, real mesh (p99 / max mm; "0" = no cloth vertex inside):
+
+| Region | settle R3 | settle v5 | motion R3 | motion v5 | arms R3 | arms v5 | target (p99 <= 3, max <= 6 mm) |
+|---|---|---|---|---|---|---|---|
+| `Torso_back_lower` | 0.3 / 0.3 | 0 | 3.6 / 4.0 | 3.4 / 3.4 | 0.3 / 0.3 | 0 | **missed** (motion) |
+| `Torso_back_upper` | 0 | 0 | 2.6 / 2.7 | 1.3 / 1.3 | 1.0 / 1.0 | 0 | met |
+| `Torso_front_upper` | 0 | 0.4 / 0.4 | 0.9 / 0.9 | 1.3 / 1.3 | 0.6 / 0.6 | 1.2 / 1.3 | met |
+| `Torso_shoulder_lower` | 0 | 0 | 1.4 / 1.4 | 0 | 1.2 / 1.3 | 0 | met |
+| `Torso_shoulder_upper` | 2.6 / 2.8 | 0 | 3.3 / 3.7 | 0 | 2.2 / 2.4 | 0 | met |
+
+### Known limitations (round 4)
+
+- Hood and mantle are no longer free of self-intersections (hood 983, mantle 2,710 pairs, in the neck scarf).
+- Hood thickness not fully kept: volume -11 %.
+- Cloth rest: 772 triangle samples are under 2.6 mm (min 0.91 mm); max edge change 6.0 % (target 3 %).
+- Arms test: stretch p99 3.07 % is 0.73 pp over the round-3 + 0.3 pp target; stretch max 36 %.
+- `Torso_back_lower` in the motion test is 3.4 / 3.4 mm (target p99 <= 3 mm), slightly better than round 3.
+
+### Round-4 pictures (`_inspection/v5_*`)
+
+`v5_cape_{front,back,side,tq,threequarter_full}_r3_vs_v5.png`, close-ups `v5_cape_cu_{hood_rim,throat,shoulder_L,shoulder_R,back_neck}_r3_vs_v5.png`,
+and `v5_cloth_rest_and_worst_frames.png` (rest pose plus the worst frame of each test).
+
+## Round 3 (review fixes)
 
 Round-2 exports are backed up in `Downloads/Crimson_Shadow_Sentinel_extracted/stage2_r2_exports_backup/`. The cloth mesh and glTF are
 **unchanged** in round 3. Only these changed:

@@ -1,192 +1,192 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.3.43",
-		"version":"2.0"
-	},
-	"scene":0,
-	"scenes":[
-		{
-			"name":"Scene",
-			"nodes":[
-				0
-			]
-		}
-	],
-	"nodes":[
-		{
-			"mesh":0,
-			"name":"Cape_Mantle_Cloth",
-			"translation":[
-				0,
-				0.6029999852180481,
-				-0.027000000700354576
-			]
-		}
-	],
-	"materials":[
-		{
-			"alphaMode":"MASK",
-			"doubleSided":true,
-			"name":"Cape_Cloth",
-			"normalTexture":{
-				"index":0
-			},
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":1
-				},
-				"metallicRoughnessTexture":{
-					"index":2
-				}
-			}
-		}
-	],
-	"meshes":[
-		{
-			"name":"Cape_Mantle_Cloth",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2,
-						"TANGENT":3,
-						"COLOR_0":4
-					},
-					"indices":5,
-					"material":0
-				}
-			]
-		}
-	],
-	"textures":[
-		{
-			"sampler":0,
-			"source":0
-		},
-		{
-			"sampler":0,
-			"source":1
-		},
-		{
-			"sampler":0,
-			"source":2
-		}
-	],
-	"images":[
-		{
-			"mimeType":"image/png",
-			"name":"Cape_Cloth_normal",
-			"uri":"../textures/Cape_Cloth_normal.png"
-		},
-		{
-			"mimeType":"image/png",
-			"name":"Cape_Cloth_basecolor",
-			"uri":"../textures/Cape_Cloth_basecolor.png"
-		},
-		{
-			"mimeType":"image/png",
-			"name":"Cape_Cloth_metallicRoughness",
-			"uri":"../textures/Cape_Cloth_metallicRoughness.png"
-		}
-	],
-	"accessors":[
-		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":4276,
-			"max":[
-				0.37929055094718933,
-				0.1216483935713768,
-				0.18591445684432983
-			],
-			"min":[
-				-0.408640593290329,
-				-0.2982467710971832,
-				-0.1958271861076355
-			],
-			"type":"VEC3"
-		},
-		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":4276,
-			"type":"VEC3"
-		},
-		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":4276,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":3,
-			"componentType":5126,
-			"count":4276,
-			"type":"VEC4"
-		},
-		{
-			"bufferView":4,
-			"componentType":5123,
-			"count":4276,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"bufferView":5,
-			"componentType":5123,
-			"count":23652,
-			"type":"SCALAR"
-		}
-	],
-	"bufferViews":[
-		{
-			"buffer":0,
-			"byteLength":51312,
-			"byteOffset":0,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":51312,
-			"byteOffset":51312,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":34208,
-			"byteOffset":102624,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":68416,
-			"byteOffset":136832,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":34208,
-			"byteOffset":205248,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":47304,
-			"byteOffset":239456,
-			"target":34963
-		}
-	],
-	"samplers":[
-		{
-			"magFilter":9729,
-			"minFilter":9987
-		}
-	],
-	"buffers":[
-		{
-			"byteLength":286760,
-			"uri":"Cape_Mantle_Cloth.bin"
-		}
-	]
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.3.43",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Cape_Mantle_Cloth",
+      "translation": [
+        0,
+        0.6029999852180481,
+        -0.027000000700354576
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "alphaMode": "MASK",
+      "doubleSided": true,
+      "name": "Cape_Cloth",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Cape_Mantle_Cloth",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "TANGENT": 3,
+            "COLOR_0": 4
+          },
+          "indices": 5,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "Cape_Cloth_normal",
+      "uri": "../textures/Cape_Cloth_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "Cape_Cloth_basecolor",
+      "uri": "../textures/Cape_Cloth_basecolor.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "Cape_Cloth_metallicRoughness",
+      "uri": "../textures/Cape_Cloth_metallicRoughness.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 4276,
+      "max": [
+        0.37929055094718933,
+        0.1231611967086792,
+        0.18594679236412048
+      ],
+      "min": [
+        -0.408640593290329,
+        -0.2982467710971832,
+        -0.19582663476467133
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 4276,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 4276,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 4276,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 4276,
+      "normalized": true,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5123,
+      "count": 23652,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 51312,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 51312,
+      "byteOffset": 51312,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 34208,
+      "byteOffset": 102624,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 68416,
+      "byteOffset": 136832,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 34208,
+      "byteOffset": 205248,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 47304,
+      "byteOffset": 239456,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 286760,
+      "uri": "Cape_Mantle_Cloth.bin"
+    }
+  ]
 }
