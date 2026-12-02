@@ -1,3 +1,25 @@
-//! System-set ordering: sets.rs (GameSet: Input -> Logic -> Scene; FixedGameSet; vs Rapier PhysicsSet).
+//! App-wide system ordering and the app/game state machine types.
 //!
-//! Stub: no code yet.
+//! The state *types* live here so every layer (including `sdk/input`) can
+//! refer to them; the *rules* that change state live in `logic/state`.
+
+pub mod sets;
+pub mod states;
+
+use bevy::prelude::*;
+
+pub use sets::GameSet;
+pub use states::{AppState, GameState};
+
+pub struct SchedulePlugin;
+
+impl Plugin for SchedulePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_state::<AppState>()
+            .add_sub_state::<GameState>()
+            .configure_sets(
+                Update,
+                (GameSet::Input, GameSet::Logic, GameSet::Presentation).chain(),
+            );
+    }
+}

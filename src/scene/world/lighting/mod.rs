@@ -1,3 +1,3 @@
-//! Lights and environment: lights.rs, environment.rs.
-//!
-//! Stub: no code yet.
+//! Lights and environment.
+
+pub mod lights;

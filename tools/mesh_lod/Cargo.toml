@@ -1,0 +1,13 @@
+[package]
+name = "mesh_lod"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+publish = false
+description = "Offline mesh tooling (triangle trimming, LOD chains, weld maps). Not linked into the game."
+
+[dependencies]
+meshopt = "0.7.0"
+gltf = "1.4.1"
+glam = "0.33"
+serde_json = "1.0.154"

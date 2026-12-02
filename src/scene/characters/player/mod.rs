@@ -1,3 +1,6 @@
-//! Player spawning: spawn.rs, view_model.rs (first-person arm).
-//!
-//! Stub: no code yet.
+//! Player spawning: body, head, first-person cameras and the view-model arm.
+
+mod spawn;
+pub mod view_model;
+
+pub use spawn::plugin;

@@ -1,24 +1,99 @@
 # Bevy game
 
-Rust game on **Bevy 0.20.1** (toolchain pinned to rustc 1.97.1 in `rust-toolchain.toml`).
+Rust 3D action game on **Bevy 0.20.1**. Toolchain pinned to **rustc 1.97.1** (`rust-toolchain.toml`).
+Human-facing overview and full file tree: `README.md`.
 
-## Skills
+## Skills (read first)
 
 Project-local Bevy skills live in `.claude/skills/` (from github.com/chrisgliddon/bevy-skills, MIT).
 Load the `bevy` router skill first on any Bevy task; it points to the right sibling skill.
-Bevy changes fast: trust the skills over memory of older Bevy versions.
+Bevy changes fast: trust the skills and the crate sources in `~/.cargo/registry` over memory of older Bevy
+(e.g. `MessageReader` not `EventReader`, `On<Add<T>>` not `On<Add, T>`, `ui_widgets::Button` + `Hovered`/`Pressed`,
+`FontSize::Px`, WESL shaders, `DespawnOnExit`, `set_if_different`).
 
-## Layout
+## Architecture: five layers
 
-- `src/main.rs` - app entry; adds `DefaultPlugins` and the game plugins.
-- Layered tree (stubs, each folder has a doc-only `mod.rs`): `utils` <- `sdk` <- `events` <- `logic` <- `scene`.
-  Third-party crates are wrapped only in `src/sdk/`; `scene` may import `logic`, never the reverse.
-- `src/player.rs` - `PlayerPlugin`: world/view-model cameras, arm, mouse look, FOV keys.
-- `src/world.rs` - `WorldPlugin`: static scene and lights.
-- `src/hud.rs` - `HudPlugin`: on-screen control hints.
+```
+utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be imported by")
+```
+
+| Layer | Owns | May import |
+|---|---|---|
+| `src/utils/` | pure helpers, no game rules | Bevy only (+ pure math crates) |
+| `src/sdk/` | in-house toolkit: schedule/states, input, camera rigs, physics, cloth, assets, audio, render, save, settings | `utils`; **the only layer that imports third-party game crates** |
+| `src/events/` | event TYPES + registration only (no handlers) | `utils`, `sdk` |
+| `src/logic/` | game rules; owns gameplay components (player, states, combat...) | `events`, `sdk`, `utils` |
+| `src/scene/` | spawning + presentation (level, characters, HUD, menus) | everything below; `logic` never imports `scene` |
+
+- `src/main.rs` only builds the `App`: `DefaultPlugins` + the five layer plugins
+  (`UtilsPlugin`, `SdkPlugin`, `EventsPlugin`, `LogicPlugin`, `ScenePlugin`). Nothing else lives in `src/` root.
+- Every folder has a `mod.rs`. A parent plugin adds its children's plugins; one `Plugin` (or `pub fn plugin(app)`)
+  per feature module.
+- Folders whose `mod.rs` only has a doc comment are planned stubs; fill them when the feature arrives.
+
+## Events
+
+- Queued messages: `src/events/messages/<area>.rs`, `#[derive(Message)]`, read with `MessageReader`.
+  Instant events: `src/events/triggers/<area>.rs`, `#[derive(Event/EntityEvent)]`, handled with `On<E>`.
+- Naming: `...Requested` = an order, handled by exactly ONE system; past tense (`GamePaused`) = a fact, any reader.
+- Register every new message with `register_messages!` in `src/events/mod.rs` (also adds it to `EventCatalog`
+  and, with `--features dev`, logs it). Triggers go in `register_triggers!`.
+- Per-frame values (move direction, look delta, position) are **components**, never events.
+- Handlers go in `logic/` or `scene/`, never in `events/`.
+
+## Input
+
+- Library: `bevy_enhanced_input` 0.27 (wrapped in `src/sdk/input/`). Only `sdk/input` names keys/buttons.
+- Actions (`sdk/input/actions.rs`) + default bindings (`sdk/input/bindings.rs`, spawned as entities with
+  `ActionOf<C>` / `BindingOf`; the old `actions!`/`bindings!` macros are deprecated, don't use them).
+- Contexts follow `GameState` via `sync_context_to_state`: `GameplayInput` (on the player) is active while
+  `Playing`, `MenuInput` (global) while `Paused`.
+- Gameplay reads actions in `logic/player/input.rs` and writes intents (`MoveIntent`, `LookIntent`,
+  `WantsSprint`) or requests (`FovStepRequested`, `PauseRequested`).
+- Mouse lock: set `sdk::input::CursorLock.wanted`; `sdk/input/cursor.rs` applies it, releases on focus loss,
+  re-locks only on a click.
+
+## States and pause
+
+- Types in `src/sdk/schedule/states.rs`: `AppState { Boot, InGame }`, sub-state `GameState { Playing, Paused }`.
+  Rules in `src/logic/state/` (`pause.rs` is the single handler for Pause/Resume/Quit requests).
+- Paused = `Time<Virtual>` paused, gameplay context off, cursor released, HUD hidden, pause menu shown.
+- Game systems: `.in_set(GameSet::Input | Logic | Presentation)` (chained, `sdk/schedule/sets.rs`) and
+  `.run_if(in_state(GameState::Playing))` when they simulate gameplay. Scope spawned entities with `DespawnOnExit`.
+
+## Libraries (Cargo.toml)
+
+Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<area>/`.
+- Physics + collision + cloth (Rapier soft bodies): `bevy_rapier3d` 0.37 -> `sdk/physics`, `sdk/cloth`.
+  Character controller: `bevy-tnua` + `bevy-tnua-rapier3d`. Input: `bevy_enhanced_input`.
+- Assets: `bevy_asset_loader`, `bevy_common_assets` (json/ron), `serde`. Audio: `bevy_seedling` (Bevy `audio`
+  feature is OFF). VFX: `bevy_hanabi`. Outline: `bevy_mod_outline`. RNG: `bevy_rand`/`bevy_prng`. Noise: `fastnoise-lite`.
+- Never add `glam`, `nalgebra`, `parry3d` or `rapier3d` directly: use `bevy::math` and `bevy_rapier3d::{parry, rapier}`.
+- Prefer proven crates over custom solvers/math; check crates.io for Bevy 0.20 support before adding one.
+- `tools/mesh_lod/` is a separate workspace crate (meshopt + gltf) for offline mesh work; not linked into the game.
+
+## Assets
+
+- `assets/<Region>/` (Arms, Legs, Body, Cape): glTF parts split from the original model (`Mesh_0`, never modified),
+  plus `manifest.json`, `README.md`, `_inspection/` pictures and `<Region>_Separated.blend` (Git LFS).
+- Character faces -Y in Blender, character Left = +X. Blender (x,y,z) -> glTF (x, z, -y).
+- Cape cloth: `assets/Cape/Cloth/Cape_Mantle_Cloth.gltf` + `cloth_spec.json` (pins, colliders, sim settings).
+  COLOR_0 holds pin weights: remove it before rendering or it tints the cape.
 
 ## Rules
 
-- One `Plugin` per feature module; `main.rs` only wires plugins.
-- No `.unwrap()` / panics in systems: use `let ... else { return };`.
-- Run `cargo clippy` and `cargo build` before committing.
+- No `.unwrap()` / `expect()` / panics in systems: use `let ... else { return };` or `Result`.
+- No hard-coded keys outside `sdk/input`; no hard-coded tuning numbers in systems (use settings components).
+- Run `cargo clippy` and `cargo build` before committing (`cargo clippy --features dev` for dev-only code).
+- First build is slow (~20 min, all crates optimised); later builds are incremental.
+
+## Commands
+
+```
+cargo run                        # play the demo
+cargo run --features dev         # + inspector, physics debug, event logging
+cargo run --release --features profiling   # Tracy profiling
+cargo run -p mesh_lod            # offline mesh tool (stub)
+```
+Part viewer: `.claude/launch.json` config `part-viewer` (python http.server on 127.0.0.1:8765),
+then `tools/part-viewer/index.html` or `cape.html`.

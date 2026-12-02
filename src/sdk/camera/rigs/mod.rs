@@ -1,3 +1,3 @@
-//! Camera rigs: first_person.rs, view_model.rs, third_person.rs.
-//!
-//! Stub: no code yet.
+//! Camera rigs.
+
+pub mod first_person;

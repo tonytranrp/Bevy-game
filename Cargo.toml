@@ -4,9 +4,79 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.97.1"
 
+[workspace]
+members = [".", "tools/mesh_lod"]
+default-members = ["."]
+
+# Versions verified on crates.io for Bevy 0.20.1 / rustc 1.97.1 (2026-12-01).
+# Rule: third-party game crates are only imported inside src/sdk/ (see CLAUDE.md).
+# Never add glam / nalgebra / parry3d / rapier3d directly: use bevy::math and
+# bevy_rapier3d::{parry, rapier} so the versions cannot drift.
 [dependencies]
-# Pinned to the version the bevy-skills in .claude/skills target.
-bevy = "0.20.1"
+# Engine. "audio" is off because bevy_seedling owns audio.
+bevy = { version = "0.20.1", default-features = false, features = ["3d", "ui", "bevy_settings"] }
+
+# Physics, collision, cloth (Rapier soft bodies) -> src/sdk/physics, src/sdk/cloth
+bevy_rapier3d = { version = "0.37.0", default-features = false, features = ["dim3", "to-bevy-mesh", "parallel"] }
+# Character controller -> src/sdk/physics/controller.rs
+bevy-tnua = "0.33.2"
+bevy-tnua-rapier3d = "0.19.2"
+
+# Math helpers -> src/utils/math (glam comes from bevy::math)
+bevy_rand = { version = "0.16.0", features = ["wyrand"] }
+bevy_prng = { version = "0.16.0", features = ["wyrand"] }
+rand = "0.10.4"
+fastnoise-lite = "1.1.1"
+
+# Input -> src/sdk/input
+bevy_enhanced_input = { version = "0.27.2", features = ["serialize"] }
+
+# Assets and data files -> src/sdk/assets
+bevy_asset_loader = { version = "0.28.1", features = ["3d", "standard_dynamic_assets"] }
+bevy_common_assets = { version = "0.18.0", features = ["json", "ron"] }
+iyes_progress = "0.18.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+ron = "0.12.3"
+
+# Audio -> src/sdk/audio
+bevy_seedling = { version = "0.9.0", features = ["hrtf"] }
+
+# Rendering extras -> src/sdk/render
+bevy_hanabi = { version = "0.20.0", default-features = false, features = ["3d"] }
+bevy_mod_outline = "0.14.0"
+
+# Navigation (for AI later) -> src/sdk/navigation
+vleue_navigator = { version = "0.17.0", default-features = false }
+
+# Saves and small utilities -> src/sdk/save, any layer
+dirs = "7.0.0"
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+smallvec = "1.16.6"
+bitflags = "2.13.2"
+
+# Dev-only tooling (enabled by the "dev" feature) -> src/utils/debug
+bevy_egui = { version = "0.43.1", optional = true }
+bevy-inspector-egui = { version = "0.38.0", optional = true }
+bevy_mod_debugdump = { version = "0.17.0", optional = true }
+
+[dev-dependencies]
+criterion = "0.8.2"
+proptest = "1.12.0"
+
+[features]
+default = []
+# cargo run --features dev
+dev = [
+    "bevy/dev",
+    "bevy_rapier3d/debug-render-3d",
+    "dep:bevy_egui",
+    "dep:bevy-inspector-egui",
+    "dep:bevy_mod_debugdump",
+]
+# cargo run --release --features profiling  (Tracy GUI v0.15.0)
+profiling = ["bevy/trace_tracy"]
 
 # Small optimization for our own code in debug builds.
 [profile.dev]

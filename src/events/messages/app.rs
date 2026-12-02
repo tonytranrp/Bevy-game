@@ -1,0 +1,34 @@
+//! App flow: pause, resume, quit, state changes.
+
+use bevy::prelude::*;
+
+use crate::sdk::schedule::{AppState, GameState};
+
+/// Order: pause the game (Esc, window lost focus, ...).
+#[derive(Message, Debug, Clone, Copy)]
+pub struct PauseRequested;
+
+/// Order: resume from pause.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct ResumeRequested;
+
+/// Order: quit the app.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct QuitRequested;
+
+/// Fact: the app state changed.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct AppStateChanged {
+    pub from: Option<AppState>,
+    pub to: Option<AppState>,
+}
+
+/// Fact: the game is now paused (game time frozen, gameplay input off).
+#[derive(Message, Debug, Clone, Copy)]
+pub struct GamePaused {
+    pub from: GameState,
+}
+
+/// Fact: the game is running again.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct GameResumed;

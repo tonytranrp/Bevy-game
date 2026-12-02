@@ -1,6 +1,4 @@
-//! Game rules. Owns the gameplay components. Never imports scene/.
-//!
-//! Stub: no code yet.
+//! Game rules. Owns the gameplay components. Never imports `scene/`.
 
 pub mod character;
 pub mod combat;
@@ -8,3 +6,13 @@ pub mod interaction;
 pub mod player;
 pub mod rules;
 pub mod state;
+
+use bevy::prelude::*;
+
+pub struct LogicPlugin;
+
+impl Plugin for LogicPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_plugins((state::StatePlugin, player::PlayerPlugin));
+    }
+}

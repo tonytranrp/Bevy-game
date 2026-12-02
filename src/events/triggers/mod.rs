@@ -1,3 +1,5 @@
-//! Instant events (#[derive(Event/EntityEvent)], handled with On<E>): damage, interaction, animation.
-//!
-//! Stub: no code yet.
+//! Instant events (`#[derive(Event)]` / `#[derive(EntityEvent)]`), handled with `On<E>` observers.
+
+pub mod animation;
+pub mod damage;
+pub mod interaction;

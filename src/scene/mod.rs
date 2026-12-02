@@ -1,9 +1,17 @@
 //! Spawning and presentation: what you see on screen.
-//!
-//! Stub: no code yet.
 
 pub mod audio;
 pub mod characters;
 pub mod ui;
 pub mod vfx;
 pub mod world;
+
+use bevy::prelude::*;
+
+pub struct ScenePlugin;
+
+impl Plugin for ScenePlugin {
+    fn build(&self, app: &mut App) {
+        app.add_plugins((world::WorldPlugin, characters::CharactersPlugin, ui::UiPlugin));
+    }
+}

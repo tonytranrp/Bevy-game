@@ -1,6 +1,118 @@
-//! Message and Event TYPES plus their registration only. Handlers live in logic/ or scene/.
+//! Event TYPES and their registration only. Handlers live in `logic/` or `scene/`.
 //!
-//! Stub: no code yet.
+//! Naming rule:
+//! - `...Requested` = an order, handled by exactly one system.
+//! - past tense (`GamePaused`, `PlayerSpawned`) = a fact anyone may react to.
+//!
+//! Values that change every frame (move direction, position) are components,
+//! never events.
+//!
+//! Many events are planned ahead and not sent yet; they are registered now so
+//! the catalog is complete and the names are stable.
 
+#[allow(dead_code, reason = "planned events: registered now, sent by later features")]
 pub mod messages;
+#[allow(dead_code, reason = "planned events: registered now, sent by later features")]
 pub mod triggers;
+
+use bevy::prelude::*;
+
+/// Every game event with its area, for debug overlays and monitoring.
+#[derive(Resource, Debug, Default)]
+pub struct EventCatalog {
+    pub entries: Vec<EventInfo>,
+}
+
+#[derive(Debug, Clone)]
+#[allow(dead_code, reason = "read by the planned debug overlay and the inspector")]
+pub struct EventInfo {
+    pub area: &'static str,
+    pub name: &'static str,
+    pub kind: EventKind,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EventKind {
+    /// Queued `Message`: read with `MessageReader`, many readers.
+    Message,
+    /// Instant `Event` / `EntityEvent`: handled by `On<E>` observers.
+    Trigger,
+}
+
+impl EventCatalog {
+    fn add(&mut self, area: &'static str, full_name: &'static str, kind: EventKind) {
+        let name = full_name.rsplit("::").next().unwrap_or(full_name);
+        self.entries.push(EventInfo { area, name, kind });
+    }
+}
+
+/// Registers queued messages: `add_message`, a catalog entry, and (with the
+/// `dev` feature) a logger so every sent message shows up in the console.
+macro_rules! register_messages {
+    ($app:expr, $area:literal, [$($ty:ty),* $(,)?]) => {{
+        $(
+            $app.add_message::<$ty>();
+            $app.world_mut()
+                .resource_mut::<EventCatalog>()
+                .add($area, ::std::any::type_name::<$ty>(), EventKind::Message);
+            #[cfg(feature = "dev")]
+            $app.add_systems(Last, log_messages::<$ty>);
+        )*
+    }};
+}
+
+/// Lists instant (observer) events in the catalog. Nothing to register in Bevy.
+macro_rules! register_triggers {
+    ($app:expr, $area:literal, [$($ty:ty),* $(,)?]) => {{
+        $(
+            $app.world_mut()
+                .resource_mut::<EventCatalog>()
+                .add($area, ::std::any::type_name::<$ty>(), EventKind::Trigger);
+        )*
+    }};
+}
+
+#[cfg(feature = "dev")]
+fn log_messages<M: Message + std::fmt::Debug>(mut reader: MessageReader<M>) {
+    for message in reader.read() {
+        info!(target: "events", "{message:?}");
+    }
+}
+
+pub struct EventsPlugin;
+
+impl Plugin for EventsPlugin {
+    fn build(&self, app: &mut App) {
+        use messages::{app as a, combat as c, input as i, player as p, settings as s, ui as u, world as w};
+        use triggers::{animation as anim, damage as dmg, interaction as inter};
+
+        app.init_resource::<EventCatalog>();
+
+        register_messages!(app, "app", [
+            a::PauseRequested, a::ResumeRequested, a::QuitRequested,
+            a::AppStateChanged, a::GamePaused, a::GameResumed,
+        ]);
+        register_messages!(app, "input", [
+            i::RebindRequested, i::CursorLockChanged, i::InputDeviceChanged, i::BindingsChanged,
+        ]);
+        register_messages!(app, "player", [
+            p::SpawnPlayerRequested, p::TeleportRequested, p::FovStepRequested,
+            p::PlayerSpawned, p::PlayerDespawned, p::MovementModeChanged,
+            p::PlayerJumped, p::PlayerLanded, p::FovChanged,
+        ]);
+        register_messages!(app, "combat", [c::DealDamageRequested, c::HealthChanged, c::EntityDied]);
+        register_messages!(app, "world", [w::LoadLevelRequested, w::LevelLoaded, w::CheckpointReached]);
+        register_messages!(app, "ui", [
+            u::ShowNotification, u::OpenMenu, u::CloseMenu,
+            u::MenuOpened, u::MenuClosed, u::HudVisibilityChanged,
+        ]);
+        register_messages!(app, "settings", [s::ChangeSetting, s::SettingsChanged]);
+
+        register_triggers!(app, "combat", [dmg::Damage]);
+        register_triggers!(app, "interaction", [inter::Interacted, inter::FocusGained, inter::FocusLost]);
+        register_triggers!(app, "animation", [anim::Footstep]);
+
+        let count = app.world().resource::<EventCatalog>().entries.len();
+        debug!("event catalog: {count} events registered");
+    }
+}

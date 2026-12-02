@@ -1,5 +1,48 @@
-//! Input actions (bevy_enhanced_input): actions.rs, bindings.rs, cursor.rs, fixed_bridge.rs.
+//! Input as actions (bevy_enhanced_input): devices -> bindings -> actions -> events.
 //!
-//! Stub: no code yet.
+//! Only this module knows about keys, mouse buttons and gamepad axes. The rest
+//! of the game reacts to actions (`Start<A>` / `Fire<A>` / `Complete<A>`
+//! observers, or `Action<A>` values) and never reads raw keys.
 
+pub mod actions;
+pub mod bindings;
+pub mod cursor;
 pub mod devices;
+
+use bevy::prelude::*;
+use bevy_enhanced_input::prelude::*;
+
+use crate::sdk::schedule::{AppState, GameState};
+
+pub use actions::{GameplayInput, Look, MenuBack, MenuInput, Move, Pause, Sprint, Zoom};
+pub use bindings::{binding_label, gameplay_context};
+pub use cursor::CursorLock;
+
+pub struct InputPlugin;
+
+impl Plugin for InputPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_plugins((EnhancedInputPlugin, cursor::CursorPlugin))
+            .add_input_context::<GameplayInput>()
+            .add_input_context::<MenuInput>()
+            // Contexts switch on and off with the game state, so the same Esc
+            // key means "Pause" while playing and "Back" in the pause menu.
+            .sync_context_to_state::<GameplayInput, GameState>()
+            .sync_context_to_state::<MenuInput, GameState>()
+            .add_systems(OnEnter(AppState::InGame), spawn_menu_context);
+    }
+}
+
+/// The menu context is global (not tied to the player).
+fn spawn_menu_context(mut commands: Commands) {
+    let context = commands
+        .spawn((
+            Name::new("MenuInput"),
+            MenuInput,
+            ContextActivity::<MenuInput>::INACTIVE,
+            ActiveInStates::<MenuInput, GameState>::single(GameState::Paused),
+            DespawnOnExit(AppState::InGame),
+        ))
+        .id();
+    bindings::spawn_menu_actions(&mut commands, context);
+}

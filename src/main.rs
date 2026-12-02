@@ -1,29 +1,26 @@
-//! First-person view model setup, following Bevy's
-//! `examples/camera/first_person_view_model.rs` (Bevy 0.20).
+//! Entry point. Only starts Bevy and the five layer plugins; each layer wires
+//! its own sub-plugins (utils <- sdk <- events <- logic <- scene).
 //!
-//! | Key Binding | Action       |
-//! |:------------|:-------------|
-//! | mouse       | Look around  |
-//! | arrow up    | Decrease FOV |
-//! | arrow down  | Increase FOV |
+//! Demo controls: WASD move, Shift sprint, mouse look, wheel / arrow keys FOV,
+//! Esc pause (Esc or Resume to continue), click to re-lock the mouse.
 
-// Architecture layers (stubs for now): utils <- sdk <- events <- logic <- scene.
 mod events;
 mod logic;
 mod scene;
 mod sdk;
 mod utils;
 
-// Current first-person demo; moves into the layers above later.
-mod hud;
-mod player;
-mod world;
-
 use bevy::prelude::*;
 
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
-        .add_plugins((player::PlayerPlugin, world::WorldPlugin, hud::HudPlugin))
+        .add_plugins((
+            utils::UtilsPlugin,
+            sdk::SdkPlugin,
+            events::EventsPlugin,
+            logic::LogicPlugin,
+            scene::ScenePlugin,
+        ))
         .run();
 }

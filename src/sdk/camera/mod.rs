@@ -1,5 +1,4 @@
-//! Camera setup: layers.rs (render layers).
-//!
-//! Stub: no code yet.
+//! Camera building blocks: render layers and camera rigs.
 
+pub mod layers;
 pub mod rigs;
