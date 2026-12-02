@@ -38,6 +38,21 @@
 					"index":2
 				}
 			}
+		},
+		{
+			"doubleSided":true,
+			"name":"Arms_ShoulderCap",
+			"normalTexture":{
+				"index":3
+			},
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":4
+				},
+				"metallicRoughnessTexture":{
+					"index":5
+				}
+			}
 		}
 	],
 	"meshes":[
@@ -52,6 +67,15 @@
 					},
 					"indices":3,
 					"material":0
+				},
+				{
+					"attributes":{
+						"POSITION":4,
+						"NORMAL":5,
+						"TEXCOORD_0":6
+					},
+					"indices":7,
+					"material":1
 				}
 			]
 		}
@@ -68,6 +92,18 @@
 		{
 			"sampler":0,
 			"source":2
+		},
+		{
+			"sampler":0,
+			"source":3
+		},
+		{
+			"sampler":0,
+			"source":4
+		},
+		{
+			"sampler":0,
+			"source":5
 		}
 	],
 	"images":[
@@ -85,17 +121,32 @@
 			"mimeType":"image/png",
 			"name":"texture_0_metallic-texture_0_roughness",
 			"uri":"../../textures/texture_0_metallic-texture_0_roughness.png"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"Arms_ShoulderCap_normal",
+			"uri":"../../textures/Arms_ShoulderCap_normal.png"
+		},
+		{
+			"mimeType":"image/jpeg",
+			"name":"Arms_ShoulderCap_basecolor",
+			"uri":"../../textures/Arms_ShoulderCap_basecolor.jpg"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"Arms_ShoulderCap_metallicRoughness",
+			"uri":"../../textures/Arms_ShoulderCap_metallicRoughness.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":3840,
+			"count":2257,
 			"max":[
-				0.044672105461359024,
-				0.027347994968295097,
-				0.0811237245798111
+				0.04333541542291641,
+				0.023459037765860558,
+				0.07872965931892395
 			],
 			"min":[
 				-0.05286390334367752,
@@ -107,45 +158,103 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":3840,
+			"count":2257,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":3840,
+			"count":2257,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":14334,
+			"count":9330,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":4,
+			"componentType":5126,
+			"count":1536,
+			"max":[
+				0.04360903799533844,
+				0.024293482303619385,
+				0.07872965931892395
+			],
+			"min":[
+				-0.04921647161245346,
+				-0.029308563098311424,
+				-0.0753389298915863
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":5,
+			"componentType":5126,
+			"count":1536,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":6,
+			"componentType":5126,
+			"count":1536,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":7,
+			"componentType":5123,
+			"count":8388,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":46080,
+			"byteLength":27084,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":46080,
-			"byteOffset":46080,
+			"byteLength":27084,
+			"byteOffset":27084,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":30720,
-			"byteOffset":92160,
+			"byteLength":18056,
+			"byteOffset":54168,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":28668,
-			"byteOffset":122880,
+			"byteLength":18660,
+			"byteOffset":72224,
+			"target":34963
+		},
+		{
+			"buffer":0,
+			"byteLength":18432,
+			"byteOffset":90884,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":18432,
+			"byteOffset":109316,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":12288,
+			"byteOffset":127748,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":16776,
+			"byteOffset":140036,
 			"target":34963
 		}
 	],
@@ -157,7 +266,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":151548,
+			"byteLength":156812,
 			"uri":"Right_01_Shoulder.bin"
 		}
 	]

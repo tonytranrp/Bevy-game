@@ -8,13 +8,13 @@
   "toe": null,
   "category": "section",
   "parent_section": null,
-  "triangle_count": 5022,
-  "cap_triangle_count": 2477,
-  "reconstructed_triangle_count": 190,
-  "original_triangle_count": 2355,
+  "triangle_count": 5716,
+  "cap_triangle_count": 2033,
+  "reconstructed_triangle_count": 3021,
+  "original_triangle_count": 662,
   "removed_cape_triangle_count": 2624,
   "watertight": true,
-  "volume_m3": 0.000389962,
+  "volume_m3": 0.000332267,
   "pivot": [
    0.219507,
    0.045189,
@@ -38,7 +38,11 @@
     "max_mm": 2.631
    }
   },
-  "notes": "cape stub removed (2624 original faces) and surface rebuilt; formerly hidden armour re-textured by cylindrical texture clone"
+  "notes": "top rounded into dome (v3); cape stub removed (2624 original faces) and surface rebuilt; formerly hidden armour re-textured by cylindrical texture clone",
+  "v3_dome": {
+   "dome_triangle_count": 3021,
+   "material": "Arms_ShoulderCap (textures/Arms_ShoulderCap_*)"
+  }
  },
  {
   "object_name": "Left_02_UpperArm",
@@ -1393,13 +1397,13 @@
   "toe": null,
   "category": "section",
   "parent_section": null,
-  "triangle_count": 4778,
-  "cap_triangle_count": 2356,
-  "reconstructed_triangle_count": 1024,
-  "original_triangle_count": 1398,
+  "triangle_count": 5906,
+  "cap_triangle_count": 2010,
+  "reconstructed_triangle_count": 3170,
+  "original_triangle_count": 726,
   "removed_cape_triangle_count": 10560,
   "watertight": true,
-  "volume_m3": 0.000364879,
+  "volume_m3": 0.00032707,
   "pivot": [
    -0.218111,
    0.043006,
@@ -1423,7 +1427,11 @@
     "max_mm": 3.302
    }
   },
-  "notes": "cape stub + elbow cloth fin removed (10560 original faces in total for this arm); top surface rebuilt; formerly hidden armour re-textured"
+  "notes": "top rounded into dome (v3); cape stub + elbow cloth fin removed (10560 original faces in total for this arm); top surface rebuilt; formerly hidden armour re-textured",
+  "v3_dome": {
+   "dome_triangle_count": 2796,
+   "material": "Arms_ShoulderCap (textures/Arms_ShoulderCap_*)"
+  }
  },
  {
   "object_name": "Right_02_UpperArm",
