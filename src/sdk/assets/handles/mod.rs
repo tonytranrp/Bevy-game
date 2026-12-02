@@ -1,3 +1,5 @@
-//! Handle collections per domain: character.rs, ui.rs, audio.rs.
-//!
-//! Stub: no code yet.
+//! Asset collections, one per loading stage.
+
+pub mod character;
+pub mod game;
+pub mod ui;

@@ -37,7 +37,7 @@ pub(super) fn plugin(app: &mut App) {
             },
             report_resumed,
         )
-        .add_systems(OnExit(AppState::InGame), release_cursor);
+        .add_systems(OnExit(AppState::InGame), leave_game);
 }
 
 fn request_pause_from_input(_pause: On<Start<Pause>>, mut requests: MessageWriter<PauseRequested>) {
@@ -107,6 +107,9 @@ fn report_resumed(mut resumed: MessageWriter<GameResumed>) {
     resumed.write(GameResumed);
 }
 
-fn release_cursor(mut cursor: ResMut<CursorLock>) {
+/// Leaving the game (e.g. "Main menu" from the pause screen): never leave
+/// game time frozen or the mouse trapped.
+fn leave_game(mut time: ResMut<Time<Virtual>>, mut cursor: ResMut<CursorLock>) {
+    time.unpause();
     cursor.wanted = false;
 }

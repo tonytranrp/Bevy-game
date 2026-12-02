@@ -18,6 +18,7 @@ pub struct SdkPlugin;
 
 impl Plugin for SdkPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((schedule::SchedulePlugin, input::InputPlugin));
+        // Schedule first: it registers the states the others build on.
+        app.add_plugins((schedule::SchedulePlugin, assets::AssetsPlugin, input::InputPlugin));
     }
 }

@@ -55,8 +55,15 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 
 ## States and pause
 
-- Types in `src/sdk/schedule/states.rs`: `AppState { Boot, InGame }`, sub-state `GameState { Playing, Paused }`.
-  Rules in `src/logic/state/` (`pause.rs` is the single handler for Pause/Resume/Quit requests).
+- Types in `src/sdk/schedule/states.rs`: `AppState { Boot, MainMenu, LoadingGame, InGame }`,
+  sub-state `GameState { Playing, Paused }` (only in `InGame`).
+- Flow: `Boot` (loads `CharacterManifests`) -> `MainMenu` (hub: showcase + lobby) -> `LoadingGame`
+  (loads `GameAssets`) -> `InGame`; pause menu "Main menu" -> `MainMenu`. Loading stages are
+  `bevy_asset_loader` loading states in `sdk/assets/loading.rs`: add assets to the collections in
+  `sdk/assets/handles/` and the loading screen waits for them.
+- Lobby (`logic/lobby`): `ReadyToggleRequested` -> `ReadyChanged` -> `AllPlayersReady` + `CountdownStarted`
+  -> `CountdownTick` -> `MatchStarting` + `PlayRequested`. Built for several seats (`LobbySlot`), one today.
+- Rules in `src/logic/state/`: `app_state.rs` handles Play / Return-to-menu, `pause.rs` handles Pause/Resume/Quit.
 - Paused = `Time<Virtual>` paused, gameplay context off, cursor released, HUD hidden, pause menu shown.
 - Game systems: `.in_set(GameSet::Input | Logic | Presentation)` (chained, `sdk/schedule/sets.rs`) and
   `.run_if(in_state(GameState::Playing))` when they simulate gameplay. Scope spawned entities with `DespawnOnExit`.

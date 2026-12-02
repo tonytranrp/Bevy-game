@@ -3,7 +3,9 @@
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
 
-use crate::sdk::input::actions::{GameplayInput, Look, MenuBack, MenuInput, Move, Pause, Sprint, Zoom};
+use crate::sdk::input::actions::{
+    GameplayInput, HubBack, HubConfirm, HubInput, Look, MenuBack, MenuInput, Move, Pause, Sprint, Zoom,
+};
 use crate::sdk::schedule::GameState;
 
 /// Gamepad look speed, chosen so a full stick deflection turns about as fast
@@ -69,6 +71,18 @@ pub fn spawn_menu_actions(commands: &mut Commands, context: Entity) {
     let back = spawn_action::<MenuInput, MenuBack>(commands, context, "Back", Press::default());
     bind(commands, back, Binding::from(KeyCode::Escape));
     bind(commands, back, Binding::from(GamepadButton::Start));
+    bind(commands, back, Binding::from(GamepadButton::East));
+}
+
+/// Spawns the hub actions and their default bindings on `context`.
+pub fn spawn_hub_actions(commands: &mut Commands, context: Entity) {
+    let confirm = spawn_action::<HubInput, HubConfirm>(commands, context, "Ready", Press::default());
+    bind(commands, confirm, Binding::from(KeyCode::Enter));
+    bind(commands, confirm, Binding::from(KeyCode::Space));
+    bind(commands, confirm, Binding::from(GamepadButton::South));
+
+    let back = spawn_action::<HubInput, HubBack>(commands, context, "Cancel", Press::default());
+    bind(commands, back, Binding::from(KeyCode::Escape));
     bind(commands, back, Binding::from(GamepadButton::East));
 }
 

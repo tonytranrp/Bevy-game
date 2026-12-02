@@ -13,7 +13,8 @@ pub fn plugin(app: &mut App) {
     app.add_systems(Update, style_buttons.in_set(GameSet::Presentation));
 }
 
-pub fn button(label: &'static str) -> impl Bundle {
+/// `font` styles the label (e.g. `UiFonts::display(22.0)`).
+pub fn button(label: &'static str, font: TextFont) -> impl Bundle {
     (
         Name::new(label),
         Button,
@@ -29,13 +30,7 @@ pub fn button(label: &'static str) -> impl Bundle {
         },
         BorderColor::all(Color::srgba(1.0, 1.0, 1.0, 0.15)),
         BackgroundColor(NORMAL),
-        children![(
-            Text::new(label),
-            TextFont {
-                font_size: FontSize::Px(22.0),
-                ..default()
-            },
-        )],
+        children![(Text::new(label), font)],
     )
 }
 

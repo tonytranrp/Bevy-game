@@ -4,10 +4,11 @@
 use bevy::{prelude::*, ui_widgets::{Activate, observe}};
 
 use crate::events::messages::{
-    app::{QuitRequested, ResumeRequested},
+    app::{QuitRequested, ResumeRequested, ReturnToMenuRequested},
     ui::{MenuClosed, MenuId, MenuOpened},
 };
 use crate::scene::ui::widgets::button::button;
+use crate::sdk::assets::handles::ui::UiFonts;
 use crate::sdk::schedule::GameState;
 
 pub fn plugin(app: &mut App) {
@@ -15,7 +16,7 @@ pub fn plugin(app: &mut App) {
         .add_systems(OnExit(GameState::Paused), report_closed);
 }
 
-fn open_pause_menu(mut commands: Commands, mut opened: MessageWriter<MenuOpened>) {
+fn open_pause_menu(mut commands: Commands, fonts: Res<UiFonts>, mut opened: MessageWriter<MenuOpened>) {
     commands.spawn((
         Name::new("Pause menu"),
         DespawnOnExit(GameState::Paused),
@@ -31,21 +32,21 @@ fn open_pause_menu(mut commands: Commands, mut opened: MessageWriter<MenuOpened>
         BackgroundColor(Color::srgba(0.0, 0.0, 0.0, 0.55)),
         GlobalZIndex(10),
         children![
+            (Text::new("PAUSED"), fonts.display(56.0)),
             (
-                Text::new("Paused"),
-                TextFont {
-                    font_size: FontSize::Px(42.0),
-                    ..default()
-                },
-            ),
-            (
-                button("Resume"),
+                button("RESUME", fonts.display(22.0)),
                 observe(|_: On<Activate>, mut resume: MessageWriter<ResumeRequested>| {
                     resume.write(ResumeRequested);
                 }),
             ),
             (
-                button("Quit"),
+                button("MAIN MENU", fonts.display(22.0)),
+                observe(|_: On<Activate>, mut to_menu: MessageWriter<ReturnToMenuRequested>| {
+                    to_menu.write(ReturnToMenuRequested);
+                }),
+            ),
+            (
+                button("QUIT", fonts.display(22.0)),
                 observe(|_: On<Activate>, mut quit: MessageWriter<QuitRequested>| {
                     quit.write(QuitRequested);
                 }),

@@ -14,7 +14,8 @@ default-members = ["."]
 # bevy_rapier3d::{parry, rapier} so the versions cannot drift.
 [dependencies]
 # Engine. "audio" is off because bevy_seedling owns audio.
-bevy = { version = "0.20.1", default-features = false, features = ["3d", "ui", "bevy_settings"] }
+# "jpeg": the character parts' base-colour textures are .jpg.
+bevy = { version = "0.20.1", default-features = false, features = ["3d", "ui", "bevy_settings", "jpeg"] }
 
 # Physics, collision, cloth (Rapier soft bodies) -> src/sdk/physics, src/sdk/cloth
 bevy_rapier3d = { version = "0.37.0", default-features = false, features = ["dim3", "to-bevy-mesh", "parallel"] }

@@ -4,7 +4,9 @@ use bevy::prelude::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenuId {
-    Main,
+    /// The hub / ready screen.
+    Hub,
+    Loading,
     Pause,
     Settings,
 }

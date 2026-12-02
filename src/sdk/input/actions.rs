@@ -40,3 +40,17 @@ pub struct Pause;
 #[derive(InputAction)]
 #[action_output(bool)]
 pub struct MenuBack;
+
+/// Global context, active while `AppState::MainMenu` (the hub).
+#[derive(Component, Debug, Default, Clone)]
+pub struct HubInput;
+
+/// Pressed once in the hub: toggle ready.
+#[derive(InputAction)]
+#[action_output(bool)]
+pub struct HubConfirm;
+
+/// Pressed once in the hub: cancel ready / countdown.
+#[derive(InputAction)]
+#[action_output(bool)]
+pub struct HubBack;

@@ -1,13 +1,26 @@
 //! App and game states.
+//!
+//! ```text
+//! Boot ──(menu assets loaded)──► MainMenu ──(everyone ready, countdown ends)──► LoadingGame
+//!   ▲                               ▲                                               │
+//!   │                               └──────────(Main menu button in pause)──────────┤
+//!   │                                                                     (game assets loaded)
+//!   │                                                                               ▼
+//!   └──────────────────────────────────────────────────────────────────────────  InGame
+//! ```
 
 use bevy::prelude::*;
 
-/// Top-level app flow. `Boot` moves straight to `InGame` for now; a main menu
-/// state slots in between later.
+/// Top-level app flow.
 #[derive(States, Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AppState {
+    /// Loads what the main menu needs (character manifests, later fonts).
     #[default]
     Boot,
+    /// The hub / ready screen: the character showcase and the lobby.
+    MainMenu,
+    /// Loads the level and gameplay assets, behind a loading screen.
+    LoadingGame,
     InGame,
 }
 

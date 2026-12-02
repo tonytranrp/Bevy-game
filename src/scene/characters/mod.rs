@@ -9,6 +9,6 @@ pub struct CharactersPlugin;
 
 impl Plugin for CharactersPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(player::plugin);
+        app.add_plugins((player::plugin, sentinel::showcase::plugin));
     }
 }

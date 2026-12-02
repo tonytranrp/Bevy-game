@@ -3,6 +3,7 @@
 pub mod app;
 pub mod combat;
 pub mod input;
+pub mod lobby;
 pub mod player;
 pub mod settings;
 pub mod ui;

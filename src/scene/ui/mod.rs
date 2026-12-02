@@ -10,6 +10,12 @@ pub struct UiPlugin;
 
 impl Plugin for UiPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((hud::plugin, menus::pause::plugin, widgets::button::plugin));
+        app.add_plugins((
+            hud::plugin,
+            menus::hub::plugin,
+            menus::loading::plugin,
+            menus::pause::plugin,
+            widgets::button::plugin,
+        ));
     }
 }

@@ -3,8 +3,23 @@
 A 3D first/third-person action game in Rust on **Bevy 0.20.1**, built around the *Crimson Shadow Sentinel*:
 an armoured, hooded character split into ~140 rigid parts plus a simulated cloth cape.
 
-Right now the game is a first-person demo: walk around a test level, look with the mouse, change the
-field of view and pause with Esc. The code is laid out in five layers so features can grow without tangling.
+The game starts in a **hub / ready screen**: the full character turns on a pedestal while you get
+ready. Press **Ready** (Enter / gamepad A), a 3-second countdown runs, a loading screen appears, and you
+drop into a first-person test level: walk, look, change the field of view and pause with Esc. The pause
+menu can take you back to the hub. The code is laid out in five layers so features can grow without tangling.
+
+### Screen flow
+
+```
+Boot (loading: character manifests)
+  -> Hub / ready screen      Ready -> countdown 3..2..1   (Esc / B or Cancel stops it)
+  -> Loading (game assets)
+  -> In game                 Esc -> Pause -> Resume | Main menu (back to the hub) | Quit
+```
+
+Every step is an event (`ReadyChanged`, `CountdownTick`, `MatchStarting`, `PlayRequested`,
+`LoadingStarted/Finished`, `MenuOpened/Closed`, ...), so UI, sound and later multiplayer can hook in
+without touching the rules. The lobby already keeps one ready flag per seat for future multiplayer.
 
 ## Quick start
 
@@ -33,6 +48,8 @@ are incremental and fast.
 
 | Input | Action |
 |---|---|
+| Enter, Space / gamepad A (hub) | Ready / cancel ready |
+| Esc / gamepad B (hub) | Cancel ready / countdown |
 | W A S D / left stick | Move |
 | Mouse / right stick | Look |
 | Left Shift / left stick click | Sprint |
@@ -111,30 +128,31 @@ Bevy game/
 │   │   └── diagnostics/       (planned) metrics, frame stats
 │   ├── sdk/                   SdkPlugin
 │   │   ├── schedule/          sets.rs (GameSet: Input -> Logic -> Presentation), states.rs (AppState, GameState)
-│   │   ├── input/             actions.rs, bindings.rs, cursor.rs (mouse lock), devices/
+│   │   ├── assets/            loading.rs (loading stages), handles/ (character, game), loaders/parts_manifest.rs
+│   │   ├── input/             actions.rs, bindings.rs (gameplay, menu, hub), cursor.rs (mouse lock), devices/
 │   │   ├── camera/            layers.rs (render layers), rigs/first_person.rs (world + view-model cameras)
 │   │   ├── physics/           (planned) bevy_rapier3d, bevy-tnua
 │   │   ├── cloth/             (planned) Rapier soft-body cape: solver/, colliders/
-│   │   ├── assets/            (planned) loading, handles/, loaders/ (cloth_spec, parts manifest)
 │   │   ├── animation/         (planned) animation graphs
 │   │   ├── audio/             (planned) bevy_seedling mixer
 │   │   ├── render/            (planned) materials/, post/ (outline), vfx (bevy_hanabi)
 │   │   ├── save/              (planned) dto/, storage/
 │   │   └── settings/          (planned) graphics, controls, accessibility
 │   ├── events/                EventsPlugin + EventCatalog + register_messages!
-│   │   ├── messages/          app, input, player, combat, world, ui, settings
+│   │   ├── messages/          app, lobby, input, player, combat, world, ui, settings
 │   │   └── triggers/          damage, interaction, animation
 │   ├── logic/                 LogicPlugin
-│   │   ├── state/             app_state.rs (boot), pause.rs (pause / resume / quit rules)
+│   │   ├── state/             app_state.rs (hub -> loading -> game -> hub), pause.rs (pause / resume / quit)
+│   │   ├── lobby/             ready flags per seat, start countdown
 │   │   ├── player/            components, input (actions -> intents), look, movement, fov, view, query (PlayerQuery)
 │   │   ├── character/         (planned) rig/, animation/, cape
 │   │   ├── combat/            (planned) weapons/
 │   │   ├── interaction/       (planned)
 │   │   └── rules/             (planned)
 │   └── scene/                 ScenePlugin
-│       ├── world/             levels/test_level.rs, lighting/lights.rs, props/
-│       ├── characters/        player/ (spawn.rs, view_model.rs), sentinel/ (planned)
-│       ├── ui/                hud/ (crosshair, controls hint, status), menus/pause.rs, widgets/button.rs
+│       ├── world/             levels/ (hub.rs backdrop, test_level.rs), lighting/lights.rs, props/
+│       ├── characters/        player/ (spawn.rs, view_model.rs), sentinel/showcase.rs (hub turntable)
+│       ├── ui/                hud/ (crosshair, controls hint, status), menus/ (hub, loading, pause), widgets/button.rs
 │       ├── vfx/               (planned)
 │       └── audio/             (planned)
 ├── assets/                    the character, split into parts (see below)
