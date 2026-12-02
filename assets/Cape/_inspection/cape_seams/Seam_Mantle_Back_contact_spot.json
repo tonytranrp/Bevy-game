@@ -1,0 +1,508 @@
+{
+ "seam_name": "Seam_Mantle_Back_contact_spot",
+ "closed": true,
+ "length_m": 0.04585320867320589,
+ "n_points": 45,
+ "method": "graph-cut labels (texture+exposure+thin-sheet+concavity-weighted smoothness) -> smoothed zero-set -> per-point cross-section valley-bottom search (+-3.5 mm, 0.05 mm steps) -> median/gaussian filtered -> exact zero-set cut of the signed distance to this polyline",
+ "on_crease_fraction": 0.9777777777777777,
+ "dist_to_valley_mean_mm": 0.04734653057854278,
+ "dist_to_valley_max_mm": 0.27069703187075866,
+ "pinned_ends": [],
+ "points": [
+  {
+   "p": [
+    0.1314993,
+    0.1432776,
+    0.5768926
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.855,
+   "dist_to_valley_bottom_mm": 0.0714,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1321537,
+    0.1433637,
+    0.5761066
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.748,
+   "dist_to_valley_bottom_mm": 0.1976,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1327391,
+    0.1427349,
+    0.5754036
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.6737,
+   "dist_to_valley_bottom_mm": 0.1251,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1335764,
+    0.1426439,
+    0.5748656
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.5729,
+   "dist_to_valley_bottom_mm": 0.0256,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1345009,
+    0.1426009,
+    0.57449
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.3897,
+   "dist_to_valley_bottom_mm": 0.002,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1354998,
+    0.1425925,
+    0.5743737
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.2136,
+   "dist_to_valley_bottom_mm": 0.0001,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1364991,
+    0.1426025,
+    0.5743582
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 0.9758,
+   "dist_to_valley_bottom_mm": 0.0002,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1375278,
+    0.1426506,
+    0.5745678
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 0.9912,
+   "dist_to_valley_bottom_mm": 0.0018,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1383964,
+    0.1423763,
+    0.5749673
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 0.9967,
+   "dist_to_valley_bottom_mm": 0.0013,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1388448,
+    0.1416542,
+    0.5755678
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 0.9826,
+   "dist_to_valley_bottom_mm": 0.0784,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1388468,
+    0.1407792,
+    0.5761421
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 0.9411,
+   "dist_to_valley_bottom_mm": 0.1323,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1389557,
+    0.1400961,
+    0.5768258
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 0.9476,
+   "dist_to_valley_bottom_mm": 0.0457,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1391083,
+    0.1395025,
+    0.577635
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.0566,
+   "dist_to_valley_bottom_mm": 0.0106,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1392236,
+    0.1389968,
+    0.5784752
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.0839,
+   "dist_to_valley_bottom_mm": 0.0009,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1392289,
+    0.1384222,
+    0.5792976
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.0641,
+   "dist_to_valley_bottom_mm": 0.0,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1391558,
+    0.1379709,
+    0.5802026
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.1066,
+   "dist_to_valley_bottom_mm": 0.0,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1391188,
+    0.1376176,
+    0.58114
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.0745,
+   "dist_to_valley_bottom_mm": 0.0007,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1391153,
+    0.137389,
+    0.5821202
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.0615,
+   "dist_to_valley_bottom_mm": 0.0082,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1391595,
+    0.1373551,
+    0.5831283
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.0843,
+   "dist_to_valley_bottom_mm": 0.0381,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1390969,
+    0.1373193,
+    0.5841215
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.1088,
+   "dist_to_valley_bottom_mm": 0.0659,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1390707,
+    0.1374173,
+    0.5852213
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.1319,
+   "dist_to_valley_bottom_mm": 0.1608,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.13843,
+    0.1372439,
+    0.5860311
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.1328,
+   "dist_to_valley_bottom_mm": 0.1029,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1377032,
+    0.1371639,
+    0.5867444
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.1696,
+   "dist_to_valley_bottom_mm": 0.1627,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1371482,
+    0.1373776,
+    0.5876578
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.2278,
+   "dist_to_valley_bottom_mm": 0.0706,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1360574,
+    0.1370933,
+    0.5879035
+   ],
+   "on_crease": false,
+   "valley_depth_mm": 1.2211,
+   "dist_to_valley_bottom_mm": 0.855,
+   "interpolated": true
+  },
+  {
+   "p": [
+    0.1352241,
+    0.1373031,
+    0.5883443
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.3467,
+   "dist_to_valley_bottom_mm": 0.0285,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1344684,
+    0.1376957,
+    0.5887538
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.479,
+   "dist_to_valley_bottom_mm": 0.0048,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1337239,
+    0.1382496,
+    0.5890707
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.5839,
+   "dist_to_valley_bottom_mm": 0.0006,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1329491,
+    0.1388887,
+    0.5892417
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.7546,
+   "dist_to_valley_bottom_mm": 0.0027,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1320789,
+    0.1393648,
+    0.5892041
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.8899,
+   "dist_to_valley_bottom_mm": 0.0121,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1311289,
+    0.1396819,
+    0.5889884
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.9612,
+   "dist_to_valley_bottom_mm": 0.0301,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1302474,
+    0.1396449,
+    0.5883298
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 2.0527,
+   "dist_to_valley_bottom_mm": 0.0121,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1296441,
+    0.1403773,
+    0.5878539
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 2.2623,
+   "dist_to_valley_bottom_mm": 0.0027,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1289858,
+    0.1406225,
+    0.5871448
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 2.327,
+   "dist_to_valley_bottom_mm": 0.0002,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1284817,
+    0.1410617,
+    0.5864162
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 2.3677,
+   "dist_to_valley_bottom_mm": 0.0001,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1282,
+    0.1415442,
+    0.5856145
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 2.343,
+   "dist_to_valley_bottom_mm": 0.002,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1280512,
+    0.141866,
+    0.584664
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 2.2495,
+   "dist_to_valley_bottom_mm": 0.0243,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1280747,
+    0.1424862,
+    0.5838744
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 2.0847,
+   "dist_to_valley_bottom_mm": 0.1089,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1282615,
+    0.1429645,
+    0.5830128
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.979,
+   "dist_to_valley_bottom_mm": 0.2707,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1285371,
+    0.143309,
+    0.5821334
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.9315,
+   "dist_to_valley_bottom_mm": 0.1062,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1289682,
+    0.1434582,
+    0.581221
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.9223,
+   "dist_to_valley_bottom_mm": 0.0122,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1293982,
+    0.1435115,
+    0.5803073
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.9109,
+   "dist_to_valley_bottom_mm": 0.0309,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1299006,
+    0.1435512,
+    0.57943
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.9318,
+   "dist_to_valley_bottom_mm": 0.0134,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1304056,
+    0.1435727,
+    0.5785442
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.9194,
+   "dist_to_valley_bottom_mm": 0.0209,
+   "interpolated": false
+  },
+  {
+   "p": [
+    0.1309439,
+    0.1436012,
+    0.5776868
+   ],
+   "on_crease": true,
+   "valley_depth_mm": 1.917,
+   "dist_to_valley_bottom_mm": 0.0971,
+   "interpolated": false
+  }
+ ]
+}

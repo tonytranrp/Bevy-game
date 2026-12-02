@@ -7,6 +7,14 @@
 //! | arrow up    | Decrease FOV |
 //! | arrow down  | Increase FOV |
 
+// Architecture layers (stubs for now): utils <- sdk <- events <- logic <- scene.
+mod events;
+mod logic;
+mod scene;
+mod sdk;
+mod utils;
+
+// Current first-person demo; moves into the layers above later.
 mod hud;
 mod player;
 mod world;

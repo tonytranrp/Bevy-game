@@ -1,0 +1,262 @@
+[
+ {
+  "side": "Center",
+  "part": "Head",
+  "category": "body",
+  "parent_section": "Body_Torso",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Body_Head",
+  "file": "Head/Body_Head.gltf",
+  "triangle_count": 47088,
+  "cap_triangle_count": 2176,
+  "original_surface_triangles": 12484,
+  "reconstructed_triangles": 32428,
+  "reconstructed_area_cm2": 893.7,
+  "bbox_min": [
+   -0.089397,
+   -0.139343,
+   0.662
+  ],
+  "bbox_max": [
+   0.086228,
+   0.081913,
+   0.890001
+  ],
+  "pivot": [
+   0.0,
+   0.022,
+   0.662
+  ],
+  "pivot_gltf_yup": [
+   0.0,
+   0.662,
+   -0.022
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "degenerate_faces": 0,
+  "signed_volume_m3": 0.004149311031927402,
+  "self_intersecting_triangle_pairs": 0,
+  "max_vertex_deviation_from_source_m": 1.5359765015432458e-08,
+  "reimport_triangles": 47088,
+  "texture_band_check": {
+   "method": "2 cm band of ORIGINAL faces around the reconstructed patch, 60k area-weighted samples of the original atlas (base colour linearised, metallicRoughness G/B, tangent-space normal-map deviation) vs the patch material",
+   "patch_material": {
+    "name": "Body_Patch_Head",
+    "baseColorFactor_linear": [
+     0.023649999871850014,
+     0.020400000736117363,
+     0.02247999981045723
+    ],
+    "roughnessFactor": 0.4139,
+    "metallicFactor": 0.0011,
+    "normal_map": null
+   },
+   "band": {
+    "base_rgb_linear_mean": [
+     0.02355000004172325,
+     0.020330000668764114,
+     0.02239999920129776
+    ],
+    "base_lum_linear_mean": 0.021163925522035457,
+    "base_lum_linear_std": 0.014581084057682941,
+    "base_rgb_srgb_mean": [
+     0.15109999477863312,
+     0.14810000360012054,
+     0.15680000185966492
+    ],
+    "roughness_mean": 0.4139452576637268,
+    "roughness_std": 0.049271389842033386,
+    "metallic_mean": 0.0011153845116496086,
+    "metallic_std": 0.007452975492924452,
+    "normal_dev_deg_mean": 0.8176308274269104,
+    "normal_dev_deg_p90": 1.7241955995559692
+   },
+   "patch": {
+    "base_rgb_linear_mean": [
+     0.02365,
+     0.0204,
+     0.02248
+    ],
+    "base_lum_linear_mean": 0.021241126485541457,
+    "base_lum_linear_std": 0.0,
+    "base_rgb_srgb_mean": [
+     0.1667,
+     0.1534,
+     0.162
+    ],
+    "roughness_mean": 0.4139,
+    "roughness_std": 0.0,
+    "metallic_mean": 0.0011,
+    "metallic_std": 0.0,
+    "normal_dev_deg_mean": 0.0,
+    "normal_dev_deg_p90": 0.0
+   },
+   "diff": {
+    "base_lum_linear_mean": 7.720096350600017e-05,
+    "roughness_mean": -4.52576637268165e-05,
+    "metallic_mean": -1.5384511649608546e-05,
+    "normal_dev_deg_mean": -0.8176308274269104
+   }
+  },
+  "moves_with": "Body_Torso",
+  "moves_with_note": "neck joint (pivot = centre of the planar neck cap)",
+  "notes": "Original face mask (Mesh_0 faces minus the 12-32 mm fused contact rim that went to Cape_Hood) + RECONSTRUCTED back of head, crown and upper neck (the hood was fused to the head; nothing existed under it): G1 thin-plate fairing (bi-Laplacian with the surrounding original surface fixed) towards a smooth ellipsoid prior dented only by a dilated+smoothed hood-clearance field; joint fairing with the torso across the neck ring. Planar neck cap shared with Body_Torso."
+ },
+ {
+  "side": "Center",
+  "part": "Torso",
+  "category": "body",
+  "parent_section": null,
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Body_Torso",
+  "file": "Torso/Body_Torso.gltf",
+  "triangle_count": 281638,
+  "cap_triangle_count": 5003,
+  "original_surface_triangles": 239069,
+  "reconstructed_triangles": 37566,
+  "reconstructed_area_cm2": 803.4,
+  "bbox_min": [
+   -0.266962,
+   -0.170825,
+   -0.033784
+  ],
+  "bbox_max": [
+   0.267044,
+   0.172368,
+   0.662
+  ],
+  "pivot": [
+   0.0,
+   -0.002,
+   0.009
+  ],
+  "pivot_gltf_yup": [
+   0.0,
+   0.009,
+   0.002
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "degenerate_faces": 0,
+  "signed_volume_m3": 0.04404907776870657,
+  "self_intersecting_triangle_pairs": 6,
+  "max_vertex_deviation_from_source_m": 6.143906006172983e-08,
+  "reimport_triangles": 281638,
+  "texture_band_check": {
+   "method": "2 cm band of ORIGINAL faces around the reconstructed patch, 60k area-weighted samples of the original atlas (base colour linearised, metallicRoughness G/B, tangent-space normal-map deviation) vs the patch material",
+   "patch_material": {
+    "name": "Body_Patch_Torso",
+    "baseColorFactor_linear": [
+     0.016289999708533287,
+     0.016669999808073044,
+     0.018360000103712082
+    ],
+    "roughnessFactor": 0.4064,
+    "metallicFactor": 0.0015,
+    "normal_map": null
+   },
+   "band": {
+    "base_rgb_linear_mean": [
+     0.016189999878406525,
+     0.01656999997794628,
+     0.01826000027358532
+    ],
+    "base_lum_linear_mean": 0.01661603375199677,
+    "base_lum_linear_std": 0.00869505366916925,
+    "base_rgb_srgb_mean": [
+     0.12960000336170197,
+     0.1316000074148178,
+     0.13940000534057617
+    ],
+    "roughness_mean": 0.4058326184749603,
+    "roughness_std": 0.036171991378068924,
+    "metallic_mean": 0.0013968967832624912,
+    "metallic_std": 0.008148185908794403,
+    "normal_dev_deg_mean": 0.9387436509132385,
+    "normal_dev_deg_p90": 2.3302817344665527
+   },
+   "patch": {
+    "base_rgb_linear_mean": [
+     0.01629,
+     0.01667,
+     0.01836
+    ],
+    "base_lum_linear_mean": 0.016711229808256036,
+    "base_lum_linear_std": 6.938893903907228e-18,
+    "base_rgb_srgb_mean": [
+     0.1348,
+     0.1366,
+     0.1445
+    ],
+    "roughness_mean": 0.4063999999999999,
+    "roughness_std": 1.1102230246251565e-16,
+    "metallic_mean": 0.0015000000000000002,
+    "metallic_std": 2.168404344971009e-19,
+    "normal_dev_deg_mean": 0.0,
+    "normal_dev_deg_p90": 0.0
+   },
+   "diff": {
+    "base_lum_linear_mean": 9.519605625926686e-05,
+    "roughness_mean": 0.0005673815250395453,
+    "metallic_mean": 0.00010310321673750902,
+    "normal_dev_deg_mean": -0.9387436509132385
+   }
+  },
+  "moves_with": "root",
+  "notes": "Everything of Mesh_0 between the hips and the neck that is not cape/arm/leg/pouch. Reconstructed collar/trapezius/lower neck under the scarf (G1 thin-plate fairing from the rim cut, joint with the head across the neck ring); caps are exact reversed copies of the Arms 01_Shoulder body-cut caps, Legs 01_Hip caps and belt-pouch caps (rim match <= 0.049 mm); planar neck cap shared with Body_Head.",
+  "stage2_hole_rebuild": {
+   "status": "NOT DONE (round 2 either) - Body_Torso geometry and glTF unchanged (stage-1 v1 lens patches kept)",
+   "holes": {
+    "right_shoulder_back": {
+     "centre": [
+      -0.246,
+      0.077,
+      0.517
+     ],
+     "area_cm2": 21.7,
+     "lens_faces": 2465
+    },
+    "right_front": {
+     "centre": [
+      -0.236,
+      -0.03,
+      0.501
+     ],
+     "area_cm2": 3.6,
+     "lens_faces": 393
+    },
+    "left_front": {
+     "centre": [
+      0.243,
+      -0.029,
+      0.501
+     ],
+     "area_cm2": 1.6,
+     "lens_faces": 231
+    }
+   },
+   "attempts": [
+    "A: normalised-cotan thin-plate on the v1 connectivity (boundary + 2 rings fixed): vertex moves up to 52 / 15 / 2.4 mm, torso-arm BVH overlap pairs 2098 -> 2255 (+157), spikes",
+    "B: explicit uniform thin-plate descent, same connectivity: moves up to 62 / 78 / 3 mm, overlap pairs 2098 -> 2191 (+93), spikes",
+    "C: delete + hole fill + isotropic refinement + thin-plate: degenerate triangles (min angle 0.0 deg), 216 vertices needed arm-clearance pinning, 49 mm moves",
+    "D: Tutte-map remesh + 3D Delaunay flips + sparse thin-plate: diverged (min angle p1 0.00 deg, edges up to 0.5 m)",
+    "E (round 2, relaxed rule): delete lens patch + every non-cap face within 14 mm, condition the boundary (collapse < 0.9 mm edges without moving cap-ring vertices, split long cap-ring edges with collinear vertices), constrained Delaunay in a projection plane where the loop is simple, lift onto a thin-plate-spline fit of the surrounding armour, accept-only relaxation + edge flips. Triangle quality met (99.2-99.9 % >= 15 deg, worst 4.9 deg) and the G1 seam median is 3.4 deg, BUT: 2 non-manifold edges at pinched boundary vertices, 80 intersections of the new patch with neighbouring torso faces, 61 / 109 BVH overlap pairs with Left/Right_01_Shoulder, seam p90 46.5 deg (folds next to the cap rings), and visible lumps where clearance lifts of up to 8.4 mm push the patch off the arm cuffs."
+   ],
+   "root_cause": "each hole loop is a slot: the deltoid lower edge, a thin ORIGINAL Mesh_0 skin flap and the torso arm-cap ring, with 0.03-0.09 mm boundary edges and the arm cuffs 0.4-2 mm away; a G1 surface across it needs the flap removed, which would change original vertices (forbidden).",
+   "next_step": "reclassify the flap faces as removed (like the stage-1 contact rims), then fair from the deltoid edge to the cap ring with the arm cuffs as clearance constraints",
+   "round2_root_cause": "The holes are slots between the deltoid lower edge and the arm-junction cap ring; the remaining visible tatters there are thin sheets owned by Left/Right_01_Shoulder (stage-1 Arms README: 0.65-1.17 mm flaps) which may not be touched. A smooth single-valued G1 surface across the slot intersects the cuff and the cap planes.",
+   "pictures": [
+    "_inspection/body_r2_holes_current_vs_attempt_solid.png"
+   ]
+  }
+ }
+]

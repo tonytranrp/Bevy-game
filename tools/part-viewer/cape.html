@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cape motion preview</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #16181c; color: #d6d9de; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #view { position: absolute; inset: 0; }
+  #ui { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+        background: rgba(22,24,28,.85); border: 1px solid #2c3038; border-radius: 8px; padding: 8px 10px; }
+  button, select { background: #252931; color: #d6d9de; border: 1px solid #3a3f49; border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; }
+  button.on { background: #3b5bdb; border-color: #4c6ef5; color: #fff; }
+  input[type=range] { accent-color: #4c6ef5; }
+  #scrub { flex: 1; min-width: 160px; }
+  #status { position: absolute; left: 12px; top: 10px; color: #9aa1ab; }
+  #caption { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); font-size: 15px; color: #fff; text-shadow: 0 1px 3px #000; }
+  .k { color: #9aa1ab; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="status">Loading…</div>
+<div id="caption"></div>
+<div id="ui">
+  <select id="test">
+    <option value="motion">Body: turn, step forward, jump</option>
+    <option value="arms">Arms: raise forward, raise sideways</option>
+  </select>
+  <button id="play" class="on">Pause</button>
+  <input id="scrub" type="range" min="0" max="1" step="0.0001" value="0">
+  <span id="frame" class="k">frame 1</span>
+  <span class="k">speed</span><input id="speed" type="range" min="0.1" max="2" step="0.05" value="1"><span id="speedv">1.0×</span>
+  <select id="look"><option value="textured">Textured</option><option value="clay">Clay (shows mesh shape)</option></select>
+  <label><input id="body" type="checkbox" checked> body</label>
+  <label><input id="spin" type="checkbox"> auto-rotate</label>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = (id) => document.getElementById(id);
+const view = $('view'), statusEl = $('status'), captionEl = $('caption');
+
+// ---------- renderer / scene (same look as the part viewer) ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x16181c);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(35, 1, 0.005, 50);
+camera.position.set(1.1, 0.55, 1.6);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.target.set(0, 0.35, 0);
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(1.5, 2.5, 2.0); scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(-2, 1, -1.5); scene.add(fill);
+const grid = new THREE.GridHelper(2, 20, 0x3a3f47, 0x2a2e35); grid.position.y = -0.951; scene.add(grid);
+function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+THREE.Cache.enabled = true;
+const loader = new GLTFLoader();
+const sharedTex = {};
+function shareTextures(mat) {
+  for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) {
+    const t = mat[k]; if (!t) continue;
+    const id = (t.name || '') + '|' + k;
+    if (sharedTex[id] && sharedTex[id] !== t) { t.dispose(); mat[k] = sharedTex[id]; } else sharedTex[id] = t;
+  }
+}
+async function mapLimit(items, limit, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: limit }, async () => { while (i < items.length) { const j = i++; await fn(items[j], j); } }));
+}
+const clay = new THREE.MeshStandardMaterial({ color: 0xbfc3c8, roughness: 0.75, metalness: 0, side: THREE.DoubleSide });
+
+// ---------- body parts: each follows the rig, arm parts also follow their shoulder pivot ----------
+const bodyParts = [];   // { root, home: Matrix4, follow: 'rig' | 'Left' | 'Right', mats }
+async function loadRegion(region, filter = () => true) {
+  const manifest = await (await fetch(`../../assets/${region}/manifest.json`, { cache: 'no-store' })).json();
+  const list = manifest.filter(filter);
+  let done = 0;
+  await mapLimit(list, 6, async (entry) => {
+    let gltf;
+    try { gltf = await loader.loadAsync(`../../assets/${region}/${entry.file}`); } catch (e) { console.error(entry.file, e); return; }
+    const root = gltf.scene; root.updateMatrix();
+    const meshes = []; root.traverse(o => { if (o.isMesh) { shareTextures(o.material); meshes.push(o); } });
+    const follow = region === 'Arms' && (entry.side === 'Left' || entry.side === 'Right') ? entry.side : 'rig';
+    root.matrixAutoUpdate = false;
+    bodyParts.push({ root, home: root.matrix.clone(), follow, meshes, orig: meshes.map(m => m.material) });
+    scene.add(root);
+    statusEl.textContent = `Loading ${region}… ${++done}/${list.length}`;
+  });
+}
+
+// ---------- cloth ----------
+let cloth = null;        // { mesh, geo, origMat, home }
+let vmap = null;         // glTF vertex -> particle index
+const tests = {};        // name -> { meta, q: Uint16Array }
+let meta = null;
+
+async function loadCloth() {
+  const gltf = await loader.loadAsync('../../assets/Cape/Cloth/Cape_Mantle_Cloth.gltf');
+  let mesh = null; gltf.scene.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
+  shareTextures(mesh.material);
+  // COLOR_0 holds the pin weights, not a tint (same note as cloth_spec.json for Bevy)
+  mesh.material.vertexColors = false; mesh.material.side = THREE.DoubleSide; mesh.material.needsUpdate = true;
+  mesh.frustumCulled = false;
+  scene.add(gltf.scene);
+  // positions are written in world space each frame, so neutralise the node transform
+  gltf.scene.traverse(o => { o.position.set(0, 0, 0); o.quaternion.identity(); o.scale.set(1, 1, 1); });
+  cloth = { mesh, geo: mesh.geometry, origMat: mesh.material };
+}
+
+async function loadMotion() {
+  meta = await (await fetch('cape_motion/meta.json', { cache: 'no-store' })).json();
+  vmap = new Uint16Array(await (await fetch('cape_motion/vertex_map.bin')).arrayBuffer());
+  for (const [name, m] of Object.entries(meta.tests)) {
+    tests[name] = { meta: m, q: new Uint16Array(await (await fetch('cape_motion/' + m.file)).arrayBuffer()) };
+  }
+}
+
+// ---------- playback ----------
+let test = 'motion', t = 0, playing = true, speed = 1;
+const tmpA = new THREE.Matrix4(), tmpB = new THREE.Matrix4();
+function lerpMat(arr, f0, f1, a, out) {
+  // matrices are rigid; blend elementwise then re-orthonormalise via decompose/compose
+  const A = tmpA.fromArray(arr[f0]), B = tmpB.fromArray(arr[f1]);
+  const pa = new THREE.Vector3(), qa = new THREE.Quaternion(), sa = new THREE.Vector3();
+  const pb = new THREE.Vector3(), qb = new THREE.Quaternion(), sb = new THREE.Vector3();
+  A.decompose(pa, qa, sa); B.decompose(pb, qb, sb);
+  return out.compose(pa.lerp(pb, a), qa.slerp(qb, a), sa.lerp(sb, a));
+}
+const rel = { rig: new THREE.Matrix4(), Left: new THREE.Matrix4(), Right: new THREE.Matrix4() };
+
+function captionFor(name, f) {
+  if (name === 'motion') {
+    if (f < 20) return 'settling'; if (f < 40) return 'turning left 35°'; if (f < 60) return 'turning right 35°';
+    if (f < 75) return 'turning back'; if (f < 95) return 'stepping forward 0.5 m'; if (f < 115) return 'stepping back';
+    if (f < 131) return 'jump (15 cm)'; return 'landing, settling';
+  }
+  if (f < 20) return 'settling'; if (f < 50) return 'raising both arms forward 45°'; if (f < 65) return 'holding';
+  if (f < 90) return 'lowering'; if (f < 120) return 'raising both arms sideways 45°'; if (f < 135) return 'holding';
+  if (f < 160) return 'lowering'; return 'settling';
+}
+
+function applyFrame() {
+  const T = tests[test]; if (!T || !cloth) return;
+  const m = T.meta, F = m.frames, N = m.particles;
+  const ft = t * (F - 1), f0 = Math.floor(ft), f1 = Math.min(f0 + 1, F - 1), a = ft - f0;
+  // body
+  for (const k of ['rig', 'Left', 'Right']) lerpMat(m.xf[k], f0, f1, a, rel[k]);
+  for (const p of bodyParts) p.root.matrix.multiplyMatrices(rel[p.follow], p.home);
+  // cloth
+  const pos = cloth.geo.attributes.position.array, q = T.q, lo = m.lo, sp = m.span, s = 1 / 65535;
+  const o0 = f0 * N * 3, o1 = f1 * N * 3;
+  for (let v = 0; v < vmap.length; v++) {
+    const pi = vmap[v] * 3;
+    for (let c = 0; c < 3; c++) {
+      const x0 = q[o0 + pi + c], x1 = q[o1 + pi + c];
+      pos[v * 3 + c] = lo[c] + (x0 + (x1 - x0) * a) * s * sp[c];
+    }
+  }
+  cloth.geo.attributes.position.needsUpdate = true;
+  cloth.geo.computeVertexNormals();
+  cloth.geo.computeBoundingSphere();
+  $('frame').textContent = `frame ${f0 + 1} / ${F}`;
+  captionEl.textContent = captionFor(test, f0 + 1);
+  if (!scrubbing) $('scrub').value = t;
+}
+
+let scrubbing = false;
+$('scrub').addEventListener('pointerdown', () => scrubbing = true);
+addEventListener('pointerup', () => scrubbing = false);
+$('scrub').oninput = (e) => { t = +e.target.value; applyFrame(); };
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; $('play').classList.toggle('on', playing); };
+$('speed').oninput = (e) => { speed = +e.target.value; $('speedv').textContent = speed.toFixed(2).replace(/0$/, '') + '×'; };
+$('test').onchange = (e) => { test = e.target.value; t = 0; applyFrame(); };
+$('look').onchange = (e) => {
+  const c = e.target.value === 'clay';
+  for (const p of bodyParts) p.meshes.forEach((m, i) => m.material = c ? clay : p.orig[i]);
+  cloth.mesh.material = c ? clay : cloth.origMat;
+};
+$('body').onchange = (e) => bodyParts.forEach(p => p.root.visible = e.target.checked);
+$('spin').onchange = (e) => controls.autoRotate = e.target.checked;
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  const T = tests[test];
+  if (T && playing && !scrubbing) {
+    t += dt * speed * T.meta.fps / (T.meta.frames - 1);
+    if (t > 1) t -= 1;
+    applyFrame();
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+window.__cape = { get t() { return t; }, set t(v) { t = v; applyFrame(); }, camera, controls, get playing() { return playing; }, set playing(v) { playing = v; } };
+
+(async () => {
+  try {
+    await loadMotion();
+    statusEl.textContent = 'Loading cape…';
+    await loadCloth();
+    await loadRegion('Cape', e => e.object_name === 'Cape_Hood');
+    await loadRegion('Body');
+    await loadRegion('Arms');
+    await loadRegion('Legs');
+    applyFrame();
+    statusEl.textContent = `Replay of the Blender cloth test (final round-3 settings): ${meta.tests[test].particles.toLocaleString()} cloth points, 30 fps. Drag to orbit, scroll to zoom.`;
+  } catch (e) {
+    console.error(e);
+    statusEl.textContent = 'Failed to load: ' + e.message;
+  }
+})();
+</script>
+</body>
+</html>

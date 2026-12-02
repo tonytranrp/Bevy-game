@@ -1,0 +1,3 @@
+//! Versioned save data types: v1.rs, ...
+//!
+//! Stub: no code yet.

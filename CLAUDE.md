@@ -11,6 +11,8 @@ Bevy changes fast: trust the skills over memory of older Bevy versions.
 ## Layout
 
 - `src/main.rs` - app entry; adds `DefaultPlugins` and the game plugins.
+- Layered tree (stubs, each folder has a doc-only `mod.rs`): `utils` <- `sdk` <- `events` <- `logic` <- `scene`.
+  Third-party crates are wrapped only in `src/sdk/`; `scene` may import `logic`, never the reverse.
 - `src/player.rs` - `PlayerPlugin`: world/view-model cameras, arm, mouse look, FOV keys.
 - `src/world.rs` - `WorldPlugin`: static scene and lights.
 - `src/hud.rs` - `HudPlugin`: on-screen control hints.

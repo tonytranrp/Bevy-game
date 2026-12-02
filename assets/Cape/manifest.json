@@ -1,0 +1,383 @@
+[
+ {
+  "side": "Center",
+  "part": "Hood",
+  "category": "cloth",
+  "parent_section": "Body_Head",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Cape_Hood",
+  "file": "Hood/Cape_Hood.gltf",
+  "triangle_count": 112426,
+  "cap_triangle_count": 1639,
+  "original_surface_triangles": 78972,
+  "reconstructed_triangles": 31815,
+  "reconstructed_area_cm2": 819.6,
+  "bbox_min": [
+   -0.18084,
+   -0.181223,
+   0.667804
+  ],
+  "bbox_max": [
+   0.163769,
+   0.152185,
+   0.950482
+  ],
+  "pivot": [
+   0.0,
+   0.022,
+   0.662
+  ],
+  "pivot_gltf_yup": [
+   0.0,
+   0.662,
+   -0.022
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "degenerate_faces": 0,
+  "signed_volume_m3": 0.004286604491909003,
+  "self_intersecting_triangle_pairs": 0,
+  "max_vertex_deviation_from_source_m": 6.006850128414953e-08,
+  "reimport_triangles": 112426,
+  "texture_band_check": {
+   "method": "2 cm band of ORIGINAL faces around the reconstructed patch, 60k area-weighted samples of the original atlas (base colour linearised, metallicRoughness G/B, tangent-space normal-map deviation) vs the patch material",
+   "patch_material": {
+    "name": "Cape_Underside_Hood",
+    "baseColorFactor_linear": [
+     0.016739999875426292,
+     0.016790000721812248,
+     0.018039999529719353
+    ],
+    "roughnessFactor": 0.4862,
+    "metallicFactor": 0.0002,
+    "normal_map": null
+   },
+   "band": {
+    "base_rgb_linear_mean": [
+     0.016669999808073044,
+     0.016720000654459,
+     0.017960000783205032
+    ],
+    "base_lum_linear_mean": 0.016802371605920234,
+    "base_lum_linear_std": 0.007192505463420862,
+    "base_rgb_srgb_mean": [
+     0.13249999284744263,
+     0.13289999961853027,
+     0.13860000669956207
+    ],
+    "roughness_mean": 0.4861103296279907,
+    "roughness_std": 0.05336564779281616,
+    "metallic_mean": 0.00016392832912970334,
+    "metallic_std": 0.0019817971624433994,
+    "normal_dev_deg_mean": 1.6538026332855225,
+    "normal_dev_deg_p90": 3.7433464527130127
+   },
+   "patch": {
+    "base_rgb_linear_mean": [
+     0.01674,
+     0.01679,
+     0.01804
+    ],
+    "base_lum_linear_mean": 0.016869620455801485,
+    "base_lum_linear_std": 0.0,
+    "base_rgb_srgb_mean": [
+     0.1369,
+     0.1372,
+     0.143
+    ],
+    "roughness_mean": 0.48620000000000013,
+    "roughness_std": 1.1102230246251565e-16,
+    "metallic_mean": 0.00020000000000000006,
+    "metallic_std": 5.421010862427522e-20,
+    "normal_dev_deg_mean": 0.0,
+    "normal_dev_deg_p90": 0.0
+   },
+   "diff": {
+    "base_lum_linear_mean": 6.72488498812511e-05,
+    "roughness_mean": 8.967037200940942e-05,
+    "metallic_mean": 3.607167087029672e-05,
+    "normal_dev_deg_mean": -1.6538026332855225
+   }
+  },
+  "moves_with": "Body_Head",
+  "moves_with_note": "rigid with the head; stage 2/3 may add slight sway",
+  "notes": "Hood (crown, sides, face-opening rim, hood front edges) above the plane z = 0.69 + 0.2*y. ARTIFICIAL split: hood and scarf/mantle are one continuous fused sheet; no plane follows a crease (best crease fraction 0.49 over 80 candidate planes); chosen = shortest-section plane that stays >= 4.6 mm below the face-opening seam and 44 mm above the collar seam, hidden under the scarf folds at the front and inside the hood/drape fold at the back. Outer surface = original Mesh_0 faces (vertex deviation <= 6.1e-8 m), INCLUDING the fused contact rim around the face opening (12-32 mm wide geodesic band of hidden Mesh_0 faces where the hood rim curls onto the mask: normals deviate 20-60 deg from the mask, exposure median 0.05, roughness 0.45 = between armour 0.36 and cloth 0.50). Underside = reconstructed surface 1.0 mm above the rebuilt head (ramped to 0 at the rim cut). Joint cap: planar annulus on the split plane (shared with Cape_Mantle, opposite normals).",
+  "cloth_thickness_m": {
+   "median_single_layer": 0.005766118410974741,
+   "min": 0.0027037409599870443,
+   "max": 0.011985990218818188,
+   "samples": 61,
+   "note": "measured at hems, hood rim and torn-hole rims; underside built 1.0 mm above the body, so the solid is >= ~4 mm thick (p5) and thicker where the cloth floats (scarf)."
+  },
+  "clearance_to_body_min_m": 5.217066700424766e-06,
+  "clearance_to_body_median_m": 0.000999978743493557,
+  "clearance_to_body_max_m": 0.0010000584879890084,
+  "clearance_note": "nearest distance from every underside (reconstructed) vertex to Body_Head+Body_Torso+arm parts; <0.3 mm only inside the 0-0.75 mm ramp next to seams/neck ring/contact lines (2.1% of vertices)"
+ },
+ {
+  "side": "Center",
+  "part": "Mantle",
+  "category": "cloth",
+  "parent_section": "Body_Torso",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Cape_Mantle",
+  "file": "Mantle/Cape_Mantle.gltf",
+  "triangle_count": 283812,
+  "cap_triangle_count": 1639,
+  "original_surface_triangles": 239486,
+  "reconstructed_triangles": 42687,
+  "reconstructed_area_cm2": 946.5,
+  "bbox_min": [
+   -0.408709,
+   -0.159177,
+   0.299492
+  ],
+  "bbox_max": [
+   0.379183,
+   0.22363,
+   0.720379
+  ],
+  "pivot": [
+   0.0,
+   0.027,
+   0.603
+  ],
+  "pivot_gltf_yup": [
+   0.0,
+   0.603,
+   -0.027
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "degenerate_faces": 0,
+  "signed_volume_m3": 0.009724565495493522,
+  "self_intersecting_triangle_pairs": 1976,
+  "max_vertex_deviation_from_source_m": 6.143906006172983e-08,
+  "reimport_triangles": 283812,
+  "texture_band_check": {
+   "method": "2 cm band of ORIGINAL faces around the reconstructed patch, 60k area-weighted samples of the original atlas (base colour linearised, metallicRoughness G/B, tangent-space normal-map deviation) vs the patch material",
+   "patch_material": {
+    "name": "Cape_Underside_Mantle",
+    "baseColorFactor_linear": [
+     0.0188400000333786,
+     0.019300000742077827,
+     0.021229999139904976
+    ],
+    "roughnessFactor": 0.4369,
+    "metallicFactor": 0.0033,
+    "normal_map": null
+   },
+   "band": {
+    "base_rgb_linear_mean": [
+     0.0188400000333786,
+     0.019290000200271606,
+     0.021229999139904976
+    ],
+    "base_lum_linear_mean": 0.019336051129458406,
+    "base_lum_linear_std": 0.007303548237900043,
+    "base_rgb_srgb_mean": [
+     0.14380000531673431,
+     0.14589999616146088,
+     0.1542000025510788
+    ],
+    "roughness_mean": 0.43688416481018066,
+    "roughness_std": 0.04046040400862694,
+    "metallic_mean": 0.0034555557649582624,
+    "metallic_std": 0.02104630134999752,
+    "normal_dev_deg_mean": 0.9188632965087891,
+    "normal_dev_deg_p90": 2.5803539752960205
+   },
+   "patch": {
+    "base_rgb_linear_mean": [
+     0.01884,
+     0.0193,
+     0.02123
+    ],
+    "base_lum_linear_mean": 0.01934155047573149,
+    "base_lum_linear_std": 3.469446951953614e-18,
+    "base_rgb_srgb_mean": [
+     0.1466,
+     0.1487,
+     0.1569
+    ],
+    "roughness_mean": 0.43689999999999984,
+    "roughness_std": 1.6653345369377348e-16,
+    "metallic_mean": 0.003299999999999999,
+    "metallic_std": 8.673617379884035e-19,
+    "normal_dev_deg_mean": 0.0,
+    "normal_dev_deg_p90": 0.0
+   },
+   "diff": {
+    "base_lum_linear_mean": 5.499346273085681e-06,
+    "roughness_mean": 1.5835189819179973e-05,
+    "metallic_mean": -0.00015555576495826333,
+    "normal_dev_deg_mean": -0.9188632965087891
+   }
+  },
+  "moves_with": "Body_Torso",
+  "moves_with_note": "cloth_pinned_to_torso (stage 3: simulated cloth pinned at pin_regions)",
+  "pin_regions": {
+   "neck_ring": {
+    "vertices": 11238,
+    "bbox_min": [
+     -0.0997,
+     -0.0777,
+     0.6
+    ],
+    "bbox_max": [
+     0.0999,
+     0.1214,
+     0.7023
+    ],
+    "rule": "horizontal distance to neck axis (x=0,y=0.022) < 0.10 m and 0.60 < z < 0.72"
+   },
+   "shoulder_tops": {
+    "vertices": 45661,
+    "bbox_min": [
+     -0.26,
+     -0.11,
+     0.56
+    ],
+    "bbox_max": [
+     0.26,
+     0.17,
+     0.7108
+    ],
+    "rule": "0.10 < |x| < 0.26, z > 0.56, |y-0.03| < 0.14"
+   }
+  },
+  "pin_vertex_group": "pin",
+  "notes": "Scarf/cowl + shoulder capelet + back drape + both arm stubs that Arms v2 removed (re-attached exactly at the arm planes) + shoulder under-layers + the fused contact rim along the collar crease and around the left-back shoulder hole (12-32 mm band of mostly hidden Mesh_0 faces, exposure median 0.0, curl 20-60 deg). No separate cowl: the scarf has no free edge lying on top of the mantle with its own underside (it is fused into the mantle; see README). Underside = reconstructed surface 1.0 mm above the rebuilt torso/neck (ramped to 0 at the rim cut); contact patches at the arm junctions are 0.8 mm offset copies of the Arms v2 rebuilt patches.",
+  "cloth_thickness_m": {
+   "median_single_layer": 0.005766118410974741,
+   "min": 0.0027037409599870443,
+   "max": 0.011985990218818188,
+   "samples": 61,
+   "note": "measured at hems, hood rim and torn-hole rims; underside built 1.0 mm above the body, so the solid is >= ~4 mm thick (p5) and thicker where the cloth floats (scarf)."
+  },
+  "clearance_to_body_min_m": 0.0,
+  "clearance_to_body_median_m": 0.0009996967273764312,
+  "clearance_to_body_max_m": 0.00296939630061388,
+  "clearance_note": "nearest distance from every underside (reconstructed) vertex to Body_Head+Body_Torso+arm parts; <0.3 mm only inside the 0-0.75 mm ramp next to seams/neck ring/contact lines (6.1% of vertices)",
+  "status": "static fallback; runtime uses Cape/Cloth",
+  "runtime_replacement": "Cloth/Cape_Mantle_Cloth.gltf"
+ },
+ {
+  "side": "Center",
+  "part": "Mantle_Cloth",
+  "category": "cloth",
+  "parent_section": "Body_Torso",
+  "finger": null,
+  "segment": null,
+  "toe": null,
+  "object_name": "Cape_Mantle_Cloth",
+  "file": "Cloth/Cape_Mantle_Cloth.gltf",
+  "spec": "Cloth/cloth_spec.json",
+  "triangle_count": 7884,
+  "vertex_count": 4276,
+  "particle_count": 4184,
+  "bbox_min": [
+   -0.408641,
+   -0.158914,
+   0.304753
+  ],
+  "bbox_max": [
+   0.379291,
+   0.222827,
+   0.724648
+  ],
+  "pivot": [
+   0.0,
+   0.027,
+   0.603
+  ],
+  "pivot_gltf_yup": [
+   0.0,
+   0.603,
+   -0.027
+  ],
+  "moves_with": "cloth_pinned_to_torso",
+  "moves_with_note": "runtime cloth (stage 3 XPBD): pinned particles follow Body_Torso, the rest is simulated; hood stays rigid with Body_Head",
+  "pin_stats": {
+   "vertex_group": "pin",
+   "color_attribute": "COLOR_0.R",
+   "w_eq_1": 708,
+   "partial": 1723,
+   "free": 1753,
+   "max_edge_weight_step": 0.253
+  },
+  "single_layer": true,
+  "double_sided": true,
+  "alpha_mode": "MASK",
+  "alpha_cutoff": 0.5,
+  "textures": [
+   "../textures/Cape_Cloth_basecolor.png",
+   "../textures/Cape_Cloth_normal.png",
+   "../textures/Cape_Cloth_metallicRoughness.png"
+  ],
+  "boundary_loops": [
+   {
+    "kind": "hem",
+    "verts": 354,
+    "length_m": 3.756
+   },
+   {
+    "kind": "neck ring (hood join / throat)",
+    "verts": 130,
+    "length_m": 1.346
+   }
+  ],
+  "nonmanifold_edges": 0,
+  "inconsistent_winding_edges": 0,
+  "rest_clearance_min_m": 0.00022,
+  "rest_intersecting_triangle_pairs": 0,
+  "rest_self_intersections": 0,
+  "silhouette_iou": {
+   "front": {
+    "raw": 0.9638,
+    "below_split_plane": 0.9737
+   },
+   "back": {
+    "raw": 0.9638,
+    "below_split_plane": 0.9737
+   },
+   "left": {
+    "raw": 0.9455,
+    "below_split_plane": 0.9701
+   },
+   "right": {
+    "raw": 0.9455,
+    "below_split_plane": 0.9701
+   }
+  },
+  "stage2_revision": 3,
+  "round3_changes": {
+   "colliders": "24 convex-hull arm colliders (shoulder cuffs, upper-arm plates, elbow housing + bolt + hinge, upper forearm; <= 32 planes, <= 64 vertices, 1.5 mm outward offset, local glTF space of the followed part) + 20 spheres (torso 19, head 1); see Cloth/cloth_spec.json colliders[] (shape convex / sphere)",
+   "mesh_changed": false,
+   "texture_changed": "textures/Cape_Cloth_basecolor.png alpha: 26 neck-band faces (rows <= 7) made opaque (bake-miss holes next to the hood rim that showed the cloth back side as dark slits)",
+   "validation_tags": [
+    "R3f_settle",
+    "R3f_motion",
+    "R3f_arms"
+   ]
+  },
+  "round2_changes": {
+   "tatter_faces_trimmed": 154,
+   "visible_texels_lost": 0,
+   "soft_bending_strip_components": 41,
+   "soft_bending_vertices": 308,
+   "neck_ring": "row-0 vertices moved onto the hood exterior 4-9 mm above the hood rim (0.2-1.6 mm off), 0 intersections",
+   "colliders": "31 contact-fitted spheres (cloth_spec.json colliders)",
+   "collider_rest_clearance_min_m": 0.0023
+  },
+  "notes": "Stage 2 simulation-ready single-layer cloth replacing the static mantle at runtime. Quad-dominant structured retopology (rows = geodesic drape-distance level sets from the neck, columns = drape direction), ~11 mm edges, exported triangulated. Lies on the outer envelope of the static mantle; rest clearance >= 2.5 mm to Body_Torso/Body_Head/all arm parts, 0.22 mm minimum to Cape_Hood at the overlapping neck band, 0 intersecting triangle pairs. Ragged hem and torn holes via baked alpha MASK; round 2 trimmed the invisible geometry past the alpha (>= 2 texel margin) and softened bending on the 41 narrow torn strips. See Cloth/cloth_spec.json and README."
+ }
+]

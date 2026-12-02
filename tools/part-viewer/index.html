@@ -44,9 +44,10 @@
     <header>
       <h1>Crimson Shadow Sentinel: Parts</h1>
       <div class="row">
-        <select id="set"><option value="Arms">Arms</option><option value="Legs">Legs</option></select>
+        <select id="set"><option value="Arms">Arms</option><option value="Legs">Legs</option><option value="Cape">Cape</option><option value="Body">Body</option></select>
         <button id="explode" class="primary">Explode</button>
         <button id="assemble">Reassemble</button>
+        <button onclick="location.href='cape.html'">Cape motion ▶</button>
       </div>
       <label class="slider">Spread <input id="spread" type="range" min="0" max="2" step="0.01" value="1"></label>
       <div class="row">
@@ -148,6 +149,8 @@ function colorFor(i, n) { return new THREE.Color().setHSL((i * 0.618034) % 1, 0.
 function groupKey(e) {
   // limb parts: side / part ; fingers & toes: side / part / finger
   if (e.category === 'accessory') return ['Accessories', e.part || e.object_name];
+  if (e.category === 'cloth') return ['Cape', e.part || e.object_name];
+  if (e.category === 'body') return ['Body', e.part || e.object_name];
   if (e.category === 'feature') return [e.side, e.parent_section || 'Features', 'Features'];
   const sub = e.finger || e.toe || null;
   return [e.side || 'Accessories', e.part || e.category || 'Parts', sub].filter(Boolean);
@@ -183,6 +186,9 @@ function computeDirs() {
         if (sc) d.add(p.center.clone().sub(sc).normalize().multiplyScalar(0.12));
       }
       if (p.entry.category === 'accessory' || side === 'Accessories') d.add(p.center.clone().setY(0).normalize().multiplyScalar(0.25));
+      // cape lifts up and away from the body; body parts (head/torso) separate vertically
+      if (p.entry.category === 'cloth') d.add(new THREE.Vector3(0, 0.25, 0)).add(p.center.clone().setY(0).multiplyScalar(0.8));
+      if (p.entry.category === 'body') d.add(new THREE.Vector3(0, Math.sign(p.center.y) * 0.12, 0));
       p.dir = d;
     }
   }
@@ -362,7 +368,7 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 
-window.__viewer = { get parts() { return parts; }, get explode() { return explodeNow; }, select, loadSet };
+window.__viewer = { get parts() { return parts; }, get explode() { return explodeNow; }, select, loadSet, camera, controls };
 const startSet = new URLSearchParams(location.search).get('set') || 'Arms';
 document.getElementById('set').value = startSet;
 loadSet(startSet);
