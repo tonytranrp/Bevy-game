@@ -63,3 +63,36 @@ Pictures, 3 videos and the full measurement log: `_inspection_v2/` (`shoulder_v2
   revolution for yaw, and the moving shell shows its inner (back) side at the cut rims (a stricter outside-visibility
   classification lowers the see-through counts only 15-30 %, e.g. L pitch 90: 12,080 -> 10,058 rays).
   Test actions: `Test_Pitch`, `Test_Yaw`, `Test_Combined`, `Shoulder_Demo` (fake users).
+
+## v3 left (2026-12-03): elbow, forearm twist, wrist, fingers, thumb — LEFT arm only
+
+File: `Sentinel_Rig_Arms_v3.blend` (v1/v2 files above untouched). Game data: `arm_left_joints.json`
+(schema `sentinel.arm_joints.v3`, validated against the scene: 0 mismatches). Export: `export/Sentinel_Arm_Left.glb`
+(armature nodes + 34 rigid bone-parented left meshes + 43 actions; re-import check: 35/35 bone nodes, 0 hierarchy
+mismatches, max vertex error 3.0e-7 m at rest / Fist / Point). Pictures, videos and the full log: `_inspection_v3_left/`.
+The right arm is not rigged yet in v3.
+
+- **Bones** (all under `Shoulder_Tuck.L`, one unlocked rotation axis each, sign props `rig_axis`, `anat_sign`,
+  `<flex|spread|pronation|ulnar|abduction>_sign`, `range_human_min/max`): `Elbow -> Forearm_Twist -> Wrist_Flex -> Wrist_Dev
+  -> <Index|Middle|Ring|Pinky>_Spread -> _01 -> _02 -> _03` and `Wrist_Dev -> Thumb_CMC_Flex -> Thumb_CMC_Abd -> Thumb_02 -> Thumb_03`.
+  Pose angle = anatomical angle × `anat_sign` about the bone's `rig_axis` (X; Y for the twist).
+- **Measured pivots/axes** (least-squares fits + an independent cross-check, numbers in the JSON `measurement` blocks):
+  elbow = joint two-radius cylinder fit on both bolt walls (rms 0.64 mm, 384 pts; vs bolt-centre line 0.107° / 0.004 mm);
+  twist = distal forearm slice-centroid line (residual 0.79 mm; vs normal-based tube axis 1.05°); finger PIP/DIP =
+  cross product of segment centre lines (residual 0.04–0.10 mm) vs normal-based tube axes: 0.48–3.66° apart;
+  MCP = PIP axis projected ⟂ to the proximal phalanx (cross-check vs knuckle row 1.8–20.8°: weak, the fingers fan out).
+- **Joint rebuilds**: every hinge (elbow, MCP, PIP, DIP, thumb CMC abduction / MP / IP) is a surface of revolution about its
+  measured axis (dome + socket, 0.3 mm radial / 0.6° / 0.2 mm clearances). New objects: `Left_<F>_Knuckle_01_Cover`,
+  `Left_Thumb_Knuckle_01_Cover`, `Left_Elbow_Joint_Cover`; cut faces use material `Joint_Metal_v3`. Twist = plane cut
+  ⟂ the twist axis. Original vertices outside the joint regions are bit-identical (farthest changed vertex from its pivot:
+  fingers ≤ 26.6 mm, hand 30.8, wrist ring 49.1, elbow ≤ 121.9 mm). All non-left meshes and the left shoulder pieces are
+  md5-identical. `Left_Elbow_Hinge_Front` was removed (it sits in the forearm's swept crook).
+- **Clean ranges** (0 visible intersections, 0 see-through rays, 0 uncovered gaps, every 1° of each sweep, 26 views ×
+  40,000 rays): Elbow −5..105 (human 150); Forearm_Twist −80..80; finger _01 −20..90, _02 0..100, _03 0..80; Thumb_CMC_Abd
+  0..60, Thumb_02 0..55, Thumb_03 −10..80; Index_Spread −7..20, Middle_Spread −10..10, Ring_Spread −15..20, Pinky_Spread
+  −20..20; Thumb_CMC_Flex −22..21; Wrist_Flex −52..0 (human −70..80); Wrist_Dev −20..1 (human −20..30).
+  Spread, CMC flex and both wrist axes were NOT rebuilt: hidden (not visible) intersections remain inside their ranges.
+- **Pose library** (`L3_PoseLibrary`, `L3_Pose_*`): Relaxed, Open, Fist, Point, Grip, ThumbsUp — all 0/0/0. The human fist
+  (MCP 90 / PIP 100 / DIP 80) drives every fingertip into the palm, so Fist = MCP 85 / PIP 55 / DIP 20.
+  Combined checks: thumb opposition 0/44 frames fail; fist curl 1/101 (86 %: 4 visible index/middle tip pairs).
+- Test actions: `L3_S_*` (1° sweeps), `L3_C_*` (combined), `L3_P_Poses`, `L3_Arm_Demo` (fake users).

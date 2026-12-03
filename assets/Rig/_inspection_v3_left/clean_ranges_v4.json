@@ -1,0 +1,386 @@
+{
+ "Elbow.L": {
+  "clean": [
+   -5,
+   105
+  ],
+  "clean_strict": [
+   -5,
+   92
+  ],
+  "max_vis": 22,
+  "max_pairs": 3444,
+  "max_see": 1,
+  "max_gap": 0.0,
+  "n": 156,
+  "fail": 7
+ },
+ "Forearm_Twist.L": {
+  "clean": [
+   -80,
+   80
+  ],
+  "clean_strict": [
+   -80,
+   80
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 161,
+  "fail": 0
+ },
+ "Index_01.L": {
+  "clean": [
+   -20,
+   90
+  ],
+  "clean_strict": [
+   -20,
+   21
+  ],
+  "max_vis": 0,
+  "max_pairs": 84,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 111,
+  "fail": 0
+ },
+ "Index_02.L": {
+  "clean": [
+   0,
+   100
+  ],
+  "clean_strict": [
+   0,
+   100
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 101,
+  "fail": 0
+ },
+ "Index_03.L": {
+  "clean": [
+   0,
+   80
+  ],
+  "clean_strict": [
+   0,
+   80
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 81,
+  "fail": 0
+ },
+ "Index_Spread.L": {
+  "clean": [
+   -7,
+   20
+  ],
+  "clean_strict": [
+   0,
+   0
+  ],
+  "max_vis": 6,
+  "max_pairs": 5768,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 41,
+  "fail": 7
+ },
+ "Middle_01.L": {
+  "clean": [
+   -20,
+   90
+  ],
+  "clean_strict": [
+   -9,
+   16
+  ],
+  "max_vis": 0,
+  "max_pairs": 101,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 111,
+  "fail": 0
+ },
+ "Middle_02.L": {
+  "clean": [
+   0,
+   100
+  ],
+  "clean_strict": [
+   0,
+   100
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 101,
+  "fail": 0
+ },
+ "Middle_03.L": {
+  "clean": [
+   0,
+   80
+  ],
+  "clean_strict": [
+   0,
+   80
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 81,
+  "fail": 0
+ },
+ "Middle_Spread.L": {
+  "clean": [
+   -10,
+   10
+  ],
+  "clean_strict": [
+   0,
+   0
+  ],
+  "max_vis": 0,
+  "max_pairs": 2692,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 21,
+  "fail": 0
+ },
+ "Pinky_01.L": {
+  "clean": [
+   -20,
+   90
+  ],
+  "clean_strict": [
+   -20,
+   90
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 111,
+  "fail": 0
+ },
+ "Pinky_02.L": {
+  "clean": [
+   0,
+   100
+  ],
+  "clean_strict": [
+   0,
+   100
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 101,
+  "fail": 0
+ },
+ "Pinky_03.L": {
+  "clean": [
+   0,
+   80
+  ],
+  "clean_strict": [
+   0,
+   80
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 81,
+  "fail": 0
+ },
+ "Pinky_Spread.L": {
+  "clean": [
+   -20,
+   20
+  ],
+  "clean_strict": [
+   -1,
+   0
+  ],
+  "max_vis": 0,
+  "max_pairs": 3025,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 41,
+  "fail": 0
+ },
+ "Ring_01.L": {
+  "clean": [
+   -20,
+   90
+  ],
+  "clean_strict": [
+   -20,
+   90
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 111,
+  "fail": 0
+ },
+ "Ring_02.L": {
+  "clean": [
+   0,
+   100
+  ],
+  "clean_strict": [
+   0,
+   100
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 101,
+  "fail": 0
+ },
+ "Ring_03.L": {
+  "clean": [
+   0,
+   80
+  ],
+  "clean_strict": [
+   0,
+   80
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 81,
+  "fail": 0
+ },
+ "Ring_Spread.L": {
+  "clean": [
+   -15,
+   20
+  ],
+  "clean_strict": [
+   0,
+   0
+  ],
+  "max_vis": 2,
+  "max_pairs": 5174,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 41,
+  "fail": 5
+ },
+ "Thumb_02.L": {
+  "clean": [
+   0,
+   55
+  ],
+  "clean_strict": [
+   0,
+   55
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 56,
+  "fail": 0
+ },
+ "Thumb_03.L": {
+  "clean": [
+   -10,
+   80
+  ],
+  "clean_strict": [
+   -10,
+   80
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 91,
+  "fail": 0
+ },
+ "Thumb_CMC_Abd.L": {
+  "clean": [
+   0,
+   60
+  ],
+  "clean_strict": [
+   0,
+   60
+  ],
+  "max_vis": 0,
+  "max_pairs": 0,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 61,
+  "fail": 0
+ },
+ "Thumb_CMC_Flex.L": {
+  "clean": [
+   -22,
+   21
+  ],
+  "clean_strict": [
+   0,
+   0
+  ],
+  "max_vis": 1,
+  "max_pairs": 1878,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 51,
+  "fail": 7
+ },
+ "Wrist_Dev.L": {
+  "clean": [
+   -20,
+   1
+  ],
+  "clean_strict": [
+   0,
+   0
+  ],
+  "max_vis": 5,
+  "max_pairs": 715,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 51,
+  "fail": 28
+ },
+ "Wrist_Flex.L": {
+  "clean": [
+   -52,
+   0
+  ],
+  "clean_strict": [
+   0,
+   0
+  ],
+  "max_vis": 4,
+  "max_pairs": 748,
+  "max_see": 0,
+  "max_gap": 0.0,
+  "n": 151,
+  "fail": 28
+ }
+}
