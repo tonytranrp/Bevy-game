@@ -103,6 +103,8 @@ Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<ar
 - Never add `glam`, `nalgebra`, `parry3d` or `rapier3d` directly: use `bevy::math` and `bevy_rapier3d::{parry, rapier}`.
 - Prefer proven crates over custom solvers/math; check crates.io for Bevy 0.20 support before adding one.
 - `tools/mesh_lod/` is a separate workspace crate (meshopt + gltf) for offline mesh work; not linked into the game.
+- `tools/visor_mask/` (workspace crate, `image`) bakes `assets/Body/textures/Image_0_visor_mask.png` from `Image_0.jpg`;
+  rerun `cargo run -p visor_mask` if that texture changes (`cargo test -p visor_mask` checks it).
 
 ## Assets
 
@@ -111,6 +113,8 @@ Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<ar
 - Character faces -Y in Blender, character Left = +X. Blender (x,y,z) -> glTF (x, z, -y).
 - Cape cloth: `assets/Cape/Cloth/Cape_Mantle_Cloth.gltf` + `cloth_spec.json` (pins, colliders, sim settings).
   COLOR_0 holds pin weights: remove it before rendering or it tints the cape.
+- Visor glow mask: `Body/textures/Image_0_visor_mask.png` (linear greyscale, Image_0's UV space) = emissive texture of
+  the front-end head clone only (`sdk/assets/handles/visor.rs`, `scene/characters/sentinel/frontend.rs`).
 
 ## Rules
 

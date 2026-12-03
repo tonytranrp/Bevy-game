@@ -1,0 +1,11 @@
+[package]
+name = "visor_mask"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+publish = false
+description = "Offline generator of the Sentinel visor glow mask (assets/Body/textures/Image_0_visor_mask.png). Not linked into the game."
+
+[dependencies]
+# Same version as bevy_image's (no second copy in Cargo.lock): JPEG in, PNG out.
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }

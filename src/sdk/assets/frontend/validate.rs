@@ -436,6 +436,16 @@ mod tests {
         event.timelines.title_moment.events[0].at = 99.0;
         assert!(matches!(event.validate(), Err(FrontEndError::BadNumber(_))));
 
+        // The visor glow (colour 0..1 each, peak nits finite and >= 0).
+        for broken in [f32::NAN, -1.0, f32::INFINITY] {
+            let mut nits = embedded();
+            nits.character.visor_peak_nits = broken;
+            assert_eq!(nits.validate(), Err(FrontEndError::BadNumber("character.visor".to_owned())), "{broken}");
+        }
+        let mut colour = embedded();
+        colour.character.visor_color = [1.5, 0.1, 0.06];
+        assert_eq!(colour.validate(), Err(FrontEndError::BadNumber("character.visor".to_owned())));
+
         let mut timeout = embedded();
         timeout.handoff_timeout_secs = -1.0;
         assert!(matches!(timeout.validate(), Err(FrontEndError::BadNumber(_))));

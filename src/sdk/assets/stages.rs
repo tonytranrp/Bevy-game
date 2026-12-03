@@ -17,6 +17,7 @@ use crate::sdk::assets::handles::{
     game::GameAssets,
     menu::MenuSceneAssets,
     ui::UiFonts,
+    visor::VisorMask,
 };
 use crate::sdk::assets::plan::{CollectionKey, StageKind};
 use crate::sdk::assets::tracking::{ItemStatus, RetriedFailures, TrackedAssets, TrackedSummary, failure_of};
@@ -78,6 +79,7 @@ pub fn finish_stage(kind: StageKind) -> impl Command {
                 CollectionKey::CapeCloth => insert_collection::<ClothAssets>(world),
                 CollectionKey::MenuScene => insert_collection::<MenuSceneAssets>(world),
                 CollectionKey::GameAssets => insert_collection::<GameAssets>(world),
+                CollectionKey::VisorMask => insert_collection::<VisorMask>(world),
             }
         }
     }
@@ -86,7 +88,8 @@ pub fn finish_stage(kind: StageKind) -> impl Command {
 /// Puts a safe replacement in place when the player skips a stage:
 /// fonts -> the built-in default font, menu scene -> empty, cloth -> none (consumers
 /// use `Option<Res<ClothAssets>>`), parts -> only the parts that did not fail.
-/// Manifests and game assets are not skippable (plan), so they get nothing.
+/// Manifests and game assets are not skippable (plan), so they get nothing; the visor mask gets nothing
+/// either (no `VisorMask` resource = the visor does not glow).
 pub fn apply_skip_fallback(kind: StageKind) -> impl Command {
     move |world: &mut World| match &kind {
         StageKind::Collections(keys) => {
@@ -161,6 +164,7 @@ fn load_collections(world: &mut World, keys: &[CollectionKey]) -> Result<Tracked
             CollectionKey::CapeCloth => typed_handles::<ClothAssets>(world),
             CollectionKey::MenuScene => typed_handles::<MenuSceneAssets>(world),
             CollectionKey::GameAssets => typed_handles::<GameAssets>(world),
+            CollectionKey::VisorMask => typed_handles::<VisorMask>(world),
         });
     }
     Ok(TrackedAssets::from_handles(&server, handles))

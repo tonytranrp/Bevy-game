@@ -143,6 +143,8 @@ pub enum CollectionKey {
     MenuScene,
     /// `handles::game::GameAssets`.
     GameAssets,
+    /// `handles::visor::VisorMask`.
+    VisorMask,
 }
 
 /// What to do when a stage's assets fail or stop progressing.
@@ -457,13 +459,16 @@ mod tests {
         let ids: Vec<&str> = boot.stages.iter().map(|stage| stage.id.as_str()).collect();
         assert_eq!(
             ids,
-            ["fonts", "manifests", "armour_parts", "cape_cloth", "valley_scene", "settings", "audio_banks", "pipelines"]
+            ["fonts", "manifests", "armour_parts", "cape_cloth", "visor_glow", "valley_scene", "settings", "audio_banks", "pipelines"]
         );
         let parts = &boot.stages[2];
         assert_eq!(parts.kind, StageKind::CharacterParts);
         assert!(parts.show_item_counts && parts.enabled && parts.show_in_checklist);
         assert_eq!(boot.stages[0].kind, StageKind::Collections(vec![CollectionKey::UiFonts]));
-        let pipelines = &boot.stages[7];
+        let visor = &boot.stages[4];
+        assert_eq!(visor.kind, StageKind::Collections(vec![CollectionKey::VisorMask]));
+        assert!(visor.enabled && !visor.show_in_checklist && visor.failure.skippable, "cosmetic: hidden, skippable");
+        let pipelines = &boot.stages[8];
         assert!(!pipelines.enabled);
         assert_eq!(
             pipelines.kind,

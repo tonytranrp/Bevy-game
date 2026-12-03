@@ -215,7 +215,8 @@ pub struct CharacterTuning {
     pub visor_part: String,
     /// Emissive colour at full power (linear RGB, 0..1 each).
     pub visor_color: [f32; 3],
-    /// Emissive strength at full power (nits; scaled by the camera exposure).
+    /// Emissive strength at full power (nits), times the head's glow mask (1 on the eye slits and
+    /// stripes, 0 elsewhere). Not scaled by the camera exposure (`emissive_exposure_weight` 0).
     pub visor_peak_nits: f32,
 }
 

@@ -58,6 +58,18 @@
                     failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 20.0, skippable: true),
                 ),
                 (
+                    // Emissive mask of the visor power-up (one small PNG). Cosmetic: hidden from the
+                    // checklist; skipped = the visor does not glow. Before valley_scene so the 100 %
+                    // headline stays "Preparing the valley".
+                    id: "visor_glow",
+                    label: "Visor glow",
+                    headline: "Loading the visor glow",
+                    kind: Collections([VisorMask]),
+                    weight: 0.5,
+                    show_in_checklist: false,
+                    failure: (auto_retries: 1, retry_delay_secs: 0.5, stall_timeout_secs: 10.0, skippable: true),
+                ),
+                (
                     id: "valley_scene",
                     label: "Valley scene",
                     headline: "Preparing the valley",

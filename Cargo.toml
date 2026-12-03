@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.97.1"
 
 [workspace]
-members = [".", "tools/mesh_lod"]
+members = [".", "tools/mesh_lod", "tools/visor_mask"]
 default-members = ["."]
 
 # Versions verified on crates.io for Bevy 0.20.1 / rustc 1.97.1 (2026-12-01).

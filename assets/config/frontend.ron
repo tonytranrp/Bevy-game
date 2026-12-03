@@ -24,8 +24,11 @@
     character: (
         lobby_yaw_degrees: -32.0,
         visor_part: "Body_Head",
+        // Visor glow = visor_color * visor_peak_nits * VisorGlow, times the head's glow mask
+        // (assets/Body/textures/Image_0_visor_mask.png: only the red eye slits and stripes).
+        // 12 nits: red with bloom, no white clipping (20 starts to blow the slits out to white).
         visor_color: (1.0, 0.1, 0.06),
-        visor_peak_nits: 400.0,
+        visor_peak_nits: 12.0,
     ),
     glow: (extra_blur_px: 22.0, extra_alpha: 0.3),
     heroes: [

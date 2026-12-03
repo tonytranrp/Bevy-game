@@ -35,6 +35,9 @@ is played by Bevy's animation graph: clips built from `assets/config/frontend.ro
 validated like the loading plan; schema in `src/sdk/assets/frontend/`) animate small driver values that
 move the camera (with depth of field and bloom), power the visor, fade and fly the UI. Keyframes become
 messages (`TitleMomentStarted`, `HandoffStarted`, `VisorPowerUp`, `HeroDocked`, `HandoffFinished`, ...).
+Only the red eye slits and stripes of the visor glow: a baked mask (`assets/Body/textures/Image_0_visor_mask.png`,
+made by `tools/visor_mask`, loaded by the hidden boot stage `visor_glow`) is the emissive texture of the
+front-end head; without it the visor simply does not glow.
 The lobby becomes interactive when the cinematic ends (`HubIntro::Ready`); coming back from the game
 shows everything in place with no cinematic. With *reduced motion* the cinematic is a quick crossfade
 (no camera push-in, no pulsing). Particles and sounds are stub hooks for now.
@@ -86,6 +89,7 @@ are incremental and fast.
 | `cargo run --release --features profiling` | Profiling with Tracy (GUI v0.15.0) |
 | `cargo clippy` / `cargo build` | Must pass before every commit |
 | `cargo run -p mesh_lod` | Offline mesh tool (stub; for triangle trimming later) |
+| `cargo run -p visor_mask` | Regenerate the visor glow mask from `Body/textures/Image_0.jpg` (`--check` compares) |
 
 ### Demo controls
 
@@ -175,7 +179,7 @@ Bevy game/
 │   │   │                      HubIntro, FrontEnd)
 │   │   ├── assets/            plan.rs (loading plan), frontend/ (frontend.ron schema + validation),
 │   │   │                      tracking.rs (asset counts), stages.rs (stage operations),
-│   │   │                      handles/ (ui, character + CharacterParts, cloth, menu, game), loaders/ (parts_manifest, cloth_spec)
+│   │   │                      handles/ (ui, character + CharacterParts, cloth, menu, game, visor mask), loaders/ (parts_manifest, cloth_spec)
 │   │   ├── input/             actions.rs, bindings.rs (gameplay, menu, hub, loading), cursor.rs (mouse lock), devices/
 │   │   ├── camera/            layers.rs (render layers), rigs/first_person.rs (world + view-model cameras)
 │   │   ├── physics/           (planned) bevy_rapier3d, bevy-tnua
@@ -215,7 +219,8 @@ Bevy game/
 │   └── Cape/                  hood, static mantle, Cloth/ (simulation-ready cape + cloth_spec.json)
 ├── tools/
 │   ├── part-viewer/           browser viewer: index.html (all parts), cape.html (cape motion replay)
-│   └── mesh_lod/              offline mesh tool crate (meshopt + gltf), not part of the game
+│   ├── mesh_lod/              offline mesh tool crate (meshopt + gltf), not part of the game
+│   └── visor_mask/            offline generator of the visor glow mask (see its README), not part of the game
 └── .claude/
     ├── skills/                Bevy 0.20 coding guides used by Claude Code
     └── launch.json            dev servers (part viewer)
