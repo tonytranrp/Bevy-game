@@ -2,6 +2,7 @@
 
 pub mod app;
 pub mod combat;
+pub mod frontend;
 pub mod input;
 pub mod loading;
 pub mod lobby;

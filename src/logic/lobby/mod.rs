@@ -4,6 +4,7 @@
 //! `ReadyToggleRequested` -> `ReadyChanged` -> (everyone ready) `AllPlayersReady` + `CountdownStarted`
 //! -> `CountdownTick`... -> `MatchStarting` + `PlayRequested`.
 //! Any un-ready during the countdown -> `CountdownCancelled`.
+//! Requests are only handled once the hub's intro is over (`HubIntro::Ready`).
 
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
@@ -16,7 +17,7 @@ use crate::events::messages::{
     },
 };
 use crate::sdk::input::{HubBack, HubConfirm};
-use crate::sdk::schedule::{AppState, GameSet};
+use crate::sdk::schedule::{AppState, GameSet, HubIntro};
 
 /// The local player's seat.
 pub const LOCAL_SLOT: LobbySlot = LobbySlot(0);
@@ -66,7 +67,7 @@ pub struct LobbyPlugin;
 
 impl Plugin for LobbyPlugin {
     fn build(&self, app: &mut App) {
-        let in_hub = in_state(AppState::MainMenu);
+        let in_hub = in_state(HubIntro::Ready);
         app.init_resource::<LobbySettings>()
             .add_systems(OnEnter(AppState::MainMenu), open_lobby)
             .add_systems(OnExit(AppState::MainMenu), close_lobby)

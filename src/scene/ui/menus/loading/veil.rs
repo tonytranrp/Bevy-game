@@ -2,9 +2,10 @@
 //!
 //! - The loading veil (on each loading screen) fades in as the screen fades out
 //!   (`LoadingProgress::fade_out`).
-//! - When the loading state exits, a transition veil in the same colour covers the
+//! - When a `Fade` loading state exits, a transition veil in the same colour covers the
 //!   new screen and fades away over the left screen's `fade_in_secs`. It is the only
-//!   loading entity that outlives its state, and it despawns itself.
+//!   loading entity that outlives its state, and it despawns itself. A hand-off screen
+//!   (`AwaitContinue`, Boot) has no veil: its shared elements carry into the next screen.
 //!
 //! With reduced motion both are instant (no veil at all).
 
@@ -12,7 +13,7 @@ use bevy::prelude::*;
 
 use crate::logic::loading::LoadingProgress;
 use crate::scene::ui::theme::FOREST;
-use crate::sdk::assets::plan::{LoadingPlan, LoadingScreenId};
+use crate::sdk::assets::plan::{LoadingPlan, LoadingScreenId, ScreenExit};
 use crate::sdk::schedule::GameSet;
 use crate::sdk::settings::AccessibilitySettings;
 
@@ -88,6 +89,7 @@ fn spawn_transition_veil(
         let fade_in = plan
             .as_ref()
             .and_then(|plan| plan.screen(screen))
+            .filter(|screen_plan| screen_plan.exit == ScreenExit::Fade)
             .map_or(0.0, |screen_plan| screen_plan.fade_in_secs);
         if a11y.reduced_motion || fade_in <= 0.0 {
             return;

@@ -1,0 +1,142 @@
+// Front-end hand-off: boot title moment -> cinematic -> lobby.
+// Schema and rules: src/sdk/assets/frontend/ (schema.rs, validate.rs). Embedded at compile time:
+// rebuild after editing. An invalid file falls back to an instant hand-off (and logs why).
+//
+// Units: times in seconds from the start of their timeline; 3D in metres (world space);
+// UI in logical px. Channels are 0..1 except GroupOffset (px, + = down).
+// Keys: (at, value, ease); `ease` shapes the segment that ends at the key (default Linear,
+// Step = jump at the key). Rules: the title moment starts at the boot look, the hand-off
+// starts where the title moment ends and ends at the lobby look; a UI hero's flight may only
+// leave 0 while its alpha is 0 (it moves into its lobby spot, at the lobby text size, unseen).
+(
+    version: 1,
+    camera: (
+        // Boot framing = the loading screen look (character on the right).
+        boot: (position: (-1.05, 1.35, 3.6), target: (-1.05, 1.05, 0.0)),
+        // Lobby framing (the hub kept the boot framing; the character turns to 3/4 instead).
+        lobby: (position: (-1.05, 1.35, 3.6), target: (-1.05, 1.05, 0.0)),
+        // The red eyes on the face (head part pivot 1.61 m, face front z 0.14 m).
+        visor_point: (0.0, 1.75, 0.13),
+        closeup_offset: (0.0, 0.03, 0.62),
+        depth_of_field: (aperture_f_stops: 0.6, max_blur_px: 24.0, max_depth_m: 20.0),
+        bloom: (rest_intensity: 0.08, pulse_intensity: 0.25, threshold: 1.0, threshold_softness: 0.4),
+    ),
+    character: (
+        lobby_yaw_degrees: -32.0,
+        visor_part: "Body_Head",
+        visor_color: (1.0, 0.1, 0.06),
+        visor_peak_nits: 400.0,
+    ),
+    glow: (extra_blur_px: 22.0, extra_alpha: 0.3),
+    heroes: [
+        (hero: Title, drift_px: (-28.0, -14.0), zoom: 0.08),
+        (hero: Subtitle, drift_px: (-28.0, -6.0), zoom: 0.05),
+        (hero: Version, drift_px: (0.0, 14.0), zoom: 0.0),
+    ],
+    handoff_timeout_secs: 6.0,
+    timelines: (
+        // At 100 %: glow pulse, visor power-up, loading-only UI fades, "PRESS ANY KEY" rises in.
+        // Key presses are acted on once this clip is over (earlier ones wait).
+        title_moment: (
+            duration: 1.6,
+            tracks: [
+                (channel: GlowPulse, keys: [(at: 0.0, value: 0.0), (at: 0.25, value: 1.0, ease: CubicOut), (at: 0.9, value: 0.0, ease: SineInOut)]),
+                (channel: VisorGlow, keys: [(at: 0.0, value: 0.0), (at: 0.15, value: 0.0), (at: 1.1, value: 1.0, ease: CubicInOut)]),
+                (channel: GroupAlpha(LoadingOnly), keys: [(at: 0.0, value: 1.0), (at: 0.35, value: 1.0), (at: 0.9, value: 0.0, ease: CubicInOut)]),
+                (channel: GroupOffset(LoadingOnly), keys: [(at: 0.0, value: 0.0), (at: 0.35, value: 0.0), (at: 0.9, value: -10.0, ease: CubicIn)]),
+                (channel: GroupAlpha(Prompt), keys: [(at: 0.0, value: 0.0), (at: 0.9, value: 0.0), (at: 1.5, value: 1.0, ease: CubicOut)]),
+                (channel: GroupOffset(Prompt), keys: [(at: 0.0, value: 0.0), (at: 0.9, value: 8.0, ease: Step), (at: 1.5, value: 0.0, ease: CubicOut)]),
+            ],
+            events: [
+                (at: 0.0, cue: Sound(TitleSting)),
+                (at: 0.0, cue: GlowPulse),
+                (at: 0.15, cue: VisorPowerUp),
+                (at: 0.3, cue: ParticleBurst),
+            ],
+        ),
+        // Loops while the prompt waits (0.5 Hz breathing; multiplies the prompt alpha).
+        prompt_pulse: (
+            duration: 2.0,
+            tracks: [
+                (channel: GroupPulse(Prompt), keys: [(at: 0.0, value: 1.0), (at: 1.0, value: 0.45, ease: SineInOut), (at: 2.0, value: 1.0, ease: SineInOut)]),
+            ],
+        ),
+        // The cinematic: push-in on the visor (UI fades/drifts out), pull-back to the lobby framing
+        // while the shared UI lands in its lobby spots, then the lobby-only UI rises in.
+        // Title and subtitle change spot in the same frame (1.2 s), so the lobby column settles once.
+        handoff: (
+            duration: 3.0,
+            tracks: [
+                (channel: CameraPush, keys: [(at: 0.0, value: 0.0), (at: 1.1, value: 1.0, ease: CubicInOut), (at: 1.35, value: 1.0), (at: 2.45, value: 0.0, ease: CubicInOut)]),
+                (channel: CameraFocus, keys: [(at: 0.0, value: 0.0), (at: 0.3, value: 0.0), (at: 1.1, value: 1.0, ease: SineInOut), (at: 1.35, value: 1.0), (at: 2.2, value: 0.0, ease: SineInOut)]),
+                (channel: CameraSettle, keys: [(at: 0.0, value: 0.0), (at: 1.35, value: 0.0), (at: 2.45, value: 1.0, ease: CubicInOut)]),
+                (channel: HeroTurn, keys: [(at: 0.0, value: 0.0), (at: 1.35, value: 0.0), (at: 2.6, value: 1.0, ease: CubicInOut)]),
+                (channel: GroupAlpha(Prompt), keys: [(at: 0.0, value: 1.0), (at: 0.4, value: 0.0, ease: CubicOut)]),
+                (channel: GroupOffset(LoadingOnly), keys: [(at: 0.0, value: -10.0), (at: 0.05, value: 0.0, ease: Step)]),
+                (channel: GroupAlpha(LobbyOnly), keys: [(at: 0.0, value: 0.0), (at: 2.4, value: 0.0), (at: 2.95, value: 1.0, ease: CubicOut)]),
+                (channel: GroupOffset(LobbyOnly), keys: [(at: 0.0, value: 0.0), (at: 2.4, value: 24.0, ease: Step), (at: 2.95, value: 0.0, ease: CubicOut)]),
+
+                (channel: HeroAlpha(Title), keys: [(at: 0.0, value: 1.0), (at: 0.7, value: 0.0, ease: CubicIn), (at: 1.2, value: 0.0), (at: 2.45, value: 1.0, ease: CubicOut)]),
+                (channel: HeroDrift(Title), keys: [(at: 0.0, value: 0.0), (at: 0.7, value: 1.0, ease: CubicIn), (at: 1.2, value: 0.0, ease: Step)]),
+                (channel: HeroZoom(Title), keys: [(at: 0.0, value: 0.0), (at: 0.7, value: 1.0, ease: CubicIn), (at: 1.2, value: 0.0, ease: Step)]),
+                (channel: HeroFlight(Title), keys: [(at: 0.0, value: 0.0), (at: 1.2, value: 0.0), (at: 2.45, value: 1.0, ease: CubicOut)]),
+
+                (channel: HeroAlpha(Subtitle), keys: [(at: 0.0, value: 1.0), (at: 0.75, value: 0.0, ease: CubicIn), (at: 1.2, value: 0.0), (at: 2.5, value: 1.0, ease: CubicOut)]),
+                (channel: HeroDrift(Subtitle), keys: [(at: 0.0, value: 0.0), (at: 0.75, value: 1.0, ease: CubicIn), (at: 1.2, value: 0.0, ease: Step)]),
+                (channel: HeroZoom(Subtitle), keys: [(at: 0.0, value: 0.0), (at: 0.75, value: 1.0, ease: CubicIn), (at: 1.2, value: 0.0, ease: Step)]),
+                (channel: HeroFlight(Subtitle), keys: [(at: 0.0, value: 0.0), (at: 1.2, value: 0.0), (at: 2.5, value: 1.0, ease: CubicOut)]),
+
+                (channel: HeroAlpha(Version), keys: [(at: 0.0, value: 1.0), (at: 0.5, value: 0.0, ease: CubicIn), (at: 1.3, value: 0.0), (at: 2.5, value: 1.0, ease: CubicOut)]),
+                (channel: HeroDrift(Version), keys: [(at: 0.0, value: 0.0), (at: 0.5, value: 1.0, ease: CubicIn), (at: 1.3, value: 0.0, ease: Step)]),
+                (channel: HeroFlight(Version), keys: [(at: 0.0, value: 0.0), (at: 1.3, value: 0.0), (at: 2.5, value: 1.0, ease: CubicOut)]),
+            ],
+            events: [
+                (at: 0.0, cue: Sound(Whoosh)),
+                (at: 1.1, cue: ParticleBurst),
+                (at: 2.45, cue: Sound(Landing)),
+                (at: 2.45, cue: HeroDocked(Title)),
+                (at: 2.5, cue: HeroDocked(Subtitle)),
+                (at: 2.5, cue: HeroDocked(Version)),
+                (at: 2.6, cue: HeroDocked(Character)),
+                (at: 3.0, cue: HandoffFinished),
+            ],
+        ),
+        // Reduced motion: quick crossfades, no glow flash, no pulsing.
+        reduced_title_moment: (
+            duration: 0.5,
+            tracks: [
+                (channel: VisorGlow, keys: [(at: 0.0, value: 0.0), (at: 0.3, value: 1.0)]),
+                (channel: GroupAlpha(LoadingOnly), keys: [(at: 0.0, value: 1.0), (at: 0.25, value: 0.0)]),
+                (channel: GroupAlpha(Prompt), keys: [(at: 0.0, value: 0.0), (at: 0.25, value: 0.0), (at: 0.5, value: 1.0)]),
+            ],
+            events: [
+                (at: 0.0, cue: Sound(TitleSting)),
+                (at: 0.0, cue: VisorPowerUp),
+            ],
+        ),
+        // Reduced motion: UI crossfades; camera and character snap while the UI is invisible
+        // (no push-in, no depth of field).
+        reduced_handoff: (
+            duration: 0.8,
+            tracks: [
+                (channel: GroupAlpha(Prompt), keys: [(at: 0.0, value: 1.0), (at: 0.2, value: 0.0)]),
+                (channel: CameraSettle, keys: [(at: 0.0, value: 0.0), (at: 0.25, value: 1.0, ease: Step)]),
+                (channel: HeroTurn, keys: [(at: 0.0, value: 0.0), (at: 0.25, value: 1.0, ease: Step)]),
+                (channel: HeroAlpha(Title), keys: [(at: 0.0, value: 1.0), (at: 0.2, value: 0.0), (at: 0.25, value: 0.0), (at: 0.5, value: 1.0)]),
+                (channel: HeroFlight(Title), keys: [(at: 0.0, value: 0.0), (at: 0.25, value: 1.0, ease: Step)]),
+                (channel: HeroAlpha(Subtitle), keys: [(at: 0.0, value: 1.0), (at: 0.2, value: 0.0), (at: 0.25, value: 0.0), (at: 0.5, value: 1.0)]),
+                (channel: HeroFlight(Subtitle), keys: [(at: 0.0, value: 0.0), (at: 0.25, value: 1.0, ease: Step)]),
+                (channel: HeroAlpha(Version), keys: [(at: 0.0, value: 1.0), (at: 0.2, value: 0.0), (at: 0.25, value: 0.0), (at: 0.5, value: 1.0)]),
+                (channel: HeroFlight(Version), keys: [(at: 0.0, value: 0.0), (at: 0.25, value: 1.0, ease: Step)]),
+                (channel: GroupAlpha(LobbyOnly), keys: [(at: 0.0, value: 0.0), (at: 0.5, value: 0.0), (at: 0.8, value: 1.0)]),
+            ],
+            events: [
+                (at: 0.25, cue: HeroDocked(Title)),
+                (at: 0.25, cue: HeroDocked(Subtitle)),
+                (at: 0.25, cue: HeroDocked(Version)),
+                (at: 0.25, cue: HeroDocked(Character)),
+                (at: 0.8, cue: HandoffFinished),
+            ],
+        ),
+    ),
+)

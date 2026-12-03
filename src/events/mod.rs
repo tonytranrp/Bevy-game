@@ -84,10 +84,10 @@ pub struct EventsPlugin;
 impl Plugin for EventsPlugin {
     fn build(&self, app: &mut App) {
         use messages::{
-            app as a, combat as c, input as i, loading as ld, lobby as l, player as p, settings as s, ui as u,
-            world as w,
+            app as a, combat as c, frontend as f, input as i, loading as ld, lobby as l, player as p, settings as s,
+            ui as u, world as w,
         };
-        use triggers::{animation as anim, damage as dmg, interaction as inter};
+        use triggers::{animation as anim, damage as dmg, frontend as ft, interaction as inter};
 
         app.init_resource::<EventCatalog>();
 
@@ -104,7 +104,10 @@ impl Plugin for EventsPlugin {
         register_messages!(app, "lobby", [
             l::ReadyToggleRequested, l::CancelReadyRequested, l::ReadyChanged, l::AllPlayersReady,
             l::CountdownStarted, l::CountdownTick, l::CountdownCancelled, l::MatchStarting,
-            l::ShowcaseSpawned,
+        ]);
+        register_messages!(app, "frontend", [
+            f::ContinueRequested, f::TitleMomentStarted, f::HandoffStarted, f::GlowPulse, f::VisorPowerUp,
+            f::ParticleBurstRequested, f::SoundCueRequested, f::HeroDocked, f::HandoffFinished,
         ]);
         register_messages!(app, "input", [
             i::RebindRequested, i::CursorLockChanged, i::InputDeviceChanged, i::BindingsChanged,
@@ -125,6 +128,7 @@ impl Plugin for EventsPlugin {
         register_triggers!(app, "combat", [dmg::Damage]);
         register_triggers!(app, "interaction", [inter::Interacted, inter::FocusGained, inter::FocusLost]);
         register_triggers!(app, "animation", [anim::Footstep]);
+        register_triggers!(app, "frontend", [ft::FrontEndKeyframe]);
 
         let count = app.world().resource::<EventCatalog>().entries.len();
         debug!("event catalog: {count} events registered");

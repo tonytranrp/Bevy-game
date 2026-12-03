@@ -1,13 +1,16 @@
-//! Text button built on the headless `ui_widgets::Button` (Bevy 0.20).
-//! Clicks arrive as `Activate`; looks follow `Hovered` + `Pressed`.
+//! Text button built on the headless `ui_widgets::Button` (Bevy 0.20), in the green theme.
+//! Clicks arrive as `Activate`; looks follow `Hovered` + `Pressed` (a button with
+//! `InteractionDisabled` keeps its rest look).
 
-use bevy::{picking::hover::Hovered, prelude::*, ui::Pressed, ui_widgets::Button};
+use bevy::{
+    picking::hover::Hovered,
+    prelude::*,
+    ui::{InteractionDisabled, Pressed},
+    ui_widgets::Button,
+};
 
+use crate::scene::ui::theme::{BUTTON, BUTTON_BORDER, BUTTON_HOVER, BUTTON_PRESSED, BUTTON_TEXT};
 use crate::sdk::schedule::GameSet;
-
-const NORMAL: Color = Color::srgb(0.16, 0.17, 0.2);
-const HOVERED: Color = Color::srgb(0.25, 0.27, 0.32);
-const PRESSED: Color = Color::srgb(0.3, 0.42, 0.85);
 /// Width of a standard menu button (px).
 const BUTTON_WIDTH: f32 = 220.0;
 /// Height of every button (px).
@@ -38,18 +41,21 @@ pub fn button_sized(label: &'static str, font: TextFont, width: f32) -> impl Bun
             border_radius: BorderRadius::all(px(8)),
             ..default()
         },
-        BorderColor::all(Color::srgba(1.0, 1.0, 1.0, 0.15)),
-        BackgroundColor(NORMAL),
-        children![(Text::new(label), font)],
+        BorderColor::all(BUTTON_BORDER),
+        BackgroundColor(BUTTON),
+        children![(Text::new(label), font, TextColor(BUTTON_TEXT))],
     )
 }
 
-fn style_buttons(mut buttons: Query<(&Hovered, Has<Pressed>, &mut BackgroundColor), With<Button>>) {
-    for (hovered, pressed, mut background) in &mut buttons {
-        let color = match (pressed, hovered.get()) {
-            (true, _) => PRESSED,
-            (false, true) => HOVERED,
-            (false, false) => NORMAL,
+/// A button's state and background.
+type ButtonLook<'a> = (&'a Hovered, Has<Pressed>, Has<InteractionDisabled>, &'a mut BackgroundColor);
+
+fn style_buttons(mut buttons: Query<ButtonLook, With<Button>>) {
+    for (hovered, pressed, disabled, mut background) in &mut buttons {
+        let color = match (disabled, pressed, hovered.get()) {
+            (true, _, _) | (false, false, false) => BUTTON,
+            (false, true, _) => BUTTON_PRESSED,
+            (false, false, true) => BUTTON_HOVER,
         };
         if background.0 != color {
             background.0 = color;

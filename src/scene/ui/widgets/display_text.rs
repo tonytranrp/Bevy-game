@@ -3,6 +3,7 @@
 //! covers the boot screen, where the font is still loading).
 
 use bevy::prelude::*;
+use bevy::ui::UiSystems;
 
 use crate::sdk::assets::handles::ui::UiFonts;
 
@@ -16,8 +17,19 @@ pub struct DisplayText {
     pub px: f32,
 }
 
+/// Applies the display font. Runs before UI layout, so new display text is measured in its
+/// real font on its first frame (no one-frame reflow).
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct DisplayTextSystems;
+
 pub fn plugin(app: &mut App) {
-    app.add_systems(PostUpdate, apply_display_font.run_if(resource_exists::<UiFonts>));
+    app.configure_sets(PostUpdate, DisplayTextSystems.before(UiSystems::Prepare))
+        .add_systems(
+            PostUpdate,
+            apply_display_font
+                .in_set(DisplayTextSystems)
+                .run_if(resource_exists::<UiFonts>),
+        );
 }
 
 /// Hidden display-font text; it appears in the display font once `UiFonts` exists.

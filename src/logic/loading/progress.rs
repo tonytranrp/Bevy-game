@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 
 use crate::events::messages::loading::StageFailure;
-use crate::sdk::assets::plan::{LoadingPlanError, LoadingScreenId};
+use crate::sdk::assets::plan::{LoadingPlanError, LoadingScreenId, ScreenExit};
 use crate::sdk::assets::stages::StageStartError;
 use crate::sdk::assets::tracking::{ItemStatus, TrackedAssets, TrackedSummary, file_name};
 
@@ -26,7 +26,7 @@ pub struct LoadingProgress {
     /// File name of the last asset that finished, e.g. "Right_04_Forearm.gltf".
     pub current_item: Option<String>,
     pub phase: LoadingPhase,
-    /// 0.0 (visible) ..= 1.0 (fully faded to the veil).
+    /// 0.0 (visible) ..= 1.0 (fully faded to the veil). Always 0.0 on a hand-off screen.
     pub fade_out: f32,
     pub blocked: Option<BlockedStage>,
 }
@@ -137,12 +137,17 @@ pub(super) fn update_loading_progress(
     });
 
     let now = time.elapsed_secs();
-    let fade_out = match active.phase {
-        LoadingPhase::FadingOut { started_at_secs } if active.fade_out_secs > 0.0 => {
+    // A hand-off screen never fades to the veil: its shared elements carry over.
+    let fade_out = match (active.exit, active.phase) {
+        (ScreenExit::AwaitContinue, _) => 0.0,
+        (ScreenExit::Fade, LoadingPhase::FadingOut { started_at_secs }) if active.fade_out_secs > 0.0 => {
             ((now - started_at_secs) / active.fade_out_secs).clamp(0.0, 1.0)
         }
-        LoadingPhase::FadingOut { .. } | LoadingPhase::Leaving => 1.0,
-        LoadingPhase::Loading | LoadingPhase::Holding | LoadingPhase::Fatal => 0.0,
+        (ScreenExit::Fade, LoadingPhase::FadingOut { .. } | LoadingPhase::Leaving) => 1.0,
+        (
+            ScreenExit::Fade,
+            LoadingPhase::Loading | LoadingPhase::Holding | LoadingPhase::AwaitingContinue { .. } | LoadingPhase::Fatal,
+        ) => 0.0,
     };
 
     progress.set_if_neq(LoadingProgress {

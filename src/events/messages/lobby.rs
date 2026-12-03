@@ -49,9 +49,3 @@ pub struct CountdownCancelled;
 /// Fact: the countdown finished; the game is about to load.
 #[derive(Message, Debug, Clone, Copy)]
 pub struct MatchStarting;
-
-/// Fact: the hub's character model was spawned.
-#[derive(Message, Debug, Clone, Copy)]
-pub struct ShowcaseSpawned {
-    pub parts: usize,
-}

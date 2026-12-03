@@ -1,5 +1,6 @@
-//! The Crimson Shadow Sentinel: the boot screen build-up (`assembly`) and the hub
-//! turntable (`showcase`), both from the loaded `CharacterParts`.
+//! The Crimson Shadow Sentinel in the front end: the shared character (`frontend`, carried from
+//! the boot screen into the lobby) and its boot build-up (`assembly`), from the loaded
+//! `CharacterParts`.
 
 pub mod assembly;
-pub mod showcase;
+pub mod frontend;

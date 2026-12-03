@@ -4,8 +4,8 @@ use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
 
 use crate::sdk::input::actions::{
-    GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip, Look,
-    MenuBack, MenuInput, Move, Pause, Sprint, Zoom,
+    Continue, GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip,
+    Look, MenuBack, MenuInput, Move, Pause, Sprint, TitleInput, Zoom,
 };
 use crate::sdk::schedule::GameState;
 
@@ -109,6 +109,13 @@ pub fn spawn_hub_actions(commands: &mut Commands, context: Entity) {
     let back = spawn_action::<HubInput, HubBack>(commands, context, "Cancel", Press::default());
     bind(commands, back, Binding::from(KeyCode::Escape));
     bind(commands, back, Binding::from(GamepadButton::East));
+}
+
+/// Spawns the title moment action on `context` (a `TitleInput` entity): any key, mouse button
+/// or gamepad button continues (`Binding::AnyKey`, pressed once).
+pub fn spawn_title_actions(commands: &mut Commands, context: Entity) {
+    let continue_action = spawn_action::<TitleInput, Continue>(commands, context, "Continue", Press::default());
+    bind(commands, continue_action, Binding::AnyKey);
 }
 
 /// Spawns the loading error panel actions and their default bindings on `context`
@@ -266,6 +273,26 @@ mod tests {
             prompts.iter().all(|(action, keys)| !keys.is_empty() && (action.chars().chain(keys.chars())).all(|c| c.is_ascii_graphic() || c == ' ')),
             "prompts are non-empty printable ASCII: {prompts:?}"
         );
+    }
+
+    #[test]
+    fn title_action_takes_any_key() {
+        let mut world = World::new();
+        let context = world.spawn(TitleInput).id();
+        let mut queue = CommandQueue::default();
+        let mut commands = Commands::new(&mut queue, &world);
+        spawn_title_actions(&mut commands, context);
+        queue.apply(&mut world);
+
+        let mut bindings = world.query::<(&BindingOf, &Binding)>();
+        let bound: Vec<(String, Binding)> = bindings
+            .iter(&world)
+            .map(|(binding_of, binding)| {
+                let action = world.get::<Name>(binding_of.0).expect("action entity has a Name");
+                (action.as_str().to_owned(), *binding)
+            })
+            .collect();
+        assert_eq!(bound, [("Continue".to_owned(), Binding::AnyKey)]);
     }
 
     #[test]

@@ -2,18 +2,16 @@
 // Schema: src/sdk/assets/plan.rs. Embedded at compile time: rebuild after editing.
 // Weights are relative within a screen. Times are real seconds.
 // Labels and headlines use the default UI font: printable ASCII only.
+// exit: Fade (veil, then the next state) or AwaitContinue (Boot only: title moment + any key).
 (
     version: 1,
     presentation: (
         bar_ease_per_sec: 6.0,
         spinner_turns_per_sec: 0.8,
         text_fade_secs: 0.2,
-        preview_camera_position: (-1.05, 1.35, 3.6),
-        preview_camera_target: (-1.05, 1.05, 0.0),
         character_feet_offset_m: 0.9514,
         reveal_margin_m: 0.05,
         reveal_ease_per_sec: 4.0,
-        showcase_turn_speed: 0.18,
     ),
     screens: [
         (
@@ -21,6 +19,9 @@
             min_display_secs: 1.2,
             fade_in_secs: 0.25,
             fade_out_secs: 0.4,
+            // Hand-off: title moment, then wait for any key (camera, character and titles carry
+            // over into the lobby; tuning in frontend.ron). fade_* are unused here.
+            exit: AwaitContinue,
             stages: [
                 (
                     id: "fonts",
@@ -101,6 +102,7 @@
             min_display_secs: 0.8,
             fade_in_secs: 0.25,
             fade_out_secs: 0.35,
+            exit: Fade,
             stages: [
                 (
                     id: "world",

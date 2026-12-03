@@ -1,13 +1,17 @@
 //! Screen lifecycle: begin (spawn the stage entities), end (remove the screen
-//! resources) and the screen phases Loading -> Holding -> FadingOut -> Leaving.
+//! resources) and the screen phases Loading -> Holding -> FadingOut -> Leaving, or, for a
+//! hand-off screen (`exit: AwaitContinue`), Loading -> Holding -> AwaitingContinue -> Leaving.
 //! Boot and "entering the world" use the same code, driven by the loading plan.
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
+use crate::events::messages::frontend::{ContinueRequested, TitleMomentStarted};
 use crate::events::messages::loading::{
     LeaveLoadingRequested, LoadingFinished, LoadingStageFailed, LoadingStarted, StageFailure,
 };
-use crate::sdk::assets::plan::{FailurePolicy, LoadingPlan, LoadingScreenId, StageKind};
+use crate::sdk::assets::frontend::FrontEndTuning;
+use crate::sdk::assets::plan::{FailurePolicy, LoadingPlan, LoadingScreenId, ScreenExit, StageKind};
 use crate::sdk::render::warmup::RenderPipelineStatus;
 use crate::sdk::settings::AccessibilitySettings;
 
@@ -27,6 +31,8 @@ pub struct ActiveLoading {
     pub started_at_secs: f32,
     pub min_display_secs: f32,
     pub fade_out_secs: f32,
+    /// How the screen is left (from the plan; `Fade` for the invalid-plan screen).
+    pub exit: ScreenExit,
     pub phase: LoadingPhase,
 }
 
@@ -37,6 +43,10 @@ pub enum LoadingPhase {
     /// Everything resolved; waiting for the minimum display time.
     Holding,
     FadingOut { started_at_secs: f32 },
+    /// Title moment of a hand-off screen: everything is loaded, "PRESS ANY KEY" shows and the
+    /// screen waits for a `ContinueRequested`. A request that arrives before the title moment's
+    /// input delay (its clip length) is kept in `requested` and acted on when the delay ends.
+    AwaitingContinue { since_secs: f32, requested: bool },
     /// `LeaveLoadingRequested` was sent.
     Leaving,
     /// The plan is invalid; only Quit is possible.
@@ -79,6 +89,7 @@ fn begin_loading(
             started_at_secs: now,
             min_display_secs: screen_plan.min_display_secs,
             fade_out_secs: screen_plan.fade_out_secs,
+            exit: screen_plan.exit,
             phase: LoadingPhase::Loading,
         });
         commands.insert_resource(LoadingProgress::new(screen, LoadingPhase::Loading));
@@ -107,6 +118,7 @@ fn begin_fatal(
         started_at_secs: now,
         min_display_secs: 0.0,
         fade_out_secs: 0.0,
+        exit: ScreenExit::Fade,
         phase: LoadingPhase::Fatal,
     });
     commands.insert_resource(LoadingProgress::new(screen, LoadingPhase::Fatal));
@@ -157,20 +169,37 @@ fn end_loading(mut commands: Commands) {
     commands.remove_resource::<RenderPipelineStatus>();
 }
 
-/// Loading -> (all stages resolved: `LoadingFinished`) Holding -> (minimum display
-/// time) FadingOut -> (fade time; 0 with reduced motion) Leaving (`LeaveLoadingRequested`,
-/// sent exactly once). Zero-length phases pass in the same frame.
+/// The messages [`advance_loading_phase`] sends, in one parameter.
+#[derive(SystemParam)]
+pub(super) struct PhaseWriters<'w> {
+    pub finished: MessageWriter<'w, LoadingFinished>,
+    pub leave: MessageWriter<'w, LeaveLoadingRequested>,
+    pub title: MessageWriter<'w, TitleMomentStarted>,
+}
+
+/// Loading -> (all stages resolved: `LoadingFinished`) Holding -> (minimum display time) then,
+/// by the screen's exit policy:
+/// - `Fade`: FadingOut -> (fade time; 0 with reduced motion) Leaving;
+/// - `AwaitContinue`: AwaitingContinue (`TitleMomentStarted`) -> (a `ContinueRequested`, acted on
+///   once the title moment's input delay has passed) Leaving.
+///
+/// Leaving sends `LeaveLoadingRequested` exactly once. Zero-length phases pass in the same frame.
+/// This system is the only handler of `ContinueRequested`: requests in any other phase are dropped.
 pub(super) fn advance_loading_phase(
     time: Res<Time<Real>>,
     mut active: ResMut<ActiveLoading>,
     stages: Query<&LoadingStageState>,
     settings: Option<Res<AccessibilitySettings>>,
-    mut finished: MessageWriter<LoadingFinished>,
-    mut leave: MessageWriter<LeaveLoadingRequested>,
+    tuning: Option<Res<FrontEndTuning>>,
+    mut continues: MessageReader<ContinueRequested>,
+    mut out: PhaseWriters,
 ) {
     let now = time.elapsed_secs();
     let reduced_motion = settings.is_some_and(|settings| settings.reduced_motion);
     let fade_secs = if reduced_motion { 0.0 } else { active.fade_out_secs };
+    let input_delay = tuning.map_or(0.0, |tuning| tuning.input_delay_secs(reduced_motion));
+    // Only a request made while the title moment shows counts (never one from before it).
+    let pressed = continues.read().count() > 0 && matches!(active.phase, LoadingPhase::AwaitingContinue { .. });
     let mut phase = active.phase;
     loop {
         let next = match phase {
@@ -181,7 +210,7 @@ pub(super) fn advance_loading_phase(
                 let skipped = stages.iter().filter(|stage| stage.status == StageStatus::Skipped).count();
                 let secs = now - active.started_at_secs;
                 info!("loading screen {:?} finished in {secs:.2} s ({skipped} skipped)", active.screen);
-                finished.write(LoadingFinished {
+                out.finished.write(LoadingFinished {
                     screen: active.screen,
                     secs,
                     skipped: u32::try_from(skipped).unwrap_or(u32::MAX),
@@ -192,13 +221,29 @@ pub(super) fn advance_loading_phase(
                 if now - active.started_at_secs < active.min_display_secs {
                     break;
                 }
-                LoadingPhase::FadingOut { started_at_secs: now }
+                match active.exit {
+                    ScreenExit::Fade => LoadingPhase::FadingOut { started_at_secs: now },
+                    ScreenExit::AwaitContinue => {
+                        info!("loading screen {:?}: title moment, waiting for any key", active.screen);
+                        out.title.write(TitleMomentStarted { screen: active.screen });
+                        LoadingPhase::AwaitingContinue { since_secs: now, requested: false }
+                    }
+                }
             }
             LoadingPhase::FadingOut { started_at_secs } => {
                 if now - started_at_secs < fade_secs {
                     break;
                 }
-                leave.write(LeaveLoadingRequested { screen: active.screen });
+                out.leave.write(LeaveLoadingRequested { screen: active.screen });
+                LoadingPhase::Leaving
+            }
+            LoadingPhase::AwaitingContinue { since_secs, requested } => {
+                let requested = requested || pressed;
+                if !requested || now - since_secs < input_delay {
+                    phase = LoadingPhase::AwaitingContinue { since_secs, requested };
+                    break;
+                }
+                out.leave.write(LeaveLoadingRequested { screen: active.screen });
                 LoadingPhase::Leaving
             }
             LoadingPhase::Leaving | LoadingPhase::Fatal => break,
@@ -271,6 +316,7 @@ mod tests {
             min_display_secs,
             fade_in_secs: 0.0,
             fade_out_secs,
+            exit: ScreenExit::Fade,
             stages,
         }];
         plan

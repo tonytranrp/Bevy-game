@@ -1,5 +1,8 @@
 //! App flow: hub -> loading -> game -> hub, plus state notifications.
 //! (Boot and LoadingGame are run by logic/loading, which asks to leave with LeaveLoadingRequested.)
+//!
+//! Entering the hub also picks its intro in the same frame: `HubIntro::Cinematic` after a
+//! hand-off screen (Boot, `exit: AwaitContinue`), `HubIntro::Ready` otherwise (return trip).
 
 use bevy::{prelude::*, state::state::StateTransitionEvent};
 
@@ -8,8 +11,9 @@ use crate::events::messages::{
     loading::LeaveLoadingRequested,
 };
 use crate::logic::loading::LoadingSystems;
+use crate::sdk::assets::plan::{LoadingPlan, LoadingScreenId, ScreenExit};
 use crate::sdk::input::CursorLock;
-use crate::sdk::schedule::{AppState, GameSet};
+use crate::sdk::schedule::{AppState, GameSet, HubIntro};
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(
@@ -20,27 +24,48 @@ pub(super) fn plugin(app: &mut App) {
 }
 
 /// The single handler for Play / Return-to-menu / Leave-loading requests.
+#[allow(clippy::too_many_arguments, reason = "one reader per flow order, plus both state queues")]
 fn handle_flow_requests(
     mut play: MessageReader<PlayRequested>,
     mut to_menu: MessageReader<ReturnToMenuRequested>,
     mut leave: MessageReader<LeaveLoadingRequested>,
+    plan: Option<Res<LoadingPlan>>,
     state: Res<State<AppState>>,
     mut next: ResMut<NextState<AppState>>,
+    mut intro: ResMut<NextState<HubIntro>>,
 ) {
     let wants_play = play.read().count() > 0;
     let wants_menu = to_menu.read().count() > 0;
     // A request from another screen (stale, e.g. sent just before a state change) is ignored.
-    let leave_to = leave
+    let leave_from = leave
         .read()
         .filter(|request| request.screen.loading_state() == *state.get())
-        .map(|request| request.screen.next_state())
+        .map(|request| request.screen)
         .last();
-    match (state.get(), leave_to) {
-        (_, Some(next_state)) => next.set_if_different(next_state),
+    match (state.get(), leave_from) {
+        (_, Some(screen)) => {
+            let next_state = screen.next_state();
+            if next_state == AppState::MainMenu {
+                intro.set_if_different(hub_intro_after(plan.as_deref(), screen));
+            }
+            next.set_if_different(next_state);
+        }
         (AppState::MainMenu, None) if wants_play => next.set_if_different(AppState::LoadingGame),
-        (AppState::InGame, None) if wants_menu => next.set_if_different(AppState::MainMenu),
+        (AppState::InGame, None) if wants_menu => {
+            // Return trip: the shared elements appear in place, no cinematic.
+            intro.set_if_different(HubIntro::Ready);
+            next.set_if_different(AppState::MainMenu);
+        }
         _ => {}
     }
+}
+
+/// The hub intro after leaving `screen`: the cinematic after a hand-off screen, else none.
+fn hub_intro_after(plan: Option<&LoadingPlan>, screen: LoadingScreenId) -> HubIntro {
+    let hands_off = plan
+        .and_then(|plan| plan.screen(screen))
+        .is_some_and(|screen| screen.exit == ScreenExit::AwaitContinue);
+    if hands_off { HubIntro::Cinematic } else { HubIntro::Ready }
 }
 
 /// Menus use a visible, free mouse.
@@ -100,6 +125,7 @@ mod tests {
     fn leave_request_changes_state_once() {
         let mut app = App::new();
         app.add_plugins((StatesPlugin, SchedulePlugin, EventsPlugin))
+            .insert_resource(LoadingPlan::embedded().expect("embedded plan"))
             .add_systems(Update, handle_flow_requests);
         let mut cursor = MessageCursor::<StateTransitionEvent<AppState>>::default();
         app.update();
@@ -109,9 +135,10 @@ mod tests {
         assert_eq!(leave_and_settle(&mut app, LoadingScreenId::EnteringWorld, &mut cursor), 0);
         assert_eq!(state(&app), AppState::Boot);
 
-        // The boot screen's request moves to the main menu, once.
+        // The boot screen's request moves to the main menu, once, straight into the cinematic.
         assert_eq!(leave_and_settle(&mut app, LoadingScreenId::Boot, &mut cursor), 1);
         assert_eq!(state(&app), AppState::MainMenu);
+        assert_eq!(app.world().get_resource::<State<HubIntro>>().map(|intro| *intro.get()), Some(HubIntro::Cinematic));
 
         // A repeated boot request in the main menu does nothing.
         assert_eq!(leave_and_settle(&mut app, LoadingScreenId::Boot, &mut cursor), 0);

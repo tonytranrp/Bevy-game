@@ -3,8 +3,10 @@
 A 3D first/third-person action game in Rust on **Bevy 0.20.1**, built around the *Crimson Shadow Sentinel*:
 an armoured, hooded character split into ~140 rigid parts plus a simulated cloth cape.
 
-The game starts in a **hub / ready screen**: the full character turns on a pedestal while you get
-ready. Press **Ready** (Enter / gamepad A), a 3-second countdown runs, a loading screen appears, and you
+The game starts with a **boot loading screen** where the character builds up in 3D. At 100 % a title
+moment asks you to **press any key**; a short cinematic then pushes the camera in on the character's
+glowing visor and pulls back into the **hub / ready screen**, carrying the title, version and character
+along. Press **Ready** (Enter / gamepad A), a 3-second countdown runs, a loading screen appears, and you
 drop into a first-person test level: walk, look, change the field of view and pause with Esc. The pause
 menu can take you back to the hub. The code is laid out in five layers so features can grow without tangling.
 
@@ -13,6 +15,8 @@ menu can take you back to the hub. The code is laid out in five layers so featur
 ```
 Boot loading screen        fonts, character manifests, armour parts, cape cloth, valley scene
                            (the character builds up feet first in 3D while its parts load)
+  -> title moment            loading UI fades, glow pulse, visor powers up, "PRESS ANY KEY"
+  -> hand-off cinematic      ~3 s, no skip: push-in on the visor, pull-back into the lobby
   -> Hub / ready screen      Ready -> countdown 3..2..1   (Esc / B or Cancel stops it)
   -> "Entering the world"  game assets, with the controls as key chips
   -> In game                 Esc -> Pause -> Resume | Main menu (back to the hub) | Quit
@@ -22,12 +26,30 @@ Every step is an event (`ReadyChanged`, `CountdownTick`, `MatchStarting`, `PlayR
 `LoadingStarted/Finished`, `MenuOpened/Closed`, ...), so UI, sound and later multiplayer can hook in
 without touching the rules. The lobby already keeps one ready flag per seat for future multiplayer.
 
+### Front end (boot screen -> lobby)
+
+The boot screen and the lobby share one set of elements: the title, the subtitle with its leaf dot,
+the version text, the 3D character, the camera and the (stub) background. They are created once and
+carried into the lobby; the two layouts only place empty **spots** (`HeroSlot`) for them. The hand-off
+is played by Bevy's animation graph: clips built from `assets/config/frontend.ron` (embedded and
+validated like the loading plan; schema in `src/sdk/assets/frontend/`) animate small driver values that
+move the camera (with depth of field and bloom), power the visor, fade and fly the UI. Keyframes become
+messages (`TitleMomentStarted`, `HandoffStarted`, `VisorPowerUp`, `HeroDocked`, `HandoffFinished`, ...).
+The lobby becomes interactive when the cinematic ends (`HubIntro::Ready`); coming back from the game
+shows everything in place with no cinematic. With *reduced motion* the cinematic is a quick crossfade
+(no camera push-in, no pulsing). Particles and sounds are stub hooks for now.
+
+With `cargo run --features dev`, environment variables can drive it without a keyboard (for captures):
+`SENTINEL_AUTO_CONTINUE_SECS`, `SENTINEL_AUTO_READY_SECS`, `SENTINEL_AUTO_RETURN_SECS`,
+`SENTINEL_REDUCED_MOTION=1`.
+
 ### Loading screens
 
 Both loading screens run from one data file, `assets/config/loading_plan.ron` (embedded at compile time;
 schema in `src/sdk/assets/plan.rs`). Each screen is a list of **stages** with a label, a weight (its share
 of the bar), `after` dependencies and a failure policy (automatic retries, stall timeout, skippable), plus
-a minimum display time and fade times. The runner in `src/logic/loading/` starts stages when their
+a minimum display time, fade times and an `exit` (`Fade`, or `AwaitContinue` for the boot title
+moment). The runner in `src/logic/loading/` starts stages when their
 dependencies are done, counts real loaded files per stage, and sends a message for every step
 (`LoadingStageStarted`, `LoadingStageCompleted`, `LoadingStageFailed`, `LoadingFinished`,
 `LeaveLoadingRequested`, ...). The UI in `src/scene/ui/menus/loading/` only reads the progress:
@@ -69,6 +91,7 @@ are incremental and fast.
 
 | Input | Action |
 |---|---|
+| Any key, click or gamepad button (boot, at 100 %) | Continue to the hub |
 | Enter, Space / gamepad A (hub) | Ready / cancel ready |
 | Esc / gamepad B (hub) | Cancel ready / countdown |
 | W A S D / left stick | Move |
@@ -115,8 +138,8 @@ drive the same player later.
 
 - **Requests** (`PauseRequested`, `FovStepRequested`): orders, each handled by exactly one system.
 - **Facts** (`GamePaused`, `PlayerSpawned`, `MovementModeChanged`): anything may listen.
-- Queued messages live in `src/events/messages/` (`app`, `loading`, `lobby`, `input`, `player`, `combat`, `world`, `ui`, `settings`);
-  instant entity events (`Damage`, `Interacted`, `Footstep`) live in `src/events/triggers/`.
+- Queued messages live in `src/events/messages/` (`app`, `loading`, `frontend`, `lobby`, `input`, `player`, `combat`, `world`, `ui`, `settings`);
+  instant entity events (`Damage`, `Interacted`, `Footstep`, the front-end clip keyframes) live in `src/events/triggers/`.
 - All of them are registered in `src/events/mod.rs`, which also keeps an `EventCatalog` and, with
   `--features dev`, prints every event as it happens.
 - Values that change every frame (position, move direction) are components, not events.
@@ -148,24 +171,27 @@ Bevy game/
 │   │   ├── debug/             (planned) gizmos, inspector
 │   │   └── diagnostics/       (planned) metrics, frame stats
 │   ├── sdk/                   SdkPlugin
-│   │   ├── schedule/          sets.rs (GameSet: Input -> Logic -> Presentation), states.rs (AppState, GameState)
-│   │   ├── assets/            plan.rs (loading plan), tracking.rs (asset counts), stages.rs (stage operations),
+│   │   ├── schedule/          sets.rs (GameSet: Input -> Logic -> Presentation), states.rs (AppState, GameState,
+│   │   │                      HubIntro, FrontEnd)
+│   │   ├── assets/            plan.rs (loading plan), frontend/ (frontend.ron schema + validation),
+│   │   │                      tracking.rs (asset counts), stages.rs (stage operations),
 │   │   │                      handles/ (ui, character + CharacterParts, cloth, menu, game), loaders/ (parts_manifest, cloth_spec)
 │   │   ├── input/             actions.rs, bindings.rs (gameplay, menu, hub, loading), cursor.rs (mouse lock), devices/
 │   │   ├── camera/            layers.rs (render layers), rigs/first_person.rs (world + view-model cameras)
 │   │   ├── physics/           (planned) bevy_rapier3d, bevy-tnua
 │   │   ├── cloth/             (planned) Rapier soft-body cape: solver/, colliders/
-│   │   ├── animation/         (planned) animation graphs
-│   │   ├── audio/             (planned) bevy_seedling mixer
-│   │   ├── render/            warmup/ (pipeline warm-up probe, off by default); (planned) materials/, post/, vfx
+│   │   ├── animation/         timeline.rs (eased keyframe tracks), channel.rs (driver fields as AnimatableProperty)
+│   │   ├── audio/             cues.rs (sound cue STUB); (planned) bevy_seedling mixer
+│   │   ├── render/            warmup/ (pipeline warm-up probe, off by default), vfx.rs (particle STUB); (planned) materials/, post/
 │   │   ├── save/              (planned) dto/, storage/
 │   │   └── settings/          accessibility.rs (reduced motion); (planned) graphics, controls
 │   ├── events/                EventsPlugin + EventCatalog + register_messages!
-│   │   ├── messages/          app, loading, lobby, input, player, combat, world, ui, settings
-│   │   └── triggers/          damage, interaction, animation
+│   │   ├── messages/          app, loading, frontend, lobby, input, player, combat, world, ui, settings
+│   │   └── triggers/          damage, interaction, animation, frontend (clip keyframes)
 │   ├── logic/                 LogicPlugin
 │   │   ├── state/             app_state.rs (hub -> loading -> game -> hub), pause.rs (pause / resume / quit)
 │   │   ├── loading/           stage runner: run, stages, policy, requests (retry / skip), progress, input
+│   │   ├── frontend/          title input (any key), lobby intro (cinematic start/finish, watchdog), dev automation
 │   │   ├── lobby/             ready flags per seat, start countdown
 │   │   ├── player/            components, input (actions -> intents), look, movement, fov, view, query (PlayerQuery)
 │   │   ├── character/         (planned) rig/, animation/, cape
@@ -173,13 +199,16 @@ Bevy game/
 │   │   ├── interaction/       (planned)
 │   │   └── rules/             (planned)
 │   └── scene/                 ScenePlugin
-│       ├── world/             levels/ (hub.rs backdrop, test_level.rs), lighting/lights.rs, props/
-│       ├── characters/        player/ (spawn.rs, view_model.rs), sentinel/ (assembly.rs boot build-up, showcase.rs hub turntable)
-│       ├── ui/                hud/ (crosshair, controls hint, status), menus/ (hub, pause, loading/: boot, entering_world,
-│       │                      progress_bar, checklist, error_panel, veil), theme.rs, widgets/ (button, display_text)
-│       ├── vfx/               (planned)
-│       └── audio/             (planned)
-├── assets/                    the character, split into parts (see below), config/loading_plan.ron
+│       ├── world/             frontend/ (front-end camera, lights, background stub), levels/ (hub.rs pedestal,
+│       │                      test_level.rs), lighting/lights.rs, props/
+│       ├── characters/        player/ (spawn.rs, view_model.rs), sentinel/ (frontend.rs shared character + visor,
+│       │                      assembly.rs boot build-up)
+│       ├── ui/                frontend/ (shared elements, spots, hand-off clips), hud/ (crosshair, controls hint, status),
+│       │                      menus/ (hub, pause, loading/: boot, entering_world, progress_bar, checklist, error_panel,
+│       │                      veil), theme.rs, widgets/ (button, display_text, fade)
+│       ├── vfx/               particle burst handler (STUB effect)
+│       └── audio/             sound cue handler (STUB sound)
+├── assets/                    the character, split into parts (see below), config/loading_plan.ron + frontend.ron
 │   ├── Arms/                  48 parts
 │   ├── Legs/                  85 parts
 │   ├── Body/                  head + torso rebuilt under the cape

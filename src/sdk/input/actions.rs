@@ -41,7 +41,17 @@ pub struct Pause;
 #[action_output(bool)]
 pub struct MenuBack;
 
-/// Global context, active while `AppState::MainMenu` (the hub).
+/// Context of the boot title moment ("PRESS ANY KEY"). Active while it exists: `logic/frontend`
+/// spawns it when the title moment starts; it is despawned when the boot screen is left.
+#[derive(Component, Debug, Default, Clone)]
+pub struct TitleInput;
+
+/// Pressed once on the title moment (any key, mouse button or gamepad button): continue.
+#[derive(InputAction, Debug)]
+#[action_output(bool)]
+pub struct Continue;
+
+/// Global context of the hub, active while `HubIntro::Ready` (off during the intro cinematic).
 #[derive(Component, Debug, Default, Clone)]
 pub struct HubInput;
 

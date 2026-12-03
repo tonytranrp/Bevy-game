@@ -1,7 +1,12 @@
-//! The hub / ready screen. Buttons only send requests; `logic/lobby` decides.
+//! The hub / ready screen (lobby). Buttons only send requests; `logic/lobby` decides.
+//!
+//! The title, subtitle and version are the shared front-end elements: this layout only places
+//! their spots. The lobby-only UI (buttons, status, key hints) is one fade group that rises in at
+//! the end of the intro cinematic; its buttons stay disabled until `HubIntro::Ready`.
 
 use bevy::{
     prelude::*,
+    ui::InteractionDisabled,
     ui_widgets::{Activate, observe},
 };
 
@@ -11,16 +16,27 @@ use crate::events::messages::{
     ui::{MenuClosed, MenuId, MenuOpened},
 };
 use crate::logic::lobby::{LOCAL_SLOT, Lobby};
+use crate::scene::ui::frontend::{Spot, fade_group, hero_slot};
+use crate::scene::ui::theme::{DISABLED_TEXT, MUTED, SAGE};
 use crate::scene::ui::widgets::button::button;
+use crate::sdk::assets::frontend::{Group, UiHero};
 use crate::sdk::assets::handles::ui::UiFonts;
-use crate::sdk::schedule::{AppState, GameSet};
+use crate::sdk::schedule::{AppState, GameSet, HubIntro};
 
-/// Display-font text must be letters and spaces only (see `UiFonts`).
-const TITLE: &str = "SENTINEL";
-/// Spaced out by hand: Bevy text has no letter-spacing setting.
-const SUBTITLE: &str = "C R I M S O N   S H A D O W";
-const ACCENT: Color = Color::srgb(0.92, 0.3, 0.27);
-const DIM: Color = Color::srgba(1.0, 1.0, 1.0, 0.55);
+/// Layout (px, Design 1280x720).
+const COLUMN_LEFT: f32 = 96.0;
+const COLUMN_GAP: f32 = 14.0;
+const SUBTITLE_GAP: f32 = 36.0;
+const SETTINGS_GAP: f32 = 18.0;
+const EDGE: f32 = 28.0;
+/// Text sizes (px).
+const TITLE_PX: f32 = 104.0;
+const SUBTITLE_PX: f32 = 22.0;
+const BUTTON_PX: f32 = 24.0;
+const STATUS_PX: f32 = 16.0;
+const SOON_PX: f32 = 16.0;
+const HINT_PX: f32 = 13.0;
+const VERSION_PX: f32 = 13.0;
 
 #[derive(Component, Debug)]
 struct ReadyButton;
@@ -28,8 +44,13 @@ struct ReadyButton;
 #[derive(Component, Debug)]
 struct LobbyStatus;
 
+/// A lobby button: disabled until the intro is over.
+#[derive(Component, Debug)]
+struct LobbyButton;
+
 pub fn plugin(app: &mut App) {
     app.add_systems(OnEnter(AppState::MainMenu), open_hub)
+        .add_systems(OnEnter(HubIntro::Ready), enable_lobby_buttons)
         .add_systems(OnExit(AppState::MainMenu), report_closed)
         .add_systems(
             Update,
@@ -43,10 +64,6 @@ fn text(value: &'static str, size: f32, color: Color) -> impl Bundle {
     (Text::new(value), TextFont { font_size: FontSize::Px(size), ..default() }, TextColor(color))
 }
 
-fn display(value: &'static str, font: TextFont, color: Color) -> impl Bundle {
-    (Text::new(value), font, TextColor(color))
-}
-
 fn open_hub(mut commands: Commands, fonts: Res<UiFonts>, mut opened: MessageWriter<MenuOpened>) {
     commands.spawn((
         Name::new("Hub menu"),
@@ -56,52 +73,72 @@ fn open_hub(mut commands: Commands, fonts: Res<UiFonts>, mut opened: MessageWrit
             height: percent(100),
             flex_direction: FlexDirection::Column,
             justify_content: JustifyContent::Center,
-            padding: UiRect::left(px(96)),
-            row_gap: px(14),
+            padding: UiRect::left(px(COLUMN_LEFT)),
+            row_gap: px(COLUMN_GAP),
             ..default()
         },
         children![
-            display(TITLE, fonts.display(104.0), Color::WHITE),
-            (display(SUBTITLE, fonts.display(22.0), ACCENT), Node { margin: UiRect::bottom(px(36)), ..default() }),
+            hero_slot(UiHero::Title, Spot::Lobby, TITLE_PX, Node::default()),
+            hero_slot(UiHero::Subtitle, Spot::Lobby, SUBTITLE_PX, Node {
+                margin: UiRect::bottom(px(SUBTITLE_GAP)),
+                ..default()
+            }),
             (
-                button("READY", fonts.display(24.0)),
+                button("READY", fonts.display(BUTTON_PX)),
                 ReadyButton,
+                LobbyButton,
+                InteractionDisabled,
+                fade_group(Group::LobbyOnly),
                 observe(|_: On<Activate>, mut ready: MessageWriter<ReadyToggleRequested>| {
                     ready.write(ReadyToggleRequested { slot: LOCAL_SLOT });
                 }),
             ),
-            (LobbyStatus, text("Press Ready when you are", 16.0, DIM)),
-            (display("SETTINGS SOON", fonts.display(16.0), Color::srgba(1.0, 1.0, 1.0, 0.3)), Node {
-                margin: UiRect::top(px(18)),
-                ..default()
-            }),
+            (LobbyStatus, text("Press Ready when you are", STATUS_PX, SAGE), fade_group(Group::LobbyOnly)),
             (
-                button("QUIT", fonts.display(24.0)),
+                Text::new("SETTINGS SOON"),
+                fonts.display(SOON_PX),
+                TextColor(DISABLED_TEXT),
+                fade_group(Group::LobbyOnly),
+                Node {
+                    margin: UiRect::top(px(SETTINGS_GAP)),
+                    ..default()
+                },
+            ),
+            (
+                button("QUIT", fonts.display(BUTTON_PX)),
+                LobbyButton,
+                InteractionDisabled,
+                fade_group(Group::LobbyOnly),
                 observe(|_: On<Activate>, mut quit: MessageWriter<QuitRequested>| {
                     quit.write(QuitRequested);
                 }),
             ),
             (
-                text("Enter / A  ready      Esc / B  cancel", 13.0, DIM),
+                text("Enter / A  ready      Esc / B  cancel", HINT_PX, MUTED),
+                fade_group(Group::LobbyOnly),
                 Node {
                     position_type: PositionType::Absolute,
-                    left: px(96),
-                    bottom: px(28),
+                    left: px(COLUMN_LEFT),
+                    bottom: px(EDGE),
                     ..default()
                 },
             ),
-            (
-                text(concat!("v", env!("CARGO_PKG_VERSION")), 13.0, DIM),
-                Node {
-                    position_type: PositionType::Absolute,
-                    right: px(28),
-                    bottom: px(28),
-                    ..default()
-                },
-            ),
+            hero_slot(UiHero::Version, Spot::Lobby, VERSION_PX, Node {
+                position_type: PositionType::Absolute,
+                right: px(EDGE),
+                bottom: px(EDGE),
+                ..default()
+            }),
         ],
     ));
     opened.write(MenuOpened { menu: MenuId::Hub });
+}
+
+/// The intro is over (or there was none): the buttons work.
+fn enable_lobby_buttons(mut commands: Commands, buttons: Query<Entity, With<LobbyButton>>) {
+    for button in &buttons {
+        commands.entity(button).remove::<InteractionDisabled>();
+    }
 }
 
 fn show_lobby_state(

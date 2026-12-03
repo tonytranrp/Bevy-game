@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 
 use crate::logic::loading::{ItemCounts, LoadingProgress, ascii_only};
+use crate::scene::ui::frontend::GlowTarget;
 use crate::scene::ui::theme::{FILL_GLOW_BLUR, LEAF, LEAF_DARK, LEAF_GLOW, TRACK, TRACK_HEIGHT, TRACK_RADIUS};
 use crate::sdk::assets::plan::LoadingPlan;
 use crate::sdk::schedule::GameSet;
@@ -73,6 +74,8 @@ pub(super) fn progress_track(width: f32) -> impl Bundle {
             },
             BackgroundGradient::from(LinearGradient::to_right(vec![LEAF_DARK.into(), LEAF.into()])),
             BoxShadow::new(LEAF_GLOW, px(0), px(0), px(0), px(FILL_GLOW_BLUR)),
+            // Flashes with the completion glow pulse (title moment).
+            GlowTarget::default(),
         )],
     )
 }

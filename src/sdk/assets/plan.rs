@@ -65,10 +65,22 @@ pub struct ScreenPlan {
     pub min_display_secs: f32,
     /// Fade-in of the next screen from the veil (real seconds).
     pub fade_in_secs: f32,
-    /// Fade-out of this screen to the veil (real seconds).
+    /// Fade-out of this screen to the veil (real seconds). Only used by `ScreenExit::Fade`.
     pub fade_out_secs: f32,
+    /// How the screen is left once loaded (and its minimum display time has passed).
+    pub exit: ScreenExit,
     /// Stages in checklist order.
     pub stages: Vec<StagePlan>,
+}
+
+/// How a loading screen is left once everything is loaded.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+pub enum ScreenExit {
+    /// Fade to the veil, then change state ("Entering the world").
+    Fade,
+    /// Hand off to the next screen: show the title moment and wait for a `ContinueRequested`
+    /// (any key). No veil: the shared front-end elements carry over (Boot only).
+    AwaitContinue,
 }
 
 /// One stage as written in the plan.
@@ -155,18 +167,12 @@ pub struct PresentationTuning {
     pub spinner_turns_per_sec: f32,
     /// Fade time of changing texts (seconds).
     pub text_fade_secs: f32,
-    /// Boot preview camera position (world space, metres).
-    pub preview_camera_position: [f32; 3],
-    /// Point the boot preview camera looks at (world space, metres).
-    pub preview_camera_target: [f32; 3],
     /// The parts are modelled with the feet below y = 0; lift by this much.
     pub character_feet_offset_m: f32,
     /// Extra height above the reveal line in which loaded parts already show.
     pub reveal_margin_m: f32,
     /// How fast the reveal height follows progress (1 / seconds).
     pub reveal_ease_per_sec: f32,
-    /// Turn speed of the main-menu character showcase (radians per second).
-    pub showcase_turn_speed: f32,
 }
 
 fn default_true() -> bool {
@@ -205,6 +211,9 @@ pub enum PlanError {
     /// More than one stage of a screen sets `show_item_counts`.
     #[error("more than one stage shows item counts on {0:?}")]
     TwoCountStages(LoadingScreenId),
+    /// `exit: AwaitContinue` on a screen that has no title moment (only Boot hands off).
+    #[error("screen {0:?} cannot wait for a continue order")]
+    UnsupportedExit(LoadingScreenId),
 }
 
 /// Present instead of [`LoadingPlan`] when the plan file is invalid.
@@ -253,13 +262,8 @@ impl PresentationTuning {
             self.character_feet_offset_m,
             self.reveal_margin_m,
             self.reveal_ease_per_sec,
-            self.showcase_turn_speed,
         ];
-        scalars
-            .iter()
-            .chain(&self.preview_camera_position)
-            .chain(&self.preview_camera_target)
-            .all(|value| value.is_finite())
+        scalars.iter().all(|value| value.is_finite())
     }
 }
 
@@ -271,6 +275,9 @@ impl ScreenPlan {
             .all(is_time)
         {
             return Err(PlanError::BadNumber(screen_name));
+        }
+        if self.exit == ScreenExit::AwaitContinue && self.screen != LoadingScreenId::Boot {
+            return Err(PlanError::UnsupportedExit(self.screen));
         }
 
         let mut ids = HashSet::new();
@@ -417,12 +424,11 @@ mod tests {
         format!(
             "(version: 1,
               presentation: (bar_ease_per_sec: 1.0, spinner_turns_per_sec: 1.0, text_fade_secs: 0.1,
-                  preview_camera_position: (0.0, 1.0, 2.0), preview_camera_target: (0.0, 1.0, 0.0),
-                  character_feet_offset_m: 0.9, reveal_margin_m: 0.05, reveal_ease_per_sec: 4.0,
-                  showcase_turn_speed: 0.2),
+                  character_feet_offset_m: 0.9, reveal_margin_m: 0.05, reveal_ease_per_sec: 4.0),
               screens: [
-                (screen: Boot, min_display_secs: 0.0, fade_in_secs: 0.0, fade_out_secs: 0.0, stages: [{boot_stages}]),
-                (screen: EnteringWorld, min_display_secs: 0.0, fade_in_secs: 0.0, fade_out_secs: 0.0, stages: [
+                (screen: Boot, min_display_secs: 0.0, fade_in_secs: 0.0, fade_out_secs: 0.0, exit: AwaitContinue,
+                 stages: [{boot_stages}]),
+                (screen: EnteringWorld, min_display_secs: 0.0, fade_in_secs: 0.0, fade_out_secs: 0.0, exit: Fade, stages: [
                     (id: \"world\", label: \"World\", headline: \"World\", kind: Stub, weight: 1.0, {FAILURE}),
                 ]),
               ])"
@@ -443,11 +449,11 @@ mod tests {
         for id in LoadingScreenId::ALL {
             assert!(plan.screen(id).is_some(), "screen {id:?} missing");
         }
-        assert_eq!(plan.presentation.preview_camera_position, [-1.05, 1.35, 3.6]);
-        assert!((plan.presentation.showcase_turn_speed - 0.18).abs() < 1e-6);
+        assert!((plan.presentation.character_feet_offset_m - 0.9514).abs() < 1e-6);
 
         let boot = plan.screen(LoadingScreenId::Boot).expect("boot");
         assert!((boot.min_display_secs - 1.2).abs() < 1e-6);
+        assert_eq!(boot.exit, ScreenExit::AwaitContinue, "boot hands off to the lobby");
         let ids: Vec<&str> = boot.stages.iter().map(|stage| stage.id.as_str()).collect();
         assert_eq!(
             ids,
@@ -466,6 +472,7 @@ mod tests {
 
         let entering = plan.screen(LoadingScreenId::EnteringWorld).expect("entering");
         assert!((entering.min_display_secs - 0.8).abs() < 1e-6);
+        assert_eq!(entering.exit, ScreenExit::Fade, "entering the world keeps its veil fade");
         assert_eq!(entering.stages[0].kind, StageKind::Collections(vec![CollectionKey::GameAssets]));
 
         assert_eq!(LoadingScreenId::Boot.loading_state(), AppState::Boot);
@@ -524,8 +531,32 @@ mod tests {
         assert_eq!(two_counts.validate(), Err(PlanError::TwoCountStages(LoadingScreenId::Boot)));
 
         let mut bad_presentation = embedded();
-        bad_presentation.presentation.preview_camera_target[1] = f32::NAN;
+        bad_presentation.presentation.reveal_margin_m = f32::NAN;
         assert_eq!(bad_presentation.validate(), Err(PlanError::BadNumber("presentation".into())));
+    }
+
+    #[test]
+    fn exit_policy_parses_and_only_boot_may_wait() {
+        let valid = inline_plan(&stub("a", ""));
+        let plan = LoadingPlan::parse(&valid).expect("valid inline plan");
+        assert_eq!(plan.screen(LoadingScreenId::Boot).map(|screen| screen.exit), Some(ScreenExit::AwaitContinue));
+        assert_eq!(plan.screen(LoadingScreenId::EnteringWorld).map(|screen| screen.exit), Some(ScreenExit::Fade));
+
+        let missing = valid.replacen("exit: AwaitContinue,", "", 1);
+        assert!(matches!(LoadingPlan::parse(&missing), Err(PlanError::Parse(_))), "exit is required");
+
+        let mut waiting_world = embedded();
+        if let Some(screen) = waiting_world
+            .screens
+            .iter_mut()
+            .find(|screen| screen.screen == LoadingScreenId::EnteringWorld)
+        {
+            screen.exit = ScreenExit::AwaitContinue;
+        }
+        assert_eq!(
+            waiting_world.validate(),
+            Err(PlanError::UnsupportedExit(LoadingScreenId::EnteringWorld))
+        );
     }
 
     #[test]

@@ -2,6 +2,7 @@
 
 pub mod character;
 pub mod combat;
+pub mod frontend;
 pub mod interaction;
 pub mod loading;
 pub mod lobby;
@@ -15,6 +16,12 @@ pub struct LogicPlugin;
 
 impl Plugin for LogicPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((state::StatePlugin, lobby::LobbyPlugin, player::PlayerPlugin, loading::LoadingPlugin));
+        app.add_plugins((
+            state::StatePlugin,
+            lobby::LobbyPlugin,
+            player::PlayerPlugin,
+            loading::LoadingPlugin,
+            frontend::plugin,
+        ));
     }
 }

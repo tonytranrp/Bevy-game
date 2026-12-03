@@ -57,6 +57,20 @@ pub const CHIP_TEXT: Color = Color::srgb_u8(0xe6, 0xef, 0xdc);
 pub const KEYCAP: Color = Color::srgb_u8(0xf3, 0xef, 0xdf);
 /// Keycap text.
 pub const KEYCAP_TEXT: Color = Color::srgb_u8(0x1d, 0x3a, 0x25);
+/// Button at rest (menus, lobby, error panel).
+pub const BUTTON: Color = Color::srgba(22.0 / 255.0, 48.0 / 255.0, 31.0 / 255.0, 0.92);
+/// Button under the pointer.
+pub const BUTTON_HOVER: Color = Color::srgba(36.0 / 255.0, 72.0 / 255.0, 46.0 / 255.0, 0.95);
+/// Button held down.
+pub const BUTTON_PRESSED: Color = LEAF_DARK;
+/// Button outline.
+pub const BUTTON_BORDER: Color = Color::srgba(199.0 / 255.0, 227.0 / 255.0, 143.0 / 255.0, 0.35);
+/// Button label.
+pub const BUTTON_TEXT: Color = CREAM_BRIGHT;
+/// Text of a feature that is not there yet ("SETTINGS SOON").
+pub const DISABLED_TEXT: Color = Color::srgba(159.0 / 255.0, 179.0 / 255.0, 151.0 / 255.0, 0.55);
+/// The lobby pedestal under the character (3D, base colour).
+pub const PEDESTAL: Color = FOREST_DEEP;
 /// Error panel background.
 pub const ERROR_PANEL: Color = Color::srgba(0.24, 0.08, 0.07, 0.88);
 /// Error panel outline and the blocked-stage icon.

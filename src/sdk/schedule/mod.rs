@@ -10,7 +10,7 @@ pub mod task_pools;
 use bevy::prelude::*;
 
 pub use sets::GameSet;
-pub use states::{AppState, GameState};
+pub use states::{AppState, FrontEnd, GameState, HubIntro};
 
 pub struct SchedulePlugin;
 
@@ -18,6 +18,8 @@ impl Plugin for SchedulePlugin {
     fn build(&self, app: &mut App) {
         app.init_state::<AppState>()
             .add_sub_state::<GameState>()
+            .add_sub_state::<HubIntro>()
+            .add_computed_state::<FrontEnd>()
             .configure_sets(
                 Update,
                 (GameSet::Input, GameSet::Logic, GameSet::Presentation).chain(),

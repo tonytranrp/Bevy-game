@@ -12,6 +12,12 @@ pub struct ScenePlugin;
 
 impl Plugin for ScenePlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((world::WorldPlugin, characters::CharactersPlugin, ui::UiPlugin));
+        app.add_plugins((
+            world::WorldPlugin,
+            characters::CharactersPlugin,
+            ui::UiPlugin,
+            vfx::plugin,
+            audio::plugin,
+        ));
     }
 }

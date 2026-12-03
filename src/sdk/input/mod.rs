@@ -12,14 +12,15 @@ pub mod devices;
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
 
-use crate::sdk::schedule::{AppState, GameState};
+use crate::sdk::schedule::{AppState, GameState, HubIntro};
 
 pub use actions::{
-    GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip, Look,
-    MenuBack, MenuInput, Move, Pause, Sprint, Zoom,
+    Continue, GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip,
+    Look, MenuBack, MenuInput, Move, Pause, Sprint, TitleInput, Zoom,
 };
 pub use bindings::{
     binding_label, default_gameplay_prompts, gameplay_context, loading_prompts, spawn_loading_actions,
+    spawn_title_actions,
 };
 pub use cursor::CursorLock;
 
@@ -34,25 +35,27 @@ impl Plugin for InputPlugin {
             // Active while its entity exists (no state sync): `logic/loading` spawns it
             // when a loading stage is blocked and despawns it when resolved.
             .add_input_context::<LoadingInput>()
+            // Same: `logic/frontend` spawns it for the boot title moment.
+            .add_input_context::<TitleInput>()
             // Contexts switch on and off with the state, so the same Esc key
             // means "Pause" while playing, "Back" in the pause menu and
-            // "Cancel ready" in the hub.
+            // "Cancel ready" in the hub (only once its intro cinematic is over).
             .sync_context_to_state::<GameplayInput, GameState>()
             .sync_context_to_state::<MenuInput, GameState>()
-            .sync_context_to_state::<HubInput, AppState>()
+            .sync_context_to_state::<HubInput, HubIntro>()
             .add_systems(OnEnter(AppState::InGame), spawn_menu_context)
             .add_systems(OnEnter(AppState::MainMenu), spawn_hub_context);
     }
 }
 
-/// The hub context lives as long as the hub.
+/// The hub context lives as long as the hub; it is active only in `HubIntro::Ready`.
 fn spawn_hub_context(mut commands: Commands) {
     let context = commands
         .spawn((
             Name::new("HubInput"),
             HubInput,
             ContextActivity::<HubInput>::INACTIVE,
-            ActiveInStates::<HubInput, AppState>::single(AppState::MainMenu),
+            ActiveInStates::<HubInput, HubIntro>::single(HubIntro::Ready),
             DespawnOnExit(AppState::MainMenu),
         ))
         .id();
