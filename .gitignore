@@ -5,3 +5,6 @@ tools/part-viewer/cape_motion/
 
 # Local screenshots of the running game (not in git)
 /Pictures/
+
+# Local snapshots of in-progress agent work (not in git)
+/_wip/
