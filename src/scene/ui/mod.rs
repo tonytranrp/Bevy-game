@@ -2,6 +2,7 @@
 
 pub mod hud;
 pub mod menus;
+pub mod theme;
 pub mod widgets;
 
 use bevy::prelude::*;
@@ -16,6 +17,7 @@ impl Plugin for UiPlugin {
             menus::loading::plugin,
             menus::pause::plugin,
             widgets::button::plugin,
+            widgets::display_text::plugin,
         ));
     }
 }

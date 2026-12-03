@@ -7,6 +7,8 @@ pub enum MenuId {
     /// The hub / ready screen.
     Hub,
     Loading,
+    /// The loading error panel (Retry / Skip / Quit).
+    LoadingError,
     Pause,
     Settings,
 }

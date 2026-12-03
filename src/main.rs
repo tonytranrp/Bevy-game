@@ -13,6 +13,9 @@ mod utils;
 use bevy::prelude::*;
 
 fn main() {
+    // Must run before DefaultPlugins creates the task pools.
+    sdk::schedule::task_pools::init_io_task_pool();
+
     App::new()
         .add_plugins(DefaultPlugins)
         .add_plugins((

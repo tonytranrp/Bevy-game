@@ -15,9 +15,12 @@ use bevy_enhanced_input::prelude::*;
 use crate::sdk::schedule::{AppState, GameState};
 
 pub use actions::{
-    GameplayInput, HubBack, HubConfirm, HubInput, Look, MenuBack, MenuInput, Move, Pause, Sprint, Zoom,
+    GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip, Look,
+    MenuBack, MenuInput, Move, Pause, Sprint, Zoom,
 };
-pub use bindings::{binding_label, gameplay_context};
+pub use bindings::{
+    binding_label, default_gameplay_prompts, gameplay_context, loading_prompts, spawn_loading_actions,
+};
 pub use cursor::CursorLock;
 
 pub struct InputPlugin;
@@ -28,6 +31,9 @@ impl Plugin for InputPlugin {
             .add_input_context::<GameplayInput>()
             .add_input_context::<MenuInput>()
             .add_input_context::<HubInput>()
+            // Active while its entity exists (no state sync): `logic/loading` spawns it
+            // when a loading stage is blocked and despawns it when resolved.
+            .add_input_context::<LoadingInput>()
             // Contexts switch on and off with the state, so the same Esc key
             // means "Pause" while playing, "Back" in the pause menu and
             // "Cancel ready" in the hub.

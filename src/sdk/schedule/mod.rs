@@ -5,6 +5,7 @@
 
 pub mod sets;
 pub mod states;
+pub mod task_pools;
 
 use bevy::prelude::*;
 

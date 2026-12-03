@@ -27,6 +27,8 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 
 - `src/main.rs` only builds the `App`: `DefaultPlugins` + the five layer plugins
   (`UtilsPlugin`, `SdkPlugin`, `EventsPlugin`, `LogicPlugin`, `ScenePlugin`). Nothing else lives in `src/` root.
+  Before that it calls `sdk::schedule::task_pools::init_io_task_pool()` (8 MiB IO-thread stacks: asset
+  loading overflowed the default 2 MiB on Windows).
 - Every folder has a `mod.rs`. A parent plugin adds its children's plugins; one `Plugin` (or `pub fn plugin(app)`)
   per feature module.
 - Folders whose `mod.rs` only has a doc comment are planned stubs; fill them when the feature arrives.
@@ -57,10 +59,17 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 
 - Types in `src/sdk/schedule/states.rs`: `AppState { Boot, MainMenu, LoadingGame, InGame }`,
   sub-state `GameState { Playing, Paused }` (only in `InGame`).
-- Flow: `Boot` (loads `CharacterManifests`) -> `MainMenu` (hub: showcase + lobby) -> `LoadingGame`
-  (loads `GameAssets`) -> `InGame`; pause menu "Main menu" -> `MainMenu`. Loading stages are
-  `bevy_asset_loader` loading states in `sdk/assets/loading.rs`: add assets to the collections in
-  `sdk/assets/handles/` and the loading screen waits for them.
+- Flow: `Boot` (boot loading screen: fonts, character manifests, armour parts, cape cloth, valley scene)
+  -> `MainMenu` (hub: showcase + lobby) -> `LoadingGame` ("Entering the world": `GameAssets`) -> `InGame`;
+  pause menu "Main menu" -> `MainMenu`.
+- Loading is data-driven: `assets/config/loading_plan.ron` (embedded at compile time, schema in
+  `sdk/assets/plan.rs`) lists each screen's stages (label, weight, `after`, failure policy), its min display
+  and fade times, and the presentation tuning. The runner in `logic/loading` starts stages, tracks real
+  per-asset progress (`sdk/assets/tracking.rs`), retries or blocks failed stages and sends
+  `LeaveLoadingRequested`; `logic/state/app_state.rs` changes the state. The UI (`scene/ui/menus/loading/`)
+  only reads `LoadingProgress` / `LoadingStageState` and sends retry / skip / quit orders.
+  Add a stage = a `CollectionKey` variant + an `AssetCollection` in `sdk/assets/handles/` (dispatched in
+  `sdk/assets/stages.rs`) + a RON entry.
 - Lobby (`logic/lobby`): `ReadyToggleRequested` -> `ReadyChanged` -> `AllPlayersReady` + `CountdownStarted`
   -> `CountdownTick` -> `MatchStarting` + `PlayRequested`. Built for several seats (`LobbySlot`), one today.
 - Rules in `src/logic/state/`: `app_state.rs` handles Play / Return-to-menu, `pause.rs` handles Pause/Resume/Quit.

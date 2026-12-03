@@ -1,11 +1,12 @@
-//! Asset loading (bevy_asset_loader + bevy_common_assets).
-//!
-//! Each loading state loads one or more asset collections and only moves on
-//! when every handle is loaded, so later states can use them without checks.
+//! Asset loading toolkit: the loading plan (data), handle tracking, stage operations,
+//! typed collections (bevy_asset_loader `AssetCollection` derive) and data-file loaders.
+//! The rules (stage order, failures, leaving the screen) live in `logic/loading`.
 
 pub mod handles;
 pub mod loaders;
-pub mod loading;
+pub mod plan;
+pub mod stages;
+pub mod tracking;
 
 use bevy::prelude::*;
 
@@ -13,6 +14,6 @@ pub struct AssetsPlugin;
 
 impl Plugin for AssetsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((loaders::plugin, loading::plugin));
+        app.add_plugins((plan::plugin, loaders::plugin, tracking::plugin));
     }
 }

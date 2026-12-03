@@ -14,7 +14,7 @@ use bevy::prelude::*;
 /// Top-level app flow.
 #[derive(States, Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AppState {
-    /// Loads what the main menu needs (character manifests, later fonts).
+    /// Loads what the main menu needs (fonts, manifests, armour parts, cape cloth) behind the boot loading screen.
     #[default]
     Boot,
     /// The hub / ready screen: the character showcase and the lobby.

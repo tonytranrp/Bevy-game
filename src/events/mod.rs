@@ -84,7 +84,8 @@ pub struct EventsPlugin;
 impl Plugin for EventsPlugin {
     fn build(&self, app: &mut App) {
         use messages::{
-            app as a, combat as c, input as i, lobby as l, player as p, settings as s, ui as u, world as w,
+            app as a, combat as c, input as i, loading as ld, lobby as l, player as p, settings as s, ui as u,
+            world as w,
         };
         use triggers::{animation as anim, damage as dmg, interaction as inter};
 
@@ -93,7 +94,12 @@ impl Plugin for EventsPlugin {
         register_messages!(app, "app", [
             a::PauseRequested, a::ResumeRequested, a::QuitRequested,
             a::AppStateChanged, a::GamePaused, a::GameResumed,
-            a::PlayRequested, a::ReturnToMenuRequested, a::LoadingStarted, a::LoadingFinished,
+            a::PlayRequested, a::ReturnToMenuRequested,
+        ]);
+        register_messages!(app, "loading", [
+            ld::LoadingStarted, ld::LoadingStageStarted, ld::LoadingAssetFailed, ld::LoadingStageRetrying,
+            ld::LoadingStageFailed, ld::LoadingStageSkipped, ld::LoadingStageCompleted, ld::LoadingFinished,
+            ld::LoadingRetryRequested, ld::LoadingSkipRequested, ld::LeaveLoadingRequested,
         ]);
         register_messages!(app, "lobby", [
             l::ReadyToggleRequested, l::CancelReadyRequested, l::ReadyChanged, l::AllPlayersReady,

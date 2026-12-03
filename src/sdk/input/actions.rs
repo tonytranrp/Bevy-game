@@ -54,3 +54,24 @@ pub struct HubConfirm;
 #[derive(InputAction)]
 #[action_output(bool)]
 pub struct HubBack;
+
+/// Input context of the loading error panel. Active while it exists: the entity is
+/// spawned when a loading stage is blocked and despawned when it is resolved
+/// (its actions and bindings are linked entities and despawn with it).
+#[derive(Component, Debug, Default, Clone)]
+pub struct LoadingInput;
+
+/// Pressed once on the loading error panel: retry the blocked stage.
+#[derive(InputAction, Debug)]
+#[action_output(bool)]
+pub struct LoadingConfirm;
+
+/// Pressed once on the loading error panel: skip the blocked stage (when allowed).
+#[derive(InputAction, Debug)]
+#[action_output(bool)]
+pub struct LoadingSkip;
+
+/// Pressed once on the loading error panel: quit the game.
+#[derive(InputAction, Debug)]
+#[action_output(bool)]
+pub struct LoadingBack;

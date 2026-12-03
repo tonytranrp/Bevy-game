@@ -1,17 +1,17 @@
-//! The character on a turntable in the hub, assembled from every part listed
-//! in the region manifests (arms, legs, body, hood and the static cape).
+//! The character on a turntable in the hub, spawned from the armour parts the boot
+//! screen already loaded (`CharacterParts`: arms, legs, body, hood and the static
+//! cape), so it appears whole on its first frame instead of part by part.
 
 use bevy::prelude::*;
 
 use crate::events::messages::lobby::ShowcaseSpawned;
-use crate::sdk::assets::handles::character::CharacterManifests;
-use crate::sdk::assets::loaders::parts_manifest::PartsManifest;
+use crate::sdk::assets::handles::character::CharacterParts;
+use crate::sdk::assets::plan::LoadingPlan;
 use crate::sdk::schedule::{AppState, GameSet};
 
-/// The parts are modelled with the feet at y = -0.951; lift them onto the floor.
-const FEET_OFFSET: f32 = 0.9514;
-/// Radians per second.
-const TURN_SPEED: f32 = 0.18;
+/// Used only when the loading plan is missing (its `character_feet_offset_m` is the
+/// real value): the parts are modelled with the feet at y = -0.951.
+const FALLBACK_FEET_OFFSET: f32 = 0.9514;
 
 #[derive(Component, Debug)]
 pub struct Showcase;
@@ -25,42 +25,35 @@ pub fn plugin(app: &mut App) {
 
 fn spawn_showcase(
     mut commands: Commands,
-    asset_server: Res<AssetServer>,
-    manifests: Res<CharacterManifests>,
-    parts: Res<Assets<PartsManifest>>,
+    parts: Option<Res<CharacterParts>>,
+    plan: Option<Res<LoadingPlan>>,
     mut spawned: MessageWriter<ShowcaseSpawned>,
 ) {
+    let Some(parts) = parts else {
+        warn!("armour parts were not loaded (stage skipped?): the hub shows no character");
+        return;
+    };
+    let feet_offset = plan.map_or(FALLBACK_FEET_OFFSET, |plan| plan.presentation.character_feet_offset_m);
     let root = commands
         .spawn((
             Name::new("Showcase"),
             Showcase,
-            Transform::from_xyz(0.0, FEET_OFFSET, 0.0),
+            Transform::from_xyz(0.0, feet_offset, 0.0),
             Visibility::default(),
             DespawnOnExit(AppState::MainMenu),
         ))
         .id();
-
-    let mut count = 0;
-    for (region, handle) in manifests.regions() {
-        let Some(manifest) = parts.get(handle) else {
-            warn!("manifest for {region} is not loaded");
-            continue;
-        };
-        for entry in &manifest.0 {
-            // The simulated cape replaces the static one later; show the static one here.
-            if entry.file.starts_with("Cloth/") {
-                continue;
-            }
-            let scene = asset_server.load(format!("{region}/{}#Scene0", entry.file));
-            commands.spawn((Name::new(entry.object_name.clone()), WorldAssetRoot(scene), ChildOf(root)));
-            count += 1;
-        }
+    for part in &parts.parts {
+        commands.spawn((Name::new(part.object_name.clone()), WorldAssetRoot(part.scene.clone()), ChildOf(root)));
     }
-    spawned.write(ShowcaseSpawned { parts: count });
+    spawned.write(ShowcaseSpawned { parts: parts.parts.len() });
 }
 
-fn turn_showcase(time: Res<Time>, mut showcase: Query<&mut Transform, With<Showcase>>) {
+/// Turns the showcase at the plan's `showcase_turn_speed` (radians per second).
+fn turn_showcase(time: Res<Time>, plan: Option<Res<LoadingPlan>>, mut showcase: Query<&mut Transform, With<Showcase>>) {
+    let Some(plan) = plan else { return };
+    let angle = plan.presentation.showcase_turn_speed * time.delta_secs();
     for mut transform in &mut showcase {
-        transform.rotate_y(TURN_SPEED * time.delta_secs());
+        transform.rotate_y(angle);
     }
 }

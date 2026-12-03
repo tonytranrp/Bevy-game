@@ -40,23 +40,3 @@ pub struct PlayRequested;
 /// Order: leave the game and go back to the hub.
 #[derive(Message, Debug, Clone, Copy)]
 pub struct ReturnToMenuRequested;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LoadingStage {
-    /// Boot -> MainMenu.
-    Menu,
-    /// LoadingGame -> InGame.
-    Game,
-}
-
-/// Fact: a loading screen started.
-#[derive(Message, Debug, Clone, Copy)]
-pub struct LoadingStarted {
-    pub stage: LoadingStage,
-}
-
-/// Fact: everything for that stage is loaded.
-#[derive(Message, Debug, Clone, Copy)]
-pub struct LoadingFinished {
-    pub stage: LoadingStage,
-}

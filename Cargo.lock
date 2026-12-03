@@ -1276,7 +1276,6 @@ dependencies = [
  "criterion",
  "dirs",
  "fastnoise-lite",
- "iyes_progress",
  "proptest",
  "rand",
  "ron",
@@ -4624,20 +4623,6 @@ name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
-
-[[package]]
-name = "iyes_progress"
-version = "0.18.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "85186f148f0b58dcefa95c4afecfad48739741be3020649f5436c007d9a82c7d"
-dependencies = [
- "bevy_app",
- "bevy_ecs",
- "bevy_platform",
- "bevy_state",
- "derive_more",
- "parking_lot",
-]
 
 [[package]]
 name = "jni"

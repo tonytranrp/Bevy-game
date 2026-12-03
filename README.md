@@ -11,15 +11,36 @@ menu can take you back to the hub. The code is laid out in five layers so featur
 ### Screen flow
 
 ```
-Boot (loading: character manifests)
+Boot loading screen        fonts, character manifests, armour parts, cape cloth, valley scene
+                           (the character builds up feet first in 3D while its parts load)
   -> Hub / ready screen      Ready -> countdown 3..2..1   (Esc / B or Cancel stops it)
-  -> Loading (game assets)
+  -> "Entering the world"  game assets, with the controls as key chips
   -> In game                 Esc -> Pause -> Resume | Main menu (back to the hub) | Quit
 ```
 
 Every step is an event (`ReadyChanged`, `CountdownTick`, `MatchStarting`, `PlayRequested`,
 `LoadingStarted/Finished`, `MenuOpened/Closed`, ...), so UI, sound and later multiplayer can hook in
 without touching the rules. The lobby already keeps one ready flag per seat for future multiplayer.
+
+### Loading screens
+
+Both loading screens run from one data file, `assets/config/loading_plan.ron` (embedded at compile time;
+schema in `src/sdk/assets/plan.rs`). Each screen is a list of **stages** with a label, a weight (its share
+of the bar), `after` dependencies and a failure policy (automatic retries, stall timeout, skippable), plus
+a minimum display time and fade times. The runner in `src/logic/loading/` starts stages when their
+dependencies are done, counts real loaded files per stage, and sends a message for every step
+(`LoadingStageStarted`, `LoadingStageCompleted`, `LoadingStageFailed`, `LoadingFinished`,
+`LeaveLoadingRequested`, ...). The UI in `src/scene/ui/menus/loading/` only reads the progress:
+
+- bar and percent (eased, never moving backwards), the running stage's headline, "N / M parts - file";
+- a checklist with one icon shape per state (done, running, waiting, skipped, blocked);
+- an error panel when a stage is blocked: **Retry** (Enter / A), **Skip** (S / X, only if allowed),
+  **Quit** (Esc / B). A skipped stage installs a fallback (for example the built-in font).
+
+The *reduced motion* accessibility setting (`AccessibilitySettings`) turns off easing, spinners and fades.
+
+To add a stage: add a `CollectionKey` variant and an `AssetCollection` in `src/sdk/assets/handles/`
+(dispatched in `src/sdk/assets/stages.rs`), then a stage entry in the RON file.
 
 ## Quick start
 
@@ -94,7 +115,7 @@ drive the same player later.
 
 - **Requests** (`PauseRequested`, `FovStepRequested`): orders, each handled by exactly one system.
 - **Facts** (`GamePaused`, `PlayerSpawned`, `MovementModeChanged`): anything may listen.
-- Queued messages live in `src/events/messages/` (`app`, `input`, `player`, `combat`, `world`, `ui`, `settings`);
+- Queued messages live in `src/events/messages/` (`app`, `loading`, `lobby`, `input`, `player`, `combat`, `world`, `ui`, `settings`);
   instant entity events (`Damage`, `Interacted`, `Footstep`) live in `src/events/triggers/`.
 - All of them are registered in `src/events/mod.rs`, which also keeps an `EventCatalog` and, with
   `--features dev`, prints every event as it happens.
@@ -128,21 +149,23 @@ Bevy game/
 │   │   └── diagnostics/       (planned) metrics, frame stats
 │   ├── sdk/                   SdkPlugin
 │   │   ├── schedule/          sets.rs (GameSet: Input -> Logic -> Presentation), states.rs (AppState, GameState)
-│   │   ├── assets/            loading.rs (loading stages), handles/ (character, game), loaders/parts_manifest.rs
-│   │   ├── input/             actions.rs, bindings.rs (gameplay, menu, hub), cursor.rs (mouse lock), devices/
+│   │   ├── assets/            plan.rs (loading plan), tracking.rs (asset counts), stages.rs (stage operations),
+│   │   │                      handles/ (ui, character + CharacterParts, cloth, menu, game), loaders/ (parts_manifest, cloth_spec)
+│   │   ├── input/             actions.rs, bindings.rs (gameplay, menu, hub, loading), cursor.rs (mouse lock), devices/
 │   │   ├── camera/            layers.rs (render layers), rigs/first_person.rs (world + view-model cameras)
 │   │   ├── physics/           (planned) bevy_rapier3d, bevy-tnua
 │   │   ├── cloth/             (planned) Rapier soft-body cape: solver/, colliders/
 │   │   ├── animation/         (planned) animation graphs
 │   │   ├── audio/             (planned) bevy_seedling mixer
-│   │   ├── render/            (planned) materials/, post/ (outline), vfx (bevy_hanabi)
+│   │   ├── render/            warmup/ (pipeline warm-up probe, off by default); (planned) materials/, post/, vfx
 │   │   ├── save/              (planned) dto/, storage/
-│   │   └── settings/          (planned) graphics, controls, accessibility
+│   │   └── settings/          accessibility.rs (reduced motion); (planned) graphics, controls
 │   ├── events/                EventsPlugin + EventCatalog + register_messages!
-│   │   ├── messages/          app, lobby, input, player, combat, world, ui, settings
+│   │   ├── messages/          app, loading, lobby, input, player, combat, world, ui, settings
 │   │   └── triggers/          damage, interaction, animation
 │   ├── logic/                 LogicPlugin
 │   │   ├── state/             app_state.rs (hub -> loading -> game -> hub), pause.rs (pause / resume / quit)
+│   │   ├── loading/           stage runner: run, stages, policy, requests (retry / skip), progress, input
 │   │   ├── lobby/             ready flags per seat, start countdown
 │   │   ├── player/            components, input (actions -> intents), look, movement, fov, view, query (PlayerQuery)
 │   │   ├── character/         (planned) rig/, animation/, cape
@@ -151,11 +174,12 @@ Bevy game/
 │   │   └── rules/             (planned)
 │   └── scene/                 ScenePlugin
 │       ├── world/             levels/ (hub.rs backdrop, test_level.rs), lighting/lights.rs, props/
-│       ├── characters/        player/ (spawn.rs, view_model.rs), sentinel/showcase.rs (hub turntable)
-│       ├── ui/                hud/ (crosshair, controls hint, status), menus/ (hub, loading, pause), widgets/button.rs
+│       ├── characters/        player/ (spawn.rs, view_model.rs), sentinel/ (assembly.rs boot build-up, showcase.rs hub turntable)
+│       ├── ui/                hud/ (crosshair, controls hint, status), menus/ (hub, pause, loading/: boot, entering_world,
+│       │                      progress_bar, checklist, error_panel, veil), theme.rs, widgets/ (button, display_text)
 │       ├── vfx/               (planned)
 │       └── audio/             (planned)
-├── assets/                    the character, split into parts (see below)
+├── assets/                    the character, split into parts (see below), config/loading_plan.ron
 │   ├── Arms/                  48 parts
 │   ├── Legs/                  85 parts
 │   ├── Body/                  head + torso rebuilt under the cape

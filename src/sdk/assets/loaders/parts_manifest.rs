@@ -15,6 +15,9 @@ pub struct PartEntry {
     pub object_name: String,
     /// Path relative to the region folder, e.g. `Left/01_Shoulder/Left_01_Shoulder.gltf`.
     pub file: String,
+    /// Pivot in glTF space (y up), metres. Used to reveal parts feet first.
+    #[serde(default)]
+    pub pivot_gltf_yup: Option<[f32; 3]>,
 }
 
 pub fn plugin(app: &mut App) {

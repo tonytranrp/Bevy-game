@@ -1,46 +1,44 @@
-//! App flow: hub -> loading -> game -> hub, plus loading and state notifications.
-//! (Boot -> MainMenu and LoadingGame -> InGame are driven by `sdk::assets::loading`.)
+//! App flow: hub -> loading -> game -> hub, plus state notifications.
+//! (Boot and LoadingGame are run by logic/loading, which asks to leave with LeaveLoadingRequested.)
 
 use bevy::{prelude::*, state::state::StateTransitionEvent};
 
-use crate::events::messages::app::{
-    AppStateChanged, LoadingFinished, LoadingStage, LoadingStarted, PlayRequested, ReturnToMenuRequested,
+use crate::events::messages::{
+    app::{AppStateChanged, PlayRequested, ReturnToMenuRequested},
+    loading::LeaveLoadingRequested,
 };
+use crate::logic::loading::LoadingSystems;
 use crate::sdk::input::CursorLock;
 use crate::sdk::schedule::{AppState, GameSet};
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(
         Update,
-        (handle_flow_requests, report_app_state_changes).in_set(GameSet::Logic),
+        (handle_flow_requests.after(LoadingSystems), report_app_state_changes).in_set(GameSet::Logic),
     )
-    .add_systems(OnEnter(AppState::Boot), |mut started: MessageWriter<LoadingStarted>| {
-        started.write(LoadingStarted { stage: LoadingStage::Menu });
-    })
-    .add_systems(OnExit(AppState::Boot), |mut finished: MessageWriter<LoadingFinished>| {
-        finished.write(LoadingFinished { stage: LoadingStage::Menu });
-    })
-    .add_systems(OnEnter(AppState::LoadingGame), |mut started: MessageWriter<LoadingStarted>| {
-        started.write(LoadingStarted { stage: LoadingStage::Game });
-    })
-    .add_systems(OnExit(AppState::LoadingGame), |mut finished: MessageWriter<LoadingFinished>| {
-        finished.write(LoadingFinished { stage: LoadingStage::Game });
-    })
     .add_systems(OnEnter(AppState::MainMenu), free_cursor);
 }
 
-/// The single handler for Play / Return-to-menu requests.
+/// The single handler for Play / Return-to-menu / Leave-loading requests.
 fn handle_flow_requests(
     mut play: MessageReader<PlayRequested>,
     mut to_menu: MessageReader<ReturnToMenuRequested>,
+    mut leave: MessageReader<LeaveLoadingRequested>,
     state: Res<State<AppState>>,
     mut next: ResMut<NextState<AppState>>,
 ) {
     let wants_play = play.read().count() > 0;
     let wants_menu = to_menu.read().count() > 0;
-    match state.get() {
-        AppState::MainMenu if wants_play => next.set_if_different(AppState::LoadingGame),
-        AppState::InGame if wants_menu => next.set_if_different(AppState::MainMenu),
+    // A request from another screen (stale, e.g. sent just before a state change) is ignored.
+    let leave_to = leave
+        .read()
+        .filter(|request| request.screen.loading_state() == *state.get())
+        .map(|request| request.screen.next_state())
+        .last();
+    match (state.get(), leave_to) {
+        (_, Some(next_state)) => next.set_if_different(next_state),
+        (AppState::MainMenu, None) if wants_play => next.set_if_different(AppState::LoadingGame),
+        (AppState::InGame, None) if wants_menu => next.set_if_different(AppState::MainMenu),
         _ => {}
     }
 }
@@ -59,5 +57,64 @@ fn report_app_state_changes(
             from: transition.exited,
             to: transition.entered,
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use bevy::ecs::message::MessageCursor;
+    use bevy::state::app::StatesPlugin;
+
+    use super::*;
+    use crate::events::EventsPlugin;
+    use crate::sdk::assets::plan::LoadingScreenId;
+    use crate::sdk::schedule::SchedulePlugin;
+
+    /// Sends a leave request, runs two frames (handle, then transition) and returns
+    /// how many times `MainMenu` was entered meanwhile.
+    fn leave_and_settle(
+        app: &mut App,
+        screen: LoadingScreenId,
+        cursor: &mut MessageCursor<StateTransitionEvent<AppState>>,
+    ) -> usize {
+        app.world_mut()
+            .resource_mut::<Messages<LeaveLoadingRequested>>()
+            .write(LeaveLoadingRequested { screen });
+        let mut entered_menu = 0;
+        for _ in 0..2 {
+            app.update();
+            let transitions = app.world().resource::<Messages<StateTransitionEvent<AppState>>>();
+            entered_menu += cursor
+                .read(transitions)
+                .filter(|transition| transition.entered == Some(AppState::MainMenu))
+                .count();
+        }
+        entered_menu
+    }
+
+    fn state(app: &App) -> AppState {
+        *app.world().resource::<State<AppState>>().get()
+    }
+
+    #[test]
+    fn leave_request_changes_state_once() {
+        let mut app = App::new();
+        app.add_plugins((StatesPlugin, SchedulePlugin, EventsPlugin))
+            .add_systems(Update, handle_flow_requests);
+        let mut cursor = MessageCursor::<StateTransitionEvent<AppState>>::default();
+        app.update();
+        assert_eq!(state(&app), AppState::Boot);
+
+        // A stale request for the other screen is ignored.
+        assert_eq!(leave_and_settle(&mut app, LoadingScreenId::EnteringWorld, &mut cursor), 0);
+        assert_eq!(state(&app), AppState::Boot);
+
+        // The boot screen's request moves to the main menu, once.
+        assert_eq!(leave_and_settle(&mut app, LoadingScreenId::Boot, &mut cursor), 1);
+        assert_eq!(state(&app), AppState::MainMenu);
+
+        // A repeated boot request in the main menu does nothing.
+        assert_eq!(leave_and_settle(&mut app, LoadingScreenId::Boot, &mut cursor), 0);
+        assert_eq!(state(&app), AppState::MainMenu);
     }
 }
