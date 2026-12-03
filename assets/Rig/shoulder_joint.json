@@ -1,0 +1,2306 @@
+{
+ "schema": "sentinel-shoulder-joint/2",
+ "source_blend": "assets/Rig/Sentinel_Rig_ShoulderBall_v2.blend",
+ "coordinates": {
+  "blender": "Z-up, character faces -Y, character Left = +X, metres",
+  "gltf": "(x, y, z)_gltf = (x_b, z_b, -y_b)_blender"
+ },
+ "angle_conventions": {
+  "pitch_fwd_deg": "forward-positive pitch; bone Shoulder_Pitch.<s> local rotation Y = radians(pitch_fwd) * pitch_forward_sign",
+  "yaw_out_deg": "outward-positive yaw about world vertical (Blender Z / glTF Y) through the pivot; Shoulder_Yaw.<s> local rotation Y = radians(yaw_out) * yaw_outward_sign",
+  "order": "Root -> Shoulder_Yaw.<s> -> Shoulder_Pitch.<s> -> Shoulder_Tuck.<s> -> Shoulder_Plate_01/02.<s>; yaw is the parent, pitch acts in the yawed frame"
+ },
+ "rules": {
+  "tuck_scale": {
+   "bone": "Shoulder_Tuck.<s>",
+   "channel": "scale (uniform, about the bone head = pivot); inputs = the pitch and yaw bone angles",
+   "formula": "scale = 1 - 0.015 * smoothstep(0, 1, clamp(sqrt(pitch_rad^2 + yaw_rad^2) / radians(4), 0, 1))",
+   "note": "the whole arm chain (piece, plates, ball, arm parts) shrinks 1.5 % about the pivot as soon as the joint leaves rest, so the moving shell passes under the torso shell; 1.0 exactly at rest",
+   "samples": [
+    {
+     "joint_angle_deg": 0,
+     "scale": 1.0
+    },
+    {
+     "joint_angle_deg": 1,
+     "scale": 0.997656
+    },
+    {
+     "joint_angle_deg": 2,
+     "scale": 0.9925
+    },
+    {
+     "joint_angle_deg": 3,
+     "scale": 0.987344
+    },
+    {
+     "joint_angle_deg": 4,
+     "scale": 0.985
+    },
+    {
+     "joint_angle_deg": 5,
+     "scale": 0.985
+    },
+    {
+     "joint_angle_deg": 6,
+     "scale": 0.985
+    },
+    {
+     "joint_angle_deg": 7,
+     "scale": 0.985
+    },
+    {
+     "joint_angle_deg": 8,
+     "scale": 0.985
+    }
+   ]
+  },
+  "plates": {
+   "raise_deg": "r = max(0, pitch_fwd_deg) + max(0, yaw_out_deg)",
+   "g": "smoothstep(0, 1, clamp(r / 120, 0, 1)) = x*x*(3-2x)",
+   "angle": "plate local rotation Y = contract_sign * radians(contract_max_deg) * g",
+   "contract_max_deg": {
+    "Shoulder_Plate_01": 2.0,
+    "Shoulder_Plate_02": 4.0
+   },
+   "axis": "bone-local Y of each plate bone (world vectors below), through the pivot; +contract_sign moves the row towards the top cap (rows slide under the row above, telescoping)",
+   "sample_table_every_5deg_of_raise": [
+    {
+     "raise_deg": 0,
+     "g": 0.0,
+     "plate_01_deg": 0.0,
+     "plate_02_deg": 0.0
+    },
+    {
+     "raise_deg": 5,
+     "g": 0.005064,
+     "plate_01_deg": 0.0101,
+     "plate_02_deg": 0.0203
+    },
+    {
+     "raise_deg": 10,
+     "g": 0.019676,
+     "plate_01_deg": 0.0394,
+     "plate_02_deg": 0.0787
+    },
+    {
+     "raise_deg": 15,
+     "g": 0.042969,
+     "plate_01_deg": 0.0859,
+     "plate_02_deg": 0.1719
+    },
+    {
+     "raise_deg": 20,
+     "g": 0.074074,
+     "plate_01_deg": 0.1481,
+     "plate_02_deg": 0.2963
+    },
+    {
+     "raise_deg": 25,
+     "g": 0.112124,
+     "plate_01_deg": 0.2242,
+     "plate_02_deg": 0.4485
+    },
+    {
+     "raise_deg": 30,
+     "g": 0.15625,
+     "plate_01_deg": 0.3125,
+     "plate_02_deg": 0.625
+    },
+    {
+     "raise_deg": 35,
+     "g": 0.205584,
+     "plate_01_deg": 0.4112,
+     "plate_02_deg": 0.8223
+    },
+    {
+     "raise_deg": 40,
+     "g": 0.259259,
+     "plate_01_deg": 0.5185,
+     "plate_02_deg": 1.037
+    },
+    {
+     "raise_deg": 45,
+     "g": 0.316406,
+     "plate_01_deg": 0.6328,
+     "plate_02_deg": 1.2656
+    },
+    {
+     "raise_deg": 50,
+     "g": 0.376157,
+     "plate_01_deg": 0.7523,
+     "plate_02_deg": 1.5046
+    },
+    {
+     "raise_deg": 55,
+     "g": 0.437645,
+     "plate_01_deg": 0.8753,
+     "plate_02_deg": 1.7506
+    },
+    {
+     "raise_deg": 60,
+     "g": 0.5,
+     "plate_01_deg": 1.0,
+     "plate_02_deg": 2.0
+    },
+    {
+     "raise_deg": 65,
+     "g": 0.562355,
+     "plate_01_deg": 1.1247,
+     "plate_02_deg": 2.2494
+    },
+    {
+     "raise_deg": 70,
+     "g": 0.623843,
+     "plate_01_deg": 1.2477,
+     "plate_02_deg": 2.4954
+    },
+    {
+     "raise_deg": 75,
+     "g": 0.683594,
+     "plate_01_deg": 1.3672,
+     "plate_02_deg": 2.7344
+    },
+    {
+     "raise_deg": 80,
+     "g": 0.740741,
+     "plate_01_deg": 1.4815,
+     "plate_02_deg": 2.963
+    },
+    {
+     "raise_deg": 85,
+     "g": 0.794416,
+     "plate_01_deg": 1.5888,
+     "plate_02_deg": 3.1777
+    },
+    {
+     "raise_deg": 90,
+     "g": 0.84375,
+     "plate_01_deg": 1.6875,
+     "plate_02_deg": 3.375
+    },
+    {
+     "raise_deg": 95,
+     "g": 0.887876,
+     "plate_01_deg": 1.7758,
+     "plate_02_deg": 3.5515
+    },
+    {
+     "raise_deg": 100,
+     "g": 0.925926,
+     "plate_01_deg": 1.8519,
+     "plate_02_deg": 3.7037
+    },
+    {
+     "raise_deg": 105,
+     "g": 0.957031,
+     "plate_01_deg": 1.9141,
+     "plate_02_deg": 3.8281
+    },
+    {
+     "raise_deg": 110,
+     "g": 0.980324,
+     "plate_01_deg": 1.9606,
+     "plate_02_deg": 3.9213
+    },
+    {
+     "raise_deg": 115,
+     "g": 0.994936,
+     "plate_01_deg": 1.9899,
+     "plate_02_deg": 3.9797
+    },
+    {
+     "raise_deg": 120,
+     "g": 1.0,
+     "plate_01_deg": 2.0,
+     "plate_02_deg": 4.0
+    }
+   ]
+  }
+ },
+ "sides": {
+  "L": {
+   "pivot_blender": [
+    0.16726,
+    0.03896,
+    0.53361
+   ],
+   "pivot_gltf": [
+    0.16726,
+    0.53361,
+    -0.03896
+   ],
+   "bones": [
+    {
+     "name": "Root",
+     "parent": null,
+     "head_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "tail_blender": [
+      0.0,
+      0.0,
+      0.1
+     ],
+     "head_gltf": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "tail_gltf": [
+      0.0,
+      0.1,
+      -0.0
+     ],
+     "local_axes_world_blender": {
+      "X": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "Y": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Z": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "local_axes_world_gltf": {
+      "X": [
+       1.0,
+       0.0,
+       -0.0
+      ],
+      "Y": [
+       0.0,
+       1.0,
+       -0.0
+      ],
+      "Z": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     "rotation_mode": "QUATERNION",
+     "free_channel": "rotation_euler.y (bone-local Y axis)",
+     "custom_props": {}
+    },
+    {
+     "name": "Shoulder_Yaw.L",
+     "parent": "Root",
+     "head_blender": [
+      0.16726,
+      0.03896,
+      0.53361
+     ],
+     "tail_blender": [
+      0.16726,
+      0.03896,
+      0.61361
+     ],
+     "head_gltf": [
+      0.16726,
+      0.53361,
+      -0.03896
+     ],
+     "tail_gltf": [
+      0.16726,
+      0.61361,
+      -0.03896
+     ],
+     "local_axes_world_blender": {
+      "X": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "Y": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Z": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "local_axes_world_gltf": {
+      "X": [
+       1.0,
+       0.0,
+       -0.0
+      ],
+      "Y": [
+       0.0,
+       1.0,
+       -0.0
+      ],
+      "Z": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     "rotation_mode": "XYZ",
+     "free_channel": "rotation_euler.y (bone-local Y axis)",
+     "custom_props": {
+      "yaw_outward_sign": 1.0
+     }
+    },
+    {
+     "name": "Shoulder_Pitch.L",
+     "parent": "Shoulder_Yaw.L",
+     "head_blender": [
+      0.16726,
+      0.03896,
+      0.53361
+     ],
+     "tail_blender": [
+      0.28726,
+      0.03896,
+      0.53361
+     ],
+     "head_gltf": [
+      0.16726,
+      0.53361,
+      -0.03896
+     ],
+     "tail_gltf": [
+      0.28726,
+      0.53361,
+      -0.03896
+     ],
+     "local_axes_world_blender": {
+      "X": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "Y": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "Z": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     "local_axes_world_gltf": {
+      "X": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Y": [
+       1.0,
+       0.0,
+       -0.0
+      ],
+      "Z": [
+       0.0,
+       1.0,
+       -0.0
+      ]
+     },
+     "rotation_mode": "XYZ",
+     "free_channel": "rotation_euler.y (bone-local Y axis)",
+     "custom_props": {
+      "pitch_forward_sign": -1.0
+     }
+    },
+    {
+     "name": "Shoulder_Tuck.L",
+     "parent": "Shoulder_Pitch.L",
+     "head_blender": [
+      0.16726,
+      0.03896,
+      0.53361
+     ],
+     "tail_blender": [
+      0.22726,
+      0.03896,
+      0.53361
+     ],
+     "head_gltf": [
+      0.16726,
+      0.53361,
+      -0.03896
+     ],
+     "tail_gltf": [
+      0.22726,
+      0.53361,
+      -0.03896
+     ],
+     "local_axes_world_blender": {
+      "X": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "Y": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "Z": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     "local_axes_world_gltf": {
+      "X": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Y": [
+       1.0,
+       0.0,
+       -0.0
+      ],
+      "Z": [
+       0.0,
+       1.0,
+       -0.0
+      ]
+     },
+     "rotation_mode": "XYZ",
+     "free_channel": "scale (driven)",
+     "custom_props": {
+      "tuck_scale_k": 0.015,
+      "tuck_ramp_deg": 4.0
+     }
+    },
+    {
+     "name": "Shoulder_Plate_01.L",
+     "parent": "Shoulder_Tuck.L",
+     "head_blender": [
+      0.16726,
+      0.03896,
+      0.53361
+     ],
+     "tail_blender": [
+      0.16555,
+      -0.010948,
+      0.53111
+     ],
+     "head_gltf": [
+      0.16726,
+      0.53361,
+      -0.03896
+     ],
+     "tail_gltf": [
+      0.16555,
+      0.53111,
+      0.010948
+     ],
+     "local_axes_world_blender": {
+      "X": [
+       0.363241,
+       0.034194,
+       -0.931068
+      ],
+      "Y": [
+       -0.034193,
+       -0.998164,
+       -0.049998
+      ],
+      "Z": [
+       -0.931068,
+       0.049998,
+       -0.361405
+      ]
+     },
+     "local_axes_world_gltf": {
+      "X": [
+       0.363241,
+       -0.931068,
+       -0.034194
+      ],
+      "Y": [
+       -0.034193,
+       -0.049998,
+       0.998164
+      ],
+      "Z": [
+       -0.931068,
+       -0.361405,
+       -0.049998
+      ]
+     },
+     "rotation_mode": "XYZ",
+     "free_channel": "rotation_euler.y (bone-local Y axis)",
+     "custom_props": {
+      "contract_sign": 1.0,
+      "contract_max_deg": 2.0,
+      "raise_full_deg": 120.0
+     }
+    },
+    {
+     "name": "Shoulder_Plate_02.L",
+     "parent": "Shoulder_Tuck.L",
+     "head_blender": [
+      0.16726,
+      0.03896,
+      0.53361
+     ],
+     "tail_blender": [
+      0.16555,
+      -0.010948,
+      0.53111
+     ],
+     "head_gltf": [
+      0.16726,
+      0.53361,
+      -0.03896
+     ],
+     "tail_gltf": [
+      0.16555,
+      0.53111,
+      0.010948
+     ],
+     "local_axes_world_blender": {
+      "X": [
+       0.363241,
+       0.034194,
+       -0.931068
+      ],
+      "Y": [
+       -0.034193,
+       -0.998164,
+       -0.049998
+      ],
+      "Z": [
+       -0.931068,
+       0.049998,
+       -0.361405
+      ]
+     },
+     "local_axes_world_gltf": {
+      "X": [
+       0.363241,
+       -0.931068,
+       -0.034194
+      ],
+      "Y": [
+       -0.034193,
+       -0.049998,
+       0.998164
+      ],
+      "Z": [
+       -0.931068,
+       -0.361405,
+       -0.049998
+      ]
+     },
+     "rotation_mode": "XYZ",
+     "free_channel": "rotation_euler.y (bone-local Y axis)",
+     "custom_props": {
+      "contract_sign": 1.0,
+      "contract_max_deg": 4.0,
+      "raise_full_deg": 120.0
+     }
+    }
+   ],
+   "object_to_bone": {
+    "Shoulder_Tuck.L": [
+     "Left_00_ShoulderPitch",
+     "Left_01_Shoulder",
+     "Left_02_UpperArm",
+     "Left_03_Elbow",
+     "Left_04_Forearm",
+     "Left_05_Wrist",
+     "Left_06_Hand",
+     "Left_Ball",
+     "Left_Elbow_Bolt_Inner",
+     "Left_Elbow_Bolt_Outer",
+     "Left_Elbow_Hinge_Front",
+     "Left_Index_01_Proximal",
+     "Left_Index_02_Middle",
+     "Left_Index_03_Distal",
+     "Left_Middle_01_Proximal",
+     "Left_Middle_02_Middle",
+     "Left_Middle_03_Distal",
+     "Left_Pinky_01_Proximal",
+     "Left_Pinky_02_Middle",
+     "Left_Pinky_03_Distal",
+     "Left_Ring_01_Proximal",
+     "Left_Ring_02_Middle",
+     "Left_Ring_03_Distal",
+     "Left_Thumb_01_Metacarpal",
+     "Left_Thumb_02_Proximal",
+     "Left_Thumb_03_Distal"
+    ],
+    "Shoulder_Plate_01.L": [
+     "Left_Plate_01"
+    ],
+    "Shoulder_Plate_02.L": [
+     "Left_Plate_02"
+    ],
+    "Root": [
+     "Left_Socket"
+    ]
+   },
+   "new_or_changed_objects": [
+    {
+     "object": "Left_Ball",
+     "vertices": 5106,
+     "faces": 9731,
+     "parent_bone": "Shoulder_Tuck.L",
+     "collection": "Arms_Left",
+     "materials": [
+      "Joint_DarkMetal"
+     ]
+    },
+    {
+     "object": "Left_Socket",
+     "vertices": 5106,
+     "faces": 9731,
+     "parent_bone": "Root",
+     "collection": "Body",
+     "materials": [
+      "Joint_DarkMetal"
+     ]
+    },
+    {
+     "object": "Left_Plate_01",
+     "vertices": 4222,
+     "faces": 3419,
+     "parent_bone": "Shoulder_Plate_01.L",
+     "collection": "Arms_Left",
+     "materials": [
+      "Material.050",
+      "Body_Armour_Torso"
+     ]
+    },
+    {
+     "object": "Left_Plate_02",
+     "vertices": 10169,
+     "faces": 8315,
+     "parent_bone": "Shoulder_Plate_02.L",
+     "collection": "Arms_Left",
+     "materials": [
+      "Material.050",
+      "Body_Armour_Torso"
+     ]
+    },
+    {
+     "object": "Left_00_ShoulderPitch",
+     "vertices": 27212,
+     "faces": 26199,
+     "parent_bone": "Shoulder_Tuck.L",
+     "collection": "Arms_Left",
+     "materials": [
+      "Material.050",
+      "Body_Armour_Torso"
+     ]
+    }
+   ],
+   "supported_range": {
+    "clean_pitch_deg_at_yaw0": [
+     0,
+     0
+    ],
+    "clean_yaw_deg_at_pitch0": [
+     0,
+     0
+    ],
+    "clean_yaw_values_at_pitch90": [],
+    "combined_grid": {
+     "p-45_y-30": {
+      "clean": false,
+      "visible_pairs": 447,
+      "see_through": 6693,
+      "gap_mm": 0.0
+     },
+     "p-45_y0": {
+      "clean": false,
+      "visible_pairs": 145,
+      "see_through": 5518,
+      "gap_mm": 17.83
+     },
+     "p-45_y30": {
+      "clean": false,
+      "visible_pairs": 578,
+      "see_through": 14826,
+      "gap_mm": 0.0
+     },
+     "p-45_y60": {
+      "clean": false,
+      "visible_pairs": 1512,
+      "see_through": 21992,
+      "gap_mm": 73.85
+     },
+     "p-45_y100": {
+      "clean": false,
+      "visible_pairs": 2177,
+      "see_through": 29653,
+      "gap_mm": 102.68
+     },
+     "p-15_y-30": {
+      "clean": false,
+      "visible_pairs": 273,
+      "see_through": 7166,
+      "gap_mm": 0.0
+     },
+     "p-15_y0": {
+      "clean": false,
+      "visible_pairs": 248,
+      "see_through": 2814,
+      "gap_mm": 18.66
+     },
+     "p-15_y30": {
+      "clean": false,
+      "visible_pairs": 879,
+      "see_through": 11703,
+      "gap_mm": 0.0
+     },
+     "p-15_y60": {
+      "clean": false,
+      "visible_pairs": 1577,
+      "see_through": 18875,
+      "gap_mm": 0.0
+     },
+     "p-15_y100": {
+      "clean": false,
+      "visible_pairs": 1722,
+      "see_through": 25529,
+      "gap_mm": 99.29
+     },
+     "p0_y-30": {
+      "clean": false,
+      "visible_pairs": 398,
+      "see_through": 9313,
+      "gap_mm": 0.0
+     },
+     "p0_y0": {
+      "clean": true,
+      "visible_pairs": 0,
+      "see_through": 0,
+      "gap_mm": 0.0
+     },
+     "p0_y30": {
+      "clean": false,
+      "visible_pairs": 710,
+      "see_through": 9883,
+      "gap_mm": 0.0
+     },
+     "p0_y60": {
+      "clean": false,
+      "visible_pairs": 1448,
+      "see_through": 16645,
+      "gap_mm": 0.0
+     },
+     "p0_y100": {
+      "clean": false,
+      "visible_pairs": 1666,
+      "see_through": 23157,
+      "gap_mm": 112.03
+     },
+     "p30_y-30": {
+      "clean": false,
+      "visible_pairs": 607,
+      "see_through": 14161,
+      "gap_mm": 0.0
+     },
+     "p30_y0": {
+      "clean": false,
+      "visible_pairs": 355,
+      "see_through": 5133,
+      "gap_mm": 0.0
+     },
+     "p30_y30": {
+      "clean": false,
+      "visible_pairs": 935,
+      "see_through": 7152,
+      "gap_mm": 4.42
+     },
+     "p30_y60": {
+      "clean": false,
+      "visible_pairs": 1361,
+      "see_through": 13161,
+      "gap_mm": 0.0
+     },
+     "p30_y100": {
+      "clean": false,
+      "visible_pairs": 1614,
+      "see_through": 19498,
+      "gap_mm": 125.63
+     },
+     "p60_y-30": {
+      "clean": false,
+      "visible_pairs": 930,
+      "see_through": 18851,
+      "gap_mm": 58.59
+     },
+     "p60_y0": {
+      "clean": false,
+      "visible_pairs": 564,
+      "see_through": 10070,
+      "gap_mm": 0.0
+     },
+     "p60_y30": {
+      "clean": false,
+      "visible_pairs": 1114,
+      "see_through": 9128,
+      "gap_mm": 0.0
+     },
+     "p60_y60": {
+      "clean": false,
+      "visible_pairs": 1442,
+      "see_through": 13111,
+      "gap_mm": 0.0
+     },
+     "p60_y100": {
+      "clean": false,
+      "visible_pairs": 1377,
+      "see_through": 17434,
+      "gap_mm": 117.67
+     },
+     "p90_y-30": {
+      "clean": false,
+      "visible_pairs": 1173,
+      "see_through": 20939,
+      "gap_mm": 14.34
+     },
+     "p90_y0": {
+      "clean": false,
+      "visible_pairs": 794,
+      "see_through": 12080,
+      "gap_mm": 0.0
+     },
+     "p90_y30": {
+      "clean": false,
+      "visible_pairs": 1178,
+      "see_through": 10582,
+      "gap_mm": 0.0
+     },
+     "p90_y60": {
+      "clean": false,
+      "visible_pairs": 1210,
+      "see_through": 13522,
+      "gap_mm": 0.0
+     },
+     "p90_y100": {
+      "clean": false,
+      "visible_pairs": 1040,
+      "see_through": 16539,
+      "gap_mm": 108.31
+     },
+     "p120_y-30": {
+      "clean": false,
+      "visible_pairs": 1313,
+      "see_through": 21406,
+      "gap_mm": 34.63
+     },
+     "p120_y0": {
+      "clean": false,
+      "visible_pairs": 658,
+      "see_through": 11886,
+      "gap_mm": 32.47
+     },
+     "p120_y30": {
+      "clean": false,
+      "visible_pairs": 789,
+      "see_through": 10772,
+      "gap_mm": 42.19
+     },
+     "p120_y60": {
+      "clean": false,
+      "visible_pairs": 896,
+      "see_through": 13760,
+      "gap_mm": 0.0
+     },
+     "p120_y100": {
+      "clean": false,
+      "visible_pairs": 1513,
+      "see_through": 16204,
+      "gap_mm": 125.66
+     },
+     "p150_y-30": {
+      "clean": false,
+      "visible_pairs": 1347,
+      "see_through": 17147,
+      "gap_mm": 0.0
+     },
+     "p150_y0": {
+      "clean": false,
+      "visible_pairs": 687,
+      "see_through": 10110,
+      "gap_mm": 32.98
+     },
+     "p150_y30": {
+      "clean": false,
+      "visible_pairs": 825,
+      "see_through": 9902,
+      "gap_mm": 0.0
+     },
+     "p150_y60": {
+      "clean": false,
+      "visible_pairs": 1254,
+      "see_through": 13117,
+      "gap_mm": 0.0
+     },
+     "p150_y100": {
+      "clean": false,
+      "visible_pairs": 1242,
+      "see_through": 17993,
+      "gap_mm": 119.11
+     }
+    },
+    "rest_pose_clean": true
+   }
+  },
+  "R": {
+   "pivot_blender": [
+    -0.16726,
+    0.03896,
+    0.53361
+   ],
+   "pivot_gltf": [
+    -0.16726,
+    0.53361,
+    -0.03896
+   ],
+   "bones": [
+    {
+     "name": "Root",
+     "parent": null,
+     "head_blender": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "tail_blender": [
+      0.0,
+      0.0,
+      0.1
+     ],
+     "head_gltf": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "tail_gltf": [
+      0.0,
+      0.1,
+      -0.0
+     ],
+     "local_axes_world_blender": {
+      "X": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "Y": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Z": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "local_axes_world_gltf": {
+      "X": [
+       1.0,
+       0.0,
+       -0.0
+      ],
+      "Y": [
+       0.0,
+       1.0,
+       -0.0
+      ],
+      "Z": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     "rotation_mode": "QUATERNION",
+     "free_channel": "rotation_euler.y (bone-local Y axis)",
+     "custom_props": {}
+    },
+    {
+     "name": "Shoulder_Yaw.R",
+     "parent": "Root",
+     "head_blender": [
+      -0.16726,
+      0.03896,
+      0.53361
+     ],
+     "tail_blender": [
+      -0.16726,
+      0.03896,
+      0.61361
+     ],
+     "head_gltf": [
+      -0.16726,
+      0.53361,
+      -0.03896
+     ],
+     "tail_gltf": [
+      -0.16726,
+      0.61361,
+      -0.03896
+     ],
+     "local_axes_world_blender": {
+      "X": [
+       -1.0,
+       -0.0,
+       0.0
+      ],
+      "Y": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Z": [
+       -0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "local_axes_world_gltf": {
+      "X": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "Y": [
+       0.0,
+       1.0,
+       -0.0
+      ],
+      "Z": [
+       -0.0,
+       0.0,
+       -1.0
+      ]
+     },
+     "rotation_mode": "XYZ",
+     "free_channel": "rotation_euler.y (bone-local Y axis)",
+     "custom_props": {
+      "yaw_outward_sign": -1.0
+     }
+    },
+    {
+     "name": "Shoulder_Pitch.R",
+     "parent": "Shoulder_Yaw.R",
+     "head_blender": [
+      -0.16726,
+      0.03896,
+      0.53361
+     ],
+     "tail_blender": [
+      -0.28726,
+      0.03896,
+      0.53361
+     ],
+     "head_gltf": [
+      -0.16726,
+      0.53361,
+      -0.03896
+     ],
+     "tail_gltf": [
+      -0.28726,
+      0.53361,
+      -0.03896
+     ],
+     "local_axes_world_blender": {
+      "X": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "Y": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "Z": [
+       0.0,
+       -0.0,
+       1.0
+      ]
+     },
+     "local_axes_world_gltf": {
+      "X": [
+       0.0,
+       0.0,
+       -1.0
+      ],
+      "Y": [
+       -1.0,
+       0.0,
+       -0.0
+      ],
+      "Z": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "rotation_mode": "XYZ",
+     "free_channel": "rotation_euler.y (bone-local Y axis)",
+     "custom_props": {
+      "pitch_forward_sign": 1.0
+     }
+    },
+    {
+     "name": "Shoulder_Tuck.R",
+     "parent": "Shoulder_Pitch.R",
+     "head_blender": [
+      -0.16726,
+      0.03896,
+      0.53361
+     ],
+     "tail_blender": [
+      -0.22726,
+      0.03896,
+      0.53361
+     ],
+     "head_gltf": [
+      -0.16726,
+      0.53361,
+      -0.03896
+     ],
+     "tail_gltf": [
+      -0.22726,
+      0.53361,
+      -0.03896
+     ],
+     "local_axes_world_blender": {
+      "X": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "Y": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "Z": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     "local_axes_world_gltf": {
+      "X": [
+       0.0,
+       0.0,
+       -1.0
+      ],
+      "Y": [
+       -1.0,
+       0.0,
+       -0.0
+      ],
+      "Z": [
+       0.0,
+       1.0,
+       -0.0
+      ]
+     },
+     "rotation_mode": "XYZ",
+     "free_channel": "scale (driven)",
+     "custom_props": {
+      "tuck_scale_k": 0.015,
+      "tuck_ramp_deg": 4.0
+     }
+    },
+    {
+     "name": "Shoulder_Plate_01.R",
+     "parent": "Shoulder_Tuck.R",
+     "head_blender": [
+      -0.16726,
+      0.03896,
+      0.53361
+     ],
+     "tail_blender": [
+      -0.166213,
+      -0.010972,
+      0.531222
+     ],
+     "head_gltf": [
+      -0.16726,
+      0.53361,
+      -0.03896
+     ],
+     "tail_gltf": [
+      -0.166213,
+      0.531222,
+      0.010972
+     ],
+     "local_axes_world_blender": {
+      "X": [
+       0.677886,
+       -0.020936,
+       0.734869
+      ],
+      "Y": [
+       0.020936,
+       -0.998639,
+       -0.047764
+      ],
+      "Z": [
+       0.734869,
+       0.047764,
+       -0.676525
+      ]
+     },
+     "local_axes_world_gltf": {
+      "X": [
+       0.677886,
+       0.734869,
+       0.020936
+      ],
+      "Y": [
+       0.020936,
+       -0.047764,
+       0.998639
+      ],
+      "Z": [
+       0.734869,
+       -0.676525,
+       -0.047764
+      ]
+     },
+     "rotation_mode": "XYZ",
+     "free_channel": "rotation_euler.y (bone-local Y axis)",
+     "custom_props": {
+      "contract_sign": -1.0,
+      "contract_max_deg": 2.0,
+      "raise_full_deg": 120.0
+     }
+    },
+    {
+     "name": "Shoulder_Plate_02.R",
+     "parent": "Shoulder_Tuck.R",
+     "head_blender": [
+      -0.16726,
+      0.03896,
+      0.53361
+     ],
+     "tail_blender": [
+      -0.166213,
+      -0.010972,
+      0.531222
+     ],
+     "head_gltf": [
+      -0.16726,
+      0.53361,
+      -0.03896
+     ],
+     "tail_gltf": [
+      -0.166213,
+      0.531222,
+      0.010972
+     ],
+     "local_axes_world_blender": {
+      "X": [
+       0.677886,
+       -0.020936,
+       0.734869
+      ],
+      "Y": [
+       0.020936,
+       -0.998639,
+       -0.047764
+      ],
+      "Z": [
+       0.734869,
+       0.047764,
+       -0.676525
+      ]
+     },
+     "local_axes_world_gltf": {
+      "X": [
+       0.677886,
+       0.734869,
+       0.020936
+      ],
+      "Y": [
+       0.020936,
+       -0.047764,
+       0.998639
+      ],
+      "Z": [
+       0.734869,
+       -0.676525,
+       -0.047764
+      ]
+     },
+     "rotation_mode": "XYZ",
+     "free_channel": "rotation_euler.y (bone-local Y axis)",
+     "custom_props": {
+      "contract_sign": -1.0,
+      "contract_max_deg": 4.0,
+      "raise_full_deg": 120.0
+     }
+    }
+   ],
+   "object_to_bone": {
+    "Shoulder_Tuck.R": [
+     "Right_00_ShoulderPitch",
+     "Right_01_Shoulder",
+     "Right_02_UpperArm",
+     "Right_03_Elbow",
+     "Right_04_Forearm",
+     "Right_05_Wrist",
+     "Right_06_Hand",
+     "Right_Ball",
+     "Right_Elbow_Bolt_Inner",
+     "Right_Elbow_Bolt_Outer",
+     "Right_Elbow_Hinge_Front",
+     "Right_Index_01_Proximal",
+     "Right_Index_02_Middle",
+     "Right_Index_03_Distal",
+     "Right_Middle_01_Proximal",
+     "Right_Middle_02_Middle",
+     "Right_Middle_03_Distal",
+     "Right_Pinky_01_Proximal",
+     "Right_Pinky_02_Middle",
+     "Right_Pinky_03_Distal",
+     "Right_Ring_01_Proximal",
+     "Right_Ring_02_Middle",
+     "Right_Ring_03_Distal",
+     "Right_Thumb_01_Metacarpal",
+     "Right_Thumb_02_Proximal",
+     "Right_Thumb_03_Distal"
+    ],
+    "Shoulder_Plate_01.R": [
+     "Right_Plate_01"
+    ],
+    "Shoulder_Plate_02.R": [
+     "Right_Plate_02"
+    ],
+    "Root": [
+     "Right_Socket"
+    ]
+   },
+   "new_or_changed_objects": [
+    {
+     "object": "Right_Ball",
+     "vertices": 5053,
+     "faces": 9591,
+     "parent_bone": "Shoulder_Tuck.R",
+     "collection": "Arms_Right",
+     "materials": [
+      "Joint_DarkMetal"
+     ]
+    },
+    {
+     "object": "Right_Socket",
+     "vertices": 5053,
+     "faces": 9591,
+     "parent_bone": "Root",
+     "collection": "Body",
+     "materials": [
+      "Joint_DarkMetal"
+     ]
+    },
+    {
+     "object": "Right_Plate_01",
+     "vertices": 2937,
+     "faces": 2319,
+     "parent_bone": "Shoulder_Plate_01.R",
+     "collection": "Arms_Right",
+     "materials": [
+      "Material.050",
+      "Body_Armour_Torso"
+     ]
+    },
+    {
+     "object": "Right_Plate_02",
+     "vertices": 7662,
+     "faces": 6423,
+     "parent_bone": "Shoulder_Plate_02.R",
+     "collection": "Arms_Right",
+     "materials": [
+      "Material.050",
+      "Body_Armour_Torso"
+     ]
+    },
+    {
+     "object": "Right_00_ShoulderPitch",
+     "vertices": 32928,
+     "faces": 30470,
+     "parent_bone": "Shoulder_Tuck.R",
+     "collection": "Arms_Right",
+     "materials": [
+      "Material.050",
+      "Body_Armour_Torso"
+     ]
+    }
+   ],
+   "supported_range": {
+    "clean_pitch_deg_at_yaw0": null,
+    "clean_yaw_deg_at_pitch0": null,
+    "clean_yaw_values_at_pitch90": [],
+    "combined_grid": {
+     "p-45_y-30": {
+      "clean": false,
+      "visible_pairs": 565,
+      "see_through": 6515,
+      "gap_mm": 0.0
+     },
+     "p-45_y0": {
+      "clean": false,
+      "visible_pairs": 181,
+      "see_through": 5653,
+      "gap_mm": 25.65
+     },
+     "p-45_y30": {
+      "clean": false,
+      "visible_pairs": 683,
+      "see_through": 15112,
+      "gap_mm": 0.0
+     },
+     "p-45_y60": {
+      "clean": false,
+      "visible_pairs": 1337,
+      "see_through": 21877,
+      "gap_mm": 72.33
+     },
+     "p-45_y100": {
+      "clean": false,
+      "visible_pairs": 2208,
+      "see_through": 29425,
+      "gap_mm": 101.37
+     },
+     "p-15_y-30": {
+      "clean": false,
+      "visible_pairs": 413,
+      "see_through": 7256,
+      "gap_mm": 0.0
+     },
+     "p-15_y0": {
+      "clean": false,
+      "visible_pairs": 117,
+      "see_through": 3114,
+      "gap_mm": 11.17
+     },
+     "p-15_y30": {
+      "clean": false,
+      "visible_pairs": 755,
+      "see_through": 12074,
+      "gap_mm": 0.0
+     },
+     "p-15_y60": {
+      "clean": false,
+      "visible_pairs": 1588,
+      "see_through": 18592,
+      "gap_mm": 0.0
+     },
+     "p-15_y100": {
+      "clean": false,
+      "visible_pairs": 1679,
+      "see_through": 25134,
+      "gap_mm": 100.81
+     },
+     "p0_y-30": {
+      "clean": false,
+      "visible_pairs": 474,
+      "see_through": 9224,
+      "gap_mm": 0.0
+     },
+     "p0_y0": {
+      "clean": false,
+      "visible_pairs": 0,
+      "see_through": 42,
+      "gap_mm": 0.0
+     },
+     "p0_y30": {
+      "clean": false,
+      "visible_pairs": 807,
+      "see_through": 10058,
+      "gap_mm": 0.0
+     },
+     "p0_y60": {
+      "clean": false,
+      "visible_pairs": 1449,
+      "see_through": 16638,
+      "gap_mm": 0.0
+     },
+     "p0_y100": {
+      "clean": false,
+      "visible_pairs": 1636,
+      "see_through": 22824,
+      "gap_mm": 115.58
+     },
+     "p30_y-30": {
+      "clean": false,
+      "visible_pairs": 595,
+      "see_through": 14044,
+      "gap_mm": 0.0
+     },
+     "p30_y0": {
+      "clean": false,
+      "visible_pairs": 321,
+      "see_through": 5282,
+      "gap_mm": 0.0
+     },
+     "p30_y30": {
+      "clean": false,
+      "visible_pairs": 797,
+      "see_through": 7266,
+      "gap_mm": 2.61
+     },
+     "p30_y60": {
+      "clean": false,
+      "visible_pairs": 1189,
+      "see_through": 13150,
+      "gap_mm": 0.0
+     },
+     "p30_y100": {
+      "clean": false,
+      "visible_pairs": 1560,
+      "see_through": 19624,
+      "gap_mm": 130.41
+     },
+     "p60_y-30": {
+      "clean": false,
+      "visible_pairs": 997,
+      "see_through": 18305,
+      "gap_mm": 63.19
+     },
+     "p60_y0": {
+      "clean": false,
+      "visible_pairs": 553,
+      "see_through": 9675,
+      "gap_mm": 1.61
+     },
+     "p60_y30": {
+      "clean": false,
+      "visible_pairs": 1010,
+      "see_through": 8853,
+      "gap_mm": 0.0
+     },
+     "p60_y60": {
+      "clean": false,
+      "visible_pairs": 1167,
+      "see_through": 12817,
+      "gap_mm": 0.0
+     },
+     "p60_y100": {
+      "clean": false,
+      "visible_pairs": 1323,
+      "see_through": 16746,
+      "gap_mm": 105.46
+     },
+     "p90_y-30": {
+      "clean": false,
+      "visible_pairs": 1005,
+      "see_through": 20056,
+      "gap_mm": 3.08
+     },
+     "p90_y0": {
+      "clean": false,
+      "visible_pairs": 669,
+      "see_through": 11573,
+      "gap_mm": 0.0
+     },
+     "p90_y30": {
+      "clean": false,
+      "visible_pairs": 1141,
+      "see_through": 10370,
+      "gap_mm": 0.0
+     },
+     "p90_y60": {
+      "clean": false,
+      "visible_pairs": 1306,
+      "see_through": 13310,
+      "gap_mm": 0.0
+     },
+     "p90_y100": {
+      "clean": false,
+      "visible_pairs": 943,
+      "see_through": 15721,
+      "gap_mm": 110.61
+     },
+     "p120_y-30": {
+      "clean": false,
+      "visible_pairs": 1229,
+      "see_through": 20738,
+      "gap_mm": 0.0
+     },
+     "p120_y0": {
+      "clean": false,
+      "visible_pairs": 612,
+      "see_through": 10925,
+      "gap_mm": 8.92
+     },
+     "p120_y30": {
+      "clean": false,
+      "visible_pairs": 930,
+      "see_through": 10409,
+      "gap_mm": 0.0
+     },
+     "p120_y60": {
+      "clean": false,
+      "visible_pairs": 1020,
+      "see_through": 13452,
+      "gap_mm": 0.0
+     },
+     "p120_y100": {
+      "clean": false,
+      "visible_pairs": 1379,
+      "see_through": 16121,
+      "gap_mm": 128.02
+     },
+     "p150_y-30": {
+      "clean": false,
+      "visible_pairs": 1186,
+      "see_through": 16946,
+      "gap_mm": 0.0
+     },
+     "p150_y0": {
+      "clean": false,
+      "visible_pairs": 679,
+      "see_through": 9796,
+      "gap_mm": 24.8
+     },
+     "p150_y30": {
+      "clean": false,
+      "visible_pairs": 842,
+      "see_through": 9774,
+      "gap_mm": 0.0
+     },
+     "p150_y60": {
+      "clean": false,
+      "visible_pairs": 1320,
+      "see_through": 13068,
+      "gap_mm": 0.0
+     },
+     "p150_y100": {
+      "clean": false,
+      "visible_pairs": 1064,
+      "see_through": 18227,
+      "gap_mm": 120.66
+     }
+    },
+    "rest_pose_clean": false
+   }
+  }
+ },
+ "verification": {
+  "definition": {
+   "clean": "visible intersecting pairs (moving-static + moving-moving across bones) = 0 AND see-through rays = 0 AND uncovered gap = 0",
+   "rays_per_pose": 1040000,
+   "frames": "every frame of Test_Pitch (391) / Test_Yaw (522) / Test_Combined (40); return-leg frames are identical poses"
+  },
+  "sides": {
+   "L": {
+    "Test_Pitch": {
+     "poses": 196,
+     "clean_poses": 1,
+     "max_visible_pairs": 951,
+     "max_visible_pairs_moving_static": 344,
+     "max_visible_pairs_moving_moving": 689,
+     "max_see_through_rays": 12997,
+     "max_see_through_fraction": 0.012497,
+     "max_uncovered_gap_mm": 33.0,
+     "max_total_pairs": 1260
+    },
+    "Test_Yaw_pitch0": {
+     "poses": 131,
+     "clean_poses": 1,
+     "max_visible_pairs": 1757,
+     "max_visible_pairs_moving_static": 1250,
+     "max_visible_pairs_moving_moving": 558,
+     "max_see_through_rays": 23157,
+     "max_see_through_fraction": 0.022266,
+     "max_uncovered_gap_mm": 112.99,
+     "max_total_pairs": 2518
+    },
+    "Test_Yaw_pitch90": {
+     "poses": 131,
+     "clean_poses": 0,
+     "max_visible_pairs": 1253,
+     "max_visible_pairs_moving_static": 917,
+     "max_visible_pairs_moving_moving": 601,
+     "max_see_through_rays": 20939,
+     "max_see_through_fraction": 0.020134,
+     "max_uncovered_gap_mm": 108.31,
+     "max_total_pairs": 2416
+    },
+    "Test_Combined": {
+     "poses": 40,
+     "clean_poses": 1,
+     "max_visible_pairs": 2177,
+     "max_visible_pairs_moving_static": 1562,
+     "max_visible_pairs_moving_moving": 663,
+     "max_see_through_rays": 29653,
+     "max_see_through_fraction": 0.028512,
+     "max_uncovered_gap_mm": 125.66,
+     "max_total_pairs": 3992
+    },
+    "ranges": {
+     "clean_pitch_deg_at_yaw0": [
+      0,
+      0
+     ],
+     "clean_yaw_deg_at_pitch0": [
+      0,
+      0
+     ],
+     "clean_yaw_values_at_pitch90": [],
+     "combined_grid": {
+      "p-45_y-30": {
+       "clean": false,
+       "visible_pairs": 447,
+       "see_through": 6693,
+       "gap_mm": 0.0
+      },
+      "p-45_y0": {
+       "clean": false,
+       "visible_pairs": 145,
+       "see_through": 5518,
+       "gap_mm": 17.83
+      },
+      "p-45_y30": {
+       "clean": false,
+       "visible_pairs": 578,
+       "see_through": 14826,
+       "gap_mm": 0.0
+      },
+      "p-45_y60": {
+       "clean": false,
+       "visible_pairs": 1512,
+       "see_through": 21992,
+       "gap_mm": 73.85
+      },
+      "p-45_y100": {
+       "clean": false,
+       "visible_pairs": 2177,
+       "see_through": 29653,
+       "gap_mm": 102.68
+      },
+      "p-15_y-30": {
+       "clean": false,
+       "visible_pairs": 273,
+       "see_through": 7166,
+       "gap_mm": 0.0
+      },
+      "p-15_y0": {
+       "clean": false,
+       "visible_pairs": 248,
+       "see_through": 2814,
+       "gap_mm": 18.66
+      },
+      "p-15_y30": {
+       "clean": false,
+       "visible_pairs": 879,
+       "see_through": 11703,
+       "gap_mm": 0.0
+      },
+      "p-15_y60": {
+       "clean": false,
+       "visible_pairs": 1577,
+       "see_through": 18875,
+       "gap_mm": 0.0
+      },
+      "p-15_y100": {
+       "clean": false,
+       "visible_pairs": 1722,
+       "see_through": 25529,
+       "gap_mm": 99.29
+      },
+      "p0_y-30": {
+       "clean": false,
+       "visible_pairs": 398,
+       "see_through": 9313,
+       "gap_mm": 0.0
+      },
+      "p0_y0": {
+       "clean": true,
+       "visible_pairs": 0,
+       "see_through": 0,
+       "gap_mm": 0.0
+      },
+      "p0_y30": {
+       "clean": false,
+       "visible_pairs": 710,
+       "see_through": 9883,
+       "gap_mm": 0.0
+      },
+      "p0_y60": {
+       "clean": false,
+       "visible_pairs": 1448,
+       "see_through": 16645,
+       "gap_mm": 0.0
+      },
+      "p0_y100": {
+       "clean": false,
+       "visible_pairs": 1666,
+       "see_through": 23157,
+       "gap_mm": 112.03
+      },
+      "p30_y-30": {
+       "clean": false,
+       "visible_pairs": 607,
+       "see_through": 14161,
+       "gap_mm": 0.0
+      },
+      "p30_y0": {
+       "clean": false,
+       "visible_pairs": 355,
+       "see_through": 5133,
+       "gap_mm": 0.0
+      },
+      "p30_y30": {
+       "clean": false,
+       "visible_pairs": 935,
+       "see_through": 7152,
+       "gap_mm": 4.42
+      },
+      "p30_y60": {
+       "clean": false,
+       "visible_pairs": 1361,
+       "see_through": 13161,
+       "gap_mm": 0.0
+      },
+      "p30_y100": {
+       "clean": false,
+       "visible_pairs": 1614,
+       "see_through": 19498,
+       "gap_mm": 125.63
+      },
+      "p60_y-30": {
+       "clean": false,
+       "visible_pairs": 930,
+       "see_through": 18851,
+       "gap_mm": 58.59
+      },
+      "p60_y0": {
+       "clean": false,
+       "visible_pairs": 564,
+       "see_through": 10070,
+       "gap_mm": 0.0
+      },
+      "p60_y30": {
+       "clean": false,
+       "visible_pairs": 1114,
+       "see_through": 9128,
+       "gap_mm": 0.0
+      },
+      "p60_y60": {
+       "clean": false,
+       "visible_pairs": 1442,
+       "see_through": 13111,
+       "gap_mm": 0.0
+      },
+      "p60_y100": {
+       "clean": false,
+       "visible_pairs": 1377,
+       "see_through": 17434,
+       "gap_mm": 117.67
+      },
+      "p90_y-30": {
+       "clean": false,
+       "visible_pairs": 1173,
+       "see_through": 20939,
+       "gap_mm": 14.34
+      },
+      "p90_y0": {
+       "clean": false,
+       "visible_pairs": 794,
+       "see_through": 12080,
+       "gap_mm": 0.0
+      },
+      "p90_y30": {
+       "clean": false,
+       "visible_pairs": 1178,
+       "see_through": 10582,
+       "gap_mm": 0.0
+      },
+      "p90_y60": {
+       "clean": false,
+       "visible_pairs": 1210,
+       "see_through": 13522,
+       "gap_mm": 0.0
+      },
+      "p90_y100": {
+       "clean": false,
+       "visible_pairs": 1040,
+       "see_through": 16539,
+       "gap_mm": 108.31
+      },
+      "p120_y-30": {
+       "clean": false,
+       "visible_pairs": 1313,
+       "see_through": 21406,
+       "gap_mm": 34.63
+      },
+      "p120_y0": {
+       "clean": false,
+       "visible_pairs": 658,
+       "see_through": 11886,
+       "gap_mm": 32.47
+      },
+      "p120_y30": {
+       "clean": false,
+       "visible_pairs": 789,
+       "see_through": 10772,
+       "gap_mm": 42.19
+      },
+      "p120_y60": {
+       "clean": false,
+       "visible_pairs": 896,
+       "see_through": 13760,
+       "gap_mm": 0.0
+      },
+      "p120_y100": {
+       "clean": false,
+       "visible_pairs": 1513,
+       "see_through": 16204,
+       "gap_mm": 125.66
+      },
+      "p150_y-30": {
+       "clean": false,
+       "visible_pairs": 1347,
+       "see_through": 17147,
+       "gap_mm": 0.0
+      },
+      "p150_y0": {
+       "clean": false,
+       "visible_pairs": 687,
+       "see_through": 10110,
+       "gap_mm": 32.98
+      },
+      "p150_y30": {
+       "clean": false,
+       "visible_pairs": 825,
+       "see_through": 9902,
+       "gap_mm": 0.0
+      },
+      "p150_y60": {
+       "clean": false,
+       "visible_pairs": 1254,
+       "see_through": 13117,
+       "gap_mm": 0.0
+      },
+      "p150_y100": {
+       "clean": false,
+       "visible_pairs": 1242,
+       "see_through": 17993,
+       "gap_mm": 119.11
+      }
+     },
+     "rest_pose_clean": true
+    }
+   },
+   "R": {
+    "Test_Pitch": {
+     "poses": 196,
+     "clean_poses": 0,
+     "max_visible_pairs": 992,
+     "max_visible_pairs_moving_static": 418,
+     "max_visible_pairs_moving_moving": 601,
+     "max_see_through_rays": 11961,
+     "max_see_through_fraction": 0.011501,
+     "max_uncovered_gap_mm": 31.96,
+     "max_total_pairs": 1352
+    },
+    "Test_Yaw_pitch0": {
+     "poses": 131,
+     "clean_poses": 0,
+     "max_visible_pairs": 1660,
+     "max_visible_pairs_moving_static": 1233,
+     "max_visible_pairs_moving_moving": 461,
+     "max_see_through_rays": 22824,
+     "max_see_through_fraction": 0.021946,
+     "max_uncovered_gap_mm": 116.02,
+     "max_total_pairs": 2790
+    },
+    "Test_Yaw_pitch90": {
+     "poses": 131,
+     "clean_poses": 0,
+     "max_visible_pairs": 1306,
+     "max_visible_pairs_moving_static": 923,
+     "max_visible_pairs_moving_moving": 579,
+     "max_see_through_rays": 20056,
+     "max_see_through_fraction": 0.019285,
+     "max_uncovered_gap_mm": 110.61,
+     "max_total_pairs": 2154
+    },
+    "Test_Combined": {
+     "poses": 40,
+     "clean_poses": 0,
+     "max_visible_pairs": 2208,
+     "max_visible_pairs_moving_static": 1704,
+     "max_visible_pairs_moving_moving": 593,
+     "max_see_through_rays": 29425,
+     "max_see_through_fraction": 0.028293,
+     "max_uncovered_gap_mm": 130.41,
+     "max_total_pairs": 4327
+    },
+    "ranges": {
+     "clean_pitch_deg_at_yaw0": null,
+     "clean_yaw_deg_at_pitch0": null,
+     "clean_yaw_values_at_pitch90": [],
+     "combined_grid": {
+      "p-45_y-30": {
+       "clean": false,
+       "visible_pairs": 565,
+       "see_through": 6515,
+       "gap_mm": 0.0
+      },
+      "p-45_y0": {
+       "clean": false,
+       "visible_pairs": 181,
+       "see_through": 5653,
+       "gap_mm": 25.65
+      },
+      "p-45_y30": {
+       "clean": false,
+       "visible_pairs": 683,
+       "see_through": 15112,
+       "gap_mm": 0.0
+      },
+      "p-45_y60": {
+       "clean": false,
+       "visible_pairs": 1337,
+       "see_through": 21877,
+       "gap_mm": 72.33
+      },
+      "p-45_y100": {
+       "clean": false,
+       "visible_pairs": 2208,
+       "see_through": 29425,
+       "gap_mm": 101.37
+      },
+      "p-15_y-30": {
+       "clean": false,
+       "visible_pairs": 413,
+       "see_through": 7256,
+       "gap_mm": 0.0
+      },
+      "p-15_y0": {
+       "clean": false,
+       "visible_pairs": 117,
+       "see_through": 3114,
+       "gap_mm": 11.17
+      },
+      "p-15_y30": {
+       "clean": false,
+       "visible_pairs": 755,
+       "see_through": 12074,
+       "gap_mm": 0.0
+      },
+      "p-15_y60": {
+       "clean": false,
+       "visible_pairs": 1588,
+       "see_through": 18592,
+       "gap_mm": 0.0
+      },
+      "p-15_y100": {
+       "clean": false,
+       "visible_pairs": 1679,
+       "see_through": 25134,
+       "gap_mm": 100.81
+      },
+      "p0_y-30": {
+       "clean": false,
+       "visible_pairs": 474,
+       "see_through": 9224,
+       "gap_mm": 0.0
+      },
+      "p0_y0": {
+       "clean": false,
+       "visible_pairs": 0,
+       "see_through": 42,
+       "gap_mm": 0.0
+      },
+      "p0_y30": {
+       "clean": false,
+       "visible_pairs": 807,
+       "see_through": 10058,
+       "gap_mm": 0.0
+      },
+      "p0_y60": {
+       "clean": false,
+       "visible_pairs": 1449,
+       "see_through": 16638,
+       "gap_mm": 0.0
+      },
+      "p0_y100": {
+       "clean": false,
+       "visible_pairs": 1636,
+       "see_through": 22824,
+       "gap_mm": 115.58
+      },
+      "p30_y-30": {
+       "clean": false,
+       "visible_pairs": 595,
+       "see_through": 14044,
+       "gap_mm": 0.0
+      },
+      "p30_y0": {
+       "clean": false,
+       "visible_pairs": 321,
+       "see_through": 5282,
+       "gap_mm": 0.0
+      },
+      "p30_y30": {
+       "clean": false,
+       "visible_pairs": 797,
+       "see_through": 7266,
+       "gap_mm": 2.61
+      },
+      "p30_y60": {
+       "clean": false,
+       "visible_pairs": 1189,
+       "see_through": 13150,
+       "gap_mm": 0.0
+      },
+      "p30_y100": {
+       "clean": false,
+       "visible_pairs": 1560,
+       "see_through": 19624,
+       "gap_mm": 130.41
+      },
+      "p60_y-30": {
+       "clean": false,
+       "visible_pairs": 997,
+       "see_through": 18305,
+       "gap_mm": 63.19
+      },
+      "p60_y0": {
+       "clean": false,
+       "visible_pairs": 553,
+       "see_through": 9675,
+       "gap_mm": 1.61
+      },
+      "p60_y30": {
+       "clean": false,
+       "visible_pairs": 1010,
+       "see_through": 8853,
+       "gap_mm": 0.0
+      },
+      "p60_y60": {
+       "clean": false,
+       "visible_pairs": 1167,
+       "see_through": 12817,
+       "gap_mm": 0.0
+      },
+      "p60_y100": {
+       "clean": false,
+       "visible_pairs": 1323,
+       "see_through": 16746,
+       "gap_mm": 105.46
+      },
+      "p90_y-30": {
+       "clean": false,
+       "visible_pairs": 1005,
+       "see_through": 20056,
+       "gap_mm": 3.08
+      },
+      "p90_y0": {
+       "clean": false,
+       "visible_pairs": 669,
+       "see_through": 11573,
+       "gap_mm": 0.0
+      },
+      "p90_y30": {
+       "clean": false,
+       "visible_pairs": 1141,
+       "see_through": 10370,
+       "gap_mm": 0.0
+      },
+      "p90_y60": {
+       "clean": false,
+       "visible_pairs": 1306,
+       "see_through": 13310,
+       "gap_mm": 0.0
+      },
+      "p90_y100": {
+       "clean": false,
+       "visible_pairs": 943,
+       "see_through": 15721,
+       "gap_mm": 110.61
+      },
+      "p120_y-30": {
+       "clean": false,
+       "visible_pairs": 1229,
+       "see_through": 20738,
+       "gap_mm": 0.0
+      },
+      "p120_y0": {
+       "clean": false,
+       "visible_pairs": 612,
+       "see_through": 10925,
+       "gap_mm": 8.92
+      },
+      "p120_y30": {
+       "clean": false,
+       "visible_pairs": 930,
+       "see_through": 10409,
+       "gap_mm": 0.0
+      },
+      "p120_y60": {
+       "clean": false,
+       "visible_pairs": 1020,
+       "see_through": 13452,
+       "gap_mm": 0.0
+      },
+      "p120_y100": {
+       "clean": false,
+       "visible_pairs": 1379,
+       "see_through": 16121,
+       "gap_mm": 128.02
+      },
+      "p150_y-30": {
+       "clean": false,
+       "visible_pairs": 1186,
+       "see_through": 16946,
+       "gap_mm": 0.0
+      },
+      "p150_y0": {
+       "clean": false,
+       "visible_pairs": 679,
+       "see_through": 9796,
+       "gap_mm": 24.8
+      },
+      "p150_y30": {
+       "clean": false,
+       "visible_pairs": 842,
+       "see_through": 9774,
+       "gap_mm": 0.0
+      },
+      "p150_y60": {
+       "clean": false,
+       "visible_pairs": 1320,
+       "see_through": 13068,
+       "gap_mm": 0.0
+      },
+      "p150_y100": {
+       "clean": false,
+       "visible_pairs": 1064,
+       "see_through": 18227,
+       "gap_mm": 120.66
+      }
+     },
+     "rest_pose_clean": false
+    }
+   }
+  }
+ }
+}

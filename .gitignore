@@ -2,3 +2,6 @@
 .claude/handoff.md
 # Generated cape playback data (re-export from the Blender cloth tests)
 tools/part-viewer/cape_motion/
+
+# Local screenshots of the running game (not in git)
+/Pictures/

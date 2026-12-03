@@ -37,3 +37,29 @@ uncut `assets/Body` and `assets/Arms` glTF parts.
 - No yaw yet; the layered shoulder plates do not contract when the arm rises.
 
 Coordinates: character faces -Y, Left = +X, metres (Blender). Mesh_0 is not in this file and was never modified.
+
+## v2 (2026-12-02): yaw, ball/socket, split shoulder plates — NOT clean yet
+
+File: `Sentinel_Rig_ShoulderBall_v2.blend` (v1 file above untouched). Game data: `shoulder_joint.json`.
+Pictures, 3 videos and the full measurement log: `_inspection_v2/` (`shoulder_v2_LOG.md`).
+
+- **Rig**: `Root -> Shoulder_Yaw.<s> -> Shoulder_Pitch.<s> -> Shoulder_Tuck.<s> -> Shoulder_Plate_01/02.<s>`, all heads on the
+  v1 pivot (±167.26, 38.96, 533.61) mm. Yaw = bone-local Y = world +Z (vertical); `yaw_outward_sign` .L +1 / .R −1
+  (pitch 90 + yaw 30 moves the hand 0.203 m outward on both sides). Pitch convention unchanged.
+  `Shoulder_Tuck` has a driven uniform scale: 1 − 0.015·smoothstep(clamp(√(pitch²+yaw²)/4°)) so the moving shell passes
+  under the torso shell; exactly 1.0 at rest. Every arm mesh hangs on the tuck bone.
+- **Plates**: the two overlapping rows of the dome were separated from `<Side>_00_ShoulderPitch` along their real seams
+  (whole faces, no new vertices; seam paths 87–96 % on the groove bottom, mean offset 0.03–0.32 mm) into
+  `<Side>_Plate_01` (row under the cap) and `<Side>_Plate_02`. They rotate about a front-back axis through the pivot
+  (`Shoulder_Plate_*` bone Y) by 2° / 4° · smoothstep(clamp((max(0,pitch)+max(0,yaw))/120°)), towards the cap.
+- **Ball / socket**: `<Side>_Socket` (static, bone `Root`, sphere cup r 0.062 m over the torso hole) and `<Side>_Ball`
+  (moving, sphere cap r 0.065 m over the piece), material `Joint_DarkMetal`. Below every surface of the other side, so
+  they never intersect; where the cut opens you see a dark ball instead of the hollow body.
+- **Rest pose** renders identical to v1 (16 views, mean diff ≤ 0.001/255). Original vertices bit-identical.
+- **Measured problems (every frame, both sides)**: outside the rest pose the joint is NOT clean. Visible intersecting
+  triangle pairs up to ~1,000 (pitch) / ~1,750 (yaw) / ~2,200 (combined), see-through rays up to 1.2–2.9 % of the
+  1,040,000 test rays, uncovered gap up to 33 mm (pitch) and 113–130 mm (yaw > ~75°). Clean range = rest only.
+  Causes: the sculpted plates have no clearance (even 0.25° creates intersections), the v1 cut is not a surface of
+  revolution for yaw, and the moving shell shows its inner (back) side at the cut rims (a stricter outside-visibility
+  classification lowers the see-through counts only 15-30 %, e.g. L pitch 90: 12,080 -> 10,058 rays).
+  Test actions: `Test_Pitch`, `Test_Yaw`, `Test_Combined`, `Shoulder_Demo` (fake users).
