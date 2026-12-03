@@ -70,7 +70,7 @@ File: `Sentinel_Rig_Arms_v3.blend` (v1/v2 files above untouched). Game data: `ar
 (schema `sentinel.arm_joints.v3`, validated against the scene: 0 mismatches). Export: `export/Sentinel_Arm_Left.glb`
 (armature nodes + 34 rigid bone-parented left meshes + 43 actions; re-import check: 35/35 bone nodes, 0 hierarchy
 mismatches, max vertex error 3.0e-7 m at rest / Fist / Point). Pictures, videos and the full log: `_inspection_v3_left/`.
-The right arm is not rigged yet in v3.
+The right arm was added to the same file later: see "v3 right" below.
 
 - **Bones** (all under `Shoulder_Tuck.L`, one unlocked rotation axis each, sign props `rig_axis`, `anat_sign`,
   `<flex|spread|pronation|ulnar|abduction>_sign`, `range_human_min/max`): `Elbow -> Forearm_Twist -> Wrist_Flex -> Wrist_Dev
@@ -96,3 +96,115 @@ The right arm is not rigged yet in v3.
   (MCP 90 / PIP 100 / DIP 80) drives every fingertip into the palm, so Fist = MCP 85 / PIP 55 / DIP 20.
   Combined checks: thumb opposition 0/44 frames fail; fist curl 1/101 (86 %: 4 visible index/middle tip pairs).
 - Test actions: `L3_S_*` (1° sweeps), `L3_C_*` (combined), `L3_P_Poses`, `L3_Arm_Demo` (fake users).
+
+## v3 right (2026-12-03): elbow, forearm twist, wrist, fingers, thumb — RIGHT arm
+
+Same file: `Sentinel_Rig_Arms_v3.blend` now holds both arms. The right arm was measured and built from its own geometry,
+not mirrored (for example, the mirrored left elbow axis is 0.51° off the measured right one). Game data:
+`arm_right_joints.json` (schema `sentinel.arm_joints.v3`, side R). It was re-validated against the saved `.blend`:
+24 bones, 34 objects and 85 pose values, 0 mismatches. Exports:
+- `export/Sentinel_Arm_Right.glb`: armature nodes + 34 rigid right meshes.
+- `export/Sentinel_Rig_v3.glb`: the whole rigged character, both arms + body (70 meshes).
+
+Both exports carry all 81 actions of the file. Re-import check: 59/59 bone nodes, 0 hierarchy mismatches, max vertex error
+3.2e-7 m at rest / Fist / Point. Pictures, 31 videos, `clean_ranges_v2.json` and the full log: `_inspection_v3_right/`.
+
+### Bones
+- Same chain and props as the left, with the `.R` suffix, under `Shoulder_Tuck.R`.
+- Signs were verified numerically. They mirror the left:
+  - Forearm_Twist `anat_sign` −1 (pronation = thumb toward the body, +X).
+  - Index/Middle_Spread −1.
+  - Ring/Pinky_Spread +1 (+ = away from the hand middle).
+  - Every other bone +1.
+
+### Measured pivots and axes
+Numbers are in the JSON `measurement` blocks.
+- **Elbow**: joint two-radius cylinder fit on both bolt walls (rms 0.71 mm, 523 points). Cross-check vs the bolt-centre
+  line: 0.103° / 0.003 mm.
+- **Twist**: distal forearm slice-centroid line (residual 0.90 mm). Cross-check vs the normal-based tube axis: 0.54°.
+- **Finger PIP/DIP**: centre-line residual 0.018–0.083 mm. The two axis estimates agree within 0.15–3.43°.
+- **MCP**: PIP axis projected ⟂ to the proximal phalanx. The knuckle-row cross-check is weak (9–25°: the fingers fan out).
+- **Thumb IP**: the two estimates are 7.1° apart, so the ≤ 1° target is NOT met (the segments are short and nearly
+  straight). A third estimate, the plane of the thumb's centre curve, is 5.3° from it.
+- **Hinge pivots**: on the flexion side of each seam ring, 0.4 mm inside.
+- **Thumb MP pivot**: moved to the level of the ring-353 centroid, because its seam runs ~45° oblique.
+
+### Joint rebuilds
+- Every elbow, MCP, PIP, DIP and thumb CMC-abduction / MP / IP hinge was rebuilt as a dome + socket surface of revolution
+  about its measured axis.
+- New objects: `Right_<F>_Knuckle_01_Cover`, `Right_Thumb_Knuckle_01_Cover`, `Right_Elbow_Joint_Cover`.
+- The twist uses a plane cut ⟂ the twist axis.
+- Spread, CMC flex and both wrist axes were NOT rebuilt (same reason as the left).
+- **Front elbow link removed**: `Right_Elbow_Hinge_Front` sits in the forearm's swept crook and hits the upper arm from 1°
+  of flex (164 pairs). It is kept hidden and unchanged as `_backup_hands_Right/Right_Elbow_Hinge_Front_REMOVED`. At rest,
+  the crook now shows the faceted dark `Joint_Metal_v3` pin barrel (r 29.5 mm).
+- **Integrity**: original vertices outside the joint regions are bit-identical. Farthest changed vertex from its own pivot:
+  - fingers 18.7–27.2 mm, thumb 24.3–27.2 mm;
+  - hand 32.1 mm, wrist ring 49.0 mm;
+  - forearm 121.5 mm, elbow housing 104.4 mm, upper arm 134.7 mm.
+- Saved-file hash compare vs the left-only file:
+  - 74 meshes identical (all `Left_*`, `Body_*`, the shoulder pieces, both right bolts, all backups), world-matrix change
+    0.0.
+  - 35 old bones, 43 old actions and 10 drivers unchanged.
+- Six orphan packed images and the orphan material `_sp_col_980` (0 users) were dropped by Blender on save.
+
+### Clean ranges
+Every 1° of each sweep was checked: 2,379 frames, 26 views × 40,000 rays.
+- **vis+see** = 0 visible intersections and 0 see-through rays.
+- **all** = vis+see and also 0 enclosed gap windows ≤ 6 mm.
+
+The right agent's gap rule is stricter than the left's: it counts small enclosed openings, so the "all" ranges are not
+comparable with the left's. Zooms of every gap-spot type showed that in single-joint sweeps these spots are dark creases,
+dome flanks or silhouette rims, never background. Real background shows only in the fist (see the remaining defects).
+
+| Bone | Human | Clean vis+see | Clean all | Reduced (vis+see < human) |
+|---|---|---|---|---|
+| Elbow | −5..150 | −5..141 (rebuilt for −5..100; hidden upper-arm pairs from 104) | −5..141 | yes: use −5..100 |
+| Forearm_Twist | −80..80 | −80..80 | −80..80 | no |
+| Wrist_Flex | −70..80 | 0..3 | 0..3 | yes (not rebuilt; ring/hand intersect) |
+| Wrist_Dev | −20..30 | −20..4 | −1..1 | yes |
+| Index/Middle/Ring/Pinky_01 | −20..90 | −20..90 | I 0..48, M 0..0, R 0..0, P −20..35 | no |
+| _02 (all fingers) | 0..100 | 0..100 | I 0..3, M 0..31, R 0..33, P 0..11 | no |
+| _03 (all fingers) | 0..80 | 0..80 | I 0..1, M 0..39, R 0..35, P 0..41 | no |
+| Index_Spread | −20..20 | −12..12 | −12..2 | yes |
+| Middle_Spread | −10..10 | −10..10 | 0..0 | no |
+| Ring_Spread | −20..20 | −20..20 | −20..6 | no |
+| Pinky_Spread | −20..20 | −20..20 | −20..20 | no |
+| Thumb_CMC_Flex | −25..25 | −25..15 | −10..4 | yes |
+| Thumb_CMC_Abd | 0..60 | 0..60 | 0..4 | no |
+| Thumb_02 (MP) | 0..55 | 0..55 | 0..0 | no |
+| Thumb_03 (IP) | −10..80 | −1..80 | −1..0 | yes: built 0..80; extension needs a 4.2 mm dorsal step at rest on the 45° oblique seam |
+
+### Combined checks (vis+see fails / gap-spot fails)
+| Check | Frames | vis+see fails | Gap-spot fails | Notes |
+|---|---|---|---|---|
+| Elbow × twist | 63 | 0 | 0 | |
+| Wrist flex × dev | 35 | 10 | 4 | |
+| Spread × curl | 36 | 1 | 6 | |
+| Poses | 6 | 0 | 5 | |
+| Fist curl | 101 | 20 | 96 | max 12 Middle\|Ring pairs |
+| Thumb opposition | 44 | 0 | 35 | |
+
+- **Fist path**: Fist = MCP 85 / PIP 55 / DIP 20, curled with Ring/Pinky_Spread 16·s. This is the best of the 4 tested
+  variants (old 12·sin path: 34 failing frames). Neighbour fingers converge: their MCP axes are 18° / 22° / 8° apart.
+- **Opposition limits**: the thumb cannot reach the fingertips within MP 55 / IP 80 / CMC ±25 / abduction 60 (there is no
+  CMC rotation axis). Closest pad-to-pad distances: Index 17.3 mm, Middle 20.4, Ring 30.5, Pinky 44.8.
+
+### Remaining defects (from the heavy-zoom inspection of all 96 contact sheets; not fixed)
+- **Fist channel**: in the fist curl from ~40 %, background shows through a channel ~1–3 mm × 20 mm between the knuckle
+  covers and the flexed proximals. It has no inter-knuckle web. The verifier under-reports it (gap windows ≤ 6 mm). The
+  left fist shows the same.
+- **Thumb extremes** (Fist, Point, opposition, CMC_Abd > ~30, MP > ~8, IP > ~5): flat cut faces show (dark ellipse
+  ~25 × 13 mm under the metacarpal, pale disc ~22 × 9 mm at the MP, dark disc ≤ 18 mm at the IP). They are solid, not
+  see-through.
+- **PIP 80–100** (index, middle): open socket cavity 6–10 mm with ragged 2–4 mm rim shards. The verifier passes it.
+- **Elbow flex > ~25**: spiky textured rim of the forearm next to the outer bolt, exposed. It comes from the elbow cut
+  through the crumpled reconstructed forearm surface.
+- **Small cosmetic items**:
+  - stair-step notches at the PIP/DIP lateral pins;
+  - pinky MCP outer recess 4 × 3 mm;
+  - twist seam step ≤ 1.5 mm;
+  - wrist dorsal dark dome, and wrist ring/hand intersections outside 0..3 / −20..4.
+
+### Test actions
+`R3_S_*`, `R3_C_*`, `R3_P_Poses`, `R3_PoseLibrary`, `R3_Pose_*` and `R3_Arm_Demo` (fake users).

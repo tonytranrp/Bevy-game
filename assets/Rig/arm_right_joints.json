@@ -1,0 +1,3828 @@
+{
+ "schema": "sentinel.arm_joints.v3",
+ "side": "R",
+ "generated": "2026-12-03T07:25:15",
+ "blend": "assets/Rig/Sentinel_Rig_Arms_v3.blend",
+ "armature": "Sentinel_Rig",
+ "chain_root_parent": "Shoulder_Tuck.R",
+ "coordinates": {
+  "blender": "metres, Z up, character faces -Y, character Right = -X",
+  "gltf": "(x, y, z)_blender -> (x, z, -y)_gltf"
+ },
+ "angle_convention": "bone pose rotation in degrees about the bone-local rig_axis = anatomical angle * anat_sign; Euler XYZ, only rig_axis unlocked; 0 = rest pose of the model. Anatomical positive: flex = toward the palm / elbow bend, pronation = palm turns backward (thumb toward the body, +X for the right arm), ulnar = toward the little finger, spread + = away from the hand middle (Index/Middle toward the thumb side, Ring/Pinky toward the little-finger side), thumb flex/MP/IP + = tip across the palm toward the fingers (+Y), thumb abduction + = away from the palm plane (+X for the right hand)",
+ "bones": [
+  {
+   "name": "Elbow.R",
+   "parent": "Shoulder_Tuck.R",
+   "joint": "Elbow",
+   "head_blender_m": [
+    -0.3077953,
+    0.0289785,
+    0.332977
+   ],
+   "head_gltf_m": [
+    -0.3077953,
+    0.332977,
+    -0.0289785
+   ],
+   "tail_blender_m": [
+    -0.3490985,
+    0.0099817,
+    0.2671502
+   ],
+   "tail_gltf_m": [
+    -0.3490985,
+    0.2671502,
+    -0.0099817
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    -0.8548383,
+    0.0846389,
+    0.5119453
+   ],
+   "axis_world_gltf": [
+    -0.8548383,
+    0.5119453,
+    -0.0846389
+   ],
+   "bone_matrix_world_blender": [
+    [
+     -0.8548381,
+     -0.5162904,
+     0.0519227,
+     -0.3077953
+    ],
+    [
+     0.0846389,
+     -0.23746,
+     -0.967703,
+     0.0289785
+    ],
+    [
+     0.5119452,
+     -0.8228348,
+     0.2466881,
+     0.332977
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    -5.0,
+    150.0
+   ],
+   "range_clean_deg": [
+    -5,
+    141
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -5,
+    141
+   ],
+   "range_strict_no_hidden_deg": [
+    -5,
+    103
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 7, max see-through 0, frames with gap windows 0/156 (window bound 0.0 mm); human 150 not reached: forearm meets the upper-arm plates at 104 deg (hidden) and becomes visible at 142; front hinge link removed (it lies in the swept crook)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_04_Forearm"
+   ],
+   "measurement": {
+    "method": "joint cylinder fit on both bolt side walls (one axis, two radii); pivot = midpoint of the bolt circle centres on the axis",
+    "fit_rms_mm": 0.7079429132619474,
+    "n": 523
+   }
+  },
+  {
+   "name": "Forearm_Twist.R",
+   "parent": "Elbow.R",
+   "joint": "Forearm_Twist",
+   "head_blender_m": [
+    -0.4664402,
+    -0.0384106,
+    0.1018586
+   ],
+   "head_gltf_m": [
+    -0.4664402,
+    0.1018586,
+    0.0384106
+   ],
+   "tail_blender_m": [
+    -0.4930687,
+    -0.0539032,
+    0.0624771
+   ],
+   "tail_gltf_m": [
+    -0.4930687,
+    0.0624771,
+    0.0539032
+   ],
+   "rig_axis": "Y",
+   "axis_local": [
+    0,
+    1,
+    0
+   ],
+   "axis_world_blender": [
+    -0.5325705,
+    -0.309852,
+    -0.7876296
+   ],
+   "axis_world_gltf": [
+    -0.5325705,
+    -0.7876296,
+    0.309852
+   ],
+   "bone_matrix_world_blender": [
+    [
+     -0.5028849,
+     -0.5325706,
+     -0.6807903,
+     -0.4664402
+    ],
+    [
+     0.8643535,
+     -0.3098521,
+     -0.3960871,
+     -0.0384106
+    ],
+    [
+     1e-07,
+     -0.7876298,
+     0.616149,
+     0.1018586
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": -1,
+   "sign_props": {
+    "anat_sign": -1,
+    "pronation_sign": -1
+   },
+   "range_human_deg": [
+    -80.0,
+    80.0
+   ],
+   "range_clean_deg": [
+    -80,
+    80
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -80,
+    80
+   ],
+   "range_strict_no_hidden_deg": [
+    -80,
+    80
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 0/161 (window bound 0.0 mm)",
+   "locks": {
+    "rotation": [
+     true,
+     false,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_05_Wrist"
+   ],
+   "measurement": {
+    "method": "forearm distal slice-centroid line (11 slices) ; cross-check normal tube axis",
+    "crosscheck_deg": 0.5362249629781699
+   }
+  },
+  {
+   "name": "Wrist_Flex.R",
+   "parent": "Forearm_Twist.R",
+   "joint": "Wrist_Flex",
+   "head_blender_m": [
+    -0.476328,
+    -0.0441633,
+    0.0872354
+   ],
+   "head_gltf_m": [
+    -0.476328,
+    0.0872354,
+    0.0441633
+   ],
+   "tail_blender_m": [
+    -0.4985,
+    -0.0588178,
+    0.0573414
+   ],
+   "tail_gltf_m": [
+    -0.4985,
+    0.0573414,
+    0.0588178
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.2026244,
+    -0.9302978,
+    0.3057604
+   ],
+   "axis_world_gltf": [
+    0.2026244,
+    0.3057604,
+    0.9302978
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.2026245,
+     -0.554301,
+     0.8072754,
+     -0.4763279
+    ],
+    [
+     -0.9302979,
+     -0.3663608,
+     -0.0180522,
+     -0.0441633
+    ],
+    [
+     0.3057604,
+     -0.7473487,
+     -0.5898987,
+     0.0872354
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    -70.0,
+    80.0
+   ],
+   "range_clean_deg": [
+    0,
+    3
+   ],
+   "range_clean_visible_seethrough_deg": [
+    0,
+    3
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    0
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 5, max see-through 0, frames with gap windows 20/151 (window bound 6.0 mm); wrist not rebuilt: flush cuff/hand skins collide for any flexion (no pivot makes it clean, measured)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [],
+   "measurement": {
+    "method": "pivot = twist axis at the hand/ring seam (ring 604) level; flex axis = knuckle-row direction perpendicular to the hand direction; cross-check ring604 major axis",
+    "crosscheck_deg": 25.777871821113493
+   }
+  },
+  {
+   "name": "Wrist_Dev.R",
+   "parent": "Wrist_Flex.R",
+   "joint": "Wrist_Dev",
+   "head_blender_m": [
+    -0.476328,
+    -0.0441633,
+    0.0872354
+   ],
+   "head_gltf_m": [
+    -0.476328,
+    0.0872354,
+    0.0441633
+   ],
+   "tail_blender_m": [
+    -0.4957285,
+    -0.056986,
+    0.0610782
+   ],
+   "tail_gltf_m": [
+    -0.4957285,
+    0.0610782,
+    0.056986
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.8072754,
+    -0.018052,
+    -0.5898987
+   ],
+   "axis_world_gltf": [
+    0.8072754,
+    -0.5898987,
+    0.018052
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.8072754,
+     -0.5543009,
+     -0.2026245,
+     -0.4763279
+    ],
+    [
+     -0.018052,
+     -0.3663607,
+     0.930298,
+     -0.0441633
+    ],
+    [
+     -0.5898987,
+     -0.7473488,
+     -0.3057602,
+     0.0872354
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "ulnar_sign": 1
+   },
+   "range_human_deg": [
+    -20.0,
+    30.0
+   ],
+   "range_clean_deg": [
+    -1,
+    1
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -20,
+    4
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    0
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 13, max see-through 0, frames with gap windows 22/51 (window bound 1.0 mm); wrist not rebuilt (see Wrist_Flex)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_06_Hand",
+    "Right_Index_Knuckle_01_Cover",
+    "Right_Middle_Knuckle_01_Cover",
+    "Right_Pinky_Knuckle_01_Cover",
+    "Right_Ring_Knuckle_01_Cover",
+    "Right_Thumb_Knuckle_01_Cover"
+   ],
+   "measurement": {
+    "method": "deviation axis = palm normal (perpendicular to flex axis and hand direction)"
+   }
+  },
+  {
+   "name": "Thumb_CMC_Flex.R",
+   "parent": "Wrist_Dev.R",
+   "joint": "Thumb_CMC_Flex",
+   "head_blender_m": [
+    -0.4625466,
+    -0.1184034,
+    0.0266142
+   ],
+   "head_gltf_m": [
+    -0.4625466,
+    0.0266142,
+    0.1184034
+   ],
+   "tail_blender_m": [
+    -0.4625424,
+    -0.127947,
+    0.0137721
+   ],
+   "tail_gltf_m": [
+    -0.4625424,
+    0.0137721,
+    0.127947
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.9992647,
+    0.0309309,
+    -0.0226595
+   ],
+   "axis_world_gltf": [
+    0.9992647,
+    -0.0226595,
+    -0.0309309
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.9992646,
+     0.0002626,
+     -0.038342,
+     -0.4625465
+    ],
+    [
+     0.0309309,
+     -0.5964731,
+     0.8020371,
+     -0.1184034
+    ],
+    [
+     -0.0226595,
+     -0.8026329,
+     -0.5960426,
+     0.0266142
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    -25.0,
+    25.0
+   ],
+   "range_clean_deg": [
+    -10,
+    4
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -25,
+    15
+   ],
+   "range_strict_no_hidden_deg": [
+    -3,
+    1
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 14, max see-through 0, frames with gap windows 12/51 (window bound 1.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [],
+   "measurement": {
+    "method": "2-axis base: pivot = circle centre of the thumb root seam ring (r 16.34 mm rms 1.54); flex axis = IP axis projected perp to metacarpal",
+    "crosscheck_ring_width_deg": 12.45961083520725,
+    "P_ringcentre": [
+     -0.477421170803767,
+     -0.12286658506158173,
+     0.022219364451824472
+    ],
+    "pivot_rule": "abduction-side extreme of root seam ring 352 (central 6 mm band, 3 pts) - 0.4 mm (hinge rebuild needs the pivot on the crease); ring circle centre kept as P_ringcentre"
+   }
+  },
+  {
+   "name": "Thumb_CMC_Abd.R",
+   "parent": "Thumb_CMC_Flex.R",
+   "joint": "Thumb_CMC_Abd",
+   "head_blender_m": [
+    -0.4625466,
+    -0.1184034,
+    0.0266142
+   ],
+   "head_gltf_m": [
+    -0.4625466,
+    0.0266142,
+    0.1184034
+   ],
+   "tail_blender_m": [
+    -0.4625429,
+    -0.126754,
+    0.0153774
+   ],
+   "tail_gltf_m": [
+    -0.4625429,
+    0.0153774,
+    0.126754
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.0383417,
+    -0.8020372,
+    0.5960422
+   ],
+   "axis_world_gltf": [
+    0.0383417,
+    0.5960422,
+    0.8020372
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.0383417,
+     0.000264,
+     0.9992646,
+     -0.4625465
+    ],
+    [
+     -0.8020373,
+     -0.5964727,
+     0.0309315,
+     -0.1184034
+    ],
+    [
+     0.5960423,
+     -0.802633,
+     -0.0226582,
+     0.0266142
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "abduction_sign": 1
+   },
+   "range_human_deg": [
+    0.0,
+    60.0
+   ],
+   "range_clean_deg": [
+    0,
+    4
+   ],
+   "range_clean_visible_seethrough_deg": [
+    0,
+    60
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    4
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 13/61 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Thumb_01_Metacarpal"
+   ],
+   "measurement": {
+    "method": "abduction axis = perpendicular to flex axis and metacarpal",
+    "P_ringcentre": [
+     -0.477421170803767,
+     -0.12286658506158173,
+     0.022219364451824472
+    ],
+    "pivot_rule": "abduction-side extreme of root seam ring 352 (central 6 mm band, 3 pts) - 0.4 mm (hinge rebuild needs the pivot on the crease); ring circle centre kept as P_ringcentre"
+   }
+  },
+  {
+   "name": "Thumb_02.R",
+   "parent": "Thumb_CMC_Abd.R",
+   "joint": "Thumb_MP",
+   "head_blender_m": [
+    -0.4771387,
+    -0.1170968,
+    0.0086718
+   ],
+   "head_gltf_m": [
+    -0.4771387,
+    0.0086718,
+    0.1170968
+   ],
+   "tail_blender_m": [
+    -0.4768861,
+    -0.1194004,
+    -0.00412
+   ],
+   "tail_gltf_m": [
+    -0.4768861,
+    -0.00412,
+    0.1194004
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.9988356,
+    0.0469074,
+    0.0112768
+   ],
+   "axis_world_gltf": [
+    0.9988356,
+    0.0112768,
+    -0.0469074
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.9988355,
+     0.0194311,
+     -0.0441579,
+     -0.4771387
+    ],
+    [
+     0.0469074,
+     -0.1772011,
+     0.9830563,
+     -0.1170968
+    ],
+    [
+     0.0112768,
+     -0.9839826,
+     -0.1779064,
+     0.0086718
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    0.0,
+    55.0
+   ],
+   "range_clean_deg": [
+    0,
+    0
+   ],
+   "range_clean_visible_seethrough_deg": [
+    0,
+    55
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    0
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 31/56 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Thumb_02_Proximal"
+   ],
+   "measurement": {
+    "A": "Right_Thumb_01_Metacarpal",
+    "B": "Right_Thumb_02_Proximal",
+    "cap": 353,
+    "method": "hinge: IP axis projected perpendicular to the MP bisector (thumb is nearly straight: ring-centre bend 13.0 deg)",
+    "P_rule_prev": [
+     -0.476858500217233,
+     -0.12333519629873038,
+     0.009800749257166978
+    ],
+    "pivot_rule": "v2: flexion surface (0.4 mm inside) at the level of the MP seam-ring centroid; the seam flexion extreme (v1) lies 12 mm distal and only 7.6 mm from the IP pivot, which limited the MP dome to 6 mm and left a dorsal through-gap",
+    "crosscheck_ring_width_deg": 14.910828130924703,
+    "P_v1_seam_extreme": [
+     -0.4766142388355739,
+     -0.1257224267441778,
+     -0.0019048208048981527
+    ]
+   }
+  },
+  {
+   "name": "Thumb_03.R",
+   "parent": "Thumb_02.R",
+   "joint": "Thumb_IP",
+   "head_blender_m": [
+    -0.4763029,
+    -0.1306297,
+    -0.0077361
+   ],
+   "head_gltf_m": [
+    -0.4763029,
+    -0.0077361,
+    0.1306297
+   ],
+   "tail_blender_m": [
+    -0.4758674,
+    -0.1332334,
+    -0.0204652
+   ],
+   "tail_gltf_m": [
+    -0.4758674,
+    -0.0204652,
+    0.1332334
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.9984664,
+    0.049914,
+    0.0239482
+   ],
+   "axis_world_gltf": [
+    0.9984664,
+    0.0239482,
+    -0.049914
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.9984663,
+     0.0334978,
+     -0.0440778,
+     -0.4763028
+    ],
+    [
+     0.049914,
+     -0.2002842,
+     0.9784656,
+     -0.1306297
+    ],
+    [
+     0.0239482,
+     -0.9791647,
+     -0.2016492,
+     -0.0077361
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    -10.0,
+    80.0
+   ],
+   "range_clean_deg": [
+    -1,
+    0
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -1,
+    80
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    0
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 12, max see-through 0, frames with gap windows 51/91 (window bound 6.0 mm); built for 0..80 only: extension needs a 4.2 mm visible dorsal step on the 45 deg oblique seam",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Thumb_03_Distal"
+   ],
+   "measurement": {
+    "A": "Right_Thumb_02_Proximal",
+    "B": "Right_Thumb_03_Distal",
+    "cap": 354,
+    "method": "hinge: mean of centre-line and normal-tube cross products",
+    "axis_angle_deg": 7.124058842408371,
+    "bend_rest_deg": 55.52215758282232,
+    "P_rule_prev": [
+     -0.4764723413999789,
+     -0.12928054167642028,
+     -0.0034816255122237538
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 354 (central 6 mm band, within 1 mm of the extreme, 5 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 38.50061475110773
+   }
+  },
+  {
+   "name": "Index_Spread.R",
+   "parent": "Wrist_Dev.R",
+   "joint": "Index_Spread",
+   "head_blender_m": [
+    -0.5230094,
+    -0.1022399,
+    -0.0021881
+   ],
+   "head_gltf_m": [
+    -0.5230094,
+    -0.0021881,
+    0.1022399
+   ],
+   "tail_blender_m": [
+    -0.5284582,
+    -0.1069381,
+    -0.0117921
+   ],
+   "tail_gltf_m": [
+    -0.5284582,
+    -0.0117921,
+    0.1069381
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.7038919,
+    0.3930726,
+    -0.5916336
+   ],
+   "axis_world_gltf": [
+    0.7038919,
+    -0.5916336,
+    -0.3930726
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.7038918,
+     -0.4540625,
+     -0.5462264,
+     -0.5230094
+    ],
+    [
+     0.3930726,
+     -0.391519,
+     0.8319898,
+     -0.1022399
+    ],
+    [
+     -0.5916335,
+     -0.8003374,
+     -0.0971075,
+     -0.002188
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": -1,
+   "sign_props": {
+    "anat_sign": -1,
+    "spread_sign": -1
+   },
+   "range_human_deg": [
+    -20.0,
+    20.0
+   ],
+   "range_clean_deg": [
+    -12,
+    2
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -12,
+    12
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    0
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 3, max see-through 0, frames with gap windows 8/41 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [],
+   "measurement": {
+    "method": "spread axis = palm normal of the MCP frame (perpendicular to flex axis and phalanx), same pivot"
+   }
+  },
+  {
+   "name": "Index_01.R",
+   "parent": "Index_Spread.R",
+   "joint": "Index_MCP",
+   "head_blender_m": [
+    -0.5230094,
+    -0.1022399,
+    -0.0021881
+   ],
+   "head_gltf_m": [
+    -0.5230094,
+    -0.0021881,
+    0.1022399
+   ],
+   "tail_blender_m": [
+    -0.5302744,
+    -0.1085042,
+    -0.0149935
+   ],
+   "tail_gltf_m": [
+    -0.5302744,
+    -0.0149935,
+    0.1085042
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.5462272,
+    -0.831989,
+    0.0971085
+   ],
+   "axis_world_gltf": [
+    0.5462272,
+    0.0971085,
+    0.831989
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.5462272,
+     -0.4540609,
+     0.7038922,
+     -0.5230094
+    ],
+    [
+     -0.8319892,
+     -0.3915198,
+     0.3930732,
+     -0.1022399
+    ],
+    [
+     0.0971085,
+     -0.800338,
+     -0.5916325,
+     -0.002188
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    -20.0,
+    90.0
+   ],
+   "range_clean_deg": [
+    0,
+    48
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -20,
+    90
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    13
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 27/111 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Index_01_Proximal"
+   ],
+   "measurement": {
+    "method": "hinge: axis = PIP axis projected perpendicular to the proximal phalanx centre line; cross-check knuckle-row line; pivot in MCP seam ring at palm crease - 0.4 mm",
+    "axis_crosscheck_deg": 25.182241744655876,
+    "centreline_res_mm": 0.07982895310641899,
+    "A": "Right_06_Hand",
+    "B": "Right_Index_01_Proximal",
+    "cap": 310,
+    "P_rule_prev": [
+     -0.5214569779280426,
+     -0.100999753610726,
+     -0.00029546921421835684
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 310 (central 6 mm band, within 1 mm of the extreme, 9 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 6.837080363928258
+   }
+  },
+  {
+   "name": "Index_02.R",
+   "parent": "Index_01.R",
+   "joint": "Index_PIP",
+   "head_blender_m": [
+    -0.5342129,
+    -0.1128548,
+    -0.0203254
+   ],
+   "head_gltf_m": [
+    -0.5342129,
+    -0.0203254,
+    0.1128548
+   ],
+   "tail_blender_m": [
+    -0.5383069,
+    -0.11731,
+    -0.0329504
+   ],
+   "tail_gltf_m": [
+    -0.5383069,
+    -0.0329504,
+    0.11731
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.5542354,
+    -0.8248767,
+    0.1113618
+   ],
+   "axis_world_gltf": [
+    0.5542354,
+    0.1113618,
+    0.8248767
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.5542355,
+     -0.2924288,
+     0.7792998,
+     -0.5342128
+    ],
+    [
+     -0.8248769,
+     -0.3182281,
+     0.4672359,
+     -0.1128548
+    ],
+    [
+     0.1113618,
+     -0.901785,
+     -0.4175911,
+     -0.0203254
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    0.0,
+    100.0
+   ],
+   "range_clean_deg": [
+    0,
+    3
+   ],
+   "range_clean_visible_seethrough_deg": [
+    0,
+    100
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    3
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 66/101 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Index_02_Middle"
+   ],
+   "measurement": {
+    "method": "hinge: axis = mean of (centre-line cross product, normal-tube-axis cross product); pivot in seam ring plane at palm crease - 0.4 mm",
+    "axis_cl": [
+     0.5291568681621659,
+     -0.8411934375687874,
+     0.11129514575225134
+    ],
+    "axis_nrm": [
+     0.5788183215918796,
+     -0.8078211982708718,
+     0.11132952085485737
+    ],
+    "axis_angle_deg": 3.428680180493627,
+    "centreline_skew_mm": 0.06582581555278776,
+    "centreline_res_mm": [
+     0.07982895310641899,
+     0.060088149720634365
+    ],
+    "seam_plane_rms_mm": 0.6080032497208285,
+    "bend_rest_deg": 23.383183938811648,
+    "A": "Right_Index_01_Proximal",
+    "B": "Right_Index_02_Middle",
+    "cap": 311,
+    "P_rule_prev": [
+     -0.5344624935768766,
+     -0.11280936224176986,
+     -0.018746655168557697
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 311 (central 6 mm band, within 1 mm of the extreme, 5 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 7.934615314236298
+   }
+  },
+  {
+   "name": "Index_03.R",
+   "parent": "Index_02.R",
+   "joint": "Index_DIP",
+   "head_blender_m": [
+    -0.5364204,
+    -0.1221782,
+    -0.0414189
+   ],
+   "head_gltf_m": [
+    -0.5364204,
+    -0.0414189,
+    0.1221782
+   ],
+   "tail_blender_m": [
+    -0.5354157,
+    -0.1243714,
+    -0.0531739
+   ],
+   "tail_gltf_m": [
+    -0.5354157,
+    -0.0531739,
+    0.1243714
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.1851667,
+    -0.9630613,
+    0.1955152
+   ],
+   "axis_world_gltf": [
+    0.1851667,
+    0.1955152,
+    0.9630613
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.1851667,
+     0.0837247,
+     0.9791338,
+     -0.5364203
+    ],
+    [
+     -0.9630615,
+     -0.182772,
+     0.1977556,
+     -0.1221782
+    ],
+    [
+     0.1955152,
+     -0.9795839,
+     0.0467886,
+     -0.0414189
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    0.0,
+    80.0
+   ],
+   "range_clean_deg": [
+    0,
+    1
+   ],
+   "range_clean_visible_seethrough_deg": [
+    0,
+    80
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    1
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 33/81 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Index_03_Distal"
+   ],
+   "measurement": {
+    "method": "hinge: axis = mean of (centre-line cross product, normal-tube-axis cross product); pivot in seam ring plane at palm crease - 0.4 mm",
+    "axis_cl": [
+     0.1852363674446275,
+     -0.9650643300611781,
+     0.18530603611185628
+    ],
+    "axis_nrm": [
+     0.1850775717735686,
+     -0.9609538946182692,
+     0.205703439067945
+    ],
+    "axis_angle_deg": 1.1922349516656097,
+    "centreline_skew_mm": 0.2153607178955976,
+    "centreline_res_mm": [
+     0.060088149720634365,
+     0.025891989060494763
+    ],
+    "seam_plane_rms_mm": 0.620964030368453,
+    "bend_rest_deg": 25.02209479911678,
+    "A": "Right_Index_02_Middle",
+    "B": "Right_Index_03_Distal",
+    "cap": 312,
+    "P_rule_prev": [
+     -0.537329679810616,
+     -0.12220168691569303,
+     -0.040673518917198774
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 312 (central 6 mm band, within 1 mm of the extreme, 7 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 4.862324756591027
+   }
+  },
+  {
+   "name": "Middle_Spread.R",
+   "parent": "Wrist_Dev.R",
+   "joint": "Middle_Spread",
+   "head_blender_m": [
+    -0.5280671,
+    -0.0834506,
+    -0.0049497
+   ],
+   "head_gltf_m": [
+    -0.5280671,
+    -0.0049497,
+    0.0834506
+   ],
+   "tail_blender_m": [
+    -0.5331296,
+    -0.0864114,
+    -0.0154189
+   ],
+   "tail_gltf_m": [
+    -0.5331296,
+    -0.0154189,
+    0.0864114
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.8649609,
+    0.178918,
+    -0.4688615
+   ],
+   "axis_world_gltf": [
+    0.8649609,
+    -0.4688615,
+    -0.178918
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.8649608,
+     -0.4218768,
+     -0.2717766,
+     -0.528067
+    ],
+    [
+     0.178918,
+     -0.2467298,
+     0.9524249,
+     -0.0834506
+    ],
+    [
+     -0.4688615,
+     -0.8724358,
+     -0.1379302,
+     -0.0049497
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": -1,
+   "sign_props": {
+    "anat_sign": -1,
+    "spread_sign": -1
+   },
+   "range_human_deg": [
+    -10.0,
+    10.0
+   ],
+   "range_clean_deg": [
+    0,
+    0
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -10,
+    10
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    0
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 11/21 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [],
+   "measurement": {
+    "method": "spread axis = palm normal of the MCP frame (perpendicular to flex axis and phalanx), same pivot"
+   }
+  },
+  {
+   "name": "Middle_01.R",
+   "parent": "Middle_Spread.R",
+   "joint": "Middle_MCP",
+   "head_blender_m": [
+    -0.5280671,
+    -0.0834506,
+    -0.0049497
+   ],
+   "head_gltf_m": [
+    -0.5280671,
+    -0.0049497,
+    0.0834506
+   ],
+   "tail_blender_m": [
+    -0.5348171,
+    -0.0873983,
+    -0.0189086
+   ],
+   "tail_gltf_m": [
+    -0.5348171,
+    -0.0189086,
+    0.0873983
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.2717764,
+    -0.9524247,
+    0.13793
+   ],
+   "axis_world_gltf": [
+    0.2717764,
+    0.13793,
+    0.9524247
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.2717764,
+     -0.421878,
+     0.8649603,
+     -0.528067
+    ],
+    [
+     -0.9524249,
+     -0.2467297,
+     0.1789176,
+     -0.0834506
+    ],
+    [
+     0.13793,
+     -0.8724352,
+     -0.4688626,
+     -0.0049497
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    -20.0,
+    90.0
+   ],
+   "range_clean_deg": [
+    0,
+    0
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -20,
+    90
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    0
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 18/111 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Middle_01_Proximal"
+   ],
+   "measurement": {
+    "method": "hinge: axis = PIP axis projected perpendicular to the proximal phalanx centre line; cross-check knuckle-row line; pivot in MCP seam ring at palm crease - 0.4 mm",
+    "axis_crosscheck_deg": 10.174191060521272,
+    "centreline_res_mm": 0.019078310218343213,
+    "A": "Right_06_Hand",
+    "B": "Right_Middle_01_Proximal",
+    "cap": 323,
+    "P_rule_prev": [
+     -0.5266760847524525,
+     -0.08273894285202817,
+     -0.0027762265824195637
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 323 (central 6 mm band, within 1 mm of the extreme, 7 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 0.815381467431938
+   }
+  },
+  {
+   "name": "Middle_02.R",
+   "parent": "Middle_01.R",
+   "joint": "Middle_PIP",
+   "head_blender_m": [
+    -0.5390332,
+    -0.089553,
+    -0.0247827
+   ],
+   "head_gltf_m": [
+    -0.5390332,
+    -0.0247827,
+    0.089553
+   ],
+   "tail_blender_m": [
+    -0.5427786,
+    -0.0925223,
+    -0.0379416
+   ],
+   "tail_gltf_m": [
+    -0.5427786,
+    -0.0379416,
+    0.0925223
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.2716272,
+    -0.9525119,
+    0.1376215
+   ],
+   "axis_world_gltf": [
+    0.2716272,
+    0.1376215,
+    0.9525119
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.2716273,
+     -0.2675269,
+     0.9244716,
+     -0.5390331
+    ],
+    [
+     -0.9525121,
+     -0.2120924,
+     0.2184899,
+     -0.089553
+    ],
+    [
+     0.1376215,
+     -0.9399181,
+     -0.3124328,
+     -0.0247827
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    0.0,
+    100.0
+   ],
+   "range_clean_deg": [
+    0,
+    31
+   ],
+   "range_clean_visible_seethrough_deg": [
+    0,
+    100
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    31
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 34/101 (window bound 4.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Middle_02_Middle"
+   ],
+   "measurement": {
+    "method": "hinge: axis = mean of (centre-line cross product, normal-tube-axis cross product); pivot in seam ring plane at palm crease - 0.4 mm",
+    "axis_cl": [
+     0.26838796955610894,
+     -0.9531179478265805,
+     0.13976435643037438
+    ],
+    "axis_nrm": [
+     0.27486245708387946,
+     -0.9518911243354637,
+     0.13547662933945182
+    ],
+    "axis_angle_deg": 0.4504519944838061,
+    "centreline_skew_mm": 0.24072605975965863,
+    "centreline_res_mm": [
+     0.019078310218343213,
+     0.04619207269826333
+    ],
+    "seam_plane_rms_mm": 0.4946843775311279,
+    "bend_rest_deg": 19.732355522020303,
+    "A": "Right_Middle_01_Proximal",
+    "B": "Right_Middle_02_Middle",
+    "cap": 324,
+    "P_rule_prev": [
+     -0.5396435939394,
+     -0.0895330879879881,
+     -0.023439714371566472
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 324 (central 6 mm band, within 1 mm of the extreme, 6 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 24.24130843955893
+   }
+  },
+  {
+   "name": "Middle_03.R",
+   "parent": "Middle_02.R",
+   "joint": "Middle_DIP",
+   "head_blender_m": [
+    -0.5421001,
+    -0.0957032,
+    -0.0475302
+   ],
+   "head_gltf_m": [
+    -0.5421001,
+    -0.0475302,
+    0.0957032
+   ],
+   "tail_blender_m": [
+    -0.5409673,
+    -0.097585,
+    -0.0593275
+   ],
+   "tail_gltf_m": [
+    -0.5409673,
+    -0.0593275,
+    0.097585
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.0822791,
+    -0.982909,
+    0.1646818
+   ],
+   "axis_world_gltf": [
+    0.0822791,
+    0.1646818,
+    0.982909
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.0822791,
+     0.0944038,
+     0.992128,
+     -0.5421001
+    ],
+    [
+     -0.9829091,
+     -0.1568123,
+     0.0964355,
+     -0.0957032
+    ],
+    [
+     0.1646818,
+     -0.9831061,
+     0.0798878,
+     -0.0475303
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    0.0,
+    80.0
+   ],
+   "range_clean_deg": [
+    0,
+    39
+   ],
+   "range_clean_visible_seethrough_deg": [
+    0,
+    80
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    39
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 17/81 (window bound 4.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Middle_03_Distal"
+   ],
+   "measurement": {
+    "method": "hinge: axis = mean of (centre-line cross product, normal-tube-axis cross product); pivot in seam ring plane at palm crease - 0.4 mm",
+    "axis_cl": [
+     0.08476615492181629,
+     -0.9827066251435571,
+     0.16462802883692348
+    ],
+    "axis_nrm": [
+     0.0797914257654429,
+     -0.9831051491411319,
+     0.16473492072572424
+    ],
+    "axis_angle_deg": 0.28601000151535616,
+    "centreline_skew_mm": 0.00674153237483841,
+    "centreline_res_mm": [
+     0.04619207269826333,
+     0.027500848019116536
+    ],
+    "seam_plane_rms_mm": 0.6396239400935418,
+    "bend_rest_deg": 22.935884945553116,
+    "A": "Right_Middle_02_Middle",
+    "B": "Right_Middle_03_Distal",
+    "cap": 325,
+    "P_rule_prev": [
+     -0.543185339067782,
+     -0.09564866109403626,
+     -0.04666250749016498
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 325 (central 6 mm band, within 1 mm of the extreme, 5 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 9.294933337793461
+   }
+  },
+  {
+   "name": "Ring_Spread.R",
+   "parent": "Wrist_Dev.R",
+   "joint": "Ring_Spread",
+   "head_blender_m": [
+    -0.5279179,
+    -0.0628419,
+    -0.0053899
+   ],
+   "head_gltf_m": [
+    -0.5279179,
+    -0.0053899,
+    0.0628419
+   ],
+   "tail_blender_m": [
+    -0.5329537,
+    -0.06386,
+    -0.0162344
+   ],
+   "tail_gltf_m": [
+    -0.5329537,
+    -0.0162344,
+    0.06386
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.9024246,
+    -0.1460325,
+    -0.4053448
+   ],
+   "axis_world_gltf": [
+    0.9024246,
+    -0.4053448,
+    0.1460325
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.9024245,
+     -0.4196514,
+     0.0975829,
+     -0.5279179
+    ],
+    [
+     -0.1460325,
+     -0.0848372,
+     0.9856356,
+     -0.0628419
+    ],
+    [
+     -0.4053448,
+     -0.9037119,
+     -0.1378419,
+     -0.0053899
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "spread_sign": 1
+   },
+   "range_human_deg": [
+    -20.0,
+    20.0
+   ],
+   "range_clean_deg": [
+    -20,
+    6
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -20,
+    20
+   ],
+   "range_strict_no_hidden_deg": [
+    -2,
+    0
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 14/41 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [],
+   "measurement": {
+    "method": "spread axis = palm normal of the MCP frame (perpendicular to flex axis and phalanx), same pivot"
+   }
+  },
+  {
+   "name": "Ring_01.R",
+   "parent": "Ring_Spread.R",
+   "joint": "Ring_MCP",
+   "head_blender_m": [
+    -0.5279179,
+    -0.0628419,
+    -0.0053899
+   ],
+   "head_gltf_m": [
+    -0.5279179,
+    -0.0053899,
+    0.0628419
+   ],
+   "tail_blender_m": [
+    -0.5346323,
+    -0.0641993,
+    -0.0198492
+   ],
+   "tail_gltf_m": [
+    -0.5346323,
+    -0.0198492,
+    0.0641993
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    -0.0975829,
+    -0.9856355,
+    0.137842
+   ],
+   "axis_world_gltf": [
+    -0.0975829,
+    0.137842,
+    0.9856355
+   ],
+   "bone_matrix_world_blender": [
+    [
+     -0.0975829,
+     -0.4196503,
+     0.9024251,
+     -0.5279179
+    ],
+    [
+     -0.9856356,
+     -0.0848374,
+     -0.1460324,
+     -0.0628419
+    ],
+    [
+     0.137842,
+     -0.9037123,
+     -0.4053437,
+     -0.0053899
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    -20.0,
+    90.0
+   ],
+   "range_clean_deg": [
+    0,
+    0
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -20,
+    90
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    0
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 26/111 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Ring_01_Proximal"
+   ],
+   "measurement": {
+    "method": "hinge: axis = PIP axis projected perpendicular to the proximal phalanx centre line; cross-check knuckle-row line; pivot in MCP seam ring at palm crease - 0.4 mm",
+    "axis_crosscheck_deg": 8.97266693573633,
+    "centreline_res_mm": 0.08109385037760838,
+    "A": "Right_06_Hand",
+    "B": "Right_Ring_01_Proximal",
+    "cap": 336,
+    "P_rule_prev": [
+     -0.5266985068458173,
+     -0.06261374857546693,
+     -0.002894999215418164
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 336 (central 6 mm band, within 1 mm of the extreme, 6 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 5.440129815207915
+   }
+  },
+  {
+   "name": "Ring_02.R",
+   "parent": "Ring_01.R",
+   "joint": "Ring_PIP",
+   "head_blender_m": [
+    -0.5393168,
+    -0.065256,
+    -0.0253717
+   ],
+   "head_gltf_m": [
+    -0.5393168,
+    -0.0253717,
+    0.065256
+   ],
+   "tail_blender_m": [
+    -0.5426487,
+    -0.066893,
+    -0.0388706
+   ],
+   "tail_gltf_m": [
+    -0.5426487,
+    -0.0388706,
+    0.066893
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    -0.0951991,
+    -0.985138,
+    0.1429694
+   ],
+   "axis_world_gltf": [
+    -0.0951991,
+    0.1429694,
+    0.985138
+   ],
+   "bone_matrix_world_blender": [
+    [
+     -0.0951991,
+     -0.2379969,
+     0.966589,
+     -0.5393167
+    ],
+    [
+     -0.9851381,
+     -0.116932,
+     -0.1258175,
+     -0.065256
+    ],
+    [
+     0.1429694,
+     -0.9642012,
+     -0.2233282,
+     -0.0253717
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    0.0,
+    100.0
+   ],
+   "range_clean_deg": [
+    0,
+    33
+   ],
+   "range_clean_visible_seethrough_deg": [
+    0,
+    100
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    33
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 41/101 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Ring_02_Middle"
+   ],
+   "measurement": {
+    "method": "hinge: axis = mean of (centre-line cross product, normal-tube-axis cross product); pivot in seam ring plane at palm crease - 0.4 mm",
+    "axis_cl": [
+     -0.10284368204324769,
+     -0.9847670735269906,
+     0.14020338070415514
+    ],
+    "axis_nrm": [
+     -0.08754859635299067,
+     -0.985443670328288,
+     0.14572582436388407
+    ],
+    "axis_angle_deg": 0.9325328800959565,
+    "centreline_skew_mm": 0.18009073571735237,
+    "centreline_res_mm": [
+     0.08109385037760838,
+     0.08323092506433666
+    ],
+    "seam_plane_rms_mm": 0.5920612172931475,
+    "bend_rest_deg": 22.271925046623345,
+    "A": "Right_Ring_01_Proximal",
+    "B": "Right_Ring_02_Middle",
+    "cap": 337,
+    "P_rule_prev": [
+     -0.5398620381040479,
+     -0.06496852211802072,
+     -0.02375405655183345
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 337 (central 6 mm band, within 1 mm of the extreme, 6 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 31.920516680038865
+   }
+  },
+  {
+   "name": "Ring_03.R",
+   "parent": "Ring_02.R",
+   "joint": "Ring_DIP",
+   "head_blender_m": [
+    -0.5411125,
+    -0.0662715,
+    -0.0474736
+   ],
+   "head_gltf_m": [
+    -0.5411125,
+    -0.0474736,
+    0.0662715
+   ],
+   "tail_blender_m": [
+    -0.5392712,
+    -0.0675174,
+    -0.0592658
+   ],
+   "tail_gltf_m": [
+    -0.5392712,
+    -0.0592658,
+    0.0675174
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.1577317,
+    -0.9791404,
+    0.1280811
+   ],
+   "axis_world_gltf": [
+    0.1577317,
+    0.1280811,
+    0.9791404
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.1577318,
+     0.1534422,
+     0.9754876,
+     -0.5411124
+    ],
+    [
+     -0.9791405,
+     -0.1038269,
+     0.1746541,
+     -0.0662715
+    ],
+    [
+     0.1280812,
+     -0.9826878,
+     0.1338644,
+     -0.0474736
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    0.0,
+    80.0
+   ],
+   "range_clean_deg": [
+    0,
+    35
+   ],
+   "range_clean_visible_seethrough_deg": [
+    0,
+    80
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    35
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 43/81 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Ring_03_Distal"
+   ],
+   "measurement": {
+    "method": "hinge: axis = mean of (centre-line cross product, normal-tube-axis cross product); pivot in seam ring plane at palm crease - 0.4 mm",
+    "axis_cl": [
+     0.15679151848201875,
+     -0.9793991660816639,
+     0.12725444279334203
+    ],
+    "axis_nrm": [
+     0.15867169786806415,
+     -0.9788800867499675,
+     0.12890720716873036
+    ],
+    "axis_angle_deg": 0.14648180673574374,
+    "centreline_skew_mm": 0.631299181931479,
+    "centreline_res_mm": [
+     0.08323092506433666,
+     0.018455029164014806
+    ],
+    "seam_plane_rms_mm": 0.7663111215946433,
+    "bend_rest_deg": 23.264926336714886,
+    "A": "Right_Ring_02_Middle",
+    "B": "Right_Ring_03_Distal",
+    "cap": 338,
+    "P_rule_prev": [
+     -0.5422430176401556,
+     -0.06632868681722162,
+     -0.046518717161337556
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 338 (central 6 mm band, within 1 mm of the extreme, 3 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 44.29972366807787
+   }
+  },
+  {
+   "name": "Pinky_Spread.R",
+   "parent": "Wrist_Dev.R",
+   "joint": "Pinky_Spread",
+   "head_blender_m": [
+    -0.5236781,
+    -0.0392459,
+    -0.00358
+   ],
+   "head_gltf_m": [
+    -0.5236781,
+    -0.00358,
+    0.0392459
+   ],
+   "tail_blender_m": [
+    -0.5293742,
+    -0.038759,
+    -0.0141307
+   ],
+   "tail_gltf_m": [
+    -0.5293742,
+    -0.0141307,
+    0.038759
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    0.8520503,
+    -0.2292723,
+    -0.470579
+   ],
+   "axis_world_gltf": [
+    0.8520503,
+    -0.470579,
+    0.2292723
+   ],
+   "bone_matrix_world_blender": [
+    [
+     0.8520502,
+     -0.4746715,
+     0.2206742,
+     -0.5236781
+    ],
+    [
+     -0.2292722,
+     0.0405711,
+     0.9725167,
+     -0.0392459
+    ],
+    [
+     -0.4705789,
+     -0.8792274,
+     -0.0742604,
+     -0.00358
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "spread_sign": 1
+   },
+   "range_human_deg": [
+    -20.0,
+    20.0
+   ],
+   "range_clean_deg": [
+    -20,
+    20
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -20,
+    20
+   ],
+   "range_strict_no_hidden_deg": [
+    -1,
+    1
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 0/41 (window bound 0.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [],
+   "measurement": {
+    "method": "spread axis = palm normal of the MCP frame (perpendicular to flex axis and phalanx), same pivot"
+   }
+  },
+  {
+   "name": "Pinky_01.R",
+   "parent": "Pinky_Spread.R",
+   "joint": "Pinky_MCP",
+   "head_blender_m": [
+    -0.5236781,
+    -0.0392459,
+    -0.00358
+   ],
+   "head_gltf_m": [
+    -0.5236781,
+    -0.00358,
+    0.0392459
+   ],
+   "tail_blender_m": [
+    -0.5312729,
+    -0.0385967,
+    -0.0176476
+   ],
+   "tail_gltf_m": [
+    -0.5312729,
+    -0.0176476,
+    0.0385967
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    -0.2206741,
+    -0.9725165,
+    0.0742603
+   ],
+   "axis_world_gltf": [
+    -0.2206741,
+    0.0742603,
+    0.9725165
+   ],
+   "bone_matrix_world_blender": [
+    [
+     -0.2206741,
+     -0.4746724,
+     0.8520496,
+     -0.5236781
+    ],
+    [
+     -0.9725167,
+     0.0405714,
+     -0.2292721,
+     -0.0392459
+    ],
+    [
+     0.0742603,
+     -0.8792269,
+     -0.4705799,
+     -0.0035799
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    -20.0,
+    90.0
+   ],
+   "range_clean_deg": [
+    -20,
+    35
+   ],
+   "range_clean_visible_seethrough_deg": [
+    -20,
+    90
+   ],
+   "range_strict_no_hidden_deg": [
+    -2,
+    35
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 5/111 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Pinky_01_Proximal"
+   ],
+   "measurement": {
+    "method": "hinge: axis = PIP axis projected perpendicular to the proximal phalanx centre line; cross-check knuckle-row line; pivot in MCP seam ring at palm crease - 0.4 mm",
+    "axis_crosscheck_deg": 13.48343273779732,
+    "centreline_res_mm": 0.030640430470981743,
+    "A": "Right_06_Hand",
+    "B": "Right_Pinky_01_Proximal",
+    "cap": 349,
+    "P_rule_prev": [
+     -0.5234382582146779,
+     -0.039315093063290535,
+     -0.003773702667046806
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 349 (central 6 mm band, within 1 mm of the extreme, 3 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 19.635518033387722
+   }
+  },
+  {
+   "name": "Pinky_02.R",
+   "parent": "Pinky_01.R",
+   "joint": "Pinky_PIP",
+   "head_blender_m": [
+    -0.5324346,
+    -0.0388529,
+    -0.019093
+   ],
+   "head_gltf_m": [
+    -0.5324346,
+    -0.019093,
+    0.0388529
+   ],
+   "tail_blender_m": [
+    -0.5365052,
+    -0.0390921,
+    -0.0324861
+   ],
+   "tail_gltf_m": [
+    -0.5365052,
+    -0.0324861,
+    0.0390921
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    -0.2159385,
+    -0.9728722,
+    0.0830079
+   ],
+   "axis_world_gltf": [
+    -0.2159385,
+    0.0830079,
+    0.9728722
+   ],
+   "bone_matrix_world_blender": [
+    [
+     -0.2159386,
+     -0.2907557,
+     0.9321111,
+     -0.5324345
+    ],
+    [
+     -0.9728723,
+     -0.0170871,
+     -0.2307117,
+     -0.0388529
+    ],
+    [
+     0.0830079,
+     -0.9566445,
+     -0.2791785,
+     -0.019093
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    0.0,
+    100.0
+   ],
+   "range_clean_deg": [
+    0,
+    11
+   ],
+   "range_clean_visible_seethrough_deg": [
+    0,
+    100
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    11
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 36/101 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Pinky_02_Middle"
+   ],
+   "measurement": {
+    "method": "hinge: axis = mean of (centre-line cross product, normal-tube-axis cross product); pivot in seam ring plane at palm crease - 0.4 mm",
+    "axis_cl": [
+     -0.2422613071661216,
+     -0.966374385075336,
+     0.08619748790091446
+    ],
+    "axis_nrm": [
+     -0.18945487722275942,
+     -0.9786448169160887,
+     0.07975695467972767
+    ],
+    "axis_angle_deg": 3.1284249141269793,
+    "centreline_skew_mm": 0.1855432974863307,
+    "centreline_res_mm": [
+     0.030640430470981743,
+     0.061008121060034066
+    ],
+    "seam_plane_rms_mm": 0.3375325349770191,
+    "bend_rest_deg": 23.825197795596807,
+    "A": "Right_Pinky_01_Proximal",
+    "B": "Right_Pinky_02_Middle",
+    "cap": 350,
+    "P_rule_prev": [
+     -0.5331722375271141,
+     -0.03864066247865329,
+     -0.01852478189158946
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 350 (central 6 mm band, within 1 mm of the extreme, 5 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 2.2466584334380344
+   }
+  },
+  {
+   "name": "Pinky_03.R",
+   "parent": "Pinky_02.R",
+   "joint": "Pinky_DIP",
+   "head_blender_m": [
+    -0.5345789,
+    -0.0389488,
+    -0.038351
+   ],
+   "head_gltf_m": [
+    -0.5345789,
+    -0.038351,
+    0.0389488
+   ],
+   "tail_blender_m": [
+    -0.5329944,
+    -0.0400221,
+    -0.0501975
+   ],
+   "tail_gltf_m": [
+    -0.5329944,
+    -0.0501975,
+    0.0400221
+   ],
+   "rig_axis": "X",
+   "axis_local": [
+    1,
+    0,
+    0
+   ],
+   "axis_world_blender": [
+    -0.1138504,
+    -0.9906989,
+    0.0745244
+   ],
+   "axis_world_gltf": [
+    -0.1138504,
+    0.0745244,
+    0.9906989
+   ],
+   "bone_matrix_world_blender": [
+    [
+     -0.1138505,
+     0.1320392,
+     0.9846843,
+     -0.5345789
+    ],
+    [
+     -0.990699,
+     -0.0894352,
+     -0.1025533,
+     -0.0389488
+    ],
+    [
+     0.0745244,
+     -0.9872015,
+     0.1409932,
+     -0.038351
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "anat_sign": 1,
+   "sign_props": {
+    "anat_sign": 1,
+    "flex_sign": 1
+   },
+   "range_human_deg": [
+    0.0,
+    80.0
+   ],
+   "range_clean_deg": [
+    0,
+    41
+   ],
+   "range_clean_visible_seethrough_deg": [
+    0,
+    80
+   ],
+   "range_strict_no_hidden_deg": [
+    0,
+    41
+   ],
+   "clean_note": "clean = 0 visible intersections, 0 see-through rays, 0 enclosed gap windows (<= 6 mm) every 1 deg (runs/v2); max visible pairs 0, max see-through 0, frames with gap windows 30/81 (window bound 6.0 mm)",
+   "locks": {
+    "rotation": [
+     false,
+     true,
+     true
+    ],
+    "location": [
+     true,
+     true,
+     true
+    ],
+    "scale": [
+     true,
+     true,
+     true
+    ]
+   },
+   "parts": [
+    "Right_Pinky_03_Distal"
+   ],
+   "measurement": {
+    "method": "hinge: axis = mean of (centre-line cross product, normal-tube-axis cross product); pivot in seam ring plane at palm crease - 0.4 mm",
+    "axis_cl": [
+     -0.09885986408767083,
+     -0.9923035863001323,
+     0.07456755251758766
+    ],
+    "axis_nrm": [
+     -0.12881561502661773,
+     -0.9888688542050272,
+     0.07446426329824575
+    ],
+    "axis_angle_deg": 1.7276591610616285,
+    "centreline_skew_mm": 0.06278050014051235,
+    "centreline_res_mm": [
+     0.061008121060034066,
+     0.025313201301590916
+    ],
+    "seam_plane_rms_mm": 0.7560353781146821,
+    "bend_rest_deg": 25.934879150058816,
+    "A": "Right_Pinky_02_Middle",
+    "B": "Right_Pinky_03_Distal",
+    "cap": 351,
+    "P_rule_prev": [
+     -0.5356277615048591,
+     -0.03877437383312251,
+     -0.03763394325026605
+    ],
+    "pivot_rule": "palm-side extreme of seam ring 351 (central 6 mm band, within 1 mm of the extreme, 6 pts), ring-mid laterally, 0.4 mm inside along Z",
+    "crosscheck_ring_width_deg": 27.89238639829965
+   }
+  }
+ ],
+ "objects": {
+  "Right_00_ShoulderPitch": {
+   "parent_bone": "Shoulder_Tuck.R",
+   "faces": 30470,
+   "verts": 32928,
+   "materials": [
+    "Material.050",
+    "Body_Armour_Torso"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Shoulder_Tuck.R"
+  },
+  "Right_01_Shoulder": {
+   "parent_bone": "Shoulder_Tuck.R",
+   "faces": 4778,
+   "verts": 3840,
+   "materials": [
+    "Material.052"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Shoulder_Tuck.R"
+  },
+  "Right_02_UpperArm": {
+   "parent_bone": "Shoulder_Tuck.R",
+   "faces": 23264,
+   "verts": 12308,
+   "materials": [
+    "Material.026",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Shoulder_Tuck.R"
+  },
+  "Right_03_Elbow": {
+   "parent_bone": "Shoulder_Tuck.R",
+   "faces": 24757,
+   "verts": 14229,
+   "materials": [
+    "Material.030",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Shoulder_Tuck.R"
+  },
+  "Right_04_Forearm": {
+   "parent_bone": "Elbow.R",
+   "faces": 40188,
+   "verts": 22053,
+   "materials": [
+    "Material.031",
+    "Material.032",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Elbow.R"
+  },
+  "Right_05_Wrist": {
+   "parent_bone": "Forearm_Twist.R",
+   "faces": 3982,
+   "verts": 2212,
+   "materials": [
+    "Material.031",
+    "Material.032",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Forearm_Twist.R"
+  },
+  "Right_06_Hand": {
+   "parent_bone": "Wrist_Dev.R",
+   "faces": 51279,
+   "verts": 31082,
+   "materials": [
+    "Material.033",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Wrist_Dev.R"
+  },
+  "Right_Ball": {
+   "parent_bone": "Shoulder_Tuck.R",
+   "faces": 9591,
+   "verts": 5053,
+   "materials": [
+    "Joint_DarkMetal"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Shoulder_Tuck.R"
+  },
+  "Right_Elbow_Bolt_Inner": {
+   "parent_bone": "Shoulder_Tuck.R",
+   "faces": 2886,
+   "verts": 1640,
+   "materials": [
+    "Material.027"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Shoulder_Tuck.R"
+  },
+  "Right_Elbow_Bolt_Outer": {
+   "parent_bone": "Shoulder_Tuck.R",
+   "faces": 3282,
+   "verts": 2460,
+   "materials": [
+    "Material.028"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Shoulder_Tuck.R"
+  },
+  "Right_Elbow_Joint_Cover": {
+   "parent_bone": "Shoulder_Tuck.R",
+   "faces": 6128,
+   "verts": 3526,
+   "materials": [
+    "Material.031",
+    "Material.032",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": true,
+   "on_bone_parent": "Shoulder_Tuck.R"
+  },
+  "Right_Index_01_Proximal": {
+   "parent_bone": "Index_01.R",
+   "faces": 14057,
+   "verts": 8328,
+   "materials": [
+    "Material.034",
+    "Material.035",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Index_01.R"
+  },
+  "Right_Index_02_Middle": {
+   "parent_bone": "Index_02.R",
+   "faces": 14418,
+   "verts": 8093,
+   "materials": [
+    "Material.034",
+    "Material.035",
+    "Joint_DarkMetal",
+    "Material.036",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Index_02.R"
+  },
+  "Right_Index_03_Distal": {
+   "parent_bone": "Index_03.R",
+   "faces": 7621,
+   "verts": 4244,
+   "materials": [
+    "Material.034",
+    "Material.035",
+    "Joint_DarkMetal",
+    "Material.036",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Index_03.R"
+  },
+  "Right_Index_Knuckle_01_Cover": {
+   "parent_bone": "Wrist_Dev.R",
+   "faces": 3303,
+   "verts": 2253,
+   "materials": [
+    "Material.034",
+    "Material.035",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": true,
+   "on_bone_parent": "Wrist_Dev.R"
+  },
+  "Right_Middle_01_Proximal": {
+   "parent_bone": "Middle_01.R",
+   "faces": 12604,
+   "verts": 7752,
+   "materials": [
+    "Material.037",
+    "Material.038",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Middle_01.R"
+  },
+  "Right_Middle_02_Middle": {
+   "parent_bone": "Middle_02.R",
+   "faces": 14238,
+   "verts": 8025,
+   "materials": [
+    "Material.037",
+    "Material.038",
+    "Joint_DarkMetal",
+    "Material.039",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Middle_02.R"
+  },
+  "Right_Middle_03_Distal": {
+   "parent_bone": "Middle_03.R",
+   "faces": 7554,
+   "verts": 4191,
+   "materials": [
+    "Material.037",
+    "Material.038",
+    "Joint_DarkMetal",
+    "Material.039",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Middle_03.R"
+  },
+  "Right_Middle_Knuckle_01_Cover": {
+   "parent_bone": "Wrist_Dev.R",
+   "faces": 1077,
+   "verts": 768,
+   "materials": [
+    "Material.037",
+    "Material.038",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": true,
+   "on_bone_parent": "Wrist_Dev.R"
+  },
+  "Right_Pinky_01_Proximal": {
+   "parent_bone": "Pinky_01.R",
+   "faces": 11798,
+   "verts": 7036,
+   "materials": [
+    "Material.040",
+    "Material.041",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Pinky_01.R"
+  },
+  "Right_Pinky_02_Middle": {
+   "parent_bone": "Pinky_02.R",
+   "faces": 12655,
+   "verts": 7157,
+   "materials": [
+    "Material.040",
+    "Material.041",
+    "Joint_DarkMetal",
+    "Material.042",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Pinky_02.R"
+  },
+  "Right_Pinky_03_Distal": {
+   "parent_bone": "Pinky_03.R",
+   "faces": 6643,
+   "verts": 3724,
+   "materials": [
+    "Material.040",
+    "Material.041",
+    "Joint_DarkMetal",
+    "Material.042",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Pinky_03.R"
+  },
+  "Right_Pinky_Knuckle_01_Cover": {
+   "parent_bone": "Wrist_Dev.R",
+   "faces": 1445,
+   "verts": 950,
+   "materials": [
+    "Material.040",
+    "Material.041",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": true,
+   "on_bone_parent": "Wrist_Dev.R"
+  },
+  "Right_Plate_01": {
+   "parent_bone": "Shoulder_Plate_01.R",
+   "faces": 2319,
+   "verts": 2937,
+   "materials": [
+    "Material.050",
+    "Body_Armour_Torso"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Shoulder_Plate_01.R"
+  },
+  "Right_Plate_02": {
+   "parent_bone": "Shoulder_Plate_02.R",
+   "faces": 6423,
+   "verts": 7662,
+   "materials": [
+    "Material.050",
+    "Body_Armour_Torso"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Shoulder_Plate_02.R"
+  },
+  "Right_Ring_01_Proximal": {
+   "parent_bone": "Ring_01.R",
+   "faces": 13305,
+   "verts": 8082,
+   "materials": [
+    "Material.043",
+    "Material.044",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Ring_01.R"
+  },
+  "Right_Ring_02_Middle": {
+   "parent_bone": "Ring_02.R",
+   "faces": 13573,
+   "verts": 7629,
+   "materials": [
+    "Material.043",
+    "Material.044",
+    "Joint_DarkMetal",
+    "Material.045",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Ring_02.R"
+  },
+  "Right_Ring_03_Distal": {
+   "parent_bone": "Ring_03.R",
+   "faces": 7187,
+   "verts": 4003,
+   "materials": [
+    "Material.043",
+    "Material.044",
+    "Joint_DarkMetal",
+    "Material.045",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Ring_03.R"
+  },
+  "Right_Ring_Knuckle_01_Cover": {
+   "parent_bone": "Wrist_Dev.R",
+   "faces": 2102,
+   "verts": 1484,
+   "materials": [
+    "Material.043",
+    "Material.044",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": true,
+   "on_bone_parent": "Wrist_Dev.R"
+  },
+  "Right_Socket": {
+   "parent_bone": "Root",
+   "faces": 9591,
+   "verts": 5053,
+   "materials": [
+    "Joint_DarkMetal"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Root"
+  },
+  "Right_Thumb_01_Metacarpal": {
+   "parent_bone": "Thumb_CMC_Abd.R",
+   "faces": 9647,
+   "verts": 6072,
+   "materials": [
+    "Material.046",
+    "Material.047",
+    "Material.048",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Thumb_CMC_Abd.R"
+  },
+  "Right_Thumb_02_Proximal": {
+   "parent_bone": "Thumb_02.R",
+   "faces": 13006,
+   "verts": 7545,
+   "materials": [
+    "Material.046",
+    "Material.047",
+    "Material.048",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Thumb_02.R"
+  },
+  "Right_Thumb_03_Distal": {
+   "parent_bone": "Thumb_03.R",
+   "faces": 6497,
+   "verts": 3688,
+   "materials": [
+    "Material.047",
+    "Material.048",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": false,
+   "on_bone_parent": "Thumb_03.R"
+  },
+  "Right_Thumb_Knuckle_01_Cover": {
+   "parent_bone": "Wrist_Dev.R",
+   "faces": 546,
+   "verts": 558,
+   "materials": [
+    "Material.046",
+    "Material.047",
+    "Material.048",
+    "Joint_DarkMetal",
+    "Joint_Metal_v3"
+   ],
+   "new_v3": true,
+   "on_bone_parent": "Wrist_Dev.R"
+  }
+ },
+ "pose_library": {
+  "Relaxed": {
+   "Index_01.R": 12.0,
+   "Index_02.R": 18.0,
+   "Index_03.R": 10.0,
+   "Middle_01.R": 12.0,
+   "Middle_02.R": 18.0,
+   "Middle_03.R": 10.0,
+   "Ring_01.R": 15.0,
+   "Ring_02.R": 20.0,
+   "Ring_03.R": 10.0,
+   "Pinky_01.R": 18.0,
+   "Pinky_02.R": 24.0,
+   "Pinky_03.R": 10.0,
+   "Thumb_CMC_Abd.R": 15.0,
+   "Thumb_02.R": 10.0,
+   "Thumb_03.R": 10.0,
+   "Elbow.R": 10.0
+  },
+  "Open": {
+   "Thumb_CMC_Abd.R": 30.0,
+   "Index_Spread.R": 5.0,
+   "Ring_Spread.R": 5.0,
+   "Pinky_Spread.R": 10.0
+  },
+  "Fist": {
+   "Index_01.R": 85.0,
+   "Index_02.R": 55.0,
+   "Index_03.R": 20.0,
+   "Middle_01.R": 85.0,
+   "Middle_02.R": 55.0,
+   "Middle_03.R": 20.0,
+   "Ring_01.R": 85.0,
+   "Ring_02.R": 55.0,
+   "Ring_03.R": 20.0,
+   "Pinky_01.R": 85.0,
+   "Pinky_02.R": 55.0,
+   "Pinky_03.R": 20.0,
+   "Thumb_CMC_Abd.R": 35.0,
+   "Thumb_CMC_Flex.R": 10.0,
+   "Thumb_02.R": 55.0,
+   "Thumb_03.R": 30.0,
+   "Ring_Spread.R": 16.0,
+   "Pinky_Spread.R": 16.0
+  },
+  "Point": {
+   "Middle_01.R": 85.0,
+   "Middle_02.R": 55.0,
+   "Middle_03.R": 20.0,
+   "Ring_01.R": 85.0,
+   "Ring_02.R": 55.0,
+   "Ring_03.R": 20.0,
+   "Pinky_01.R": 85.0,
+   "Pinky_02.R": 55.0,
+   "Pinky_03.R": 20.0,
+   "Thumb_CMC_Abd.R": 35.0,
+   "Thumb_CMC_Flex.R": 10.0,
+   "Thumb_02.R": 55.0,
+   "Thumb_03.R": 30.0,
+   "Ring_Spread.R": 16.0,
+   "Pinky_Spread.R": 16.0
+  },
+  "Grip": {
+   "Index_01.R": 50.0,
+   "Index_02.R": 60.0,
+   "Index_03.R": 35.0,
+   "Middle_01.R": 50.0,
+   "Middle_02.R": 60.0,
+   "Middle_03.R": 35.0,
+   "Ring_01.R": 50.0,
+   "Ring_02.R": 60.0,
+   "Ring_03.R": 35.0,
+   "Pinky_01.R": 50.0,
+   "Pinky_02.R": 60.0,
+   "Pinky_03.R": 35.0,
+   "Thumb_CMC_Abd.R": 50.0,
+   "Thumb_02.R": 25.0,
+   "Thumb_03.R": 25.0
+  },
+  "ThumbsUp": {
+   "Index_01.R": 85.0,
+   "Index_02.R": 55.0,
+   "Index_03.R": 20.0,
+   "Middle_01.R": 85.0,
+   "Middle_02.R": 55.0,
+   "Middle_03.R": 20.0,
+   "Ring_01.R": 85.0,
+   "Ring_02.R": 55.0,
+   "Ring_03.R": 20.0,
+   "Pinky_01.R": 85.0,
+   "Pinky_02.R": 55.0,
+   "Pinky_03.R": 20.0,
+   "Thumb_CMC_Abd.R": 0.0,
+   "Thumb_02.R": 0.0,
+   "Thumb_03.R": 0.0,
+   "Ring_Spread.R": 16.0,
+   "Pinky_Spread.R": 16.0
+  }
+ },
+ "verification": {
+  "run": "scratchpad hands/Right/runs/v2",
+  "frames": 2379,
+  "rays_per_frame": 1040000,
+  "metric": "visible = intersecting triangle pairs between parts in different motion groups that are the first hit of a ray from 26 views (200x200 rays, eye 0.25 m, moved out of parts); see-through = new back faces seen first, confirmed by 4 jittered rays; gap = rest-paired rim vertices separated > 0.5 mm whose midpoint is visible from a steep viewer and shows background or a back face behind it through an opening enclosed on all sides within 3 mm (window <= 6 mm), confirmed by 3 of 4 jittered points",
+  "combined": {
+   "C_ElbowTwist": {
+    "frames": 63,
+    "fail_vis_see": 0,
+    "fail_gap": 0,
+    "fail_any": 0,
+    "max_vis": 0,
+    "max_gap_window_mm": 0.0
+   },
+   "C_FistCurl": {
+    "frames": 101,
+    "fail_vis_see": 20,
+    "fail_gap": 96,
+    "fail_any": 98,
+    "max_vis": 12,
+    "max_gap_window_mm": 6.0
+   },
+   "C_Opposition": {
+    "frames": 44,
+    "fail_vis_see": 0,
+    "fail_gap": 35,
+    "fail_any": 35,
+    "max_vis": 0,
+    "max_gap_window_mm": 6.0
+   },
+   "C_SpreadCurl": {
+    "frames": 36,
+    "fail_vis_see": 1,
+    "fail_gap": 6,
+    "fail_any": 7,
+    "max_vis": 2,
+    "max_gap_window_mm": 6.0
+   },
+   "C_WristFlexDev": {
+    "frames": 35,
+    "fail_vis_see": 10,
+    "fail_gap": 4,
+    "fail_any": 13,
+    "max_vis": 12,
+    "max_gap_window_mm": 1.0
+   },
+   "P_Poses": {
+    "frames": 6,
+    "fail_vis_see": 0,
+    "fail_gap": 5,
+    "fail_any": 5,
+    "max_vis": 0,
+    "max_gap_window_mm": 6.0
+   }
+  },
+  "fist_path": "Fist = MCP 85 / PIP 55 / DIP 20 + Ring/Pinky spread 16 (curl path s*Fist, spreads 16*s)",
+  "opposition": {
+   "Index": {
+    "dist_mm": 17.290000915527344,
+    "angles": {
+     "Index_01.R": 38.25,
+     "Index_02.R": 45.0,
+     "Index_03.R": 36.0,
+     "Thumb_CMC_Flex.R": 0,
+     "Thumb_CMC_Abd.R": 30,
+     "Thumb_02.R": 55,
+     "Thumb_03.R": 80
+    },
+    "tried": [
+     [
+      14.56,
+      96,
+      {
+       "InMi": 80,
+       "ThHa": 16
+      }
+     ],
+     [
+      15.12,
+      147,
+      {
+       "InMi": 80,
+       "ThHa": 67
+      }
+     ],
+     [
+      17.29,
+      84,
+      {
+       "InMi": 84
+      }
+     ],
+     [
+      17.38,
+      100,
+      {
+       "InMi": 84,
+       "ThHa": 16
+      }
+     ],
+     [
+      17.85,
+      147,
+      {
+       "InMi": 80,
+       "ThHa": 67
+      }
+     ],
+     [
+      18.08,
+      100,
+      {
+       "InMi": 84,
+       "ThHa": 16
+      }
+     ]
+    ]
+   },
+   "Middle": {
+    "dist_mm": 20.3700008392334,
+    "angles": {
+     "Middle_01.R": 38.25,
+     "Middle_02.R": 45.0,
+     "Middle_03.R": 36.0,
+     "Thumb_CMC_Flex.R": 10,
+     "Thumb_CMC_Abd.R": 30,
+     "Thumb_02.R": 55,
+     "Thumb_03.R": 80
+    },
+    "tried": [
+     [
+      18.25,
+      67,
+      {
+       "ThHa": 67
+      }
+     ],
+     [
+      18.59,
+      67,
+      {
+       "ThHa": 67
+      }
+     ],
+     [
+      19.48,
+      67,
+      {
+       "ThHa": 67
+      }
+     ],
+     [
+      19.98,
+      67,
+      {
+       "ThHa": 67
+      }
+     ],
+     [
+      20.37,
+      16,
+      {
+       "ThHa": 16
+      }
+     ],
+     [
+      20.62,
+      16,
+      {
+       "ThHa": 16
+      }
+     ]
+    ]
+   },
+   "Ring": {
+    "dist_mm": 30.530000686645508,
+    "angles": {
+     "Ring_01.R": 38.25,
+     "Ring_02.R": 45.0,
+     "Ring_03.R": 36.0,
+     "Thumb_CMC_Flex.R": 20,
+     "Thumb_CMC_Abd.R": 40,
+     "Thumb_02.R": 55,
+     "Thumb_03.R": 80
+    },
+    "tried": [
+     [
+      27.97,
+      67,
+      {
+       "ThHa": 67
+      }
+     ],
+     [
+      28.42,
+      67,
+      {
+       "ThHa": 67
+      }
+     ],
+     [
+      29.87,
+      67,
+      {
+       "ThHa": 67
+      }
+     ],
+     [
+      30.53,
+      10,
+      {
+       "ThHa": 10
+      }
+     ],
+     [
+      30.88,
+      10,
+      {
+       "ThHa": 10
+      }
+     ],
+     [
+      32.08,
+      67,
+      {
+       "ThHa": 67
+      }
+     ]
+    ]
+   },
+   "Pinky": {
+    "dist_mm": 44.79999923706055,
+    "angles": {
+     "Pinky_01.R": 38.25,
+     "Pinky_02.R": 45.0,
+     "Pinky_03.R": 36.0,
+     "Thumb_CMC_Flex.R": 20,
+     "Thumb_CMC_Abd.R": 50,
+     "Thumb_02.R": 55,
+     "Thumb_03.R": 80
+    },
+    "tried": [
+     [
+      41.24,
+      67,
+      {
+       "ThHa": 67
+      }
+     ],
+     [
+      41.59,
+      67,
+      {
+       "ThHa": 67
+      }
+     ],
+     [
+      42.93,
+      10,
+      {
+       "ThHa": 10
+      }
+     ],
+     [
+      43.74,
+      10,
+      {
+       "ThHa": 10
+      }
+     ],
+     [
+      44.11,
+      67,
+      {
+       "ThHa": 67
+      }
+     ],
+     [
+      44.8,
+      0,
+      {}
+     ]
+    ]
+   }
+  }
+ }
+}
