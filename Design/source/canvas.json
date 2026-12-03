@@ -1,0 +1,19 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-12-02T21:10:00Z"},
+  "title": "Sentinel lobby & loading screen design",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 1360, "y": 0, "w": 1280, "h": 720, "title": "2 · Main menu (option A: side menu)"},
+    "Loading.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 720, "title": "1 · Boot loading screen"},
+    "LobbyReady.dc.html": {"x": 1360, "y": 840, "w": 1280, "h": 720, "title": "3 · Entering the world (game loading)"},
+    "LobbyDock.dc.html": {"x": 0, "y": 840, "w": 1280, "h": 720, "title": "Option B · Main menu with bottom dock"},
+    "Scene.dc.html": {"x": 0, "y": 1680, "w": 1280, "h": 720, "title": "Background study · the 3D valley behind the menu"}
+  },
+  "order": ["Main.dc.html", "Loading.dc.html", "LobbyReady.dc.html", "LobbyDock.dc.html", "Scene.dc.html"],
+  "notes": {
+    "flowTitle": {"x": 0, "y": -260, "text": "Sentinel — green valley theme: loading → main menu → world", "kind": "title1", "maxW": 2640}
+  },
+  "designSystems": []
+}

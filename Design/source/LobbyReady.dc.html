@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sentinel — entering the world</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&amp;family=Outfit:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#a8d672}a:hover{color:#c7e38f}
+.trees{-webkit-mask:conic-gradient(from 150deg at 50% 0,#000 60deg,transparent 0) 0 0/var(--tw) 100% repeat-x;mask:conic-gradient(from 150deg at 50% 0,#000 60deg,transparent 0) 0 0/var(--tw) 100% repeat-x}
+.blades{-webkit-mask:conic-gradient(from 168deg at 50% 0,#000 24deg,transparent 0) 0 0/var(--bw) 100% repeat-x;mask:conic-gradient(from 168deg at 50% 0,#000 24deg,transparent 0) 0 0/var(--bw) 100% repeat-x}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; font-family: Outfit, system-ui, sans-serif; color: #f6f3e6">
+
+  <!-- The valley, softly out of focus while the level loads -->
+  <div style="position: absolute; inset: 0; filter: blur(3px) saturate(1.05); transform: scale(1.03)">
+    <dc-import name="Scene" hint-size="1280px,720px"></dc-import>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 28, 16, 0.1) 0%, rgba(10, 28, 16, 0.25) 50%, rgba(8, 22, 13, 0.88) 100%)"></div>
+
+  <!-- Bottom-centre card -->
+  <div style="position: absolute; left: 290px; bottom: 56px; width: 700px; box-sizing: border-box; padding: 26px 32px; display: flex; flex-direction: column; gap: 18px; border-radius: 20px; background: rgba(18, 42, 26, 0.62); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(230, 245, 210, 0.26); box-shadow: 0 18px 50px rgba(8, 24, 12, 0.4)">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <div style="font-family: Cinzel, serif; font-weight: 700; font-size: 28px; letter-spacing: 0.08em; color: #fbf8ec">Entering the world</div>
+      <div style="font-size: 16px; font-weight: 700; color: #c7e38f">{{percent}}%</div>
+    </div>
+    <div style="position: relative; width: 636px; height: 6px; border-radius: 3px; background: rgba(230, 245, 210, 0.16); overflow: hidden">
+      <div style="position: absolute; left: 0; top: 0; height: 6px; width: {{barWidth}}px; border-radius: 3px; background: linear-gradient(90deg, #6fae4c 0%, #a8d672 100%); box-shadow: 0 0 12px rgba(168, 214, 114, 0.7)"></div>
+    </div>
+
+    <!-- Controls reminder, built from the real bindings in game -->
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; color: #e6efdc">
+      <div style="display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.07)"><span style="padding: 2px 7px; border-radius: 5px; background: #f3efdf; color: #1d3a25; font-weight: 700">W A S D</span>Move</div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.07)"><span style="padding: 2px 7px; border-radius: 5px; background: #f3efdf; color: #1d3a25; font-weight: 700">Mouse</span>Look</div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.07)"><span style="padding: 2px 7px; border-radius: 5px; background: #f3efdf; color: #1d3a25; font-weight: 700">Shift</span>Sprint</div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.07)"><span style="padding: 2px 7px; border-radius: 5px; background: #f3efdf; color: #1d3a25; font-weight: 700">Wheel</span>Zoom</div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.07)"><span style="padding: 2px 7px; border-radius: 5px; background: #f3efdf; color: #1d3a25; font-weight: 700">Esc</span>Pause</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"progress":{"editor":"range","default":40,"min":0,"max":100,"step":1,"unit":"%"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = Math.max(0, Math.min(100, this.props.progress ?? 40));
+    return { percent: Math.round(p), barWidth: Math.round(636 * p / 100) };
+  }
+}
+</script>
+</body>
+</html>
