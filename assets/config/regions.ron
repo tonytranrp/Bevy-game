@@ -1,0 +1,33 @@
+// Region catalog: every region, its manifest, how it unlocks and where travel arrives.
+// Schema: src/sdk/world/catalog.rs. Embedded at compile time: rebuild after editing.
+// Ids: 1-64 of a-z 0-9 _ -, starting with a letter. They are save-file identities: never rename one.
+// display_name: printable ASCII (default UI font), shown in the teleport device and "Entering <name>".
+// unlock: Always | SitePowered("<site id>") | RegionUnlocked("<region id>").
+// entry_point: a teleport point of the manifest with unlocked_by_default: true.
+//
+// Planned (add each with its manifest; the chain from Design/Environment Design/01):
+//   gale_ridge       SitePowered("verdant_dam")
+//   ember_caldera    SitePowered("gale_wind_farm")
+//   tidebreak_coast  SitePowered("ember_geothermal")
+//   mossgrove        SitePowered("ember_geothermal")   (branch or line: open question 08.1)
+(
+    version: 1,
+    start_region: "verdant_valley",
+    regions: [
+        (
+            id: "verdant_valley",
+            display_name: "Verdant Valley",
+            manifest: "Regions/VerdantValley/region.ron",
+            unlock: Always,
+            entry_point: "valley_mouth",
+        ),
+        (
+            // Engineering test region (terrain spike, systems tests). Always open.
+            id: "test_region",
+            display_name: "Test Region",
+            manifest: "Regions/TestRegion/region.ron",
+            unlock: Always,
+            entry_point: "test_spawn",
+        ),
+    ],
+)

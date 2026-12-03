@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 
 use crate::events::messages::loading::StageFailure;
-use crate::sdk::assets::plan::{LoadingPlanError, LoadingScreenId, ScreenExit};
+use crate::sdk::assets::plan::{LoadingPlanError, LoadingScreenId, LoadingSubject, ScreenExit};
 use crate::sdk::assets::stages::StageStartError;
 use crate::sdk::assets::tracking::{ItemStatus, TrackedAssets, TrackedSummary, file_name};
 
@@ -65,12 +65,14 @@ impl LoadingProgress {
     }
 }
 
-/// Rebuilds [`LoadingProgress`] from the stages; writes it only when it changed.
+/// Rebuilds [`LoadingProgress`] from the stages; writes it only when it changed. `{region}` in a headline
+/// becomes the [`LoadingSubject`] (the region being entered).
 #[allow(clippy::type_complexity, reason = "one query per stage view")]
 pub(super) fn update_loading_progress(
     time: Res<Time<Real>>,
     active: Res<ActiveLoading>,
     plan_error: Option<Res<LoadingPlanError>>,
+    subject: Option<Res<LoadingSubject>>,
     stages: Query<(
         Entity,
         &LoadingStageState,
@@ -99,7 +101,7 @@ pub(super) fn update_loading_progress(
         .find(|(_, stage, ..)| is_active(stage.status))
         .or_else(|| sorted.iter().find(|(_, stage, ..)| !stage.status.is_resolved()))
         .or_else(|| sorted.last())
-        .map(|(_, stage, ..)| stage.headline.clone())
+        .map(|(_, stage, ..)| LoadingSubject::fill(subject.as_deref(), &stage.headline))
         .unwrap_or_default();
 
     let item_counts = sorted

@@ -84,10 +84,10 @@ pub struct EventsPlugin;
 impl Plugin for EventsPlugin {
     fn build(&self, app: &mut App) {
         use messages::{
-            app as a, combat as c, frontend as f, input as i, loading as ld, lobby as l, player as p, settings as s,
-            ui as u, world as w,
+            app as a, chemistry as ch, combat as c, energy as e, frontend as f, input as i, loading as ld, lobby as l,
+            player as p, settings as s, ui as u, world as w,
         };
-        use triggers::{animation as anim, damage as dmg, frontend as ft, interaction as inter};
+        use triggers::{animation as anim, damage as dmg, frontend as ft, interaction as inter, world as tw};
 
         app.init_resource::<EventCatalog>();
 
@@ -118,7 +118,20 @@ impl Plugin for EventsPlugin {
             p::PlayerJumped, p::PlayerLanded, p::FovChanged,
         ]);
         register_messages!(app, "combat", [c::DealDamageRequested, c::HealthChanged, c::EntityDied]);
-        register_messages!(app, "world", [w::LoadLevelRequested, w::LevelLoaded, w::CheckpointReached]);
+        register_messages!(app, "world", [
+            w::RegionTravelRequested, w::RegionTravelRefused, w::RegionLoadStarted, w::RegionEntered, w::RegionLeft,
+            w::RegionUnlocked, w::RegionUnlockRequested, w::TeleportPointUnlocked,
+            w::LocalTeleportRequested, w::LocalTeleportRefused, w::LocalTeleportCompleted,
+            w::DayPhaseChanged, w::NewDayStarted, w::WeatherChanged, w::WindChanged,
+        ]);
+        register_messages!(app, "energy", [
+            e::SiteRepairRequested, e::SitePowerOnRequested, e::SiteRefuelRequested, e::SiteRequestRefused,
+            e::SiteRepairProgressed, e::EnergySiteStateChanged, e::SitePoweredOn, e::SiteOutputChanged,
+        ]);
+        register_messages!(app, "chemistry", [
+            ch::GatherRequested, ch::GatherRefused, ch::ResourceGathered,
+            ch::RefineRequested, ch::RefineRefused, ch::RefineStarted, ch::RefineCompleted, ch::InventoryChanged,
+        ]);
         register_messages!(app, "ui", [
             u::ShowNotification, u::OpenMenu, u::CloseMenu,
             u::MenuOpened, u::MenuClosed, u::HudVisibilityChanged,
@@ -129,6 +142,7 @@ impl Plugin for EventsPlugin {
         register_triggers!(app, "interaction", [inter::Interacted, inter::FocusGained, inter::FocusLost]);
         register_triggers!(app, "animation", [anim::Footstep]);
         register_triggers!(app, "frontend", [ft::FrontEndKeyframe]);
+        register_triggers!(app, "world", [tw::TeleportPadEntered, tw::ResourceNodeDepleted, tw::ResourceNodeRespawned]);
 
         let count = app.world().resource::<EventCatalog>().entries.len();
         debug!("event catalog: {count} events registered");

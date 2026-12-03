@@ -3,6 +3,7 @@
 pub mod frontend;
 pub mod hud;
 pub mod menus;
+pub mod teleport;
 pub mod theme;
 pub mod widgets;
 

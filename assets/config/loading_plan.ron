@@ -3,6 +3,7 @@
 // Weights are relative within a screen. Times are real seconds.
 // Labels and headlines use the default UI font: printable ASCII only.
 // exit: Fade (veil, then the next state) or AwaitContinue (Boot only: title moment + any key).
+// Headlines may contain {region}: replaced by the display name of the region being entered.
 (
     version: 1,
     presentation: (
@@ -125,6 +126,26 @@
                     failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: false),
                 ),
                 (
+                    // The start region (or the saved one): checks the region catalog, then loads the
+                    // region manifest. {region} = the region's display name (LoadingSubject).
+                    id: "region_catalog",
+                    label: "Region list",
+                    headline: "Finding {region}",
+                    kind: Collections([RegionCatalog]),
+                    weight: 0.2,
+                    show_in_checklist: false,
+                    failure: (auto_retries: 0, retry_delay_secs: 0.0, stall_timeout_secs: 10.0, skippable: false),
+                ),
+                (
+                    id: "region_manifest",
+                    label: "Region",
+                    headline: "Entering {region}",
+                    kind: Collections([RegionManifest]),
+                    weight: 1.0,
+                    after: ["region_catalog"],
+                    failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: false),
+                ),
+                (
                     id: "level",
                     label: "Level",
                     headline: "Building the level",
@@ -140,6 +161,77 @@
                     kind: PipelineWarmup(confirm_frames: 5, max_wait_secs: 20.0),
                     weight: 2.0,
                     after: ["world"],
+                    enabled: false,
+                    failure: (auto_retries: 0, retry_delay_secs: 0.0, stall_timeout_secs: 30.0, skippable: true),
+                ),
+            ],
+        ),
+        (
+            // Travel between regions (AppState::LoadingRegion -> InGame). {region} = the target region's
+            // display name. Nothing is skippable: a region never loads half.
+            screen: EnteringRegion,
+            min_display_secs: 0.8,
+            fade_in_secs: 0.25,
+            fade_out_secs: 0.35,
+            exit: Fade,
+            stages: [
+                (
+                    id: "catalog",
+                    label: "Region list",
+                    headline: "Finding {region}",
+                    kind: Collections([RegionCatalog]),
+                    weight: 0.2,
+                    show_in_checklist: false,
+                    failure: (auto_retries: 0, retry_delay_secs: 0.0, stall_timeout_secs: 10.0, skippable: false),
+                ),
+                (
+                    id: "manifest",
+                    label: "Region",
+                    headline: "Entering {region}",
+                    kind: Collections([RegionManifest]),
+                    weight: 1.0,
+                    after: ["catalog"],
+                    failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: false),
+                ),
+                // Extension points (planned, disabled): each gets its own CollectionKey reading the
+                // loaded manifest (sdk/assets/handles/region.rs) when its system exists.
+                (
+                    id: "terrain",
+                    label: "Terrain",
+                    headline: "Shaping {region}",
+                    kind: Stub,
+                    weight: 4.0,
+                    after: ["manifest"],
+                    enabled: false,
+                    failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: false),
+                ),
+                (
+                    id: "foliage",
+                    label: "Forests",
+                    headline: "Growing the forests",
+                    kind: Stub,
+                    weight: 3.0,
+                    after: ["terrain"],
+                    enabled: false,
+                    failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: false),
+                ),
+                (
+                    id: "zones",
+                    label: "Places",
+                    headline: "Building {region}",
+                    kind: Stub,
+                    weight: 3.0,
+                    after: ["manifest"],
+                    enabled: false,
+                    failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: false),
+                ),
+                (
+                    id: "pipelines",
+                    label: "Preparing shaders",
+                    headline: "Preparing shaders",
+                    kind: PipelineWarmup(confirm_frames: 5, max_wait_secs: 20.0),
+                    weight: 2.0,
+                    after: ["manifest"],
                     enabled: false,
                     failure: (auto_retries: 0, retry_delay_secs: 0.0, stall_timeout_secs: 30.0, skippable: true),
                 ),

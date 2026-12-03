@@ -119,7 +119,7 @@ fn panel_node(screen: Option<LoadingScreenId>) -> Node {
         ..default()
     };
     match screen {
-        Some(LoadingScreenId::EnteringWorld) => Node {
+        Some(LoadingScreenId::EnteringWorld | LoadingScreenId::EnteringRegion) => Node {
             left: percent(50),
             margin: UiRect::left(px(-PANEL_WIDTH / 2.0)),
             top: px(ENTERING_TOP),

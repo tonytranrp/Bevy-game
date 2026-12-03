@@ -1,0 +1,39 @@
+// Weather and wind. Odds per region live in each region manifest (weather.odds).
+// Schema: src/sdk/world/config/weather.rs. Embedded at compile time: rebuild after editing.
+// Times are game (virtual) seconds; cover, rain and fog are 0..1; wind in m/s.
+// All numbers are TUNING VALUES (placeholders until the sky and rain visuals exist).
+(
+    version: 1,
+    // Seed of a new game's weather (saves keep their own). TUNING.
+    seed: 20261203,
+    kinds: [
+        // min/max: how long one weather stays. blend: time to blend into it. TUNING.
+        (kind: Clear, min_duration_secs: 600.0, max_duration_secs: 1500.0, blend_secs: 120.0,
+         targets: (cloud_cover: 0.1, rain: 0.0, fog_density: 0.0, wind_mps: 3.0)),
+        (kind: Cloudy, min_duration_secs: 480.0, max_duration_secs: 1200.0, blend_secs: 120.0,
+         targets: (cloud_cover: 0.5, rain: 0.0, fog_density: 0.05, wind_mps: 4.5)),
+        (kind: Overcast, min_duration_secs: 480.0, max_duration_secs: 1200.0, blend_secs: 150.0,
+         targets: (cloud_cover: 0.9, rain: 0.0, fog_density: 0.1, wind_mps: 5.0)),
+        (kind: LightRain, min_duration_secs: 300.0, max_duration_secs: 900.0, blend_secs: 90.0,
+         targets: (cloud_cover: 0.85, rain: 0.35, fog_density: 0.15, wind_mps: 5.5)),
+        (kind: Storm, min_duration_secs: 180.0, max_duration_secs: 600.0, blend_secs: 60.0,
+         targets: (cloud_cover: 1.0, rain: 1.0, fog_density: 0.25, wind_mps: 16.0)),
+        (kind: Fog, min_duration_secs: 300.0, max_duration_secs: 900.0, blend_secs: 180.0,
+         targets: (cloud_cover: 0.6, rain: 0.0, fog_density: 0.8, wind_mps: 1.0)),
+        (kind: Windy, min_duration_secs: 300.0, max_duration_secs: 900.0, blend_secs: 90.0,
+         targets: (cloud_cover: 0.3, rain: 0.0, fog_density: 0.0, wind_mps: 12.0)),
+    ],
+    // Wetness 0..1: rises with rain, dries without it (per game second). TUNING.
+    wetness: (wetting_per_sec: 0.01, drying_per_sec: 0.002),
+    wind: (
+        speed_variation: 0.25,          // slow variation +-25 % of the base. TUNING.
+        variation_period_secs: 45.0,
+        gust_strength: 0.35,            // gusts add up to 35 %. TUNING.
+        gust_period_secs: 4.0,
+        direction_wander_deg: 25.0,     // around the region's prevailing wind. TUNING.
+        direction_period_secs: 120.0,
+        // Crossing one of these speeds sends WindChanged (calm | breeze | strong | gale | storm). TUNING.
+        thresholds_mps: [3.5, 8.0, 14.0, 20.0],
+        hysteresis_mps: 0.5,
+    ),
+)

@@ -32,5 +32,5 @@ pub fn plugin(app: &mut App) {
 
 /// Run condition: a loading screen is showing.
 fn in_loading_screen(state: Res<State<AppState>>) -> bool {
-    matches!(state.get(), AppState::Boot | AppState::LoadingGame)
+    matches!(state.get(), AppState::Boot | AppState::LoadingGame | AppState::LoadingRegion)
 }

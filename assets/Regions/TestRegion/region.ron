@@ -1,0 +1,54 @@
+// Test region: the engineering region for the terrain spike and the world-systems tests.
+// Schema: src/sdk/world/manifest.rs. Loaded by the region loading stage (validated on load).
+// Axes: x = east, y = up, z = south (north = -z); the region is centred on the origin.
+// Yaw: degrees, 0 = facing north, positive turns west.
+// Heights (y) are grey-box estimates within 0..450 m until the heightmap is final; the scene puts the
+// player on the ground.
+(
+    version: 1,
+    id: "test_region",
+    size_m: 1536.0,
+    height_min_m: 0.0,
+    height_max_m: 450.0,
+    terrain: (
+        heightmap: "Regions/TestRegion/terrain/heightmap.r16",
+        samples: 1537,
+        size_m: 1536.0,
+        height_min_m: 0.0,
+        height_max_m: 450.0,
+    ),
+    zones: [
+        (id: "test_flats", display_name: "Test flats", center: (0.0, 450.0), half_extents: (300.0, 250.0)),
+        (id: "test_dam_basin", display_name: "Dam basin", center: (0.0, -350.0), half_extents: (250.0, 200.0)),
+        (id: "test_ridge", display_name: "Test ridge", center: (550.0, 0.0), half_extents: (200.0, 600.0)),
+    ],
+    teleport_points: [
+        (id: "test_spawn", display_name: "Spawn", position: (0.0, 60.0, 600.0), yaw_deg: 0.0, unlocked_by_default: true, zone: Some("test_flats")),
+        (id: "test_dam", display_name: "Dam", position: (40.0, 160.0, -300.0), yaw_deg: 180.0, zone: Some("test_dam_basin")),
+        (id: "test_ridge_top", display_name: "Ridge top", position: (560.0, 320.0, 0.0), yaw_deg: 90.0, zone: Some("test_ridge")),
+    ],
+    energy_sites: [
+        (id: "test_dam", display_name: "Test dam", kind: Hydro, position: (0.0, 150.0, -320.0)),
+    ],
+    resource_nodes: [
+        (id: "test_water_01", kind: "water_source", position: (10.0, 55.0, 590.0)),
+        (id: "test_quartz_01", kind: "quartz_outcrop", position: (-20.0, 58.0, 580.0)),
+        (id: "test_limestone_01", kind: "limestone_outcrop", position: (30.0, 60.0, 575.0)),
+        (id: "test_copper_01", kind: "copper_vein", position: (-40.0, 62.0, 560.0)),
+        (id: "test_birch_01", kind: "birch_stand", position: (50.0, 58.0, 560.0)),
+        (id: "test_resin_01", kind: "pine_resin_tap", position: (60.0, 60.0, 540.0)),
+    ],
+    stations: [
+        (id: "test_electrolyser", kind: "electrolyser", position: (-8.0, 60.0, 620.0)),
+        (id: "test_kiln", kind: "kiln", position: (-4.0, 60.0, 624.0)),
+        (id: "test_arc_furnace", kind: "arc_furnace", position: (4.0, 60.0, 624.0)),
+        (id: "test_workbench", kind: "workbench", position: (8.0, 60.0, 620.0)),
+    ],
+    weather: (
+        // Even odds: every weather shows up while testing. TUNING.
+        odds: [(Clear, 1.0), (Cloudy, 1.0), (Overcast, 1.0), (LightRain, 1.0), (Storm, 1.0), (Fog, 1.0), (Windy, 1.0)],
+        prevailing_wind_from_deg: 270.0,
+    ),
+    sky: (latitude_deg: 47.0),
+    // No ambience in the test region.
+)

@@ -21,17 +21,20 @@ pub enum LoadingScreenId {
     Boot,
     /// `AppState::LoadingGame` -> `AppState::InGame` ("Entering the world").
     EnteringWorld,
+    /// `AppState::LoadingRegion` -> `AppState::InGame` ("Entering <region>": travel between regions).
+    EnteringRegion,
 }
 
 impl LoadingScreenId {
     /// Every loading screen, in flow order.
-    pub const ALL: [Self; 2] = [Self::Boot, Self::EnteringWorld];
+    pub const ALL: [Self; 3] = [Self::Boot, Self::EnteringWorld, Self::EnteringRegion];
 
     /// The app state this screen is shown in.
     pub fn loading_state(self) -> AppState {
         match self {
             Self::Boot => AppState::Boot,
             Self::EnteringWorld => AppState::LoadingGame,
+            Self::EnteringRegion => AppState::LoadingRegion,
         }
     }
 
@@ -39,8 +42,27 @@ impl LoadingScreenId {
     pub fn next_state(self) -> AppState {
         match self {
             Self::Boot => AppState::MainMenu,
-            Self::EnteringWorld => AppState::InGame,
+            Self::EnteringWorld | Self::EnteringRegion => AppState::InGame,
         }
+    }
+}
+
+/// Written in a stage headline, replaced by the [`LoadingSubject`] text ("Entering {region}").
+pub const SUBJECT_PLACEHOLDER: &str = "{region}";
+
+/// What a loading screen is loading, for headlines: the display name of the region being entered.
+/// Written by `logic::world`; `logic::loading` puts it in place of [`SUBJECT_PLACEHOLDER`].
+#[derive(Resource, Debug, Clone, Default, PartialEq, Eq)]
+pub struct LoadingSubject(pub String);
+
+impl LoadingSubject {
+    /// `headline` with the placeholder replaced (the placeholder is removed when there is no subject).
+    pub fn fill(subject: Option<&Self>, headline: &str) -> String {
+        if !headline.contains(SUBJECT_PLACEHOLDER) {
+            return headline.to_owned();
+        }
+        let text = subject.map_or("", |subject| subject.0.as_str());
+        headline.replace(SUBJECT_PLACEHOLDER, text).trim().to_owned()
     }
 }
 
@@ -145,6 +167,10 @@ pub enum CollectionKey {
     GameAssets,
     /// `handles::visor::VisorMask`.
     VisorMask,
+    /// `handles::region::check_region_catalog`: the region catalog is valid and lists the target region.
+    RegionCatalog,
+    /// `handles::region::LoadedRegion`: the target region's manifest.
+    RegionManifest,
 }
 
 /// What to do when a stage's assets fail or stop progressing.
@@ -433,6 +459,9 @@ mod tests {
                 (screen: EnteringWorld, min_display_secs: 0.0, fade_in_secs: 0.0, fade_out_secs: 0.0, exit: Fade, stages: [
                     (id: \"world\", label: \"World\", headline: \"World\", kind: Stub, weight: 1.0, {FAILURE}),
                 ]),
+                (screen: EnteringRegion, min_display_secs: 0.0, fade_in_secs: 0.0, fade_out_secs: 0.0, exit: Fade, stages: [
+                    (id: \"region\", label: \"Region\", headline: \"Region\", kind: Stub, weight: 1.0, {FAILURE}),
+                ]),
               ])"
         )
     }
@@ -562,6 +591,45 @@ mod tests {
             waiting_world.validate(),
             Err(PlanError::UnsupportedExit(LoadingScreenId::EnteringWorld))
         );
+    }
+
+    #[test]
+    fn region_screens_load_catalog_then_manifest() {
+        let plan = embedded();
+        let region = plan.screen(LoadingScreenId::EnteringRegion).expect("entering region");
+        assert_eq!(region.exit, ScreenExit::Fade);
+        let kind_of = |screen: &ScreenPlan, id: &str| {
+            screen.stages.iter().find(|stage| stage.id == id).map(|stage| (stage.kind.clone(), stage.enabled, stage.after.clone()))
+        };
+        assert_eq!(
+            kind_of(region, "catalog"),
+            Some((StageKind::Collections(vec![CollectionKey::RegionCatalog]), true, Vec::new()))
+        );
+        assert_eq!(
+            kind_of(region, "manifest"),
+            Some((StageKind::Collections(vec![CollectionKey::RegionManifest]), true, vec!["catalog".to_owned()]))
+        );
+        for planned in ["terrain", "foliage", "zones"] {
+            assert_eq!(kind_of(region, planned).map(|(_, enabled, _)| enabled), Some(false), "{planned} is a disabled extension point");
+        }
+        assert!(region.stages.iter().any(|stage| stage.headline.contains(SUBJECT_PLACEHOLDER)));
+        assert!(!region.stages.iter().any(|stage| stage.failure.skippable && stage.enabled), "a region cannot load half");
+
+        // The first entry establishes the start region the same way.
+        let world = plan.screen(LoadingScreenId::EnteringWorld).expect("entering world");
+        assert!(kind_of(world, "region_catalog").is_some_and(|(_, enabled, _)| enabled));
+        assert!(kind_of(world, "region_manifest").is_some_and(|(_, enabled, after)| enabled && after == ["region_catalog"]));
+
+        assert_eq!(LoadingScreenId::EnteringRegion.loading_state(), AppState::LoadingRegion);
+        assert_eq!(LoadingScreenId::EnteringRegion.next_state(), AppState::InGame);
+    }
+
+    #[test]
+    fn subject_fills_the_placeholder() {
+        let subject = LoadingSubject("Verdant Valley".to_owned());
+        assert_eq!(LoadingSubject::fill(Some(&subject), "Entering {region}"), "Entering Verdant Valley");
+        assert_eq!(LoadingSubject::fill(None, "Entering {region}"), "Entering");
+        assert_eq!(LoadingSubject::fill(Some(&subject), "Building the level"), "Building the level");
     }
 
     #[test]

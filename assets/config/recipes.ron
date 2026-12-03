@@ -1,0 +1,92 @@
+// Chemistry: items, resource node kinds, refining station kinds and recipes.
+// Schema: src/sdk/world/config/chemistry.rs. Embedded at compile time: rebuild after editing.
+// Ids: 1-64 of a-z 0-9 _ -, starting with a letter (save-file identities). Texts: printable ASCII.
+// Amounts are whole units; times are game (virtual) seconds.
+// Every number is a TUNING VALUE (placeholder until the gather/refine loop is playtested). The chemistry
+// itself is real; formulas and equations are what the UI shows.
+(
+    version: 1,
+    // Largest gatherer-to-node distance (m). TUNING.
+    gather_range_m: 3.0,
+    items: [
+        // max_stack: most of one item the inventory holds. TUNING.
+        (id: "fresh_water", display_name: "Fresh water", formula: "H2O", max_stack: 200),
+        (id: "quartz", display_name: "Quartz", formula: "SiO2", max_stack: 100),
+        (id: "limestone", display_name: "Limestone", formula: "CaCO3", max_stack: 100),
+        (id: "copper_ore", display_name: "Copper ore (malachite)", formula: "Cu2CO3(OH)2", max_stack: 100),
+        (id: "pine_resin", display_name: "Pine resin", formula: "C20H30O2", max_stack: 100),
+        (id: "birch_bark", display_name: "Birch bark", formula: "", max_stack: 100),
+        (id: "hydrogen", display_name: "Hydrogen", formula: "H2", max_stack: 200),
+        (id: "oxygen", display_name: "Oxygen", formula: "O2", max_stack: 200),
+        (id: "quicklime", display_name: "Quicklime", formula: "CaO", max_stack: 100),
+        (id: "cement_clinker", display_name: "Cement clinker (alite)", formula: "Ca3SiO5", max_stack: 100),
+        (id: "cement_compound", display_name: "Cement repair compound", formula: "", max_stack: 50),
+        (id: "charcoal", display_name: "Charcoal", formula: "C", max_stack: 100),
+        (id: "silicon", display_name: "Silicon", formula: "Si", max_stack: 100),
+        (id: "copper", display_name: "Copper", formula: "Cu", max_stack: 100),
+        (id: "copper_wire", display_name: "Copper wire", formula: "Cu", max_stack: 100),
+        (id: "bio_binder", display_name: "Bio binder", formula: "", max_stack: 50),
+    ],
+    node_kinds: [
+        // capacity: units in a full node; per_gather: units per gather; respawn: seconds from empty to full. TUNING.
+        (id: "water_source", display_name: "Water source", item: "fresh_water", capacity: 20, per_gather: 4, respawn_secs: 120.0),
+        (id: "quartz_outcrop", display_name: "Quartz outcrop", item: "quartz", capacity: 6, per_gather: 2, respawn_secs: 900.0),
+        (id: "limestone_outcrop", display_name: "Limestone outcrop", item: "limestone", capacity: 8, per_gather: 2, respawn_secs: 900.0),
+        (id: "copper_vein", display_name: "Copper vein", item: "copper_ore", capacity: 6, per_gather: 1, respawn_secs: 1200.0),
+        (id: "pine_resin_tap", display_name: "Resin tap", item: "pine_resin", capacity: 4, per_gather: 1, respawn_secs: 600.0),
+        (id: "birch_stand", display_name: "Birch stand", item: "birch_bark", capacity: 6, per_gather: 2, respawn_secs: 600.0),
+    ],
+    station_kinds: [
+        (id: "electrolyser", display_name: "Electrolyser"),
+        (id: "kiln", display_name: "Kiln"),
+        (id: "arc_furnace", display_name: "Arc furnace"),
+        (id: "workbench", display_name: "Workbench"),
+    ],
+    recipes: [
+        // Water electrolysis: hydrogen to store energy, oxygen as a by-product.
+        (id: "electrolysis", display_name: "Electrolysis", equation: "2 H2O -> 2 H2 + O2", station: "electrolyser",
+         inputs: [(item: "fresh_water", amount: 2)],
+         outputs: [(item: "hydrogen", amount: 2), (item: "oxygen", amount: 1)],
+         duration_secs: 20.0),
+        // Calcination: limestone burnt to quicklime, CO2 escapes.
+        (id: "calcination", display_name: "Calcination", equation: "CaCO3 -> CaO + CO2", station: "kiln",
+         inputs: [(item: "limestone", amount: 1)],
+         outputs: [(item: "quicklime", amount: 1)],
+         duration_secs: 30.0),
+        // Clinkering: quicklime and silica form alite, the main mineral of Portland cement.
+        (id: "clinker", display_name: "Cement clinker", equation: "3 CaO + SiO2 -> Ca3SiO5", station: "kiln",
+         inputs: [(item: "quicklime", amount: 3), (item: "quartz", amount: 1)],
+         outputs: [(item: "cement_clinker", amount: 1)],
+         duration_secs: 45.0),
+        // Repair compound for the dam: ground clinker mixed with water (hydration starts on site).
+        (id: "cement_compound", display_name: "Cement repair compound", equation: "Ca3SiO5 + H2O -> repair compound", station: "workbench",
+         inputs: [(item: "cement_clinker", amount: 1), (item: "fresh_water", amount: 1)],
+         outputs: [(item: "cement_compound", amount: 2)],
+         duration_secs: 15.0),
+        // Pyrolysis: bark heated without air leaves charcoal (carbon), the reducing agent below.
+        (id: "charcoal", display_name: "Charcoal", equation: "bark -> C + volatiles", station: "kiln",
+         inputs: [(item: "birch_bark", amount: 2)],
+         outputs: [(item: "charcoal", amount: 1)],
+         duration_secs: 25.0),
+        // Carbothermic reduction of silica: silicon for solar cells (next region).
+        (id: "silicon", display_name: "Silicon", equation: "SiO2 + 2 C -> Si + 2 CO", station: "arc_furnace",
+         inputs: [(item: "quartz", amount: 1), (item: "charcoal", amount: 2)],
+         outputs: [(item: "silicon", amount: 1)],
+         duration_secs: 60.0),
+        // Malachite roasted to copper oxide and reduced by carbon (one step in game).
+        (id: "copper_smelting", display_name: "Copper smelting", equation: "Cu2CO3(OH)2 + C -> 2 Cu + 2 CO2 + H2O", station: "arc_furnace",
+         inputs: [(item: "copper_ore", amount: 1), (item: "charcoal", amount: 1)],
+         outputs: [(item: "copper", amount: 2)],
+         duration_secs: 40.0),
+        // Wire drawing: copper pulled through dies into wire for turbines.
+        (id: "copper_wire", display_name: "Copper wire", equation: "Cu -> Cu wire", station: "workbench",
+         inputs: [(item: "copper", amount: 1)],
+         outputs: [(item: "copper_wire", amount: 2)],
+         duration_secs: 10.0),
+        // Resin and bark fibre: an early bio-based binder (biomass hint).
+        (id: "bio_binder", display_name: "Bio binder", equation: "resin + bark fibre -> binder", station: "workbench",
+         inputs: [(item: "pine_resin", amount: 2), (item: "birch_bark", amount: 1)],
+         outputs: [(item: "bio_binder", amount: 1)],
+         duration_secs: 20.0),
+    ],
+)

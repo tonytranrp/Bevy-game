@@ -6,7 +6,9 @@
 //!                                └──────────(Main menu button in pause)──────────┤
 //!                                                                      (game assets loaded)
 //!                                                                                ▼
-//!                                                                             InGame
+//!                                                                             InGame ◄──┐
+//!                                                              (region travel)   │      │ (region loaded)
+//!                                                                                └─► LoadingRegion
 //! MainMenu has HubIntro: Cinematic (after Boot) -> Ready; the return trip enters Ready directly.
 //! FrontEnd (computed) = Boot or MainMenu: it scopes the shared front-end elements.
 //! ```
@@ -24,6 +26,9 @@ pub enum AppState {
     /// Loads the level and gameplay assets, behind a loading screen.
     LoadingGame,
     InGame,
+    /// Loads another region after a teleport-device travel order, behind the "Entering <region>" screen.
+    /// Left for `InGame` again; everything scoped to `InGame` and to the old region is despawned on the way.
+    LoadingRegion,
 }
 
 /// The lobby's intro. Only exists while `AppState::MainMenu`.

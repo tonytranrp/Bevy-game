@@ -1,0 +1,65 @@
+// Energy sites: per site kind its rated output, repair plan and output model.
+// Schema: src/sdk/world/config/energy.rs. Embedded at compile time: rebuild after editing.
+// Life cycle: Broken -> Repairing (first repair step) -> Repaired (all steps) -> Powered (power-on order).
+// Every repair step consumes step_cost from the inventory. Times are game (virtual) seconds.
+// Every number is a TUNING VALUE (placeholder until the energy loop is playtested).
+(
+    version: 1,
+    // SiteOutputChanged is sent when output moves to another of `bands` equal slices of rated output
+    // (zero is its own band), by more than `hysteresis` x rated past the edge. TUNING.
+    report: (bands: 4, hysteresis: 0.03),
+    kinds: [
+        (
+            kind: Hydro,
+            rated_kw: 120000.0,
+            repair: (steps: 4, step_cost: [(item: "cement_compound", amount: 3), (item: "copper_wire", amount: 4)]),
+            // Reservoir 0..1. Rain refills it; a powered dam drains it in proportion to its output. TUNING.
+            model: Hydro(
+                initial_level: 0.55,
+                min_operating_level: 0.15,
+                base_inflow_per_sec: 0.00005,
+                rain_inflow_per_sec: 0.0004,
+                drain_per_sec_at_rated: 0.0002,
+            ),
+        ),
+        (
+            kind: Wind,
+            rated_kw: 3000.0,
+            repair: (steps: 3, step_cost: [(item: "copper_wire", amount: 6), (item: "bio_binder", amount: 1)]),
+            // Typical utility turbine curve (m/s). TUNING.
+            model: Wind(cut_in_mps: 3.0, rated_mps: 12.0, cut_out_mps: 25.0),
+        ),
+        (
+            kind: Solar,
+            rated_kw: 5000.0,
+            repair: (steps: 3, step_cost: [(item: "silicon", amount: 4), (item: "copper_wire", amount: 2)]),
+            // Full overcast keeps 25 % of the output. TUNING.
+            model: Solar(cloud_loss: 0.75),
+        ),
+        (
+            kind: Geothermal,
+            rated_kw: 40000.0,
+            repair: (steps: 4, step_cost: [(item: "cement_compound", amount: 2), (item: "copper_wire", amount: 3)]),
+            model: Geothermal(availability: 0.92),
+        ),
+        (
+            kind: Tidal,
+            rated_kw: 20000.0,
+            repair: (steps: 4, step_cost: [(item: "cement_compound", amount: 2), (item: "copper_wire", amount: 4)]),
+            // Semi-diurnal tide: 12.42 h = 0.5175 day. TUNING (phase).
+            model: Tidal(period_days: 0.5175, phase_offset_days: 0.0),
+        ),
+        (
+            kind: Biomass,
+            rated_kw: 8000.0,
+            repair: (steps: 3, step_cost: [(item: "cement_compound", amount: 1), (item: "copper_wire", amount: 3)]),
+            // Fuel units; one refuel order moves every accepted item from the inventory. TUNING.
+            model: Biomass(
+                initial_fuel: 0.0,
+                max_fuel: 500.0,
+                fuel_per_sec_at_rated: 0.05,
+                fuel_items: [(item: "birch_bark", units: 4.0), (item: "charcoal", units: 10.0), (item: "pine_resin", units: 6.0)],
+            ),
+        ),
+    ],
+)

@@ -26,7 +26,7 @@ use crate::sdk::schedule::GameSet;
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct LoadingSystems;
 
-/// Runs the loading screens (`AppState::Boot` and `AppState::LoadingGame`).
+/// Runs the loading screens (`AppState::Boot`, `AppState::LoadingGame` and `AppState::LoadingRegion`).
 pub struct LoadingPlugin;
 
 impl Plugin for LoadingPlugin {

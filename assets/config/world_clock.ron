@@ -1,0 +1,20 @@
+// World clock: one clock shared by every region (teleporting never changes the time).
+// Schema: src/sdk/world/config/clock.rs. Embedded at compile time: rebuild after editing.
+// Day fractions: 0.0 = midnight, 0.25 = 06:00, 0.5 = noon, 0.75 = 18:00.
+// All numbers are TUNING VALUES (placeholders until playtests; open question 08.3 on day length).
+(
+    version: 1,
+    // Game (virtual) seconds per in-game day: 40 real minutes while not paused. TUNING.
+    day_length_secs: 2400.0,
+    // A new game starts at 08:00. TUNING.
+    start_fraction: 0.3333,
+    // Calendar day of day 0 for the sun path (0 = 1 January; 140 = 21 May, long days). TUNING.
+    start_day_of_year: 140,
+    // Where each phase begins (strictly increasing). Night runs over midnight to dawn. TUNING.
+    phases: (
+        dawn: 0.2,   // 04:48
+        day: 0.27,   // 06:29
+        dusk: 0.83,  // 19:55
+        night: 0.9,  // 21:36
+    ),
+)

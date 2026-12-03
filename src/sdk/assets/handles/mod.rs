@@ -5,6 +5,7 @@ pub mod character;
 pub mod cloth;
 pub mod game;
 pub mod menu;
+pub mod region;
 pub mod ui;
 pub mod visor;
 

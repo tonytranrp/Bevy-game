@@ -5,12 +5,17 @@ pub mod assets;
 pub mod audio;
 pub mod camera;
 pub mod cloth;
+pub mod foliage;
 pub mod input;
 pub mod physics;
 pub mod render;
 pub mod save;
 pub mod schedule;
 pub mod settings;
+pub mod sky;
+pub mod terrain;
+pub mod water;
+pub mod world;
 
 use bevy::prelude::*;
 
@@ -26,5 +31,7 @@ impl Plugin for SdkPlugin {
             render::RenderExtrasPlugin,
             settings::GameSettingsPlugin,
         ));
+        app.add_plugins(world::WorldDataPlugin);
+        app.add_plugins((terrain::TerrainPlugin, sky::SkyPlugin));
     }
 }

@@ -42,6 +42,14 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   and, with `--features dev`, logs it). Triggers go in `register_triggers!`.
 - Per-frame values (move direction, look delta, position) are **components**, never events.
 - Handlers go in `logic/` or `scene/`, never in `events/`.
+- World areas: `messages/world.rs` (orders `RegionTravelRequested`, `LocalTeleportRequested`, dev cheat
+  `RegionUnlockRequested`; facts region load/enter/leave/unlock, teleports, `DayPhaseChanged`, `NewDayStarted`,
+  `WeatherChanged`, `WindChanged` on thresholds), `messages/energy.rs` (orders `SiteRepairRequested`,
+  `SitePowerOnRequested`, `SiteRefuelRequested`; facts incl. `SitePoweredOn`, `SiteOutputChanged` on bands),
+  `messages/chemistry.rs` (orders `GatherRequested`, `RefineRequested`; facts incl. `InventoryChanged`),
+  `triggers/world.rs` (`TeleportPadEntered`, `ResourceNodeDepleted`, `ResourceNodeRespawned`). Every refused
+  order sends a `...Refused` fact with a reason. Each order's handler is named in its module doc and in
+  `logic/world/tests.rs::every_world_order_has_exactly_one_handler`.
 
 ## Input
 
@@ -58,7 +66,7 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 
 ## States and pause
 
-- Types in `src/sdk/schedule/states.rs`: `AppState { Boot, MainMenu, LoadingGame, InGame }`,
+- Types in `src/sdk/schedule/states.rs`: `AppState { Boot, MainMenu, LoadingGame, InGame, LoadingRegion }`,
   sub-states `GameState { Playing, Paused }` (only in `InGame`) and `HubIntro { Cinematic, Ready }` (only in
   `MainMenu`), computed state `FrontEnd` (= Boot or MainMenu; scopes the shared front-end elements;
   `ALLOW_SAME_STATE_TRANSITIONS = false` so Boot -> MainMenu keeps them).
@@ -66,6 +74,8 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   -> title moment ("PRESS ANY KEY") -> `MainMenu` + `HubIntro::Cinematic` (~3 s hand-off, no skip) ->
   `HubIntro::Ready` (lobby) -> `LoadingGame` ("Entering the world": `GameAssets`) -> `InGame`;
   pause menu "Main menu" -> `MainMenu` + `HubIntro::Ready` directly (no cinematic).
+  Region travel: `InGame` -> `LoadingRegion` ("Entering <region>", screen `EnteringRegion`) -> `InGame`
+  (everything scoped to `InGame` and the old region is despawned on the way).
 - Front end: title, subtitle, version, the 3D character, camera and background stub are spawned once per
   front-end visit and carried from boot into the lobby. Layouts (`boot.rs`, `hub.rs`) only place
   `HeroSlot` spots; `scene/ui/frontend/` docks the shared elements and plays the clips (Bevy animation graph
@@ -92,6 +102,64 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 - Paused = `Time<Virtual>` paused, gameplay context off, cursor released, HUD hidden, pause menu shown.
 - Game systems: `.in_set(GameSet::Input | Logic | Presentation)` (chained, `sdk/schedule/sets.rs`) and
   `.run_if(in_state(GameState::Playing))` when they simulate gameplay. Scope spawned entities with `DespawnOnExit`.
+  World rules use `WorldSet::{Clock, Weather, Energy, Chemistry, Travel}` (chained, inside `GameSet::Logic`).
+
+## World: regions, time, energy, chemistry
+
+- Design: `Design/Environment Design/` (01 world, 02 regions, 03 Verdant Valley, 05 living world).
+- Data (`sdk/world/`, data + validation only): stable string ids (`ids.rs`: `RegionId`, `TeleportPointId`,
+  `SiteId`, `ItemId`, `RecipeId`, `NodeKindId`, `NodeId`, `StationId`, ...; 1-64 of `a-z 0-9 _ -`, first a
+  letter; save identities, never rename), `kinds.rs` enums, `RegionScoped` (despawned when the region is left),
+  `random.rs` (counter-based draws on `bevy_prng::WyRand`), `validate.rs` (typed error lists; file-existence
+  checks separate). Embedded + validated configs (error resource `DataError<T>` + fallback, `embedded.rs`):
+  `assets/config/regions.ron` (catalog: regions, manifest path, unlock `Always | SitePowered | RegionUnlocked`,
+  entry point, start region), `world_clock.ron`, `weather.ron`, `energy_sites.ron`, `recipes.ron`.
+  Region manifests `assets/Regions/<Region>/region.ron` (terrain section, zones, teleport points, energy
+  sites, resource nodes, stations, weather odds, latitude, ambience) are assets: loaded + validated by
+  `sdk/assets/loaders/region_manifest.rs`. Save DTO: `sdk/save/dto/world.rs` (`WorldSaveV1`, versioned).
+- Loading: stages `Collections([RegionCatalog])` then `Collections([RegionManifest])` (`sdk/assets/handles/region.rs`,
+  target = `RegionLoadTarget`) on both "Entering the world" (start region) and `EnteringRegion`; `{region}` in a
+  headline = `LoadingSubject`. Terrain / foliage / zones stages are disabled extension points in the RON.
+- `logic/world`: `CurrentRegion` / `PendingRegion` / `ResumeRegion`, region life cycle (`current.rs`), travel and
+  local teleport handlers (`travel.rs`), `UnlockState` + `PointDirectory` (`unlocks.rs`), `persist.rs`
+  (`capture` / `restore` <-> `WorldSaveV1`). Logic spawns region data entities on `RegionEntered` (pads,
+  `EnergySite`, `ResourceNode`, `RefineStation`); the scene adds visuals and moves the player (`RegionEntered.at`,
+  `LocalTeleportCompleted.at`); `TeleportPadEntered` is sent by the scene.
+- `logic/time_weather`: `WorldClock` (one clock, `Time<Virtual>`, every crossing reported once), `SunSample`
+  (`utils/math/sun_position.rs`), `WeatherState` + `WeatherBlend` (seeded, per-region odds, smooth blends,
+  wetness), `WindState`. `logic/energy`: `SiteLedger`, `Broken -> Repairing -> Repaired -> Powered` (no
+  `Faulted`), output models in `model.rs`. `logic/chemistry`: `Inventory` (stack limits + job reservations),
+  `ResourceNode` + `NodeLedger` (respawn on the clock), `RefineJobs` (timed, run while away).
+- Shared test harness: `logic/world/test_support.rs` (`world_app`, `enter_region`, `send`, `drain`).
+
+## Terrain and sky (`sdk/terrain`, `sdk/sky`)
+
+- Terrain: spawn `TerrainDesc::new(asset_server.load("Regions/<R>/terrain/heightmap.r16"))` on a new entity
+  (requires `TerrainRoot`; root scale 1, translation/yaw ok; options: size override, layers, textures, holes,
+  collider, LOD distances). The build runs on `AsyncComputeTaskPool` (`TerrainSystems` in `Update`): 128-cell chunks
+  (`TerrainChunk`), 4 LOD children each (`TerrainLod`, `VisibilityRange`, skirts sized to the worst LOD crack),
+  meshes uploaded within a per-frame byte budget, Rapier heightfield (`FIX_INTERNAL_EDGES`, holes = removed
+  cells) on the root. Status: `TerrainBuildProgress`, then `TerrainReady` (or `TerrainFailed`). Heights:
+  `TerrainQuery` (`height_at`, `normal_at`, `is_inside`, `sample`) = LOD 0 mesh = collider (one cell split,
+  `utils/math/heightfield.rs`). Terrain-local space is centred; sample row = +Z, column = +X.
+- `.r16` = raw little-endian u16 + sidecar `<file>.r16.ron` (`HeightmapLayout`: samples, size_m, height range),
+  or loader settings. Material: `TerrainMaterial` = `ExtendedMaterial<StandardMaterial, TerrainSplatExt>`,
+  `assets/shaders/terrain/terrain_splat.wesl` (+ `shaders/common/{noise,triplanar}.wesl`): 8 layers from 2 splat
+  maps + albedo/normal/ORM 2D arrays (triplanar on slopes, height blend), or procedural height/slope bands when
+  absent. Forward only. Tuning `assets/config/terrain.ron` (`TerrainTuning`: chunking, LOD vertices/distances,
+  crossfade (0: dithered LODs looked dotted), skirts, upload budget, tasks in flight, layers).
+- Sky: spawn `Sky` (atmosphere one Earth radius below Y = 0, `Sun` with cascaded shadows, `Moon`) and add
+  `SkyCamera` to a `Camera3d` (adds `AtmosphereSettings` + `Hdr`, `AtmosphereEnvironmentMapLight`, `Exposure`,
+  `AmbientLight`, `DistanceFog`). Drive it with resources `SunState` (elevation/azimuth, north = -Z, east = +X;
+  `illuminance_scale`; moon) and `FogBlend` (clear -> haze -> fog). The sun is physical (~100 klx), so sky cameras
+  own their exposure (EV100 13.5 day -> -1.5 night). Other cameras stacked on the same window must be `Hdr` too.
+  Game cameras need a far plane beyond the region (~2.5 km+). Tuning `assets/config/sky.ron` (`SkyTuning`).
+  Not used by the live game yet (`scene/world/lighting/lights.rs` still lights `InGame`).
+- `sdk/foliage`, `sdk/water`: planned stubs.
+- Dev (`--features dev`, `scene/world/dev/`): `SENTINEL_TERRAIN_TEST=1` (TestRegion terrain + sky in `InGame`,
+  `DepthPrepass`, render diagnostics + a perf log line every 2 s), `SENTINEL_TIME_OF_DAY=<0..24>`,
+  `SENTINEL_INSPECTION_SPOT=<0..4>` (fixed camera spots). E.g. `SENTINEL_AUTO_CONTINUE_SECS=1
+  SENTINEL_AUTO_READY_SECS=1 SENTINEL_TERRAIN_TEST=1 SENTINEL_INSPECTION_SPOT=0 cargo run --features dev`.
 
 ## Libraries (Cargo.toml)
 
@@ -105,6 +173,11 @@ Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<ar
 - `tools/mesh_lod/` is a separate workspace crate (meshopt + gltf) for offline mesh work; not linked into the game.
 - `tools/visor_mask/` (workspace crate, `image`) bakes `assets/Body/textures/Image_0_visor_mask.png` from `Image_0.jpg`;
   rerun `cargo run -p visor_mask` if that texture changes (`cargo test -p visor_mask` checks it).
+- `tools/terrain_bake/` (workspace crate, `image` + `fastnoise-lite`, shares `utils/math/{heightfield,noise}.rs`):
+  `generate-test` writes `assets/Regions/TestRegion/terrain/` (`heightmap.r16` + sidecar, `normal.png`, `slope.png`,
+  `chunk_bounds.ron`; seed fixed, 1537 x 1537, 0..450 m); `bake <Region> [--paths] [--water]` reads
+  `terrain/source/heightmap_src.png` (16-bit grey) + `heightmap_src.ron`; road/river steps are planned `HeightModifier`s.
+  `*.r16` and `assets/Regions/**/terrain/**/*.png` are Git LFS.
 
 ## Assets
 
@@ -130,6 +203,7 @@ cargo run                        # play the demo
 cargo run --features dev         # + inspector, physics debug, event logging
 cargo run --release --features profiling   # Tracy profiling
 cargo run -p mesh_lod            # offline mesh tool (stub)
+cargo run -p terrain_bake -- generate-test   # TestRegion terrain files (bake <Region> for real ones)
 ```
 Part viewer: `.claude/launch.json` config `part-viewer` (python http.server on 127.0.0.1:8765),
 then `tools/part-viewer/index.html` or `cape.html`.

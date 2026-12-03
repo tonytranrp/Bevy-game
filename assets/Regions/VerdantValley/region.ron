@@ -1,0 +1,91 @@
+// Verdant Valley: the first region (green river valley, hydro dam, home base lab).
+// Design: Design/Environment Design/03_first_region_verdant_valley.md; positions from the schematic map
+// images/valley_layout.svg (1 px = 2 m): x = (map_x - 384) * 2, z = (map_y - 384) * 2.
+// Schema: src/sdk/world/manifest.rs. Loaded by the region loading stage (validated on load).
+// Axes: x = east, y = up, z = south (north = -z, the river flows north -> south); centred on the origin.
+// Yaw: degrees, 0 = facing north, positive turns west.
+// Heights (y) are grey-box estimates within 0..450 m until the real heightmap exists (its files are not
+// made yet); the scene puts the player on the ground.
+(
+    version: 1,
+    id: "verdant_valley",
+    size_m: 1536.0,
+    height_min_m: 0.0,
+    height_max_m: 450.0,
+    terrain: (
+        heightmap: "Regions/VerdantValley/terrain/heightmap.r16",
+        samples: 1537,
+        size_m: 1536.0,
+        height_min_m: 0.0,
+        height_max_m: 450.0,
+    ),
+    zones: [
+        // center: (x, z), half_extents: (x, z), in metres. Sizes from the design's zone table.
+        (id: "valley_mouth", display_name: "Valley mouth", center: (92.0, 618.0), half_extents: (150.0, 150.0)),
+        (id: "river_corridor", display_name: "River corridor", center: (122.0, 268.0), half_extents: (150.0, 500.0)),
+        (id: "home_base_terrace", display_name: "Home base terrace", center: (442.0, 162.0), half_extents: (75.0, 60.0)),
+        (id: "village_outpost", display_name: "Village outpost", center: (432.0, 492.0), half_extents: (60.0, 50.0)),
+        (id: "mixed_forest", display_name: "Mixed forest", center: (-388.0, 92.0), half_extents: (250.0, 450.0)),
+        (id: "pine_forest_peaks", display_name: "Pine forest and peaks", center: (-428.0, -348.0), half_extents: (300.0, 250.0)),
+        (id: "meadow_boulders", display_name: "Meadow and boulder field", center: (-388.0, 512.0), half_extents: (200.0, 200.0)),
+        (id: "dam_reservoir", display_name: "Dam and reservoir", center: (232.0, -478.0), half_extents: (350.0, 175.0)),
+        (id: "east_ridge", display_name: "East ridge", center: (618.0, -8.0), half_extents: (150.0, 600.0)),
+    ],
+    teleport_points: [
+        // Entry pad at the valley mouth (map 430,745), facing up the valley.
+        (id: "valley_mouth", display_name: "Valley mouth", position: (92.0, 40.0, 722.0), yaw_deg: 0.0, unlocked_by_default: true, zone: Some("valley_mouth")),
+        // Home base main pad (map 605,465), facing the dam (north-west).
+        (id: "home_base", display_name: "Home base", position: (442.0, 110.0, 162.0), yaw_deg: 25.0, zone: Some("home_base_terrace")),
+        // Dam crest pad (map 520,190).
+        (id: "dam_crest", display_name: "Dam crest", position: (272.0, 235.0, -388.0), yaw_deg: 180.0, zone: Some("dam_reservoir")),
+        // Fire-lookout tower (map 119,230).
+        (id: "fire_lookout", display_name: "Fire lookout", position: (-530.0, 330.0, -308.0), yaw_deg: -60.0, zone: Some("pine_forest_peaks")),
+    ],
+    energy_sites: [
+        // The hydro dam (map 470..570, 200..216): ~200 m long, ~75 m high. Powering it unlocks the next region.
+        (id: "verdant_dam", display_name: "Verdant Dam", kind: Hydro, position: (272.0, 200.0, -352.0)),
+    ],
+    resource_nodes: [
+        // Fresh water: river (map 420,430 / 430,610) and the reservoir shore (map 400,170).
+        (id: "river_water_01", kind: "water_source", position: (72.0, 38.0, 92.0)),
+        (id: "river_water_02", kind: "water_source", position: (92.0, 30.0, 452.0)),
+        (id: "lake_water_01", kind: "water_source", position: (32.0, 245.0, -428.0)),
+        // Quartz: meadow outcrops (boulder field, map 150..240, 640..690).
+        (id: "meadow_quartz_01", kind: "quartz_outcrop", position: (-468.0, 70.0, 532.0)),
+        (id: "meadow_quartz_02", kind: "quartz_outcrop", position: (-328.0, 65.0, 512.0)),
+        (id: "meadow_quartz_03", kind: "quartz_outcrop", position: (-288.0, 60.0, 612.0)),
+        // Limestone: cliffs near the dam (map 600,230 / 460,240).
+        (id: "dam_limestone_01", kind: "limestone_outcrop", position: (432.0, 220.0, -308.0)),
+        (id: "dam_limestone_02", kind: "limestone_outcrop", position: (152.0, 200.0, -288.0)),
+        // Copper ore: the mine entrance in the north-west cliffs (map 90,190 / 70,230).
+        (id: "mine_copper_01", kind: "copper_vein", position: (-588.0, 300.0, -388.0)),
+        (id: "mine_copper_02", kind: "copper_vein", position: (-628.0, 290.0, -308.0)),
+        // Resin: pine forest (map 170,210 / 220,170).
+        (id: "pine_resin_01", kind: "pine_resin_tap", position: (-428.0, 260.0, -348.0)),
+        (id: "pine_resin_02", kind: "pine_resin_tap", position: (-328.0, 280.0, -428.0)),
+        // Bark: mixed forest (map 190,430 / 250,500).
+        (id: "forest_birch_01", kind: "birch_stand", position: (-388.0, 110.0, 92.0)),
+        (id: "forest_birch_02", kind: "birch_stand", position: (-268.0, 95.0, 232.0)),
+    ],
+    stations: [
+        // The home base lab (building ~40 x 25 m around the pad).
+        (id: "base_electrolyser", kind: "electrolyser", position: (430.0, 110.0, 150.0)),
+        (id: "base_kiln", kind: "kiln", position: (436.0, 110.0, 146.0)),
+        (id: "base_arc_furnace", kind: "arc_furnace", position: (448.0, 110.0, 146.0)),
+        (id: "base_workbench", kind: "workbench", position: (454.0, 110.0, 150.0)),
+    ],
+    weather: (
+        // Temperate valley: mixed showers (Design 02). TUNING.
+        odds: [(Clear, 0.25), (Cloudy, 0.25), (Overcast, 0.15), (LightRain, 0.2), (Storm, 0.05), (Fog, 0.07), (Windy, 0.03)],
+        // Westerlies. TUNING.
+        prevailing_wind_from_deg: 260.0,
+    ),
+    // Temperate mid-latitude. TUNING.
+    sky: (latitude_deg: 47.0),
+    // Placeholders: these sound files are not made yet (scene/audio will load them).
+    ambience: (
+        day: Some("Regions/VerdantValley/audio/valley_day.ogg"),
+        night: Some("Regions/VerdantValley/audio/valley_night.ogg"),
+        rain: Some("Regions/VerdantValley/audio/valley_rain.ogg"),
+    ),
+)

@@ -1,4 +1,4 @@
-//! "Entering the world" (`AppState::LoadingGame`): a card at the bottom with the
+//! "Entering the world" (`AppState::LoadingGame`, and `AppState::LoadingRegion` for travel): a card at the bottom with the
 //! title, percent, progress bar and the default controls as key chips.
 //! The valley scene behind it comes later (`MenuSceneAssets`); for now a gradient.
 
@@ -42,13 +42,19 @@ const TITLE_PX: f32 = 28.0;
 const PERCENT_PX: f32 = 16.0;
 const CHIP_PX: f32 = 13.0;
 
+/// The states that show this card: the first entry and travel between regions (its headline names the
+/// region being entered).
+const SHOWN_IN: [AppState; 2] = [AppState::LoadingGame, AppState::LoadingRegion];
+
 pub(super) fn plugin(app: &mut App) {
-    app.add_systems(OnEnter(AppState::LoadingGame), open_entering_world)
-        .add_systems(OnExit(AppState::LoadingGame), report_closed);
+    for state in SHOWN_IN {
+        app.add_systems(OnEnter(state), open_entering_world)
+            .add_systems(OnExit(state), report_closed);
+    }
 }
 
-fn open_entering_world(mut commands: Commands, mut opened: MessageWriter<MenuOpened>) {
-    let scoped = DespawnOnExit(AppState::LoadingGame);
+fn open_entering_world(mut commands: Commands, state: Res<State<AppState>>, mut opened: MessageWriter<MenuOpened>) {
+    let scoped = DespawnOnExit(*state.get());
 
     commands.spawn((
         Name::new("Entering the world camera"),

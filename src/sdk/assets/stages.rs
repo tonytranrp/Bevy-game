@@ -16,6 +16,7 @@ use crate::sdk::assets::handles::{
     cloth::ClothAssets,
     game::GameAssets,
     menu::MenuSceneAssets,
+    region::{check_region_catalog, insert_loaded_region, request_region_manifest},
     ui::UiFonts,
     visor::VisorMask,
 };
@@ -80,6 +81,8 @@ pub fn finish_stage(kind: StageKind) -> impl Command {
                 CollectionKey::MenuScene => insert_collection::<MenuSceneAssets>(world),
                 CollectionKey::GameAssets => insert_collection::<GameAssets>(world),
                 CollectionKey::VisorMask => insert_collection::<VisorMask>(world),
+                CollectionKey::RegionCatalog => {}
+                CollectionKey::RegionManifest => insert_loaded_region(world),
             }
         }
     }
@@ -88,8 +91,8 @@ pub fn finish_stage(kind: StageKind) -> impl Command {
 /// Puts a safe replacement in place when the player skips a stage:
 /// fonts -> the built-in default font, menu scene -> empty, cloth -> none (consumers
 /// use `Option<Res<ClothAssets>>`), parts -> only the parts that did not fail.
-/// Manifests and game assets are not skippable (plan), so they get nothing; the visor mask gets nothing
-/// either (no `VisorMask` resource = the visor does not glow).
+/// Manifests, game assets and the region stages are not skippable (plan), so they get nothing; the visor
+/// mask gets nothing either (no `VisorMask` resource = the visor does not glow).
 pub fn apply_skip_fallback(kind: StageKind) -> impl Command {
     move |world: &mut World| match &kind {
         StageKind::Collections(keys) => {
@@ -165,6 +168,10 @@ fn load_collections(world: &mut World, keys: &[CollectionKey]) -> Result<Tracked
             CollectionKey::MenuScene => typed_handles::<MenuSceneAssets>(world),
             CollectionKey::GameAssets => typed_handles::<GameAssets>(world),
             CollectionKey::VisorMask => typed_handles::<VisorMask>(world),
+            CollectionKey::RegionCatalog => check_region_catalog(world).map(|_| Vec::new())?,
+            CollectionKey::RegionManifest => {
+                request_region_manifest(world)?.0.into_iter().map(|item| item.handle).collect()
+            }
         });
     }
     Ok(TrackedAssets::from_handles(&server, handles))

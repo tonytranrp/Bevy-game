@@ -1,9 +1,12 @@
 //! World content.
 
+#[cfg(feature = "dev")]
+pub mod dev;
 pub mod frontend;
 pub mod levels;
 pub mod lighting;
 pub mod props;
+pub mod regions;
 
 use bevy::prelude::*;
 
@@ -17,5 +20,7 @@ impl Plugin for WorldPlugin {
             levels::test_level::plugin,
             lighting::lights::plugin,
         ));
+        #[cfg(feature = "dev")]
+        app.add_plugins(dev::plugin);
     }
 }

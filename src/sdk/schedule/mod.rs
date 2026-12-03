@@ -9,7 +9,7 @@ pub mod task_pools;
 
 use bevy::prelude::*;
 
-pub use sets::GameSet;
+pub use sets::{GameSet, WorldSet};
 pub use states::{AppState, FrontEnd, GameState, HubIntro};
 
 pub struct SchedulePlugin;
@@ -23,6 +23,12 @@ impl Plugin for SchedulePlugin {
             .configure_sets(
                 Update,
                 (GameSet::Input, GameSet::Logic, GameSet::Presentation).chain(),
+            )
+            .configure_sets(
+                Update,
+                (WorldSet::Clock, WorldSet::Weather, WorldSet::Energy, WorldSet::Chemistry, WorldSet::Travel)
+                    .chain()
+                    .in_set(GameSet::Logic),
             );
     }
 }

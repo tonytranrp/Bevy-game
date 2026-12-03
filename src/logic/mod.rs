@@ -1,7 +1,9 @@
 //! Game rules. Owns the gameplay components. Never imports `scene/`.
 
 pub mod character;
+pub mod chemistry;
 pub mod combat;
+pub mod energy;
 pub mod frontend;
 pub mod interaction;
 pub mod loading;
@@ -9,6 +11,8 @@ pub mod lobby;
 pub mod player;
 pub mod rules;
 pub mod state;
+pub mod time_weather;
+pub mod world;
 
 use bevy::prelude::*;
 
@@ -22,6 +26,12 @@ impl Plugin for LogicPlugin {
             player::PlayerPlugin,
             loading::LoadingPlugin,
             frontend::plugin,
+        ))
+        .add_plugins((
+            world::WorldRulesPlugin,
+            time_weather::TimeWeatherPlugin,
+            energy::EnergyPlugin,
+            chemistry::ChemistryPlugin,
         ));
     }
 }
