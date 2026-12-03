@@ -7281,6 +7281,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "terrain_bake"
+version = "0.1.0"
+dependencies = [
+ "fastnoise-lite",
+ "image",
+ "ron",
+ "serde",
+ "tempfile",
+]
+
+[[package]]
 name = "thiserror"
 version = "1.0.69"
 source = "registry+https://github.com/rust-lang/crates.io-index"

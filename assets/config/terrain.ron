@@ -1,0 +1,55 @@
+// Terrain tuning (sdk/terrain). Embedded at compile time and validated when the app is built;
+// an invalid file logs an error, inserts `TerrainTuningError` and uses the built-in fallback.
+// Distances in metres, angles in degrees, colours sRGB 0..1.
+(
+    version: 1,
+    // Cells per chunk side: 128 m chunks at 1 m per sample (12 x 12 chunks per 1536 m region).
+    chunk_cells: 128,
+    // Vertices per chunk side for LOD 0..3 (strides 1, 2, 4, 8).
+    lod_vertices: (129, 65, 33, 17),
+    // Camera distance (to the chunk centre) where LOD 0->1, 1->2 and 2->3 hand over.
+    // LOD 0 must cover the chunk the camera stands in (half diagonal of 128 m = 90.5 m).
+    lod_distances_m: (240.0, 480.0, 900.0),
+    // Width of the dithered crossfade at each hand-over (0 = abrupt switch). Kept at 0: the two
+    // dithered LODs shade differently (height/slope bands, sun shadows cast by one LOD onto the
+    // other) and the 4x4 dither shows as a dotted band; the skirts hide the switch instead.
+    crossfade_margin_m: 0.0,
+    // Skirt depth below each chunk edge, added to the edge's own worst LOD crack.
+    skirt_depth_m: 2.0,
+    // Finished chunk meshes added to the GPU per frame (bytes). At least one per frame.
+    upload_budget_bytes_per_frame: 6291456,
+    // Mesh build tasks on the async compute pool at once (per terrain).
+    max_tasks_in_flight: 8,
+    material: (
+        // Slope range over which texture projection blends from top-down to triplanar.
+        triplanar_slope_deg: (32.0, 48.0),
+        // Height-blend depth: 0 = off (linear weights); small values = sharp, height-driven borders
+        // (rocks poke through grass), larger = softer.
+        height_blend_depth: 0.25,
+        // Large-scale brightness variation (0..1) and its two noise scales.
+        macro_variation: 0.22,
+        macro_scale_m: 56.0,
+        micro_scale_m: 3.5,
+        // Up to 8 layers, in splat order (splat_0.rgba = layers 0..3, splat_1.rgba = 4..7).
+        // Without splat maps the layers are weighted procedurally by height and slope
+        // (`height_m` / `slope_deg` ranges, faded over `height_soft_m` / `slope_soft_deg`).
+        layers: [
+            (name: "grass", color: (0.22, 0.31, 0.12), roughness: 0.92, tile_m: 4.0,
+             height_m: (-1000.0, 260.0), slope_deg: (0.0, 26.0), height_soft_m: 40.0, slope_soft_deg: 6.0),
+            (name: "dirt", color: (0.33, 0.25, 0.17), roughness: 0.95, tile_m: 4.0,
+             height_m: (-1000.0, 330.0), slope_deg: (18.0, 38.0), height_soft_m: 40.0, slope_soft_deg: 6.0),
+            (name: "gravel", color: (0.45, 0.43, 0.39), roughness: 0.88, tile_m: 3.0,
+             height_m: (-1000.0, 44.0), slope_deg: (0.0, 16.0), height_soft_m: 3.0, slope_soft_deg: 4.0),
+            (name: "rock", color: (0.42, 0.41, 0.40), roughness: 0.8, tile_m: 8.0,
+             height_m: (-1000.0, 10000.0), slope_deg: (34.0, 90.0), height_soft_m: 1.0, slope_soft_deg: 8.0),
+            (name: "moss", color: (0.17, 0.24, 0.09), roughness: 0.96, tile_m: 3.0,
+             height_m: (60.0, 200.0), slope_deg: (8.0, 30.0), height_soft_m: 30.0, slope_soft_deg: 6.0),
+            (name: "sand", color: (0.62, 0.55, 0.42), roughness: 0.9, tile_m: 3.0,
+             height_m: (-1000.0, 39.0), slope_deg: (0.0, 12.0), height_soft_m: 2.0, slope_soft_deg: 4.0),
+            (name: "dry grass", color: (0.44, 0.40, 0.21), roughness: 0.94, tile_m: 4.0,
+             height_m: (230.0, 340.0), slope_deg: (0.0, 24.0), height_soft_m: 25.0, slope_soft_deg: 6.0),
+            (name: "scree", color: (0.55, 0.54, 0.52), roughness: 0.85, tile_m: 6.0,
+             height_m: (330.0, 10000.0), slope_deg: (0.0, 40.0), height_soft_m: 30.0, slope_soft_deg: 8.0),
+        ],
+    ),
+)

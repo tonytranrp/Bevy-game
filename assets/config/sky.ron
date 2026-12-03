@@ -1,0 +1,91 @@
+// Sky tuning (sdk/sky): sun, moon, exposure, shadows, fog presets. Embedded at compile time and
+// validated when the app is built; an invalid file logs an error, inserts `SkyTuningError` and
+// uses the built-in fallback. Angles in degrees, distances in metres, colours sRGB 0..1.
+(
+    version: 1,
+    sun: (
+        // Illuminance above the atmosphere. The atmosphere dims and reddens it near the horizon
+        // (its transmittance is applied per pixel), so midday ground light is ~100 klx.
+        peak_illuminance_lux: 120000.0,
+        // The light fades from full (at full_at_deg) to off (at zero_at_deg) around sunset, so
+        // the shadow pass stops once the sun is down.
+        full_at_deg: 2.0,
+        zero_at_deg: -4.0,
+        color: (1.0, 1.0, 1.0),
+        disk_angular_size_deg: 0.53,
+        disk_intensity: 1.0,
+        shadow_depth_bias: 0.02,
+        shadow_normal_bias: 1.8,
+    ),
+    moon: (
+        // Full-moon illuminance, times the lit fraction of the phase (0 = new, 1 = full).
+        full_illuminance_lux: 0.32,
+        full_at_deg: 4.0,
+        zero_at_deg: -2.0,
+        color: (0.75, 0.82, 1.0),
+        disk_angular_size_deg: 0.52,
+        disk_intensity: 1.0,
+        shadows: false,
+    ),
+    exposure: (
+        // Camera EV100 by daylight: day above day_at_deg sun elevation, night below night_at_deg,
+        // interpolated in EV (log) space between them.
+        day_ev100: 13.5,
+        night_ev100: -1.5,
+        day_at_deg: 8.0,
+        night_at_deg: -14.0,
+        // Fill light (cd/m^2) added on top of the atmosphere's environment light, day and night.
+        ambient_day_nits: 0.0,
+        ambient_night_nits: 0.004,
+    ),
+    atmosphere: (
+        // Image-based light from the sky (1 = physical).
+        environment_intensity: 1.0,
+        environment_size: 128,
+        // Distance covered by the aerial-perspective LUT.
+        aerial_view_max_distance_m: 32000.0,
+    ),
+    shadows: (
+        cascades: 4,
+        minimum_distance_m: 0.1,
+        first_cascade_far_bound_m: 14.0,
+        maximum_distance_m: 360.0,
+        overlap_proportion: 0.2,
+        // Shadow map texture size per cascade (power of two).
+        map_size: 2048,
+    ),
+    fog: (
+        // DistanceFog on top of the atmosphere. `FogBlend` mixes the presets: clear -> haze by
+        // `haze`, then -> fog by `fog`. Visibility = distance where contrast drops to 1/50;
+        // extinction/inscattering colours tint the absorption and the scattered light.
+        clear: (
+            visibility_m: 14000.0,
+            color: (0.62, 0.70, 0.80),
+            extinction: (0.35, 0.50, 0.66),
+            inscattering: (0.72, 0.80, 0.92),
+            sun_glow: (1.0, 0.92, 0.78),
+            sun_glow_strength: 0.08,
+            sun_glow_exponent: 24.0,
+        ),
+        haze: (
+            visibility_m: 2600.0,
+            color: (0.68, 0.70, 0.72),
+            extinction: (0.50, 0.55, 0.62),
+            inscattering: (0.80, 0.82, 0.86),
+            sun_glow: (1.0, 0.88, 0.70),
+            sun_glow_strength: 0.15,
+            sun_glow_exponent: 12.0,
+        ),
+        fog: (
+            visibility_m: 280.0,
+            color: (0.72, 0.74, 0.76),
+            extinction: (0.62, 0.64, 0.66),
+            inscattering: (0.82, 0.83, 0.85),
+            sun_glow: (1.0, 0.95, 0.88),
+            sun_glow_strength: 0.05,
+            sun_glow_exponent: 6.0,
+        ),
+        // Fog colour brightness at night (share of the day value).
+        night_brightness: 0.02,
+    ),
+)
