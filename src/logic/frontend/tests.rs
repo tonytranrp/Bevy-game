@@ -55,7 +55,7 @@ fn screen(screen: LoadingScreenId, exit: ScreenExit, min_display_secs: f32) -> S
     }
 }
 
-/// Stub stages only: Boot hands off (AwaitContinue), "Entering the world" fades.
+/// Stub stages only: Boot hands off (`AwaitContinue`), "Entering the world" fades.
 fn plan() -> LoadingPlan {
     let mut plan = LoadingPlan::embedded().expect("embedded plan is valid");
     plan.screens = vec![

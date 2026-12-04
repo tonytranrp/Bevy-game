@@ -110,7 +110,6 @@ fn prepare(desc: &TerrainDesc, map: &Heightmap, tuning: &TerrainTuning) -> Resul
 type NotStarted = (With<TerrainRoot>, Without<TerrainData>, Without<TerrainFailed>);
 
 /// Step 1 (see the module doc).
-#[allow(clippy::too_many_arguments, reason = "one Bevy system reading the asset, tuning, camera and material stores")]
 pub fn begin_terrain_builds(
     mut commands: Commands,
     tuning: Res<TerrainTuning>,
@@ -167,8 +166,8 @@ pub fn begin_terrain_builds(
                     ChildOf(root),
                 ))
                 .id();
-            for (lod, &stride) in strides.iter().enumerate() {
-                jobs.push(ChunkJob { chunk, coord, lod: lod as u8, stride, origin: chunk_origin });
+            for (lod, &stride) in (0u8..).zip(strides.iter()) {
+                jobs.push(ChunkJob { chunk, coord, lod, stride, origin: chunk_origin });
             }
         }
         let focus = cameras
@@ -182,7 +181,7 @@ pub fn begin_terrain_builds(
             AsyncComputeTaskPool::get().spawn(async move { heightfield_collider(&map, holes.as_deref()) })
         });
         let distances = desc.lod_distances_m.unwrap_or(tuning.lod_distances_m);
-        let meshes_total = jobs.len() as u32;
+        let meshes_total = u32::try_from(jobs.len()).unwrap_or(u32::MAX);
         info!(
             "terrain {root}: building {} chunks x {LOD_COUNT} LODs ({} samples, {} m)",
             layout.chunk_count(),
@@ -223,8 +222,8 @@ pub fn poll_terrain_tasks(mut commands: Commands, mut builds: Query<(Entity, &mu
     for (root, mut build, mut progress) in &mut builds {
         let build = &mut *build;
         let mut index = 0;
-        while index < build.running.len() {
-            if let Some(data) = check_ready(&mut build.running[index].1) {
+        while let Some((_, task)) = build.running.get_mut(index) {
+            if let Some(data) = check_ready(task) {
                 let (job, _task) = build.running.swap_remove(index);
                 build.finished.push_back((job, data));
             } else {

@@ -202,6 +202,7 @@ pub(super) fn retire_boot_layout(
 mod tests {
     use super::*;
     use crate::scene::ui::widgets::display_text::display_safe;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn texts_fit_their_fonts_and_spots_follow_flight() {
@@ -211,6 +212,6 @@ mod tests {
         assert_eq!(Spot::for_flight(0.0), Spot::Boot);
         assert_eq!(Spot::for_flight(0.001), Spot::Lobby);
         assert_eq!(Spot::for_flight(1.0), Spot::Lobby);
-        assert_eq!((13.0 * LEAF_DOT_PER_PX).round(), 10.0, "boot leaf dot stays 10 px");
+        assert_exact_eq!((13.0 * LEAF_DOT_PER_PX).round(), 10.0, "boot leaf dot stays 10 px");
     }
 }

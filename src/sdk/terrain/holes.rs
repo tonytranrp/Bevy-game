@@ -7,6 +7,8 @@
 
 use bevy::prelude::*;
 
+use crate::utils::math::cast::{f32_to_u32_saturating, u32_to_f32};
+
 /// One bit per grid cell (`samples - 1` cells per side, row-major, row = +Z).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct HoleMask {
@@ -68,9 +70,11 @@ impl HoleMask {
     pub fn carve_circle(&mut self, center: Vec2, radius: f32) {
         let low = (center - Vec2::splat(radius)).floor().max(Vec2::ZERO);
         let high = (center + Vec2::splat(radius)).ceil();
-        for row in low.y as u32..(high.y.max(0.0) as u32).min(self.cells_per_side) {
-            for col in low.x as u32..(high.x.max(0.0) as u32).min(self.cells_per_side) {
-                let cell_center = Vec2::new(col as f32 + 0.5, row as f32 + 0.5);
+        let rows = f32_to_u32_saturating(low.y)..f32_to_u32_saturating(high.y.max(0.0)).min(self.cells_per_side);
+        let cols = f32_to_u32_saturating(low.x)..f32_to_u32_saturating(high.x.max(0.0)).min(self.cells_per_side);
+        for row in rows {
+            for col in cols.clone() {
+                let cell_center = Vec2::new(u32_to_f32(col) + 0.5, u32_to_f32(row) + 0.5);
                 if cell_center.distance(center) <= radius {
                     self.set(col, row, true);
                 }

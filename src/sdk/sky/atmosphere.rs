@@ -67,13 +67,12 @@ pub fn spawn_sky(
     shadow_map: Option<ResMut<DirectionalLightShadowMap>>,
 ) {
     let sky = add.event().entity;
-    match mediums {
-        Some(mut mediums) => {
-            let atmosphere = Atmosphere::earth(mediums.add(ScatteringMedium::earth(MEDIUM_RESOLUTION, MEDIUM_RESOLUTION)));
-            let below = atmosphere.inner_radius;
-            commands.spawn((Name::new("Atmosphere"), SkyAtmosphere, atmosphere, Transform::from_xyz(0.0, -below, 0.0), ChildOf(sky)));
-        }
-        None => warn!("sky {sky}: no ScatteringMedium assets (renderer missing), spawning lights only"),
+    if let Some(mut mediums) = mediums {
+        let atmosphere = Atmosphere::earth(mediums.add(ScatteringMedium::earth(MEDIUM_RESOLUTION, MEDIUM_RESOLUTION)));
+        let below = atmosphere.inner_radius;
+        commands.spawn((Name::new("Atmosphere"), SkyAtmosphere, atmosphere, Transform::from_xyz(0.0, -below, 0.0), ChildOf(sky)));
+    } else {
+        warn!("sky {sky}: no ScatteringMedium assets (renderer missing), spawning lights only");
     }
     commands.spawn((Name::new("Sun"), sun_bundle(&state, &tuning), cascade_config(&tuning.shadows), ChildOf(sky)));
     commands.spawn((Name::new("Moon"), moon_bundle(&state, &tuning), ChildOf(sky)));
@@ -134,21 +133,22 @@ pub fn drive_sky_cameras(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn exposure_follows_daylight() {
         let tuning = SkyTuning::parse(SkyTuning::embedded_text()).expect("valid").exposure;
         let at = |elevation_deg: f32| daylight(&SunState { elevation_deg, ..SunState::default() }, &tuning);
-        assert_eq!(at(45.0), 1.0);
-        assert_eq!(at(-40.0), 0.0);
+        assert_exact_eq!(at(45.0), 1.0);
+        assert_exact_eq!(at(-40.0), 0.0);
         assert!(at(0.0) > 0.0 && at(0.0) < 1.0);
-        assert_eq!(exposure_ev100(&tuning, 1.0), tuning.day_ev100);
-        assert_eq!(exposure_ev100(&tuning, 0.0), tuning.night_ev100);
-        assert_eq!(ambient_nits(&tuning, 0.0), tuning.ambient_night_nits);
+        assert_exact_eq!(exposure_ev100(&tuning, 1.0), tuning.day_ev100);
+        assert_exact_eq!(exposure_ev100(&tuning, 0.0), tuning.night_ev100);
+        assert_exact_eq!(ambient_nits(&tuning, 0.0), tuning.ambient_night_nits);
         // Monotonic in elevation.
         let mut last = f32::MIN;
-        for step in 0..=60 {
-            let ev = exposure_ev100(&tuning, at(-20.0 + step as f32));
+        for step in 0..=60u8 {
+            let ev = exposure_ev100(&tuning, at(-20.0 + f32::from(step)));
             assert!(ev >= last);
             last = ev;
         }
@@ -181,9 +181,9 @@ mod tests {
         world.resource_mut::<SunState>().elevation_deg = -30.0;
         app.update();
         let world = app.world_mut();
-        assert_eq!(world.get::<Exposure>(camera).expect("exposure").ev100, tuning.exposure.night_ev100);
+        assert_exact_eq!(world.get::<Exposure>(camera).expect("exposure").ev100, tuning.exposure.night_ev100);
         let mut suns = world.query_filtered::<&DirectionalLight, With<super::super::sun::Sun>>();
-        assert_eq!(suns.single(world).expect("one sun").illuminance, 0.0);
+        assert_exact_eq!(suns.single(world).expect("one sun").illuminance, 0.0);
 
         world.entity_mut(camera).remove::<SkyCamera>();
         app.update();

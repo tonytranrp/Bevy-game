@@ -10,6 +10,7 @@ use std::sync::Arc;
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
+use crate::utils::math::cast::{f32_to_u32_saturating, u32_to_f32};
 use crate::utils::math::heightfield::{self, GridSpec};
 
 /// Shape and height range of a heightmap (also the `.r16` sidecar file format).
@@ -93,9 +94,11 @@ impl Heightmap {
             return Err(HeightmapError::Length { expected: expected * 2, found: bytes.len() });
         }
         let step = (layout.height_max_m - layout.height_min_m) / 65535.0;
-        let heights = bytes
-            .chunks_exact(2)
-            .map(|pair| layout.height_min_m + f32::from(u16::from_le_bytes([pair[0], pair[1]])) * step)
+        // The length check above leaves no odd byte over.
+        let (pairs, _) = bytes.as_chunks::<2>();
+        let heights = pairs
+            .iter()
+            .map(|&pair| layout.height_min_m + f32::from(u16::from_le_bytes(pair)) * step)
             .collect();
         Self::new(layout, heights)
     }
@@ -146,7 +149,7 @@ impl Heightmap {
     pub fn sample_position(&self, col: u32, row: u32) -> Vec2 {
         let half = self.layout.size_m * 0.5;
         let spacing = self.spacing();
-        Vec2::new(-half + col as f32 * spacing, -half + row as f32 * spacing)
+        Vec2::new(-half + u32_to_f32(col) * spacing, -half + u32_to_f32(row) * spacing)
     }
 
     /// Continuous sample coordinates of a terrain-local XZ point (unclamped).
@@ -178,9 +181,9 @@ impl Heightmap {
         }
         let s = self.local_to_sample(local_xz);
         let last = self.layout.samples - 1;
-        let (c0, r0) = ((s.x.floor() as u32).min(last), (s.y.floor() as u32).min(last));
+        let (c0, r0) = (f32_to_u32_saturating(s.x.floor()).min(last), f32_to_u32_saturating(s.y.floor()).min(last));
         let (c1, r1) = ((c0 + 1).min(last), (r0 + 1).min(last));
-        let (fx, fz) = (s.x - c0 as f32, s.y - r0 as f32);
+        let (fx, fz) = (s.x - u32_to_f32(c0), s.y - u32_to_f32(r0));
         let n = |c, r| Vec3::from_array(heightfield::normal_at_sample(&self.heights, self.layout.samples, self.spacing(), c, r));
         let top = n(c0, r0).lerp(n(c1, r0), fx);
         let bottom = n(c0, r1).lerp(n(c1, r1), fx);
@@ -196,9 +199,10 @@ impl Heightmap {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     fn layout(samples: u32) -> HeightmapLayout {
-        HeightmapLayout { samples, size_m: (samples - 1) as f32 * 2.0, height_min_m: -10.0, height_max_m: 100.0 }
+        HeightmapLayout { samples, size_m: u32_to_f32(samples - 1) * 2.0, height_min_m: -10.0, height_max_m: 100.0 }
     }
 
     #[test]
@@ -225,10 +229,10 @@ mod tests {
             bytes.extend_from_slice(&value.to_le_bytes());
         }
         let map = Heightmap::from_r16(layout(3), &bytes).expect("valid");
-        assert_eq!(map.sample(0, 0), -10.0);
-        assert_eq!(map.sample(1, 0), 100.0);
+        assert_exact_eq!(map.sample(0, 0), -10.0);
+        assert_exact_eq!(map.sample(1, 0), 100.0);
         assert!((map.sample(2, 0) - (-10.0 + 110.0 * 32768.0 / 65535.0)).abs() < 1e-4);
-        assert_eq!(map.spacing(), 2.0);
+        assert_exact_eq!(map.spacing(), 2.0);
         assert_eq!(map.sample_position(0, 0), Vec2::new(-2.0, -2.0));
         assert_eq!(map.sample_position(2, 1), Vec2::new(2.0, 0.0));
         assert_eq!(map.local_to_sample(Vec2::new(2.0, 0.0)), Vec2::new(2.0, 1.0));
@@ -237,7 +241,7 @@ mod tests {
         assert_eq!(map.height_at_local(Vec2::new(-2.0, -2.0)), Some(-10.0));
         assert_eq!(map.height_at_local(Vec2::new(3.0, 0.0)), None);
         let resized = map.with_size(40.0).expect("resized");
-        assert_eq!(resized.spacing(), 20.0);
+        assert_exact_eq!(resized.spacing(), 20.0);
         assert!(map.with_size(0.0).is_err());
     }
 

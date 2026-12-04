@@ -24,7 +24,7 @@ impl Default for UiFade {
 #[derive(Component, Debug, Default, Clone, Copy)]
 pub struct FadeKeepsShadow;
 
-/// Runs [`apply_ui_fades`] (PostUpdate, after everything that sets colours in `Update`).
+/// Runs [`apply_ui_fades`] (`PostUpdate`, after everything that sets colours in `Update`).
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct UiFadeSystems;
 
@@ -123,21 +123,20 @@ fn apply_ui_fades(
             let Ok((text, background, border, shadow, gradient, base, keeps_shadow)) = nodes.get_mut(entity) else {
                 continue;
             };
-            let base = match base {
-                Some(base) => base.clone(),
-                None => {
-                    let captured = FadeBase {
-                        text: text.as_deref().map(|text| text.0),
-                        background: background.as_deref().map(|background| background.0),
-                        border: border.as_deref().copied(),
-                        shadow: if keeps_shadow { None } else { shadow.as_deref().cloned() },
-                        gradient: gradient.as_deref().cloned(),
-                    };
-                    if !opaque {
-                        commands.entity(entity).insert(captured.clone());
-                    }
-                    captured
+            let base = if let Some(base) = base {
+                base.clone()
+            } else {
+                let captured = FadeBase {
+                    text: text.as_deref().map(|text| text.0),
+                    background: background.as_deref().map(|background| background.0),
+                    border: border.as_deref().copied(),
+                    shadow: if keeps_shadow { None } else { shadow.as_deref().cloned() },
+                    gradient: gradient.as_deref().cloned(),
+                };
+                if !opaque {
+                    commands.entity(entity).insert(captured.clone());
                 }
+                captured
             };
             if let (Some(mut text), Some(color)) = (text, base.text) {
                 text.set_if_neq(TextColor(faded(color, alpha)));
@@ -165,6 +164,7 @@ fn apply_ui_fades(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn faded_scales_alpha_only() {
@@ -172,8 +172,8 @@ mod tests {
         let half = faded(color, 0.5);
         assert!((half.alpha() - 0.4).abs() < 1e-6);
         assert_eq!(half.with_alpha(0.8), color);
-        assert_eq!(faded(color, 7.0).alpha(), color.alpha(), "clamped to 1");
-        assert_eq!(faded(color, -1.0).alpha(), 0.0, "clamped to 0");
+        assert_exact_eq!(faded(color, 7.0).alpha(), color.alpha(), "clamped to 1");
+        assert_exact_eq!(faded(color, -1.0).alpha(), 0.0, "clamped to 0");
     }
 
     #[test]
@@ -190,9 +190,10 @@ mod tests {
             .id();
         app.update();
         let alpha_of = |app: &App, entity: Entity| {
-            app.world().get::<TextColor>(entity).map(|text| text.0.alpha()).unwrap_or_else(|| {
-                app.world().get::<BackgroundColor>(entity).map_or(-1.0, |background| background.0.alpha())
-            })
+            app.world().get::<TextColor>(entity).map_or_else(
+                || app.world().get::<BackgroundColor>(entity).map_or(-1.0, |background| background.0.alpha()),
+                |text| text.0.alpha(),
+            )
         };
         assert!((alpha_of(&app, root) - 0.5).abs() < 1e-6);
         assert!((alpha_of(&app, child) - 0.3).abs() < 1e-6);
@@ -201,14 +202,14 @@ mod tests {
         let late = app.world_mut().spawn((TextColor(Color::WHITE), ChildOf(child))).id();
         app.world_mut().get_mut::<UiFade>(root).expect("fade").alpha = 0.0;
         app.update();
-        assert_eq!(alpha_of(&app, late), 0.0);
-        assert_eq!(alpha_of(&app, child), 0.0);
+        assert_exact_eq!(alpha_of(&app, late), 0.0);
+        assert_exact_eq!(alpha_of(&app, child), 0.0);
 
         // Back to 1: the base colours return and are forgotten.
         app.world_mut().get_mut::<UiFade>(root).expect("fade").alpha = 1.0;
         app.update();
         assert!((alpha_of(&app, child) - 0.6).abs() < 1e-6);
-        assert_eq!(alpha_of(&app, late), 1.0);
+        assert_exact_eq!(alpha_of(&app, late), 1.0);
         assert!(app.world().get::<FadeBase>(child).is_none());
         // Others may change the colour again without the fade undoing it.
         app.world_mut().get_mut::<TextColor>(child).expect("text").0 = Color::BLACK;

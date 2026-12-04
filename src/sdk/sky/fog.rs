@@ -96,6 +96,7 @@ pub fn visibility_of(fog: &DistanceFog, contrast: f32) -> f32 {
 mod tests {
     use super::*;
     use crate::sdk::sky::config::SkyTuning;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn blending_moves_between_presets() {
@@ -120,6 +121,6 @@ mod tests {
         let day = fog_settings(&tuning, FogBlend::default(), 1.0).color.to_linear();
         let night = fog_settings(&tuning, FogBlend::default(), 0.0).color.to_linear();
         assert!((night.green - day.green * tuning.night_brightness).abs() < 1e-5);
-        assert_eq!(night.alpha, 1.0);
+        assert_exact_eq!(night.alpha, 1.0);
     }
 }

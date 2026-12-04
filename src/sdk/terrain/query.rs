@@ -12,6 +12,7 @@ use bevy::prelude::*;
 
 use super::build::TerrainData;
 use super::desc::TerrainRoot;
+use crate::utils::math::cast::f32_to_u32_saturating;
 
 /// One terrain's answer at a point.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -33,7 +34,7 @@ pub fn sample_terrain(terrain: Entity, data: &TerrainData, transform: &GlobalTra
     if let Some(holes) = &data.holes {
         let s = data.map.local_to_sample(local_xz);
         let last = data.map.samples().saturating_sub(2);
-        let (col, row) = ((s.x.max(0.0) as u32).min(last), (s.y.max(0.0) as u32).min(last));
+        let (col, row) = (f32_to_u32_saturating(s.x.max(0.0)).min(last), f32_to_u32_saturating(s.y.max(0.0)).min(last));
         if holes.is_hole(col, row) {
             return None;
         }

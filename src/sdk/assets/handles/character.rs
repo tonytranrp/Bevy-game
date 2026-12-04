@@ -42,7 +42,7 @@ impl crate::sdk::assets::handles::CollectionHandles for CharacterManifests {
 pub struct CharacterPart {
     /// Region folder: "Arms", "Legs", "Body" or "Cape".
     pub region: &'static str,
-    /// Blender object name, e.g. "Left_01_Shoulder".
+    /// Blender object name, e.g. `Left_01_Shoulder`.
     pub object_name: String,
     /// Path inside the region folder, from the manifest.
     pub file: String,

@@ -29,7 +29,7 @@ pub enum ItemStatus {
 pub struct TrackedItem {
     /// Keeps the asset alive and identifies it.
     pub handle: UntypedHandle,
-    /// Asset path as text, e.g. "Arms/Left/01_Shoulder/Left_01_Shoulder.gltf#Scene0".
+    /// Asset path as text, e.g. `Arms/Left/01_Shoulder/Left_01_Shoulder.gltf#Scene0`.
     pub path: String,
     /// Current status (only moves away from `Loading` in [`poll_tracked_assets`]).
     pub status: ItemStatus,
@@ -188,7 +188,7 @@ pub(crate) fn failure_of(server: &AssetServer, id: UntypedAssetId) -> Option<Arc
     }
 }
 
-/// "Arms/Left/01_Shoulder/Left_01_Shoulder.gltf#Scene0" -> "Left_01_Shoulder.gltf".
+/// `Arms/Left/01_Shoulder/Left_01_Shoulder.gltf#Scene0` -> `Left_01_Shoulder.gltf`.
 pub fn file_name(path: &str) -> String {
     let without_label = path.split('#').next().unwrap_or(path);
     without_label

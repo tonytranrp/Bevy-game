@@ -3,6 +3,8 @@
 
 use std::f64::consts::TAU;
 
+use crate::utils::math::cast::{f32_to_u32_saturating, f64_to_f32, u32_to_f32};
+
 /// Wind turbine power curve: 0 below cut-in, `(v^3 - ci^3) / (r^3 - ci^3)` up to rated, 1 up to cut-out,
 /// 0 from cut-out (the turbine stops to survive the storm).
 pub fn wind_fraction(speed_mps: f32, cut_in_mps: f32, rated_mps: f32, cut_out_mps: f32) -> f32 {
@@ -32,7 +34,7 @@ pub fn tidal_fraction(total_days: f64, period_days: f32, phase_offset_days: f32)
         return 0.0;
     }
     let phase = TAU * (total_days + f64::from(phase_offset_days)) / f64::from(period_days);
-    (phase.cos().abs().powi(3) as f32).clamp(0.0, 1.0)
+    f64_to_f32(phase.cos().abs().powi(3)).clamp(0.0, 1.0)
 }
 
 /// Hydro: 0 at or below the minimum operating level, rising linearly to 1 at a full reservoir.
@@ -77,37 +79,38 @@ pub fn output_band(band: u32, output_kw: f32, rated_kw: f32, bands: u32, hystere
         return 0;
     }
     let fraction = (output_kw / rated_kw).clamp(0.0, 1.0);
-    let slice = 1.0 / bands as f32;
-    let raw = ((fraction / slice).ceil() as u32).clamp(1, bands);
+    let slice = 1.0 / u32_to_f32(bands);
+    let raw = f32_to_u32_saturating((fraction / slice).ceil()).clamp(1, bands);
     if band == 0 || raw == band {
         return raw;
     }
     // Edges of the current band (fractions): leave it only when clearly past one.
-    let low = (band - 1) as f32 * slice;
-    let high = band as f32 * slice;
+    let low = u32_to_f32(band - 1) * slice;
+    let high = u32_to_f32(band) * slice;
     if fraction > high + hysteresis || fraction < low - hysteresis { raw } else { band }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn wind_curve_boundaries() {
         let curve = |v| wind_fraction(v, 3.0, 12.0, 25.0);
-        assert_eq!(curve(0.0), 0.0);
-        assert_eq!(curve(2.99), 0.0, "below cut-in");
-        assert_eq!(curve(3.0), 0.0, "exactly cut-in: starts from zero");
+        assert_exact_eq!(curve(0.0), 0.0);
+        assert_exact_eq!(curve(2.99), 0.0, "below cut-in");
+        assert_exact_eq!(curve(3.0), 0.0, "exactly cut-in: starts from zero");
         assert!(curve(3.5) > 0.0);
         assert!((curve(7.5) - (7.5f32.powi(3) - 27.0) / (1728.0 - 27.0)).abs() < 1e-6, "cubic");
-        assert_eq!(curve(12.0), 1.0, "rated");
-        assert_eq!(curve(24.99), 1.0);
-        assert_eq!(curve(25.0), 0.0, "cut-out");
-        assert_eq!(curve(40.0), 0.0);
-        assert_eq!(curve(f32::NAN), 0.0);
+        assert_exact_eq!(curve(12.0), 1.0, "rated");
+        assert_exact_eq!(curve(24.99), 1.0);
+        assert_exact_eq!(curve(25.0), 0.0, "cut-out");
+        assert_exact_eq!(curve(40.0), 0.0);
+        assert_exact_eq!(curve(f32::NAN), 0.0);
         let mut previous = 0.0;
-        for step in 0..120 {
-            let value = curve(step as f32 * 0.1);
+        for step in 0..120u8 {
+            let value = curve(f32::from(step) * 0.1);
             assert!(value >= previous, "monotonic up to rated");
             previous = value;
         }
@@ -115,8 +118,8 @@ mod tests {
 
     #[test]
     fn solar_is_zero_at_night_and_follows_clouds() {
-        assert_eq!(solar_fraction(-0.2, 0.0, 0.75), 0.0, "night");
-        assert_eq!(solar_fraction(0.0, 0.0, 0.75), 0.0, "horizon");
+        assert_exact_eq!(solar_fraction(-0.2, 0.0, 0.75), 0.0, "night");
+        assert_exact_eq!(solar_fraction(0.0, 0.0, 0.75), 0.0, "horizon");
         assert!((solar_fraction(std::f32::consts::FRAC_PI_2, 0.0, 0.75) - 1.0).abs() < 1e-6, "zenith, clear");
         assert!((solar_fraction(std::f32::consts::FRAC_PI_2, 1.0, 0.75) - 0.25).abs() < 1e-6, "full overcast");
         assert!((solar_fraction(0.5, 0.5, 0.75) - 0.5f32.sin() * 0.625).abs() < 1e-6);
@@ -133,20 +136,20 @@ mod tests {
 
     #[test]
     fn hydro_and_biomass_boundaries() {
-        assert_eq!(hydro_fraction(0.15, 0.15), 0.0, "at the minimum");
-        assert_eq!(hydro_fraction(0.1, 0.15), 0.0);
-        assert_eq!(hydro_fraction(1.0, 0.15), 1.0, "full");
+        assert_exact_eq!(hydro_fraction(0.15, 0.15), 0.0, "at the minimum");
+        assert_exact_eq!(hydro_fraction(0.1, 0.15), 0.0);
+        assert_exact_eq!(hydro_fraction(1.0, 0.15), 1.0, "full");
         assert!((hydro_fraction(0.575, 0.15) - 0.5).abs() < 1e-6);
         let rained = hydro_level_after(0.5, 1.0, 0.0, 100.0, 0.0001, 0.001, 0.002);
         assert!((rained - 0.61).abs() < 1e-5, "rain fills: {rained}");
         let drained = hydro_level_after(0.5, 0.0, 1.0, 100.0, 0.0, 0.001, 0.002);
         assert!((drained - 0.3).abs() < 1e-5, "turbines drain: {drained}");
-        assert_eq!(hydro_level_after(0.99, 1.0, 0.0, 1000.0, 0.0, 0.001, 0.0), 1.0, "spills at full");
-        assert_eq!(hydro_level_after(0.01, 0.0, 1.0, 1000.0, 0.0, 0.0, 0.002), 0.0, "never negative");
+        assert_exact_eq!(hydro_level_after(0.99, 1.0, 0.0, 1000.0, 0.0, 0.001, 0.0), 1.0, "spills at full");
+        assert_exact_eq!(hydro_level_after(0.01, 0.0, 1.0, 1000.0, 0.0, 0.0, 0.002), 0.0, "never negative");
 
-        assert_eq!(biomass_fraction(0.0), 0.0);
-        assert_eq!(biomass_fraction(0.01), 1.0);
-        assert_eq!(fuel_after(1.0, 1.0, 100.0, 0.05), 0.0, "burns out, never negative");
+        assert_exact_eq!(biomass_fraction(0.0), 0.0);
+        assert_exact_eq!(biomass_fraction(0.01), 1.0);
+        assert_exact_eq!(fuel_after(1.0, 1.0, 100.0, 0.05), 0.0, "burns out, never negative");
         assert!((fuel_after(10.0, 1.0, 100.0, 0.05) - 5.0).abs() < 1e-5);
     }
 

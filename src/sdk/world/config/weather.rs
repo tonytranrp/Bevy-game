@@ -133,10 +133,9 @@ impl EmbeddedData for WeatherConfig {
         check_non_negative(&mut errors, "wind.direction_wander_deg", wind.direction_wander_deg);
         check_positive(&mut errors, "wind.direction_period_secs", wind.direction_period_secs);
         check_non_negative(&mut errors, "wind.hysteresis_mps", wind.hysteresis_mps);
-        let thresholds_ok = !wind.thresholds_mps.is_empty()
+        let thresholds_ok = wind.thresholds_mps.first().is_some_and(|&first| first > wind.hysteresis_mps)
             && wind.thresholds_mps.iter().all(|speed| speed.is_finite() && *speed > 0.0)
-            && wind.thresholds_mps.windows(2).all(|pair| pair[1] - pair[0] > 2.0 * wind.hysteresis_mps)
-            && wind.thresholds_mps[0] > wind.hysteresis_mps;
+            && wind.thresholds_mps.array_windows().all(|[lower, upper]| upper - lower > 2.0 * wind.hysteresis_mps);
         if !thresholds_ok {
             errors.push(WorldDataError::BadNumber {
                 what: "wind.thresholds_mps (positive, increasing, gaps over 2 x hysteresis)".to_owned(),
@@ -209,8 +208,15 @@ mod tests {
         let mut thresholds = good.clone();
         thresholds.wind.thresholds_mps = vec![8.0, 5.0];
         assert!(!thresholds.validate().is_empty());
-        let mut close = good;
+        let mut close = good.clone();
         close.wind.hysteresis_mps = 100.0;
         assert!(!close.validate().is_empty());
+        // Regression (indexing removed): an empty or one-entry list is checked, never indexed.
+        let mut empty = good.clone();
+        empty.wind.thresholds_mps.clear();
+        assert!(!empty.validate().is_empty());
+        let mut single = good;
+        single.wind.thresholds_mps = vec![single.wind.hysteresis_mps + 1.0];
+        assert!(single.validate().is_empty(), "{:?}", single.validate());
     }
 }

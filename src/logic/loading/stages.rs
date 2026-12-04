@@ -183,7 +183,6 @@ enum Outcome {
 }
 
 /// Follows every running stage: progress, completion, failures and stalls.
-#[allow(clippy::type_complexity, reason = "one query per stage view")]
 pub(super) fn update_running_stages(
     mut commands: Commands,
     time: Res<Time<Real>>,
@@ -319,9 +318,7 @@ fn follow_assets(
 ) -> Outcome {
     let tally = ItemTally::of(tracked);
     let fraction = policy::stage_fraction(tally.loaded, tally.total);
-    if stage.fraction != fraction {
-        stage.fraction = fraction;
-    }
+    stage.reborrow().map_unchanged(|stage| &mut stage.fraction).set_if_neq(fraction);
     if tally.loaded == tally.total {
         return Outcome::Completed { items: tally.total };
     }
@@ -351,9 +348,7 @@ fn follow_pipelines(
     };
     // Rough (new pipelines can still be queued), so never let it move backwards.
     let fraction = PipelineGate::fraction(status).max(stage.fraction);
-    if stage.fraction != fraction {
-        stage.fraction = fraction;
-    }
+    stage.reborrow().map_unchanged(|stage| &mut stage.fraction).set_if_neq(fraction);
     let waited = now - gate.started_at_secs;
     match gate.observe(status, now) {
         GateResult::Waiting => Outcome::Continue,

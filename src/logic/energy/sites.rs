@@ -35,6 +35,7 @@ use crate::sdk::world::config::chemistry::ItemAmount;
 use crate::sdk::world::config::energy::FuelItem;
 use crate::sdk::world::config::{ChemistryConfig, EnergyConfig, OutputModel};
 use crate::sdk::world::{EnergySiteKind, RegionScoped, SiteId, SiteState};
+use crate::utils::math::cast::{f32_to_u32_saturating, f64_to_f32, u32_to_f32};
 
 use super::model;
 
@@ -177,7 +178,7 @@ pub(super) fn handle_site_requests(
                 }
                 out.progressed.write(SiteRepairProgressed {
                     site: request.site.clone(),
-                    progress: done as f32 / total.max(1) as f32,
+                    progress: u32_to_f32(done) / u32_to_f32(total.max(1)),
                     steps_done: done,
                     steps_total: total,
                 });
@@ -268,12 +269,12 @@ fn refuel(
             continue;
         }
         let room = ((max_fuel - fuel) / units).floor().max(0.0);
-        let count = inventory.count(item).min(room as u32);
+        let count = inventory.count(item).min(f32_to_u32_saturating(room));
         if count == 0 {
             continue;
         }
         if let Some(mut taken) = inventory.take_all(&[ItemAmount { item: item.clone(), amount: count }]) {
-            fuel += units * count as f32;
+            fuel += units * u32_to_f32(count);
             changes.append(&mut taken);
         }
     }
@@ -302,7 +303,7 @@ pub(super) fn update_site_outputs(
     mut sites: Query<(&EnergySite, &mut SiteOutput)>,
     mut changed: MessageWriter<SiteOutputChanged>,
 ) {
-    let secs = inputs.clock.delta_secs as f32;
+    let secs = f64_to_f32(inputs.clock.delta_secs);
     for (site, mut output) in &mut sites {
         let Some(record) = ledger.0.get_mut(&site.id) else {
             continue;

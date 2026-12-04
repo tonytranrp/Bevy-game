@@ -18,6 +18,7 @@ use crate::sdk::save::dto::world::{
 };
 use crate::sdk::world::config::{ChemistryConfig, WorldClockConfig};
 use crate::sdk::world::embedded::EmbeddedData;
+use crate::utils::math::cast::f64_to_f32;
 
 use super::current::{CurrentRegion, ResumeRegion};
 use super::unlocks::UnlockState;
@@ -101,7 +102,7 @@ pub fn capture(world: &World) -> WorldSaveV1 {
                         region: region.clone(),
                         station: station.clone(),
                         recipe: job.recipe.clone(),
-                        remaining_secs: (job.finishes_at_secs - now).max(0.0) as f32,
+                        remaining_secs: f64_to_f32((job.finishes_at_secs - now).max(0.0)),
                     })
                     .collect()
             })

@@ -1,5 +1,5 @@
 //! Asset loading toolkit: the loading plan and the front-end tuning (data), handle tracking,
-//! stage operations, typed collections (bevy_asset_loader `AssetCollection` derive) and
+//! stage operations, typed collections (`bevy_asset_loader` `AssetCollection` derive) and
 //! data-file loaders.
 //! The rules (stage order, failures, leaving the screen) live in `logic/loading`.
 

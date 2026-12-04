@@ -30,7 +30,7 @@ pub(super) fn plugin(app: &mut App) {
 
 /// Spawns the `LoadingInput` context while a stage is blocked, despawns it otherwise.
 /// Actions and bindings are linked to the context (`Actions` / `Bindings` use
-/// `linked_spawn` in bevy_enhanced_input 0.27), so they despawn with it.
+/// `linked_spawn` in `bevy_enhanced_input` 0.27), so they despawn with it.
 fn sync_loading_input_context(
     mut commands: Commands,
     progress: Res<LoadingProgress>,

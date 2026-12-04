@@ -1,4 +1,4 @@
-//! User interface (bevy_ui + ui_widgets).
+//! User interface (`bevy_ui` + `ui_widgets`).
 
 pub mod frontend;
 pub mod hud;

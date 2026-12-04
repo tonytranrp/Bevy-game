@@ -20,6 +20,7 @@ use bevy::prelude::*;
 use super::config::LOD_COUNT;
 use super::heightmap::Heightmap;
 use super::holes::HoleMask;
+use crate::utils::math::cast::u32_to_f32;
 use crate::utils::math::heightfield::{ChunkLayout, edge_interpolation_error};
 
 /// Everything a chunk build reads (shared by all jobs of one terrain).
@@ -73,7 +74,7 @@ pub struct ChunkMeshData {
 impl ChunkMeshData {
     /// Bytes this mesh uploads (vertex attributes + indices).
     pub fn byte_len(&self) -> usize {
-        let index_size = if self.positions.len() <= usize::from(u16::MAX) { 2 } else { 4 };
+        let index_size = if self.has_small_indices() { 2 } else { 4 };
         self.positions.len() * (12 + 12 + 8) + self.indices.len() * index_size
     }
 
@@ -82,13 +83,21 @@ impl ChunkMeshData {
         self.indices.len() / 3
     }
 
+    /// True when every vertex index fits in 16 bits (at most `u16::MAX` vertices).
+    fn has_small_indices(&self) -> bool {
+        u16::try_from(self.positions.len()).is_ok()
+    }
+
     /// Converts into a GPU-only (`RENDER_WORLD`) Bevy mesh; 16-bit indices when they fit.
     pub fn into_mesh(self) -> Result<Mesh, MeshAccessError> {
-        let small = self.positions.len() <= usize::from(u16::MAX);
-        let indices = if small {
-            Indices::U16(self.indices.iter().map(|&i| i as u16).collect())
-        } else {
-            Indices::U32(self.indices)
+        // An index past the vertex count cannot happen; if one ever did, 32-bit indices keep
+        // it instead of truncating it.
+        let small = self
+            .has_small_indices()
+            .then(|| self.indices.iter().map(|&i| u16::try_from(i)).collect::<Result<Vec<u16>, _>>());
+        let indices = match small {
+            Some(Ok(small)) => Indices::U16(small),
+            _ => Indices::U32(self.indices),
         };
         let mut mesh = Mesh::new(PrimitiveTopology::TriangleList, RenderAssetUsages::RENDER_WORLD);
         mesh.try_insert_attribute(Mesh::ATTRIBUTE_POSITION, self.positions)?;
@@ -135,7 +144,7 @@ pub fn build_chunk_mesh(input: &ChunkBuildInput, coord: UVec2, stride: u32, orig
     let cells = input.layout.chunk_cells;
     let n = cells / stride + 1;
     let (c0, r0) = input.layout.chunk_first_sample(coord.x, coord.y);
-    let last_sample = (input.map.samples() - 1).max(1) as f32;
+    let last_sample = u32_to_f32((input.map.samples() - 1).max(1));
     let surface = (n * n) as usize;
 
     let mut data = ChunkMeshData {
@@ -156,7 +165,7 @@ pub fn build_chunk_mesh(input: &ChunkBuildInput, coord: UVec2, stride: u32, orig
             let h = input.map.sample(col, row);
             data.positions.push([xz.x - origin.x, h - origin.y, xz.y - origin.z]);
             data.normals.push(input.map.sample_normal(col, row).to_array());
-            data.uvs.push([col as f32 / last_sample, row as f32 / last_sample]);
+            data.uvs.push([u32_to_f32(col) / last_sample, u32_to_f32(row) / last_sample]);
         }
     }
     let index = |i: u32, j: u32| j * n + i;
@@ -172,9 +181,8 @@ pub fn build_chunk_mesh(input: &ChunkBuildInput, coord: UVec2, stride: u32, orig
     }
 
     // Skirts, one strip per edge, walked so (a, b, a_low) faces outwards.
-    for (slot, edge) in Edge::ALL.into_iter().enumerate() {
-        let depth = edge_skirt_depth(input, coord, edge);
-        data.skirt_depths[slot] = depth;
+    data.skirt_depths = Edge::ALL.map(|edge| edge_skirt_depth(input, coord, edge));
+    for (edge, depth) in Edge::ALL.into_iter().zip(data.skirt_depths) {
         // (surface vertex, adjacent cell) along the edge, in walking order.
         let walk: Vec<(u32, Option<(u32, u32)>)> = (0..n)
             .map(|k| {
@@ -187,22 +195,30 @@ pub fn build_chunk_mesh(input: &ChunkBuildInput, coord: UVec2, stride: u32, orig
                 }
             })
             .collect();
-        let first_low = data.positions.len() as u32;
-        for &(top, _) in &walk {
-            let [x, y, z] = data.positions[top as usize];
-            data.positions.push([x, y - depth, z]);
-            data.normals.push(data.normals[top as usize]);
-            data.uvs.push(data.uvs[top as usize]);
+        // The surface vertices each skirt vertex copies (every `top` is a surface vertex).
+        let tops: Vec<([f32; 3], [f32; 3], [f32; 2])> = walk
+            .iter()
+            .filter_map(|&(top, _)| {
+                let top = top as usize;
+                Some((*data.positions.get(top)?, *data.normals.get(top)?, *data.uvs.get(top)?))
+            })
+            .collect();
+        let Ok(first_low) = u32::try_from(data.positions.len()) else { break };
+        if tops.len() != walk.len() {
+            continue;
         }
-        for k in 0..walk.len().saturating_sub(1) {
-            let (a, cell) = walk[k];
-            let (b, _) = walk[k + 1];
+        for ([x, y, z], normal, uv) in tops {
+            data.positions.push([x, y - depth, z]);
+            data.normals.push(normal);
+            data.uvs.push(uv);
+        }
+        for (k, &[(a, cell), (b, _)]) in (0u32..).zip(walk.array_windows()) {
             if let Some((i, j)) = cell
                 && coarse_cell_removed(input, coord, stride, i, j)
             {
                 continue;
             }
-            let (a_low, b_low) = (first_low + k as u32, first_low + k as u32 + 1);
+            let (a_low, b_low) = (first_low + k, first_low + k + 1);
             data.indices.extend_from_slice(&[a, b, a_low, b, b_low, a_low]);
         }
     }

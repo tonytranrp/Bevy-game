@@ -10,6 +10,7 @@ use crate::sdk::world::embedded::EmbeddedData;
 use crate::sdk::world::ids::ItemId;
 use crate::sdk::world::kinds::EnergySiteKind;
 use crate::sdk::world::validate::{WorldDataError, check_non_negative, check_positive, check_unique, check_unit};
+use crate::utils::math::cast::u32_to_f32;
 
 const ENERGY_RON: &str = include_str!("../../../../assets/config/energy_sites.ron");
 
@@ -119,7 +120,7 @@ impl OutputModel {
             }
             Self::Wind { cut_in_mps, rated_mps, cut_out_mps } => {
                 check_non_negative(errors, &what("cut_in_mps"), *cut_in_mps);
-                if !(cut_in_mps < rated_mps && rated_mps < cut_out_mps) || !cut_out_mps.is_finite() {
+                if !(cut_in_mps < rated_mps && rated_mps < cut_out_mps && cut_out_mps.is_finite()) {
                     errors.push(WorldDataError::BadNumber { what: what("cut_in < rated < cut_out") });
                 }
             }
@@ -185,7 +186,7 @@ impl EmbeddedData for EnergyConfig {
             errors.push(WorldDataError::BadNumber { what: "report.bands".to_owned() });
         }
         check_non_negative(&mut errors, "report.hysteresis", self.report.hysteresis);
-        if self.report.bands > 0 && self.report.hysteresis * 2.0 >= 1.0 / self.report.bands as f32 {
+        if self.report.bands > 0 && self.report.hysteresis * 2.0 >= 1.0 / u32_to_f32(self.report.bands) {
             errors.push(WorldDataError::BadNumber { what: "report.hysteresis must be under half a band".to_owned() });
         }
         for kind in EnergySiteKind::ALL {

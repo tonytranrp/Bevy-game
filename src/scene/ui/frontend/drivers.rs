@@ -270,6 +270,7 @@ mod tests {
     use std::collections::HashSet;
 
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn every_channel_has_its_own_target_and_field() {
@@ -278,7 +279,7 @@ mod tests {
         assert_eq!(targets.len(), 3 + Group::ALL.len() + UiHero::ALL.len());
         let mut clip = AnimationClip::default();
         for channel in Channel::all() {
-            let track = EasedTrack::new(vec![crate::sdk::animation::TrackKey::new(0.0, 0.5, Default::default())])
+            let track = EasedTrack::new(vec![crate::sdk::animation::TrackKey::new(0.0, 0.5, crate::sdk::animation::Ease::default())])
                 .expect("one key");
             add_channel_track(&mut clip, channel, track);
         }
@@ -292,9 +293,9 @@ mod tests {
         assert_eq!((boot.flight, boot.alpha), (0.0, 1.0));
         let lobby = HeroDriver::at_rest(UiHero::Title, Channel::lobby_rest);
         assert_eq!((lobby.flight, lobby.alpha), (1.0, 1.0));
-        assert_eq!(GroupDriver::at_rest(Group::LoadingOnly, Channel::boot_rest).opacity(), 1.0);
-        assert_eq!(GroupDriver::at_rest(Group::LobbyOnly, Channel::boot_rest).opacity(), 0.0);
-        assert_eq!(GroupDriver::at_rest(Group::LobbyOnly, Channel::lobby_rest).opacity(), 1.0);
-        assert_eq!(CameraDriver::at_rest(Channel::lobby_rest).settle, 1.0);
+        assert_exact_eq!(GroupDriver::at_rest(Group::LoadingOnly, Channel::boot_rest).opacity(), 1.0);
+        assert_exact_eq!(GroupDriver::at_rest(Group::LobbyOnly, Channel::boot_rest).opacity(), 0.0);
+        assert_exact_eq!(GroupDriver::at_rest(Group::LobbyOnly, Channel::lobby_rest).opacity(), 1.0);
+        assert_exact_eq!(CameraDriver::at_rest(Channel::lobby_rest).settle, 1.0);
     }
 }

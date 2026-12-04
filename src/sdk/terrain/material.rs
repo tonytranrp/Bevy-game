@@ -23,6 +23,7 @@ use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
 
 use super::config::{LayerTuning, MAX_LAYERS, MaterialTuning};
+use crate::utils::math::cast::usize_to_f32;
 
 /// Asset path of the fragment shader.
 pub const TERRAIN_SHADER: &str = "shaders/terrain/terrain_splat.wesl";
@@ -107,11 +108,14 @@ pub struct TerrainTextures {
 pub fn splat_uniform(material: &MaterialTuning, layers: &[LayerTuning], textures: &TerrainTextures, origin: Vec3, size_m: f32) -> TerrainSplatUniform {
     let mut uniform = TerrainSplatUniform::default();
     let count = layers.len().min(MAX_LAYERS);
-    for (index, layer) in layers.iter().take(MAX_LAYERS).enumerate() {
-        let color = LinearRgba::from(Color::srgb(layer.color[0], layer.color[1], layer.color[2]));
-        uniform.layer_color[index] = Vec4::new(color.red, color.green, color.blue, layer.roughness);
-        uniform.layer_height[index] = Vec4::new(layer.height_m.0, layer.height_m.1, layer.height_soft_m, 1.0 / layer.tile_m);
-        uniform.layer_slope[index] = Vec4::new(layer.slope_deg.0, layer.slope_deg.1, layer.slope_soft_deg, 0.0);
+    // Zipping with the uniform's slots drops layers beyond MAX_LAYERS.
+    let slots = uniform.layer_color.iter_mut().zip(&mut uniform.layer_height).zip(&mut uniform.layer_slope);
+    for (((color_slot, height_slot), slope_slot), layer) in slots.zip(layers) {
+        let [red, green, blue] = layer.color;
+        let color = LinearRgba::from(Color::srgb(red, green, blue));
+        *color_slot = Vec4::new(color.red, color.green, color.blue, layer.roughness);
+        *height_slot = Vec4::new(layer.height_m.0, layer.height_m.1, layer.height_soft_m, 1.0 / layer.tile_m);
+        *slope_slot = Vec4::new(layer.slope_deg.0, layer.slope_deg.1, layer.slope_soft_deg, 0.0);
     }
     uniform.terrain = origin.extend(size_m);
     uniform.blend = Vec4::new(
@@ -120,7 +124,7 @@ pub fn splat_uniform(material: &MaterialTuning, layers: &[LayerTuning], textures
         material.height_blend_depth,
         material.macro_variation,
     );
-    uniform.noise = Vec4::new(1.0 / material.macro_scale_m, 1.0 / material.micro_scale_m, count as f32, 0.0);
+    uniform.noise = Vec4::new(1.0 / material.macro_scale_m, 1.0 / material.micro_scale_m, usize_to_f32(count), 0.0);
     let mut bits = 0;
     if textures.splat_maps[0].is_some() {
         bits |= flags::SPLAT;
@@ -163,6 +167,7 @@ pub fn terrain_material(material: &MaterialTuning, layers: &[LayerTuning], textu
 mod tests {
     use super::*;
     use crate::sdk::terrain::config::TerrainTuning;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn uniform_packs_layers_and_flags() {
@@ -170,10 +175,10 @@ mod tests {
         let layers = &tuning.material.layers;
         let plain = splat_uniform(&tuning.material, layers, &TerrainTextures::default(), Vec3::new(1.0, 2.0, 3.0), 1536.0);
         assert_eq!(plain.flags, 0);
-        assert_eq!(plain.noise.z, layers.len() as f32);
+        assert_exact_eq!(plain.noise.z, usize_to_f32(layers.len()));
         assert_eq!(plain.terrain, Vec4::new(1.0, 2.0, 3.0, 1536.0));
-        assert_eq!(plain.layer_height[0].w, 1.0 / layers[0].tile_m);
-        assert_eq!(plain.layer_color[3].w, layers[3].roughness);
+        assert_exact_eq!(plain.layer_height[0].w, 1.0 / layers[0].tile_m);
+        assert_exact_eq!(plain.layer_color[3].w, layers[3].roughness);
         // sRGB -> linear: darker.
         assert!(plain.layer_color[0].x < layers[0].color[0]);
 
@@ -183,12 +188,26 @@ mod tests {
             normal: None,
             orm: Some(Handle::default()),
         };
-        let textured = splat_uniform(&tuning.material, &layers[..2], &textures, Vec3::ZERO, 10.0);
-        assert_eq!(textured.flags, flags::SPLAT | flags::ALBEDO | flags::ORM);
-        assert_eq!(textured.noise.z, 2.0);
-        assert_eq!(textured.layer_color[2], Vec4::ZERO, "unused layers stay zero");
+        let with_textures = splat_uniform(&tuning.material, &layers[..2], &textures, Vec3::ZERO, 10.0);
+        assert_eq!(with_textures.flags, flags::SPLAT | flags::ALBEDO | flags::ORM);
+        assert_exact_eq!(with_textures.noise.z, 2.0);
+        assert_eq!(with_textures.layer_color[2], Vec4::ZERO, "unused layers stay zero");
         let material = terrain_material(&tuning.material, layers, &textures, Vec3::ZERO, 10.0);
         assert_eq!(material.base.opaque_render_method, OpaqueRendererMethod::Forward);
         assert!(material.extension.albedo.is_some() && material.extension.normal.is_none());
+    }
+
+    /// Regression (indexing removed): more layers than the uniform holds are dropped, not a panic.
+    #[test]
+    fn extra_layers_are_ignored() {
+        let tuning = TerrainTuning::parse(TerrainTuning::embedded_text()).expect("valid");
+        let first = tuning.material.layers[0].clone();
+        let many = vec![first; MAX_LAYERS + 3];
+        let uniform = splat_uniform(&tuning.material, &many, &TerrainTextures::default(), Vec3::ZERO, 10.0);
+        assert_exact_eq!(uniform.noise.z, usize_to_f32(MAX_LAYERS));
+        assert!(uniform.layer_color.iter().all(|color| *color == uniform.layer_color[0]), "every slot filled");
+        let none = splat_uniform(&tuning.material, &[], &TerrainTextures::default(), Vec3::ZERO, 10.0);
+        assert_exact_eq!(none.noise.z, 0.0);
+        assert_eq!(none.layer_color, [Vec4::ZERO; MAX_LAYERS]);
     }
 }

@@ -11,6 +11,7 @@ use crate::events::messages::world::WindChanged;
 use crate::logic::world::CurrentRegion;
 use crate::sdk::world::config::WeatherConfig;
 use crate::sdk::world::random::{Stream, value_noise};
+use crate::utils::math::cast::f64_to_f32;
 
 use super::clock::WorldClock;
 use super::weather::{WeatherBlend, WeatherState};
@@ -61,11 +62,11 @@ pub fn blowing_towards(from_deg: f32) -> Vec2 {
 /// The wind at clock time `now` for a base speed and prevailing direction (pure).
 pub fn sample_wind(seed: u64, now: f64, base_mps: f32, prevailing_from_deg: f32, config: &WeatherConfig) -> (f32, f32, f32) {
     let tuning = &config.wind;
-    let slow = 1.0 + tuning.speed_variation * value_noise(seed, Stream::WindSpeed, now / f64::from(tuning.variation_period_secs)) as f32;
-    let gust_noise = value_noise(seed, Stream::WindGust, now / f64::from(tuning.gust_period_secs)).max(0.0) as f32;
+    let slow = 1.0 + tuning.speed_variation * f64_to_f32(value_noise(seed, Stream::WindSpeed, now / f64::from(tuning.variation_period_secs)));
+    let gust_noise = f64_to_f32(value_noise(seed, Stream::WindGust, now / f64::from(tuning.gust_period_secs)).max(0.0));
     let steady = (base_mps * slow).max(0.0);
     let gust = steady * tuning.gust_strength * gust_noise;
-    let wander = tuning.direction_wander_deg * value_noise(seed, Stream::WindDirection, now / f64::from(tuning.direction_period_secs)) as f32;
+    let wander = tuning.direction_wander_deg * f64_to_f32(value_noise(seed, Stream::WindDirection, now / f64::from(tuning.direction_period_secs)));
     let from_deg = (prevailing_from_deg + wander).rem_euclid(360.0);
     (from_deg, steady + gust, gust)
 }

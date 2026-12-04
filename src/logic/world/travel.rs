@@ -67,7 +67,6 @@ impl TravelCheck<'_> {
 }
 
 /// The single handler of `RegionTravelRequested` (see the module doc).
-#[allow(clippy::too_many_arguments, reason = "the order, its refusal and every resource the rule reads")]
 pub(super) fn handle_travel_requests(
     mut commands: Commands,
     mut requests: MessageReader<RegionTravelRequested>,

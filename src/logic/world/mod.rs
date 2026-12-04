@@ -11,7 +11,7 @@
 //! to them (`On<Add<..>>`) when it presents a region.
 
 pub mod current;
-#[allow(dead_code, reason = "the world part of the planned save system (storage and UI come later); round-trip tested")]
+#[cfg_attr(not(test), expect(dead_code, reason = "the world part of the planned save system (storage and UI come later); round-trip tested"))]
 pub mod persist;
 pub mod travel;
 pub mod unlocks;

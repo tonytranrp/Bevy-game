@@ -27,7 +27,6 @@ pub(super) struct GatherWriters<'w> {
 }
 
 /// The single handler of `GatherRequested` (see the module doc).
-#[allow(clippy::too_many_arguments, reason = "the order, its facts and every resource the rule reads")]
 pub(super) fn handle_gather_requests(
     mut commands: Commands,
     mut requests: MessageReader<GatherRequested>,

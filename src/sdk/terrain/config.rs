@@ -99,7 +99,7 @@ pub enum TerrainTuningError {
 /// Present (next to the fallback tuning) when the embedded file is invalid.
 #[derive(Resource, Debug, Clone)]
 pub struct TerrainTuningErrorResource(
-    #[allow(dead_code, reason = "read by the planned debug overlay and the inspector")] pub TerrainTuningError,
+    pub TerrainTuningError,
 );
 
 fn bad(what: impl Into<String>) -> TerrainTuningError {

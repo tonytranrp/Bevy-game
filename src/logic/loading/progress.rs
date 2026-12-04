@@ -23,7 +23,7 @@ pub struct LoadingProgress {
     pub headline: String,
     /// Counts of the stage marked `show_item_counts` (the parts).
     pub item_counts: Option<ItemCounts>,
-    /// File name of the last asset that finished, e.g. "Right_04_Forearm.gltf".
+    /// File name of the last asset that finished, e.g. `Right_04_Forearm.gltf`.
     pub current_item: Option<String>,
     pub phase: LoadingPhase,
     /// 0.0 (visible) ..= 1.0 (fully faded to the veil). Always 0.0 on a hand-off screen.
@@ -67,7 +67,6 @@ impl LoadingProgress {
 
 /// Rebuilds [`LoadingProgress`] from the stages; writes it only when it changed. `{region}` in a headline
 /// becomes the [`LoadingSubject`] (the region being entered).
-#[allow(clippy::type_complexity, reason = "one query per stage view")]
 pub(super) fn update_loading_progress(
     time: Res<Time<Real>>,
     active: Res<ActiveLoading>,
@@ -141,15 +140,15 @@ pub(super) fn update_loading_progress(
     let now = time.elapsed_secs();
     // A hand-off screen never fades to the veil: its shared elements carry over.
     let fade_out = match (active.exit, active.phase) {
-        (ScreenExit::AwaitContinue, _) => 0.0,
+        (ScreenExit::AwaitContinue, _)
+        | (
+            ScreenExit::Fade,
+            LoadingPhase::Loading | LoadingPhase::Holding | LoadingPhase::AwaitingContinue { .. } | LoadingPhase::Fatal,
+        ) => 0.0,
         (ScreenExit::Fade, LoadingPhase::FadingOut { started_at_secs }) if active.fade_out_secs > 0.0 => {
             ((now - started_at_secs) / active.fade_out_secs).clamp(0.0, 1.0)
         }
         (ScreenExit::Fade, LoadingPhase::FadingOut { .. } | LoadingPhase::Leaving) => 1.0,
-        (
-            ScreenExit::Fade,
-            LoadingPhase::Loading | LoadingPhase::Holding | LoadingPhase::AwaitingContinue { .. } | LoadingPhase::Fatal,
-        ) => 0.0,
     };
 
     progress.set_if_neq(LoadingProgress {

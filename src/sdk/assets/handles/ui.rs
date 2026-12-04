@@ -5,7 +5,7 @@ use bevy_asset_loader::prelude::*;
 
 #[derive(AssetCollection, Resource)]
 pub struct UiFonts {
-    /// "horizon" by JoannaVu (assets/fonts/Horizon-LICENSE.txt). Letters A-Z, a-z
+    /// "horizon" by `JoannaVu` (assets/fonts/Horizon-LICENSE.txt). Letters A-Z, a-z
     /// and space only: use it for titles and labels, not for numbers or punctuation.
     #[asset(path = "fonts/Horizon.ttf")]
     pub display_font: Handle<Font>,

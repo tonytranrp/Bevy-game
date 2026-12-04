@@ -14,7 +14,6 @@ use super::stages::{LoadingStageState, StageStatus};
 /// The single handler for `LoadingRetryRequested` and `LoadingSkipRequested`.
 /// Retry: only blocked stages; resets the automatic attempts. Skip: only blocked,
 /// skippable stages; installs the stage's fallback. Nothing works in the `Fatal` phase.
-#[allow(clippy::too_many_arguments, reason = "one reader/writer per loading order and fact")]
 pub(super) fn handle_loading_requests(
     mut commands: Commands,
     time: Res<Time<Real>>,

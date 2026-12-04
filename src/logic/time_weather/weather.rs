@@ -20,6 +20,7 @@ use crate::sdk::world::config::{WeatherConfig, WeatherTargets};
 use crate::sdk::world::manifest::WeatherOdds;
 use crate::sdk::world::random::{Stream, draw_unit};
 use crate::sdk::world::{RegionId, WeatherKind};
+use crate::utils::math::cast::f64_to_f32;
 
 use super::clock::WorldClock;
 
@@ -110,7 +111,7 @@ impl WeatherState {
         };
         let blend = f64::from(tuning.blend_secs);
         let t = if blend <= 0.0 { 1.0 } else { ((at_secs - self.blend_started_secs) / blend).clamp(0.0, 1.0) };
-        let s = (t * t * (3.0 - 2.0 * t)) as f32;
+        let s = f64_to_f32(t * t * (3.0 - 2.0 * t));
         let mix = |from: f32, to: f32| from + (to - from) * s;
         let (from, to) = (self.blend_from, tuning.targets);
         WeatherTargets {
@@ -218,7 +219,7 @@ pub(super) fn advance_weather(
         changed.write(WeatherChanged { from, to });
     }
     let values = state.blended_at(now, &config);
-    let wetness = wetness_after(blend.wetness, values.rain, clock.delta_secs as f32, &config);
+    let wetness = wetness_after(blend.wetness, values.rain, f64_to_f32(clock.delta_secs), &config);
     set_blend(&mut blend, values, wetness);
 }
 

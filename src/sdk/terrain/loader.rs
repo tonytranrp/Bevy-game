@@ -65,26 +65,25 @@ impl AssetLoader for R16Loader {
     ) -> Result<Self::Asset, Self::Error> {
         let mut bytes = Vec::new();
         reader.read_to_end(&mut bytes).await?;
-        let layout = match settings.layout {
-            Some(layout) => layout,
-            None => {
-                let asset_path = load_context.path().clone();
-                let file_name = asset_path
-                    .path()
-                    .file_name()
-                    .and_then(|name| name.to_str())
-                    .ok_or_else(|| HeightmapLoadError::SidecarPath(asset_path.to_string()))?;
-                let sidecar = asset_path
-                    .resolve_embed_str(&sidecar_name(file_name))
-                    .map_err(|_| HeightmapLoadError::SidecarPath(asset_path.to_string()))?;
-                let text = load_context
-                    .read_asset_bytes(sidecar.clone())
-                    .await
-                    .map_err(|source| HeightmapLoadError::Sidecar { path: sidecar.to_string(), source })?;
-                let text = String::from_utf8_lossy(&text);
-                ron::from_str::<HeightmapLayout>(&text)
-                    .map_err(|error| HeightmapLoadError::SidecarParse { path: sidecar.to_string(), message: error.to_string() })?
-            }
+        let layout = if let Some(layout) = settings.layout {
+            layout
+        } else {
+            let asset_path = load_context.path().clone();
+            let file_name = asset_path
+                .path()
+                .file_name()
+                .and_then(|name| name.to_str())
+                .ok_or_else(|| HeightmapLoadError::SidecarPath(asset_path.to_string()))?;
+            let sidecar = asset_path
+                .resolve_embed_str(&sidecar_name(file_name))
+                .map_err(|_| HeightmapLoadError::SidecarPath(asset_path.to_string()))?;
+            let text = load_context
+                .read_asset_bytes(sidecar.clone())
+                .await
+                .map_err(|source| HeightmapLoadError::Sidecar { path: sidecar.to_string(), source })?;
+            let text = String::from_utf8_lossy(&text);
+            ron::from_str::<HeightmapLayout>(&text)
+                .map_err(|error| HeightmapLoadError::SidecarParse { path: sidecar.to_string(), message: error.to_string() })?
         };
         Ok(Heightmap::from_r16(layout, &bytes)?)
     }
@@ -99,6 +98,7 @@ mod tests {
     use bevy::time::TimePlugin;
 
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     const TEST_DIR: &str = "target/terrain_loader_test_assets";
 
@@ -153,9 +153,9 @@ mod tests {
         let maps = app.world().resource::<Assets<Heightmap>>();
         let map = maps.get(&handle).expect("loaded");
         assert_eq!(map.samples(), 3);
-        assert_eq!(map.size_m(), 4.0);
-        assert_eq!(map.sample(0, 0), 10.0);
-        assert_eq!(map.sample(2, 2), 20.0);
+        assert_exact_eq!(map.size_m(), 4.0);
+        assert_exact_eq!(map.sample(0, 0), 10.0);
+        assert_exact_eq!(map.sample(2, 2), 20.0);
         assert!((map.sample(1, 0) - (10.0 + 10.0 * 1000.0 / 65535.0)).abs() < 1e-5);
     }
 
@@ -165,8 +165,8 @@ mod tests {
         let (app, handle) = load("settings.r16", None, Some(layout));
         let maps = app.world().resource::<Assets<Heightmap>>();
         let map = maps.get(&handle).expect("loaded");
-        assert_eq!(map.size_m(), 8.0);
-        assert_eq!(map.sample(1, 1), 4000.0);
+        assert_exact_eq!(map.size_m(), 8.0);
+        assert_exact_eq!(map.sample(1, 1), 4000.0);
     }
 
     #[test]

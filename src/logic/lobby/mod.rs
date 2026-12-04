@@ -18,6 +18,7 @@ use crate::events::messages::{
 };
 use crate::sdk::input::{HubBack, HubConfirm};
 use crate::sdk::schedule::{AppState, GameSet, HubIntro};
+use crate::utils::math::cast::{f32_to_u32_saturating, u32_to_f32};
 
 /// The local player's seat.
 pub const LOCAL_SLOT: LobbySlot = LobbySlot(0);
@@ -101,7 +102,6 @@ fn back_to_cancel(_back: On<Start<HubBack>>, mut requests: MessageWriter<CancelR
 }
 
 /// The single handler for ready / un-ready requests.
-#[allow(clippy::too_many_arguments, reason = "one reader/writer per lobby event")]
 fn handle_ready_requests(
     mut toggles: MessageReader<ReadyToggleRequested>,
     mut cancels: MessageReader<CancelReadyRequested>,
@@ -130,7 +130,7 @@ fn handle_ready_requests(
         (true, false) => {
             let seconds = settings.countdown_seconds;
             lobby.countdown = Some(Countdown {
-                timer: Timer::from_seconds(seconds as f32, TimerMode::Once),
+                timer: Timer::from_seconds(u32_to_f32(seconds), TimerMode::Once),
                 last_whole_second: seconds,
             });
             all_ready.write(AllPlayersReady);
@@ -155,7 +155,7 @@ fn tick_countdown(
         return;
     };
     countdown.timer.tick(time.delta());
-    let left = countdown.timer.remaining_secs().ceil() as u32;
+    let left = f32_to_u32_saturating(countdown.timer.remaining_secs().ceil());
     if left < countdown.last_whole_second {
         countdown.last_whole_second = left;
         ticks.write(CountdownTick { seconds_left: left });

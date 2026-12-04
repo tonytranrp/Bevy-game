@@ -1,5 +1,5 @@
 //! App flow: hub -> loading -> game -> hub, plus state notifications.
-//! (Boot and LoadingGame are run by logic/loading, which asks to leave with LeaveLoadingRequested.)
+//! (Boot and `LoadingGame` are run by logic/loading, which asks to leave with `LeaveLoadingRequested`.)
 //!
 //! Entering the hub also picks its intro in the same frame: `HubIntro::Cinematic` after a
 //! hand-off screen (Boot, `exit: AwaitContinue`), `HubIntro::Ready` otherwise (return trip).
@@ -24,12 +24,11 @@ pub(super) fn plugin(app: &mut App) {
 }
 
 /// The single handler for Play / Return-to-menu / Leave-loading requests.
-#[allow(clippy::too_many_arguments, reason = "one reader per flow order, plus both state queues")]
 fn handle_flow_requests(
     mut play: MessageReader<PlayRequested>,
     mut to_menu: MessageReader<ReturnToMenuRequested>,
     mut leave: MessageReader<LeaveLoadingRequested>,
-    plan: Option<Res<LoadingPlan>>,
+    loading_plan: Option<Res<LoadingPlan>>,
     state: Res<State<AppState>>,
     mut next: ResMut<NextState<AppState>>,
     mut intro: ResMut<NextState<HubIntro>>,
@@ -46,7 +45,7 @@ fn handle_flow_requests(
         (_, Some(screen)) => {
             let next_state = screen.next_state();
             if next_state == AppState::MainMenu {
-                intro.set_if_different(hub_intro_after(plan.as_deref(), screen));
+                intro.set_if_different(hub_intro_after(loading_plan.as_deref(), screen));
             }
             next.set_if_different(next_state);
         }

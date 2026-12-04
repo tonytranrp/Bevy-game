@@ -70,7 +70,7 @@ fn skip_clock(app: &mut App, secs: f64) {
 #[test]
 fn gather_until_depleted_then_respawn_on_time() {
     let mut app = chemistry_app();
-    let mut gathered = MessageCursor::<ResourceGathered>::default();
+    let mut gathered_facts = MessageCursor::<ResourceGathered>::default();
     let mut refused = MessageCursor::<GatherRefused>::default();
     let mut changed = MessageCursor::<InventoryChanged>::default();
     let (quartz, at) = node(&mut app, "test_quartz_01");
@@ -83,7 +83,7 @@ fn gather_until_depleted_then_respawn_on_time() {
     for _ in 0..gathers {
         send(&mut app, GatherRequested { node: quartz, gatherer });
         app.update();
-        let facts = drain(&app, &mut gathered);
+        let facts = drain(&app, &mut gathered_facts);
         assert_eq!(facts.len(), 1);
         total += facts[0].amount;
         assert_eq!(drain(&app, &mut changed).len(), 1);

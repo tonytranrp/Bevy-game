@@ -1,3 +1,3 @@
-//! Static props (VisibilityRange LOD).
+//! Static props (`VisibilityRange` LOD).
 //!
 //! Stub: no code yet.

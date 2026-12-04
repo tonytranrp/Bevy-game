@@ -61,20 +61,20 @@ impl AutoStep {
 
 #[derive(Resource, Debug, Default)]
 struct DevAutomation {
-    continue_step: AutoStep,
-    ready_step: AutoStep,
-    return_step: AutoStep,
+    continue_press: AutoStep,
+    ready_toggle: AutoStep,
+    menu_return: AutoStep,
 }
 
 pub(super) fn plugin(app: &mut App) {
     let automation = DevAutomation {
-        continue_step: AutoStep::from_env(AUTO_CONTINUE),
-        ready_step: AutoStep::from_env(AUTO_READY),
-        return_step: AutoStep::from_env(AUTO_RETURN),
+        continue_press: AutoStep::from_env(AUTO_CONTINUE),
+        ready_toggle: AutoStep::from_env(AUTO_READY),
+        menu_return: AutoStep::from_env(AUTO_RETURN),
     };
     info!(
         "dev automation: continue {:?} s, ready {:?} s, return {:?} s",
-        automation.continue_step.delay, automation.ready_step.delay, automation.return_step.delay
+        automation.continue_press.delay, automation.ready_toggle.delay, automation.menu_return.delay
     );
     if std::env::var(REDUCED_MOTION).is_ok_and(|value| value.trim() == "1") {
         info!("dev automation: reduced motion on");
@@ -88,16 +88,16 @@ pub(super) fn plugin(app: &mut App) {
 
 fn arm_continue(time: Res<Time<Real>>, mut started: MessageReader<TitleMomentStarted>, mut automation: ResMut<DevAutomation>) {
     if started.read().count() > 0 {
-        automation.continue_step.arm(time.elapsed_secs(), false);
+        automation.continue_press.arm(time.elapsed_secs(), false);
     }
 }
 
 fn arm_ready(time: Res<Time<Real>>, mut automation: ResMut<DevAutomation>) {
-    automation.ready_step.arm(time.elapsed_secs(), true);
+    automation.ready_toggle.arm(time.elapsed_secs(), true);
 }
 
 fn arm_return(time: Res<Time<Real>>, mut automation: ResMut<DevAutomation>) {
-    automation.return_step.arm(time.elapsed_secs(), true);
+    automation.menu_return.arm(time.elapsed_secs(), true);
 }
 
 fn fire_due_steps(
@@ -108,15 +108,15 @@ fn fire_due_steps(
     mut to_menu: MessageWriter<ReturnToMenuRequested>,
 ) {
     let now = time.elapsed_secs();
-    if automation.continue_step.fire(now) {
+    if automation.continue_press.fire(now) {
         info!("dev automation: continue");
         continues.write(ContinueRequested);
     }
-    if automation.ready_step.fire(now) {
+    if automation.ready_toggle.fire(now) {
         info!("dev automation: ready");
         ready.write(ReadyToggleRequested { slot: LOCAL_SLOT });
     }
-    if automation.return_step.fire(now) {
+    if automation.menu_return.fire(now) {
         info!("dev automation: back to the menu");
         to_menu.write(ReturnToMenuRequested);
     }

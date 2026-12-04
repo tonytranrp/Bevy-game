@@ -13,7 +13,9 @@ use crate::sdk::schedule::GameState;
 use crate::sdk::world::config::{WeatherConfig, WorldClockConfig};
 use crate::sdk::world::embedded::EmbeddedData;
 use crate::sdk::world::manifest::WeatherOdds;
-use crate::sdk::world::{DayPhase, WeatherKind};
+use crate::sdk::world::{DayPhase, RegionId, WeatherKind};
+use crate::utils::math::cast::f64_to_f32;
+use crate::utils::testing::assert_exact_eq;
 
 use super::clock::{ClockCrossing, WorldClock};
 use super::weather::{WeatherState, pick_weighted, wetness_after};
@@ -120,7 +122,7 @@ fn clock_runs_in_game_sends_messages_and_pause_freezes_it() {
     for _ in 0..5 {
         app.update();
     }
-    assert_eq!(app.world().resource::<WorldClock>().elapsed_secs, before.elapsed_secs, "outside the game the clock stands");
+    assert_exact_eq!(app.world().resource::<WorldClock>().elapsed_secs, before.elapsed_secs, "outside the game the clock stands");
 
     enter_region(&mut app, test_region(), "test_spawn");
     let (mut new_days, mut phase_count) = (drain(&app, &mut days), drain(&app, &mut phase_changes).len());
@@ -141,7 +143,7 @@ fn clock_runs_in_game_sends_messages_and_pause_freezes_it() {
     for _ in 0..20 {
         app.update();
     }
-    assert_eq!(app.world().resource::<WorldClock>().elapsed_secs, paused_at, "pause freezes the clock");
+    assert_exact_eq!(app.world().resource::<WorldClock>().elapsed_secs, paused_at, "pause freezes the clock");
     assert!(app.world().resource::<Time<Virtual>>().is_paused());
 
     app.world_mut().resource_mut::<NextState<GameState>>().set(GameState::Playing);
@@ -241,7 +243,7 @@ fn blend_is_continuous_and_wetness_follows_rain() {
         let values = state.blended_at(now, &config);
         // The steepest blend (smoothstep slope 1.5 / blend_secs) over one step, with margin.
         let min_blend = config.kinds.iter().map(|tuning| tuning.blend_secs).fold(f32::MAX, f32::min);
-        let limit = 1.6 * step as f32 / min_blend * 16.0 + 1e-4;
+        let limit = 1.6 * f64_to_f32(step) / min_blend * 16.0 + 1e-4;
         for (from, to) in [
             (previous.cloud_cover, values.cloud_cover),
             (previous.rain, values.rain),
@@ -261,7 +263,7 @@ fn blend_is_continuous_and_wetness_follows_rain() {
     assert!((wetness - 1.0).abs() < 1e-6, "soaked after 100 s of storm");
     let dried = wetness_after(wetness, 0.0, 10.0, &config);
     assert!((dried - (1.0 - 10.0 * config.wetness.drying_per_sec)).abs() < 1e-5, "dries without rain");
-    assert_eq!(wetness_after(0.0, 0.0, 1000.0, &config), 0.0, "never below zero");
+    assert_exact_eq!(wetness_after(0.0, 0.0, 1000.0, &config), 0.0, "never below zero");
 }
 
 #[test]
@@ -271,21 +273,21 @@ fn region_weather_and_wind_in_the_app() {
     app.update();
     enter_region(&mut app, test_region(), "test_spawn");
     let state = app.world().resource::<WeatherState>().clone();
-    assert_eq!(state.region.as_ref().map(|region| region.as_str()), Some("test_region"));
+    assert_eq!(state.region.as_ref().map(RegionId::as_str), Some("test_region"));
     assert_eq!(state.rolls, 1, "entering a region draws its weather");
     let config = app.world().resource::<WeatherConfig>().clone();
     let target = config.kind(state.current).expect("tuning").targets;
     let blend = *app.world().resource::<WeatherBlend>();
-    assert_eq!(blend.cloud_cover, target.cloud_cover, "a new place: no blend");
+    assert_exact_eq!(blend.cloud_cover, target.cloud_cover, "a new place: no blend");
 
     // Many minutes of weather: changes are reported, and the wind reports only threshold crossings.
-    app.world_mut().resource_mut::<Time<Virtual>>().set_max_delta(Duration::from_secs(3600));
+    app.world_mut().resource_mut::<Time<Virtual>>().set_max_delta(Duration::from_hours(1));
     app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(Duration::from_secs(30)));
     let mut wind_cursor = MessageCursor::<WindChanged>::default();
     drain(&app, &mut wind_cursor);
     drain(&app, &mut changed);
     let mut bands = vec![app.world().resource::<WindState>().band];
-    let (mut reported, mut changes) = (Vec::new(), Vec::new());
+    let (mut reported, mut weather_changes) = (Vec::new(), Vec::new());
     for _ in 0..600 {
         app.update();
         let band = app.world().resource::<WindState>().band;
@@ -293,12 +295,12 @@ fn region_weather_and_wind_in_the_app() {
             bands.push(band);
         }
         reported.extend(drain(&app, &mut wind_cursor).iter().map(|fact| fact.band));
-        changes.extend(drain(&app, &mut changed));
+        weather_changes.extend(drain(&app, &mut changed));
     }
     assert_eq!(reported, bands[1..], "one WindChanged per band change, none otherwise");
     assert!(bands.len() > 1, "5 hours of weather move the wind across a threshold");
-    assert!(!changes.is_empty(), "5 hours bring weather changes");
-    assert!(changes.windows(2).all(|pair| pair[0].to == pair[1].from), "changes chain");
+    assert!(!weather_changes.is_empty(), "5 hours bring weather changes");
+    assert!(weather_changes.windows(2).all(|pair| pair[0].to == pair[1].from), "changes chain");
 
     // Re-entering the same region keeps its weather.
     let kept = app.world().resource::<WeatherState>().clone();

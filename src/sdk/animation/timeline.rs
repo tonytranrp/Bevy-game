@@ -124,6 +124,7 @@ impl Curve<f32> for EasedTrack {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     fn keys() -> Vec<TrackKey> {
         vec![
@@ -137,16 +138,16 @@ mod tests {
     #[test]
     fn sample_holds_ends_and_interpolates() {
         let keys = keys();
-        assert_eq!(sample_keys(&keys, -1.0), 0.0, "before the first key: first value");
-        assert_eq!(sample_keys(&keys, 0.5), 0.0);
+        assert_exact_eq!(sample_keys(&keys, -1.0), 0.0, "before the first key: first value");
+        assert_exact_eq!(sample_keys(&keys, 0.5), 0.0);
         assert!((sample_keys(&keys, 1.0) - 0.5).abs() < 1e-6, "linear midpoint");
-        assert_eq!(sample_keys(&keys, 1.5), 1.0, "exact key");
+        assert_exact_eq!(sample_keys(&keys, 1.5), 1.0, "exact key");
         assert!((sample_keys(&keys, 1.75) - 0.5).abs() < 1e-6, "cubic in-out is symmetric");
         assert!(sample_keys(&keys, 1.6) > 0.95, "cubic in-out starts slowly");
-        assert_eq!(sample_keys(&keys, 2.9), 0.0, "step holds the previous value");
-        assert_eq!(sample_keys(&keys, 3.0), 4.0, "step jumps at its key");
-        assert_eq!(sample_keys(&keys, 10.0), 4.0, "after the last key: last value");
-        assert_eq!(sample_keys(&[], 1.0), 0.0);
+        assert_exact_eq!(sample_keys(&keys, 2.9), 0.0, "step holds the previous value");
+        assert_exact_eq!(sample_keys(&keys, 3.0), 4.0, "step jumps at its key");
+        assert_exact_eq!(sample_keys(&keys, 10.0), 4.0, "after the last key: last value");
+        assert_exact_eq!(sample_keys(&[], 1.0), 0.0);
     }
 
     #[test]
@@ -178,11 +179,11 @@ mod tests {
     fn eased_track_is_a_curve_over_its_keys() {
         let track = EasedTrack::new(keys()).expect("non-empty");
         assert_eq!(track.domain(), Interval::new(0.5, 3.0).expect("interval"));
-        assert_eq!(track.sample_clamped(99.0), 4.0);
-        assert_eq!(track.sample_clamped(-99.0), 0.0);
+        assert_exact_eq!(track.sample_clamped(99.0), 4.0);
+        assert_exact_eq!(track.sample_clamped(-99.0), 0.0);
         let single = EasedTrack::new(vec![TrackKey::new(1.0, 0.25, Ease::Linear)]).expect("one key");
         assert_eq!(single.domain(), Interval::EVERYWHERE);
-        assert_eq!(single.sample_clamped(5.0), 0.25);
+        assert_exact_eq!(single.sample_clamped(5.0), 0.25);
         assert!(EasedTrack::new(Vec::new()).is_none());
     }
 }

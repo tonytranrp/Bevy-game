@@ -1,4 +1,4 @@
-//! Input as actions (bevy_enhanced_input): devices -> bindings -> actions -> events.
+//! Input as actions (`bevy_enhanced_input`): devices -> bindings -> actions -> events.
 //!
 //! Only this module knows about keys, mouse buttons and gamepad axes. The rest
 //! of the game reacts to actions (`Start<A>` / `Fire<A>` / `Complete<A>`

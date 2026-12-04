@@ -46,7 +46,7 @@ impl Inventory {
     }
 
     /// Every held item with its count, sorted by id.
-    #[allow(dead_code, reason = "used by the save conversion (logic/world/persist.rs)")]
+    #[cfg_attr(not(test), expect(dead_code, reason = "used by the save conversion (logic/world/persist.rs)"))]
     pub fn stacks(&self) -> impl Iterator<Item = (&ItemId, u32)> {
         self.counts.iter().map(|(item, count)| (item, *count))
     }
@@ -141,7 +141,7 @@ impl Inventory {
     }
 
     /// Sets a count directly (save restore), capped by `max_stack`; unknown items are dropped.
-    #[allow(dead_code, reason = "used by the save conversion (logic/world/persist.rs)")]
+    #[cfg_attr(not(test), expect(dead_code, reason = "used by the save conversion (logic/world/persist.rs)"))]
     pub fn set_count(&mut self, item: &ItemId, count: u32, config: &ChemistryConfig) {
         let Some(spec) = config.item(item) else {
             warn!("inventory: unknown item {item} dropped");

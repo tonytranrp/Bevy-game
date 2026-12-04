@@ -104,6 +104,7 @@ pub(super) fn place_heroes(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
         Rect::from_corners(Vec2::new(x, y), Vec2::new(x + w, y + h))
@@ -132,6 +133,6 @@ mod tests {
         assert_eq!((translation, scale), (Vec2::new(-28.0, -14.0), 1.08));
         // A zero-height target never divides by zero.
         let (_, scale) = flight_transform(from, rect(0.0, 0.0, 0.0, 0.0), 0.0, Vec2::ZERO, 0.0);
-        assert_eq!(scale, 1.0);
+        assert_exact_eq!(scale, 1.0);
     }
 }

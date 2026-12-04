@@ -4,6 +4,8 @@ pub mod debug;
 pub mod diagnostics;
 pub mod ecs;
 pub mod math;
+#[cfg(test)]
+pub mod testing;
 
 use bevy::prelude::*;
 

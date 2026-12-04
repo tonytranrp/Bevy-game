@@ -160,7 +160,7 @@ fn show_lobby_state(
         if let Ok(mut text) = texts.get_mut(label_entity)
             && text.0 != label
         {
-            text.0 = label.to_owned();
+            label.clone_into(&mut text.0);
         }
     }
     for entity in &status {

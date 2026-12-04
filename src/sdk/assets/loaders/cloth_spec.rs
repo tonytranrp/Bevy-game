@@ -7,7 +7,7 @@ use serde::Deserialize;
 
 /// The cloth spec header. Unknown JSON fields are ignored.
 #[derive(Asset, TypePath, Debug, Deserialize)]
-#[allow(dead_code, reason = "read by the planned cloth simulation in sdk/cloth")]
+#[expect(dead_code, reason = "read by the planned cloth simulation in sdk/cloth")]
 pub struct ClothSpec {
     /// "cape-cloth-spec".
     pub format: String,
@@ -24,6 +24,7 @@ pub fn plugin(app: &mut App) {
 
 #[cfg(test)]
 mod tests {
+    use bevy::asset::LoadState;
     use bevy::time::TimePlugin;
 
     use super::*;
@@ -43,8 +44,8 @@ mod tests {
         for _ in 0..100_000 {
             app.update();
             let states = [server.load_state(&spec), server.load_state(&manifest)];
-            assert!(!states.iter().any(|state| state.is_failed()), "a typed json load failed: {states:?}");
-            if states.iter().all(|state| state.is_loaded()) {
+            assert!(!states.iter().any(LoadState::is_failed), "a typed json load failed: {states:?}");
+            if states.iter().all(LoadState::is_loaded) {
                 settled = true;
                 break;
             }

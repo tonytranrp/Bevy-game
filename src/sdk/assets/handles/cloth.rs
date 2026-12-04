@@ -9,7 +9,7 @@ use crate::sdk::assets::loaders::cloth_spec::ClothSpec;
 
 #[derive(AssetCollection, Resource)]
 pub struct ClothAssets {
-    /// Its COLOR_0 holds pin weights, not a tint: remove it before rendering.
+    /// Its `COLOR_0` holds pin weights, not a tint: remove it before rendering.
     #[asset(path = "Cape/Cloth/Cape_Mantle_Cloth.gltf")]
     pub mesh: Handle<Gltf>,
     /// Pins, colliders and simulation settings.

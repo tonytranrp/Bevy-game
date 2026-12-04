@@ -24,6 +24,7 @@ use crate::sdk::assets::handles::character::{CharacterPart, CharacterParts};
 use crate::sdk::assets::plan::LoadingPlan;
 use crate::sdk::schedule::{AppState, GameSet};
 use crate::sdk::settings::AccessibilitySettings;
+use crate::utils::math::cast::u32_to_f32;
 
 use super::frontend::spawn_part;
 
@@ -168,7 +169,7 @@ fn rise_toward(current: f32, target: f32, rate_per_sec: f32, dt_secs: f32, snap:
 /// Parts done / total of the loading screen (1.0 when there is nothing to count).
 fn parts_fraction(progress: &LoadingProgress) -> f32 {
     match progress.item_counts {
-        Some(counts) if counts.total > 0 => counts.done as f32 / counts.total as f32,
+        Some(counts) if counts.total > 0 => u32_to_f32(counts.done) / u32_to_f32(counts.total),
         Some(_) => 1.0,
         None => 0.0,
     }
@@ -244,7 +245,6 @@ fn part_ready(server: &AssetServer, part: &CharacterPart) -> bool {
 
 /// The line follows the reveal height while the character grows and stays at its last height
 /// through the completion glow pulse; the ring marks the feet.
-#[allow(clippy::type_complexity, reason = "the line and the ring are separate UI nodes")]
 fn place_growth_line(
     cameras: Query<(&Camera, &GlobalTransform), With<FrontEndCamera>>,
     roots: Query<(&AssemblyReveal, &GlobalTransform), With<AssemblyRoot>>,
@@ -297,6 +297,7 @@ fn place(node: &mut Mut<Node>, visibility: &mut Mut<Visibility>, at: Option<Vec2
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn reveal_rises_feet_first_and_never_drops() {
@@ -304,7 +305,7 @@ mod tests {
         assert!((reveal_target(-0.9, 0.7, 1.0) - 0.7).abs() < 1e-6);
         let next = rise_toward(-0.9, 0.7, 4.0, 0.1, false);
         assert!(next > -0.9 && next < 0.7);
-        assert_eq!(rise_toward(0.5, 0.0, 4.0, 0.1, false), 0.5);
-        assert_eq!(rise_toward(-0.9, 0.7, 4.0, 0.1, true), 0.7);
+        assert_exact_eq!(rise_toward(0.5, 0.0, 4.0, 0.1, false), 0.5);
+        assert_exact_eq!(rise_toward(-0.9, 0.7, 4.0, 0.1, true), 0.7);
     }
 }

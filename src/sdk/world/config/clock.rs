@@ -83,7 +83,7 @@ impl EmbeddedData for WorldClockConfig {
             errors.push(WorldDataError::BadNumber { what: "start_day_of_year".to_owned() });
         }
         let starts = self.phases.starts();
-        let increasing = starts.windows(2).all(|pair| pair[0].0 < pair[1].0);
+        let increasing = starts.array_windows().all(|[(earlier, _), (later, _)]| earlier < later);
         let in_day = starts.iter().all(|(start, _)| (0.0..1.0).contains(start));
         if !(increasing && in_day) {
             errors.push(WorldDataError::BadNumber { what: "phases (0 <= dawn < day < dusk < night < 1)".to_owned() });
@@ -136,8 +136,12 @@ mod tests {
         let mut order = good.clone();
         order.phases.day = order.phases.dusk;
         assert!(!order.validate().is_empty());
-        let mut nan = good;
+        let mut nan = good.clone();
         nan.phases.night = f64::NAN;
         assert!(!nan.validate().is_empty());
+        // Regression (indexing removed): equal neighbours are not increasing.
+        let mut equal = good;
+        equal.phases.dusk = equal.phases.night;
+        assert!(!equal.validate().is_empty());
     }
 }

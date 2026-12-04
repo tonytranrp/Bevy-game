@@ -89,14 +89,11 @@ pub fn moon_bundle(state: &SunState, tuning: &SkyTuning) -> impl Bundle {
     )
 }
 
+/// Writes only the values that changed, so an idle light does not trigger change detection.
 fn apply(params: LightParams, light: &mut Mut<DirectionalLight>, transform: &mut Mut<Transform>) {
-    if light.illuminance != params.illuminance || light.shadow_maps_enabled != params.shadows {
-        light.illuminance = params.illuminance;
-        light.shadow_maps_enabled = params.shadows;
-    }
-    if transform.rotation != params.rotation {
-        transform.rotation = params.rotation;
-    }
+    light.reborrow().map_unchanged(|light| &mut light.illuminance).set_if_neq(params.illuminance);
+    light.reborrow().map_unchanged(|light| &mut light.shadow_maps_enabled).set_if_neq(params.shadows);
+    transform.reborrow().map_unchanged(|transform| &mut transform.rotation).set_if_neq(params.rotation);
 }
 
 /// The light components the driver writes.
@@ -122,13 +119,14 @@ pub fn drive_lights(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn sun_follows_its_elevation() {
         let tuning = SkyTuning::parse(SkyTuning::embedded_text()).expect("valid");
         let mut state = SunState { elevation_deg: 45.0, azimuth_deg: 180.0, ..SunState::default() };
         let noon = sun_light(&state, &tuning.sun);
-        assert_eq!(noon.illuminance, tuning.sun.peak_illuminance_lux);
+        assert_exact_eq!(noon.illuminance, tuning.sun.peak_illuminance_lux);
         assert!(noon.shadows);
         // Light travels away from the sun: sun in the south (+Z), 45 degrees up.
         let forward = noon.rotation * Vec3::NEG_Z;
@@ -136,7 +134,7 @@ mod tests {
 
         state.elevation_deg = -10.0;
         let night = sun_light(&state, &tuning.sun);
-        assert_eq!(night.illuminance, 0.0);
+        assert_exact_eq!(night.illuminance, 0.0);
         assert!(!night.shadows, "no shadow pass at night");
 
         state.elevation_deg = 45.0;
@@ -150,9 +148,9 @@ mod tests {
         let full = MoonState { elevation_deg: 40.0, azimuth_deg: 0.0, phase: 1.0 };
         assert!((moon_light(&full, 1.0, &tuning.moon).illuminance - tuning.moon.full_illuminance_lux).abs() < 1e-6);
         let new = MoonState { phase: 0.0, ..full };
-        assert_eq!(moon_light(&new, 1.0, &tuning.moon).illuminance, 0.0);
+        assert_exact_eq!(moon_light(&new, 1.0, &tuning.moon).illuminance, 0.0);
         let set = MoonState { elevation_deg: -5.0, ..full };
-        assert_eq!(moon_light(&set, 1.0, &tuning.moon).illuminance, 0.0);
+        assert_exact_eq!(moon_light(&set, 1.0, &tuning.moon).illuminance, 0.0);
         assert!(!moon_light(&full, 1.0, &tuning.moon).shadows, "moon shadows off in sky.ron");
     }
 }

@@ -26,7 +26,7 @@ use super::manifest::RegionManifest;
 
 /// One problem in the world data.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
-#[cfg_attr(not(feature = "dev"), allow(dead_code, reason = "the whole-world variants come from the dev data check and the tests"))]
+#[cfg_attr(not(any(test, feature = "dev")), expect(dead_code, reason = "the whole-world variants come from the dev data check and the tests"))]
 pub enum WorldDataError {
     /// The RON text does not match the schema (also: a malformed id).
     #[error("cannot parse: {0}")]
@@ -321,7 +321,7 @@ fn weather_name(kind: super::kinds::WeatherKind) -> &'static str {
 }
 
 /// The catalog against every manifest (see the module doc).
-#[cfg_attr(not(feature = "dev"), allow(dead_code, reason = "run by the dev data check and the shipped-data tests"))]
+#[cfg_attr(not(any(test, feature = "dev")), expect(dead_code, reason = "run by the dev data check and the shipped-data tests"))]
 pub fn validate_world(catalog: &RegionCatalog, manifests: &[&RegionManifest]) -> Vec<WorldDataError> {
     let mut errors = Vec::new();
     let by_id: HashMap<&str, &RegionManifest> = manifests.iter().map(|manifest| (manifest.id.as_str(), *manifest)).collect();
@@ -390,13 +390,13 @@ pub fn validate_content_refs(manifest: &RegionManifest, chemistry: &ChemistryCon
 }
 
 /// `MissingFile` for every catalog manifest that does not exist under `assets_root`.
-#[cfg_attr(not(feature = "dev"), allow(dead_code, reason = "run by the dev data check and the tests"))]
+#[cfg_attr(not(any(test, feature = "dev")), expect(dead_code, reason = "run by the dev data check and the tests"))]
 pub fn check_catalog_files(catalog: &RegionCatalog, assets_root: &Path) -> Vec<WorldDataError> {
     missing_files(assets_root, catalog.regions.iter().map(|entry| entry.manifest.as_str()))
 }
 
 /// `MissingFile` for the manifest's terrain heightmap and ambience files that do not exist under `assets_root`.
-#[cfg_attr(not(feature = "dev"), allow(dead_code, reason = "run by the dev data check and the tests"))]
+#[cfg_attr(not(any(test, feature = "dev")), expect(dead_code, reason = "run by the dev data check and the tests"))]
 pub fn check_manifest_files(manifest: &RegionManifest, assets_root: &Path) -> Vec<WorldDataError> {
     let ambience = [&manifest.ambience.day, &manifest.ambience.night, &manifest.ambience.rain];
     missing_files(
@@ -405,7 +405,7 @@ pub fn check_manifest_files(manifest: &RegionManifest, assets_root: &Path) -> Ve
     )
 }
 
-#[cfg_attr(not(feature = "dev"), allow(dead_code, reason = "run by the dev data check and the tests"))]
+#[cfg_attr(not(any(test, feature = "dev")), expect(dead_code, reason = "run by the dev data check and the tests"))]
 fn missing_files<'a>(assets_root: &Path, paths: impl Iterator<Item = &'a str>) -> Vec<WorldDataError> {
     paths
         .filter(|path| !assets_root.join(path).is_file())

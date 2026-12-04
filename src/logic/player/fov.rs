@@ -17,8 +17,7 @@ pub(super) fn apply_fov_steps(
         };
         // > 0 zooms in = narrower field of view.
         let new = (fov.world_degrees - step.steps * fov.step_degrees).clamp(fov.min_degrees, fov.max_degrees);
-        if new != fov.world_degrees {
-            fov.world_degrees = new;
+        if fov.reborrow().map_unchanged(|fov| &mut fov.world_degrees).set_if_neq(new) {
             changed.write(FovChanged { player: step.player, fov_degrees: new });
         }
     }

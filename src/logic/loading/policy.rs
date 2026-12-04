@@ -5,6 +5,7 @@
 use std::collections::HashSet;
 
 use crate::sdk::assets::plan::FailurePolicy;
+use crate::utils::math::cast::u32_to_f32;
 
 /// Result of a failure under a stage's policy.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -26,7 +27,7 @@ pub fn stage_fraction(loaded: u32, total: u32) -> f32 {
     if total == 0 {
         1.0
     } else {
-        (loaded as f32 / total as f32).clamp(0.0, 1.0)
+        (u32_to_f32(loaded) / u32_to_f32(total)).clamp(0.0, 1.0)
     }
 }
 
@@ -71,6 +72,7 @@ pub fn ascii_only(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     fn policy(auto_retries: u32) -> FailurePolicy {
         FailurePolicy {
@@ -91,11 +93,11 @@ mod tests {
         let parts = [(1.0, 1.0), (1.0, 1.0), (12.0, 0.5), (2.0, 0.25), (1.0, 0.0)];
         let expected = (1.0 + 1.0 + 6.0 + 0.5 + 0.0) / 17.0;
         assert!((weighted_overall(parts) - expected).abs() < 1e-6);
-        assert_eq!(weighted_overall([(0.0, 1.0), (0.0, 0.5)]), 0.0);
-        assert_eq!(weighted_overall(std::iter::empty()), 0.0);
-        assert_eq!(weighted_overall([(1.0, 2.0)]), 1.0, "clamped");
-        assert_eq!(stage_fraction(3, 4), 0.75);
-        assert_eq!(stage_fraction(0, 0), 1.0);
+        assert_exact_eq!(weighted_overall([(0.0, 1.0), (0.0, 0.5)]), 0.0);
+        assert_exact_eq!(weighted_overall(std::iter::empty()), 0.0);
+        assert_exact_eq!(weighted_overall([(1.0, 2.0)]), 1.0, "clamped");
+        assert_exact_eq!(stage_fraction(3, 4), 0.75);
+        assert_exact_eq!(stage_fraction(0, 0), 1.0);
     }
 
     #[test]

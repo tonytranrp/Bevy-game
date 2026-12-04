@@ -1,4 +1,4 @@
-//! Particle effects facade (bevy_hanabi), STUB.
+//! Particle effects facade (`bevy_hanabi`), STUB.
 //!
 //! The game calls [`spawn_particle_burst`]; today it only logs. To make it real: add
 //! `bevy_hanabi::HanabiPlugin` in `RenderExtrasPlugin`, build one `EffectAsset` (a short radial

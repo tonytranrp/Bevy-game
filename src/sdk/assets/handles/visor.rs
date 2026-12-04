@@ -1,4 +1,4 @@
-//! The visor glow mask (loaded by the boot "visor_glow" stage).
+//! The visor glow mask (loaded by the boot `visor_glow` stage).
 //!
 //! `assets/Body/textures/Image_0_visor_mask.png` marks the red eye-slit and stripe glows painted into the
 //! original atlas `Body/textures/Image_0.jpg` (same size, same UV space; made by `tools/visor_mask`, see its

@@ -1,8 +1,8 @@
-//! Sound cues facade (bevy_seedling), STUB.
+//! Sound cues facade (`bevy_seedling`), STUB.
 //!
 //! The game calls [`play_cue`]; today it only logs. To make it real: add
 //! `bevy_seedling::SeedlingPlugin` in an `AudioPlugin` here (Bevy's own audio is off), load the
-//! cue samples in the planned "audio_banks" loading stage and spawn a `SamplePlayer` per cue.
+//! cue samples in the planned `audio_banks` loading stage and spawn a `SamplePlayer` per cue.
 //! Keep every seedling type inside `sdk/audio`.
 
 use bevy::prelude::*;

@@ -121,7 +121,6 @@ pub(super) fn announce_region_load(
 
 /// `OnEnter(InGame)`: arrival in the pending region (see the module doc). Without a pending region or a
 /// loaded manifest nothing happens (an error is logged for the latter).
-#[allow(clippy::too_many_arguments, reason = "the arrival reads the pending choice, the catalog and the manifest store")]
 pub(super) fn arrive_in_region(
     mut commands: Commands,
     pending: Option<Res<PendingRegion>>,

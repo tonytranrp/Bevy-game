@@ -28,6 +28,7 @@ use crate::sdk::world::embedded::EmbeddedData;
 use crate::sdk::world::{
     EnergySiteKind, ItemId, RegionCatalog, RegionEntry, RegionId, RegionLoadTarget, RegionScoped, SiteId, SiteState, UnlockRequirement,
 };
+use crate::utils::testing::assert_exact_eq;
 
 use super::persist::{capture, restore};
 use super::test_support::{app_state, drain, enter_region, id, send, test_region, world_app};
@@ -65,11 +66,6 @@ fn chain_catalog() -> RegionCatalog {
 
 #[test]
 fn travel_rule_checks_in_order() {
-    let catalog = catalog();
-    let unlocks = UnlockState::default();
-    let mut directory = PointDirectory::default();
-    let valley: RegionId = id("verdant_valley");
-    let test: RegionId = id("test_region");
     fn make<'a>(
         catalog: &'a RegionCatalog,
         current: Option<&'a RegionId>,
@@ -80,6 +76,12 @@ fn travel_rule_checks_in_order() {
     ) -> TravelCheck<'a> {
         TravelCheck { catalog: Some(catalog), in_game, travelling, current, unlocks, directory }
     }
+
+    let catalog = catalog();
+    let unlocks = UnlockState::default();
+    let mut directory = PointDirectory::default();
+    let valley: RegionId = id("verdant_valley");
+    let test: RegionId = id("test_region");
 
     let ok = make(&catalog, Some(&test), true, false, &unlocks, &directory);
     assert_eq!(ok.check(&valley, &id("valley_mouth")), Ok(()), "entry point of an Always region");
@@ -370,7 +372,7 @@ fn save_round_trip_through_the_live_resources() {
     }
     let saved = capture(app.world());
     assert_eq!(saved.current.as_ref().map(|visit| visit.region.as_str()), Some("test_region"));
-    assert_eq!(saved.refine_jobs[0].remaining_secs, 50.0, "relative to the clock");
+    assert_exact_eq!(saved.refine_jobs[0].remaining_secs, 50.0, "relative to the clock");
     let text = encode(&saved).expect("encode");
     let decoded = decode(&text).expect("decode");
     assert_eq!(decoded, saved);

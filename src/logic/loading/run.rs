@@ -1,6 +1,6 @@
 //! Screen lifecycle: begin (spawn the stage entities), end (remove the screen
-//! resources) and the screen phases Loading -> Holding -> FadingOut -> Leaving, or, for a
-//! hand-off screen (`exit: AwaitContinue`), Loading -> Holding -> AwaitingContinue -> Leaving.
+//! resources) and the screen phases Loading -> Holding -> `FadingOut` -> Leaving, or, for a
+//! hand-off screen (`exit: AwaitContinue`), Loading -> Holding -> `AwaitingContinue` -> Leaving.
 //! Boot and "entering the world" use the same code, driven by the loading plan.
 
 use bevy::ecs::system::SystemParam;
@@ -63,7 +63,6 @@ pub(super) fn plugin(app: &mut App) {
 /// `OnEnter(screen.loading_state())`: one entity per enabled stage, the screen
 /// resources, and `LoadingStarted`. An invalid or missing plan gives the `Fatal`
 /// phase and a blocked placeholder stage (Quit only).
-#[allow(clippy::type_complexity, reason = "the system's parameter list, spelled out for the OnEnter closure")]
 fn begin_loading(
     screen: LoadingScreenId,
 ) -> impl FnMut(Commands, Option<Res<LoadingPlan>>, Res<Time<Real>>, MessageWriter<LoadingStarted>, MessageWriter<LoadingStageFailed>)
@@ -179,8 +178,8 @@ pub(super) struct PhaseWriters<'w> {
 
 /// Loading -> (all stages resolved: `LoadingFinished`) Holding -> (minimum display time) then,
 /// by the screen's exit policy:
-/// - `Fade`: FadingOut -> (fade time; 0 with reduced motion) Leaving;
-/// - `AwaitContinue`: AwaitingContinue (`TitleMomentStarted`) -> (a `ContinueRequested`, acted on
+/// - `Fade`: `FadingOut` -> (fade time; 0 with reduced motion) Leaving;
+/// - `AwaitContinue`: `AwaitingContinue` (`TitleMomentStarted`) -> (a `ContinueRequested`, acted on
 ///   once the title moment's input delay has passed) Leaving.
 ///
 /// Leaving sends `LeaveLoadingRequested` exactly once. Zero-length phases pass in the same frame.
@@ -499,18 +498,18 @@ mod tests {
         app.world_mut()
             .resource_mut::<Messages<LoadingSkipRequested>>()
             .write(LoadingSkipRequested { stage: failure.stage });
-        let (mut skips, mut finishes, mut leaves) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut skip_facts, mut finish_facts, mut leave_orders) = (Vec::new(), Vec::new(), Vec::new());
         for _ in 0..5 {
             app.update();
-            skips.extend(drain(&app, &mut skipped));
-            finishes.extend(drain(&app, &mut finished));
-            leaves.extend(drain(&app, &mut leave));
+            skip_facts.extend(drain(&app, &mut skipped));
+            finish_facts.extend(drain(&app, &mut finished));
+            leave_orders.extend(drain(&app, &mut leave));
         }
-        assert_eq!(skips.len(), 1);
-        assert_eq!(finishes.len(), 1);
-        assert_eq!(finishes[0].skipped, 1);
-        assert_eq!(leaves.len(), 1);
-        assert_eq!(leaves[0].screen, LoadingScreenId::Boot);
+        assert_eq!(skip_facts.len(), 1);
+        assert_eq!(finish_facts.len(), 1);
+        assert_eq!(finish_facts[0].skipped, 1);
+        assert_eq!(leave_orders.len(), 1);
+        assert_eq!(leave_orders[0].screen, LoadingScreenId::Boot);
         assert!(app.world().resource::<LoadingProgress>().blocked.is_none());
     }
 }

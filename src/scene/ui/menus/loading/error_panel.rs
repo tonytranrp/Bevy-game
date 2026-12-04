@@ -133,14 +133,13 @@ fn panel_node(screen: Option<LoadingScreenId>) -> Node {
     }
 }
 
-#[allow(clippy::too_many_arguments, reason = "reads the failure, the stage and the screen state")]
 fn open_error_panel(
     mut commands: Commands,
     mut failed: MessageReader<LoadingStageFailed>,
     progress: Option<Res<LoadingProgress>>,
     stages: Query<&LoadingStageState>,
     fonts: Option<Res<UiFonts>>,
-    state: Res<State<AppState>>,
+    app_state: Res<State<AppState>>,
     panels: Query<(Entity, &ErrorPanel)>,
     mut opened: MessageWriter<MenuOpened>,
 ) {
@@ -179,7 +178,7 @@ fn open_error_panel(
             BackgroundColor(ERROR_PANEL),
             BorderColor::all(ERROR_ACCENT),
             GlobalZIndex(PANEL_Z),
-            DespawnOnExit(*state.get()),
+            DespawnOnExit(*app_state.get()),
         ))
         .id();
     commands.entity(panel).with_children(|parent| {

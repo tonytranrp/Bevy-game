@@ -19,7 +19,7 @@ const TUNING_RON: &str = include_str!("../../../../assets/config/frontend.ron");
 
 /// Present (next to the fallback tuning) when the embedded file is invalid.
 #[derive(Resource, Debug, Clone)]
-pub struct FrontEndTuningError(#[allow(dead_code, reason = "read by the planned debug overlay and the inspector")] pub FrontEndError);
+pub struct FrontEndTuningError(#[expect(dead_code, reason = "read by the planned debug overlay and the inspector")] pub FrontEndError);
 
 /// The text compiled into the binary.
 pub(crate) fn embedded_text() -> &'static str {

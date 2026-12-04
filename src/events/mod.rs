@@ -10,9 +10,9 @@
 //! Many events are planned ahead and not sent yet; they are registered now so
 //! the catalog is complete and the names are stable.
 
-#[allow(dead_code, reason = "planned events: registered now, sent by later features")]
+#[expect(dead_code, reason = "planned events: registered now, sent by later features")]
 pub mod messages;
-#[allow(dead_code, reason = "planned events: registered now, sent by later features")]
+#[expect(dead_code, reason = "planned events: registered now, sent by later features")]
 pub mod triggers;
 
 use bevy::prelude::*;
@@ -24,7 +24,7 @@ pub struct EventCatalog {
 }
 
 #[derive(Debug, Clone)]
-#[allow(dead_code, reason = "read by the planned debug overlay and the inspector")]
+#[cfg_attr(not(test), expect(dead_code, reason = "read by the planned debug overlay and the inspector"))]
 pub struct EventInfo {
     pub area: &'static str,
     pub name: &'static str,

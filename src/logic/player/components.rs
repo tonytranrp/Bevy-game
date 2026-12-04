@@ -86,6 +86,7 @@ impl Default for LookSettings {
 }
 
 #[derive(Component, Debug, Clone, Copy)]
+#[expect(clippy::struct_field_names, reason = "the shared suffix is the unit; without it every use would hide that the values are degrees")]
 pub struct FovSettings {
     pub world_degrees: f32,
     pub min_degrees: f32,
@@ -110,7 +111,7 @@ impl Default for FovSettings {
 
 /// Useful positions and directions, updated every frame from the body and head.
 #[derive(Component, Debug, Clone, Copy)]
-#[allow(dead_code, reason = "toolkit API: read by upcoming features (interaction, AI, audio)")]
+#[expect(dead_code, reason = "toolkit API: read by upcoming features (interaction, AI, audio)")]
 pub struct PlayerView {
     /// Where the player stands.
     pub feet: Vec3,

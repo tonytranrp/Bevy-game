@@ -11,6 +11,7 @@ use crate::sdk::world::DayPhase;
 use crate::sdk::world::config::WorldClockConfig;
 use crate::sdk::world::config::clock::DAYS_PER_YEAR;
 use crate::sdk::world::embedded::EmbeddedData;
+use crate::utils::math::cast::{f64_to_u64_saturating, u64_to_f64};
 
 /// The world time.
 #[derive(Resource, Debug, Clone, PartialEq)]
@@ -51,12 +52,12 @@ impl WorldClock {
     /// The calendar day (with its fraction) for the sun path.
     pub fn day_of_year(&self, config: &WorldClockConfig) -> f64 {
         let day = (u64::from(config.start_day_of_year) + self.day) % u64::from(DAYS_PER_YEAR);
-        day as f64 + self.fraction
+        u64_to_f64(day) + self.fraction
     }
 
     /// Days since the new game, as one number (tide cycles).
     pub fn total_days(&self) -> f64 {
-        self.day as f64 + self.fraction
+        u64_to_f64(self.day) + self.fraction
     }
 
     /// Moves the clock forward by `secs` game seconds and returns every crossing on the way, in order.
@@ -73,8 +74,8 @@ impl WorldClock {
         let mut crossings = Vec::new();
         // Events at `k + t` (k = days after the current one) with start < k + t <= end.
         let mut k = 0u64;
-        while (k as f64) <= whole_days {
-            let base = k as f64;
+        while u64_to_f64(k) <= whole_days {
+            let base = u64_to_f64(k);
             if k > 0 && base > start && base <= end {
                 crossings.push(ClockCrossing::NewDay { day: self.day + k });
             }
@@ -86,7 +87,7 @@ impl WorldClock {
             }
             k += 1;
         }
-        self.day += whole_days as u64;
+        self.day += f64_to_u64_saturating(whole_days);
         self.fraction = (end - whole_days).clamp(0.0, 1.0 - f64::EPSILON);
         self.elapsed_secs += secs;
         self.delta_secs = secs;

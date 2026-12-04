@@ -86,7 +86,7 @@ impl UnlockState {
 
     /// Unlocks `region` regardless of its requirement (cheat), then cascades. Unknown or already open
     /// regions change nothing.
-    #[cfg_attr(not(feature = "dev"), allow(dead_code, reason = "used by the dev cheat handler and the tests"))]
+    #[cfg_attr(not(any(test, feature = "dev")), expect(dead_code, reason = "used by the dev cheat handler and the tests"))]
     pub fn force_unlock(&mut self, region: &RegionId, catalog: &RegionCatalog) -> Vec<RegionId> {
         let Some(entry) = catalog.region(region) else {
             return Vec::new();

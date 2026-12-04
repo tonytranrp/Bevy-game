@@ -133,13 +133,13 @@ pub fn retry_failed_items(stage: Entity) -> impl Command {
             return;
         };
         let mut reloaded: HashSet<String> = HashSet::new();
-        let mut stale = Vec::new();
+        let mut failures_now = Vec::new();
         for (index, item) in tracked.0.iter_mut().enumerate() {
             if !matches!(item.status, ItemStatus::Failed(_)) {
                 continue;
             }
             if let Some(error) = failure_of(&server, item.handle.id()) {
-                stale.push((index, error));
+                failures_now.push((index, error));
             }
             let root = AssetPath::parse(&item.path).without_label().into_owned();
             if !item.path.is_empty() && reloaded.insert(root.to_string()) {
@@ -148,8 +148,8 @@ pub fn retry_failed_items(stage: Entity) -> impl Command {
             item.status = ItemStatus::Loading;
             item.newly_failed = false;
         }
-        previous.0.retain(|(index, _)| !stale.iter().any(|(new_index, _)| new_index == index));
-        previous.0.extend(stale);
+        previous.0.retain(|(index, _)| !failures_now.iter().any(|(new_index, _)| new_index == index));
+        previous.0.extend(failures_now);
         entity.insert(previous);
     }
 }

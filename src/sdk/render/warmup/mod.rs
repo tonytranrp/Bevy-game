@@ -11,7 +11,7 @@
 //!   counts into the main world through `ResMut<MainWorld>` (no atomics, so the 0.20
 //!   `chain_weak` render ordering does not matter). Extract runs before `Render`, so
 //!   the counts lag one frame; the gate's confirm frames absorb that.
-//! - [`PipelineGate`] (on the stage entity) turns new samples into Ready / TimedOut.
+//! - [`PipelineGate`] (on the stage entity) turns new samples into Ready / `TimedOut`.
 //!   Hard shader errors are counted in `failed` (Bevy drops them from the waiting
 //!   list, so `waiting == 0` alone would hide them); they are logged, never blocking.
 //!
@@ -28,6 +28,8 @@ use bevy::render::{
     ExtractSchedule, MainWorld, RenderApp,
     render_resource::{CachedPipelineState, PipelineCache},
 };
+
+use crate::utils::math::cast::u32_to_f32;
 
 /// Pipeline counts seen by the render world. Present only while a warm-up stage runs.
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq)]
@@ -103,7 +105,7 @@ impl PipelineGate {
 
     /// Progress inside the stage: ready / max(total, 1). Rough but never above 1.
     pub fn fraction(status: &RenderPipelineStatus) -> f32 {
-        (status.ready as f32 / status.total.max(1) as f32).clamp(0.0, 1.0)
+        (u32_to_f32(status.ready) / u32_to_f32(status.total.max(1))).clamp(0.0, 1.0)
     }
 }
 
@@ -141,6 +143,7 @@ pub fn probe_pipelines(mut main_world: ResMut<MainWorld>, cache: Res<PipelineCac
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     fn status(waiting: u32, samples: u64) -> RenderPipelineStatus {
         RenderPipelineStatus { total: 10, waiting, ready: 10 - waiting, failed: 0, samples }
@@ -169,7 +172,7 @@ mod tests {
         assert_eq!(slow.observe(&status(4, 1), 11.0), GateResult::Waiting);
         assert_eq!(slow.observe(&status(4, 2), 12.0), GateResult::TimedOut);
 
-        assert_eq!(PipelineGate::fraction(&status(5, 1)), 0.5);
-        assert_eq!(PipelineGate::fraction(&RenderPipelineStatus::default()), 0.0);
+        assert_exact_eq!(PipelineGate::fraction(&status(5, 1)), 0.5);
+        assert_exact_eq!(PipelineGate::fraction(&RenderPipelineStatus::default()), 0.0);
     }
 }

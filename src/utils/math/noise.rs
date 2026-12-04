@@ -94,7 +94,7 @@ impl Ridged {
 pub struct DomainWarp(FastNoiseLite);
 
 impl DomainWarp {
-    /// Progressive fractal OpenSimplex2 warp with `params` and `amplitude` (units).
+    /// Progressive fractal `OpenSimplex2` warp with `params` and `amplitude` (units).
     pub fn new(params: NoiseParams, amplitude: f32) -> Self {
         let mut noise = params.build(FractalType::DomainWarpProgressive);
         noise.set_domain_warp_type(Some(DomainWarpType::OpenSimplex2));
@@ -118,8 +118,8 @@ mod tests {
         let (a, b) = (Fbm::new(params), Fbm::new(params));
         let (ra, rb) = (Ridged::new(params), Ridged::new(params));
         let (wa, wb) = (DomainWarp::new(params, 30.0), DomainWarp::new(params, 30.0));
-        for i in 0..200 {
-            let (x, y) = (i as f32 * 7.3, i as f32 * -3.1);
+        for i in 0..200u16 {
+            let (x, y) = (f32::from(i) * 7.3, f32::from(i) * -3.1);
             assert_eq!(a.sample(x, y).to_bits(), b.sample(x, y).to_bits());
             assert_eq!(ra.sample(x, y).to_bits(), rb.sample(x, y).to_bits());
             assert_eq!(wa.warp(x, y), wb.warp(x, y));
@@ -132,8 +132,8 @@ mod tests {
         let b = Fbm::new(NoiseParams::new(2, 1.0 / 50.0));
         let ridged = Ridged::new(NoiseParams::new(3, 1.0 / 50.0).with_octaves(4));
         let mut differing = 0;
-        for i in 0..500 {
-            let (x, y) = (i as f32 * 3.7, (i * 31 % 97) as f32 * 5.3);
+        for i in 0..500u16 {
+            let (x, y) = (f32::from(i) * 3.7, f32::from(i * 31 % 97) * 5.3);
             let (va, vb) = (a.sample(x, y), b.sample(x, y));
             if (va - vb).abs() > 1e-3 {
                 differing += 1;
@@ -149,8 +149,8 @@ mod tests {
     fn warp_stays_near_the_input() {
         let warp = DomainWarp::new(NoiseParams::new(9, 1.0 / 100.0).with_octaves(3), 25.0);
         let mut moved = 0;
-        for i in 0..300 {
-            let (x, y) = (i as f32 * 11.0, i as f32 * 4.0);
+        for i in 0..300u16 {
+            let (x, y) = (f32::from(i) * 11.0, f32::from(i) * 4.0);
             let (wx, wy) = warp.warp(x, y);
             let distance = ((wx - x).powi(2) + (wy - y).powi(2)).sqrt();
             assert!(distance < 25.0 * 4.0, "warp moved {distance}");

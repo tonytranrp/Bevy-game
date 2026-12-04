@@ -41,17 +41,18 @@ pub struct TerrainLod {
 /// the next one's start margin (Bevy's crossfade rule).
 pub fn lod_ranges(distances: [f32; LOD_COUNT - 1], margin: f32) -> [VisibilityRange; LOD_COUNT] {
     let margin = margin.max(0.0);
+    // Level `l` starts at hand-over `l - 1` (none for LOD 0) and ends at hand-over `l` (none
+    // for the coarsest LOD).
     let start = |level: usize| -> Range<f32> {
-        match level {
-            0 => 0.0..0.0,
-            _ => distances[level - 1]..distances[level - 1] + margin,
+        match level.checked_sub(1).and_then(|previous| distances.get(previous)) {
+            Some(&distance) => distance..distance + margin,
+            None => 0.0..0.0,
         }
     };
     let end = |level: usize| -> Range<f32> {
-        if level + 1 < LOD_COUNT {
-            distances[level]..distances[level] + margin
-        } else {
-            FAR_DISTANCE_M..FAR_DISTANCE_M
+        match distances.get(level) {
+            Some(&distance) => distance..distance + margin,
+            None => FAR_DISTANCE_M..FAR_DISTANCE_M,
         }
     };
     std::array::from_fn(|level| VisibilityRange { start_margin: start(level), end_margin: end(level), use_aabb: false })
@@ -60,7 +61,9 @@ pub fn lod_ranges(distances: [f32; LOD_COUNT - 1], margin: f32) -> [VisibilityRa
 /// Which LOD is fully visible at `distance` (ignoring crossfades): the first level whose
 /// hand-over distance is beyond it.
 pub fn lod_for_distance(distances: [f32; LOD_COUNT - 1], distance: f32) -> u8 {
-    distances.iter().position(|&d| distance < d).unwrap_or(LOD_COUNT - 1) as u8
+    let level = distances.iter().position(|&d| distance < d).unwrap_or(LOD_COUNT - 1);
+    // LOD_COUNT is 4, so the level always fits.
+    u8::try_from(level).unwrap_or(u8::MAX)
 }
 
 /// Pure: terrain-local origin of chunk `coord` (centre X/Z, mid height Y).
@@ -76,6 +79,8 @@ pub fn chunk_origin(map: &Heightmap, layout: ChunkLayout, coord: UVec2) -> Vec3 
 mod tests {
     use super::*;
     use crate::sdk::terrain::heightmap::HeightmapLayout;
+    use crate::utils::math::cast::u32_to_f32;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn lod_ranges_chain_and_cover_everything() {
@@ -86,10 +91,10 @@ mod tests {
             assert_eq!(ranges[level].end_margin, ranges[level + 1].start_margin, "crossfade pairs");
             assert!(ranges[level].start_margin.end <= ranges[level].end_margin.start);
         }
-        assert_eq!(ranges[3].end_margin.start, FAR_DISTANCE_M);
+        assert_exact_eq!(ranges[3].end_margin.start, FAR_DISTANCE_M);
         // Every distance is covered by at least one fully or partly visible LOD.
-        for step in 0..2000 {
-            let distance = step as f32 * 1.7;
+        for step in 0..2000u16 {
+            let distance = f32::from(step) * 1.7;
             assert!(ranges.iter().any(|range| range.is_visible_at_all(distance)), "gap at {distance}");
         }
         assert_eq!(lod_for_distance([240.0, 480.0, 900.0], 10.0), 0);
@@ -98,10 +103,25 @@ mod tests {
         assert_eq!(lod_for_distance([240.0, 480.0, 900.0], 5000.0), 3);
     }
 
+    /// Regression (indexing removed): every level gets its own hand-overs, the first starts at 0,
+    /// the last never ends, and a NaN distance picks the coarsest LOD.
+    #[test]
+    fn lod_ranges_cover_every_level() {
+        let distances = [100.0, 200.0, 300.0];
+        let ranges = lod_ranges(distances, -5.0);
+        assert_exact_eq!(ranges[0].start_margin, 0.0..0.0);
+        for level in 1..LOD_COUNT {
+            assert_exact_eq!(ranges[level].start_margin, distances[level - 1]..distances[level - 1], "negative margin clamps to 0");
+        }
+        assert_exact_eq!(ranges[LOD_COUNT - 1].end_margin, FAR_DISTANCE_M..FAR_DISTANCE_M);
+        assert_eq!(usize::from(lod_for_distance(distances, f32::NAN)), LOD_COUNT - 1);
+        assert_eq!(lod_for_distance(distances, -1.0), 0);
+    }
+
     #[test]
     fn chunk_origins_are_centred() {
         let samples = 257;
-        let heights: Vec<f32> = (0..samples * samples).map(|i| (i / samples) as f32).collect(); // h = row
+        let heights: Vec<f32> = (0..samples * samples).map(|i| u32_to_f32(i / samples)).collect(); // h = row
         let map = Heightmap::new(HeightmapLayout { samples, size_m: 512.0, height_min_m: 0.0, height_max_m: 300.0 }, heights)
             .expect("valid");
         let layout = ChunkLayout::new(samples, 128).expect("layout");

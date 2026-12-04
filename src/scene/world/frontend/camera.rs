@@ -4,7 +4,7 @@
 //! post-processing (`ui_pass` runs after `Core3dSystems::PostProcess`), so it is never blurred or
 //! bloomed. Bloom intensity is exactly 0 until the visor powers up (the bloom pass is skipped),
 //! and the depth of field's blur limit is 0 outside the push-in (identity), so the boot screen
-//! looks as before. DoF stays on the camera so its pipelines compile during loading.
+//! looks as before. `DoF` stays on the camera so its pipelines compile during loading.
 //!
 //! The pose follows `CameraDriver`: wide = lerp(boot, lobby, settle), close-up = visor point +
 //! offset; pose = lerp(wide, close-up, push). Without a visor part (parts stage skipped) the
@@ -117,19 +117,17 @@ pub(super) fn drive_camera(
         let wanted = Transform::from_translation(position).looking_at(target, Vec3::Y);
         transform.set_if_neq(wanted);
         let focal_distance = position.distance(visor);
-        if dof.max_circle_of_confusion_diameter != max_blur || dof.focal_distance != focal_distance {
-            dof.max_circle_of_confusion_diameter = max_blur;
-            dof.focal_distance = focal_distance;
-        }
-        if bloom.intensity != intensity {
-            bloom.intensity = intensity;
-        }
+        // Only real changes are written, so a settled camera does not trigger change detection.
+        dof.reborrow().map_unchanged(|dof| &mut dof.max_circle_of_confusion_diameter).set_if_neq(max_blur);
+        dof.reborrow().map_unchanged(|dof| &mut dof.focal_distance).set_if_neq(focal_distance);
+        bloom.reborrow().map_unchanged(|bloom| &mut bloom.intensity).set_if_neq(intensity);
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn rig_pose_blends_framings_and_pushes_in() {
@@ -147,7 +145,7 @@ mod tests {
         let mut bright = *camera;
         bright.bloom.rest_intensity = 0.1;
         bright.bloom.pulse_intensity = 0.3;
-        assert_eq!(bloom_intensity(&bright, 0.0, 0.0), 0.0, "no bloom while loading");
+        assert_exact_eq!(bloom_intensity(&bright, 0.0, 0.0), 0.0, "no bloom while loading");
         assert!((bloom_intensity(&bright, 1.0, 1.0) - 0.4).abs() < 1e-6);
     }
 }

@@ -19,6 +19,7 @@ use super::config::{LOD_COUNT, LayerTuning};
 use super::heightmap::Heightmap;
 use super::holes::HoleMask;
 use super::material::TerrainTextures;
+use crate::utils::math::cast::u32_to_f32;
 
 /// Marks a terrain's root entity.
 #[derive(Component, Debug, Default, Clone, Copy)]
@@ -100,7 +101,7 @@ impl TerrainBuildProgress {
     pub fn fraction(&self) -> f32 {
         let total = self.meshes_total + 1;
         let done = self.meshes_ready + u32::from(self.collider_ready);
-        (done as f32 / total as f32).clamp(0.0, 1.0)
+        (u32_to_f32(done) / u32_to_f32(total)).clamp(0.0, 1.0)
     }
 
     /// Everything built.

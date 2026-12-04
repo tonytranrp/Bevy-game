@@ -14,6 +14,7 @@ use super::validate::{
     validate_world,
 };
 use crate::sdk::assets::loaders::region_manifest::parse_manifest;
+use crate::utils::testing::assert_exact_eq;
 
 fn assets_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets")
@@ -61,7 +62,7 @@ fn shipped_world_data_is_valid_together() {
     assert!(EnergyConfig::embedded().expect("energy").check_items(&chemistry).is_empty());
 
     let valley = manifests.iter().find(|manifest| manifest.id.as_str() == "verdant_valley").expect("valley");
-    assert_eq!(valley.size_m, 1536.0);
+    assert_exact_eq!(valley.size_m, 1536.0);
     assert_eq!(valley.energy_sites.len(), 1);
     assert_eq!(valley.teleport_points.len(), 4);
     assert_eq!(catalog.start_region.as_str(), "verdant_valley");

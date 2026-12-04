@@ -134,7 +134,6 @@ fn turn_hero(
 /// Gives every mesh under the visor part whose base colour texture has a glow mask its own material
 /// clone (once), with the mask as emissive texture and the current power. Other meshes keep their
 /// shared material. Waits while a material (or the mask) is still loading.
-#[allow(clippy::too_many_arguments, reason = "one pass over the visor meshes needs all of these")]
 fn clone_visor_materials(
     mut commands: Commands,
     tuning: Res<FrontEndTuning>,

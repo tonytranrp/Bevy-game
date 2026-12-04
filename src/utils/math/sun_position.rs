@@ -9,6 +9,8 @@ use std::f64::consts::TAU;
 
 use bevy::math::Vec3;
 
+use super::cast::f64_to_f32;
+
 /// Earth's axial tilt (degrees).
 const AXIAL_TILT_DEG: f64 = 23.44;
 /// Days in the calendar the declination uses.
@@ -47,11 +49,11 @@ pub fn sun_position(day_fraction: f64, day_of_year: f64, latitude_deg: f64) -> S
 
     let horizontal = elevation.cos();
     let direction = Vec3::new(
-        (horizontal * azimuth.sin()) as f32,
-        elevation.sin() as f32,
-        (-horizontal * azimuth.cos()) as f32,
+        f64_to_f32(horizontal * azimuth.sin()),
+        f64_to_f32(elevation.sin()),
+        f64_to_f32(-horizontal * azimuth.cos()),
     );
-    SunPosition { elevation: elevation as f32, azimuth: azimuth as f32, direction }
+    SunPosition { elevation: f64_to_f32(elevation), azimuth: f64_to_f32(azimuth), direction }
 }
 
 #[cfg(test)]
@@ -81,7 +83,7 @@ mod tests {
         let june = 171.0;
         let noon = sun_position(0.5, june, 47.0);
         // Expected elevation = 90 - 47 + 23.44.
-        let expected = (90.0_f64 - 47.0 + AXIAL_TILT_DEG).to_radians() as f32;
+        let expected = f64_to_f32((90.0_f64 - 47.0 + AXIAL_TILT_DEG).to_radians());
         assert!((noon.elevation - expected).abs() < 0.01, "{} vs {expected}", noon.elevation);
         assert!((noon.azimuth - std::f32::consts::PI).abs() < EPS, "due south at noon");
         assert!(noon.direction.z > 0.0, "south is +z");

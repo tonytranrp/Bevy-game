@@ -1,5 +1,5 @@
 //! Headless tests of the front-end presentation: shared elements exist exactly once per
-//! front-end visit (and survive Boot -> MainMenu), and the real animation graph plays the clips
+//! front-end visit (and survive Boot -> `MainMenu`), and the real animation graph plays the clips
 //! from `frontend.ron` end to end (drivers reach the lobby values, keyframes become messages,
 //! elements dock into their lobby spots, the boot layout is retired).
 
@@ -21,6 +21,7 @@ use crate::sdk::assets::frontend::{FrontEndTuning, Group, UiHero, embedded_text}
 use crate::sdk::assets::plan::LoadingScreenId;
 use crate::sdk::schedule::{AppState, HubIntro, SchedulePlugin};
 use crate::sdk::settings::AccessibilitySettings;
+use crate::utils::testing::assert_exact_eq;
 
 use super::director::FrontEndDirector;
 use super::drivers::{CameraDriver, GlowDriver, GroupDriver, HeroDriver};
@@ -122,9 +123,11 @@ fn shared_elements_exist_once_per_front_end_visit() {
     app.update();
     assert_eq!(heroes(&mut app).len(), UiHero::ALL.len(), "return trip: exactly one set");
     assert_eq!(count_with::<FrontEndDirector>(&mut app), 1);
-    assert!(drivers::<HeroDriver>(&mut app).iter().all(|driver| driver.flight == 1.0 && driver.alpha == 1.0));
-    assert_eq!(group_driver(&mut app, Group::LobbyOnly).opacity(), 1.0);
-    assert_eq!(drivers::<CameraDriver>(&mut app)[0].settle, 1.0);
+    for driver in drivers::<HeroDriver>(&mut app) {
+        assert_exact_eq!((driver.flight, driver.alpha), (1.0, 1.0), "heroes docked and visible");
+    }
+    assert_exact_eq!(group_driver(&mut app, Group::LobbyOnly).opacity(), 1.0);
+    assert_exact_eq!(drivers::<CameraDriver>(&mut app)[0].settle, 1.0);
 }
 
 #[test]
@@ -147,9 +150,9 @@ fn title_moment_and_handoff_clips_play_to_the_lobby() {
         glows += drain(&app, &mut glow).len();
         visors += drain(&app, &mut visor).len();
     }
-    assert_eq!(group_driver(&mut app, Group::LoadingOnly).alpha, 0.0);
-    assert_eq!(group_driver(&mut app, Group::Prompt).alpha, 1.0);
-    assert_eq!(drivers::<GlowDriver>(&mut app)[0].visor, 1.0);
+    assert_exact_eq!(group_driver(&mut app, Group::LoadingOnly).alpha, 0.0);
+    assert_exact_eq!(group_driver(&mut app, Group::Prompt).alpha, 1.0);
+    assert_exact_eq!(drivers::<GlowDriver>(&mut app)[0].visor, 1.0);
     assert_eq!((glows, visors), (1, 1), "keyframes forwarded once each");
 
     // Hand-off: the real clip, 3 s.
@@ -177,8 +180,8 @@ fn title_moment_and_handoff_clips_play_to_the_lobby() {
         let driver = hero_driver(&mut app, hero);
         assert_eq!((driver.flight, driver.alpha, driver.drift, driver.zoom), (1.0, 1.0, 0.0, 0.0), "{hero:?}");
     }
-    assert_eq!(group_driver(&mut app, Group::LobbyOnly).opacity(), 1.0);
-    assert_eq!(group_driver(&mut app, Group::Prompt).alpha, 0.0);
+    assert_exact_eq!(group_driver(&mut app, Group::LobbyOnly).opacity(), 1.0);
+    assert_exact_eq!(group_driver(&mut app, Group::Prompt).alpha, 0.0);
     for hero in heroes(&mut app) {
         assert_eq!(slot_of(&mut app, &hero).map(|slot| slot.spot), Some(Spot::Lobby), "{:?} docks in the lobby", hero.hero);
     }
@@ -195,19 +198,21 @@ fn reduced_motion_handoff_is_short_and_never_pushes_in() {
     for _ in 0..20 {
         app.update();
     }
-    assert_eq!(group_driver(&mut app, Group::Prompt).opacity(), 1.0, "prompt shown, no pulsing");
+    assert_exact_eq!(group_driver(&mut app, Group::Prompt).opacity(), 1.0, "prompt shown, no pulsing");
     go_to(&mut app, AppState::MainMenu, Some(HubIntro::Cinematic));
     let mut finished = MessageCursor::<HandoffFinished>::default();
     send(&mut app, HandoffStarted);
     let mut finished_after = None;
-    for frame in 1..=40 {
+    for frame in 1..=40u8 {
         app.update();
-        assert_eq!(drivers::<CameraDriver>(&mut app)[0].push, 0.0, "no push-in with reduced motion");
+        assert_exact_eq!(drivers::<CameraDriver>(&mut app)[0].push, 0.0, "no push-in with reduced motion");
         if finished_after.is_none() && !drain(&app, &mut finished).is_empty() {
-            finished_after = Some(frame as f32 * FRAME.as_secs_f32());
+            finished_after = Some(f32::from(frame) * FRAME.as_secs_f32());
         }
     }
     let secs = finished_after.expect("the reduced hand-off finished");
     assert!(secs <= 1.0, "reduced hand-off took {secs} s");
-    assert!(drivers::<HeroDriver>(&mut app).iter().all(|driver| driver.flight == 1.0));
+    for driver in drivers::<HeroDriver>(&mut app) {
+        assert_exact_eq!(driver.flight, 1.0, "heroes docked");
+    }
 }

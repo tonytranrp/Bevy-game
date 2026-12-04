@@ -7,6 +7,8 @@
 use bevy_prng::WyRand;
 use rand::{Rng, SeedableRng};
 
+use crate::utils::math::cast::{f64_to_i64_saturating, u64_to_f64};
+
 /// Named streams, so two rules that share a seed never draw the same numbers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stream {
@@ -34,7 +36,7 @@ impl Stream {
     }
 }
 
-/// SplitMix64 finaliser: spreads the bits of a combined key.
+/// `SplitMix64` finaliser: spreads the bits of a combined key.
 fn mix(mut value: u64) -> u64 {
     value = value.wrapping_add(0x9e37_79b9_7f4a_7c15);
     value = (value ^ (value >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
@@ -51,8 +53,8 @@ pub fn draw_u64(seed: u64, stream: Stream, index: u64) -> u64 {
 /// A uniform number in `[0, 1)` for `(seed, stream, index)`.
 pub fn draw_unit(seed: u64, stream: Stream, index: u64) -> f64 {
     // The top 53 bits fill an f64 mantissa exactly.
-    const SCALE: f64 = 1.0 / (1u64 << 53) as f64;
-    (draw_u64(seed, stream, index) >> 11) as f64 * SCALE
+    const SCALE: f64 = 1.0 / 9_007_199_254_740_992.0; // 2^-53
+    u64_to_f64(draw_u64(seed, stream, index) >> 11) * SCALE
 }
 
 /// Smooth 1D value noise in `[-1, 1]`: random samples at whole `t`, smoothstep between them.
@@ -63,7 +65,7 @@ pub fn value_noise(seed: u64, stream: Stream, t: f64) -> f64 {
     let floor = t.floor();
     let frac = t - floor;
     // Negative times wrap to large indices; still deterministic.
-    let index = floor as i64 as u64;
+    let index = f64_to_i64_saturating(floor).cast_unsigned();
     let a = draw_unit(seed, stream, index) * 2.0 - 1.0;
     let b = draw_unit(seed, stream, index.wrapping_add(1)) * 2.0 - 1.0;
     let s = frac * frac * (3.0 - 2.0 * frac);
@@ -73,6 +75,8 @@ pub fn value_noise(seed: u64, stream: Stream, t: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::math::cast::usize_to_f64;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn draws_are_deterministic_and_spread() {
@@ -83,7 +87,7 @@ mod tests {
 
         let samples: Vec<f64> = (0..2000).map(|i| draw_unit(42, Stream::WindGust, i)).collect();
         assert!(samples.iter().all(|x| (0.0..1.0).contains(x)));
-        let mean = samples.iter().sum::<f64>() / samples.len() as f64;
+        let mean = samples.iter().sum::<f64>() / usize_to_f64(samples.len());
         assert!((mean - 0.5).abs() < 0.03, "mean {mean}");
     }
 
@@ -97,6 +101,6 @@ mod tests {
             assert!((value - previous).abs() < 0.02, "jump at t={t}");
             previous = value;
         }
-        assert_eq!(value_noise(1, Stream::WindSpeed, f64::NAN), 0.0);
+        assert_exact_eq!(value_noise(1, Stream::WindSpeed, f64::NAN), 0.0);
     }
 }

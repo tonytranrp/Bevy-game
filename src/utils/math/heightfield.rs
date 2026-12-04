@@ -15,6 +15,13 @@
 
 #![allow(dead_code, reason = "toolkit shared with tools/terrain_bake; some helpers are only used there or by tests")]
 
+// Declared here (not in `utils/math/mod.rs`) so `tools/terrain_bake`, which includes this file
+// with `#[path]`, compiles the same helpers; `utils/math/mod.rs` re-exports it.
+#[path = "cast.rs"]
+pub mod cast;
+
+use cast::{f32_to_i64_saturating, f32_to_u32_saturating, u32_to_f32, usize_to_f32};
+
 /// A square height grid: `samples` per side over `size_m` metres.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GridSpec {
@@ -26,27 +33,27 @@ pub struct GridSpec {
 
 impl GridSpec {
     /// Metres between two neighbouring samples.
-    pub fn spacing(&self) -> f32 {
-        self.size_m / (self.samples.max(2) - 1) as f32
+    pub fn spacing(self) -> f32 {
+        self.size_m / u32_to_f32(self.samples.max(2) - 1)
     }
 
     /// Cells per side (`samples - 1`).
-    pub fn cells(&self) -> u32 {
+    pub fn cells(self) -> u32 {
         self.samples.saturating_sub(1)
     }
 
     /// Number of heights in the grid.
-    pub fn len(&self) -> usize {
+    pub fn len(self) -> usize {
         self.samples as usize * self.samples as usize
     }
 
     /// True for a grid with no samples.
-    pub fn is_empty(&self) -> bool {
+    pub fn is_empty(self) -> bool {
         self.samples == 0
     }
 
     /// Index of sample `(col, row)` (no bounds check beyond the arithmetic).
-    pub fn index(&self, col: u32, row: u32) -> usize {
+    pub fn index(self, col: u32, row: u32) -> usize {
         row as usize * self.samples as usize + col as usize
     }
 }
@@ -57,8 +64,10 @@ pub fn sample_clamped(heights: &[f32], samples: u32, col: i64, row: i64) -> f32 
         return 0.0;
     }
     let max = i64::from(samples) - 1;
-    let c = col.clamp(0, max) as usize;
-    let r = row.clamp(0, max) as usize;
+    // Clamped to 0..=max, so both conversions succeed.
+    let (Ok(c), Ok(r)) = (usize::try_from(col.clamp(0, max)), usize::try_from(row.clamp(0, max))) else {
+        return 0.0;
+    };
     heights.get(r * samples as usize + c).copied().unwrap_or(0.0)
 }
 
@@ -69,7 +78,7 @@ pub fn bilinear(heights: &[f32], samples: u32, x_s: f32, z_s: f32) -> f32 {
     let x0 = x_s.floor();
     let z0 = z_s.floor();
     let (fx, fz) = (x_s - x0, z_s - z0);
-    let (c, r) = (x0 as i64, z0 as i64);
+    let (c, r) = (f32_to_i64_saturating(x0), f32_to_i64_saturating(z0));
     let h00 = sample_clamped(heights, samples, c, r);
     let h10 = sample_clamped(heights, samples, c + 1, r);
     let h01 = sample_clamped(heights, samples, c, r + 1);
@@ -99,19 +108,19 @@ pub fn triangulated(heights: &[f32], samples: u32, x_s: f32, z_s: f32) -> f32 {
     if samples < 2 {
         return sample_clamped(heights, samples, 0, 0);
     }
-    let max_cell = (samples - 2) as f32;
-    let x = x_s.clamp(0.0, (samples - 1) as f32);
-    let z = z_s.clamp(0.0, (samples - 1) as f32);
+    let max_cell = u32_to_f32(samples - 2);
+    let x = x_s.clamp(0.0, u32_to_f32(samples - 1));
+    let z = z_s.clamp(0.0, u32_to_f32(samples - 1));
     let c = x.floor().min(max_cell);
     let r = z.floor().min(max_cell);
-    let (ci, ri) = (c as i64, r as i64);
-    let h = [
+    let (ci, ri) = (f32_to_i64_saturating(c), f32_to_i64_saturating(r));
+    let corners = [
         sample_clamped(heights, samples, ci, ri),
         sample_clamped(heights, samples, ci + 1, ri),
         sample_clamped(heights, samples, ci, ri + 1),
         sample_clamped(heights, samples, ci + 1, ri + 1),
     ];
-    cell_height(h, x - c, z - r)
+    cell_height(corners, x - c, z - r)
 }
 
 /// Unit normal of the triangle that contains continuous sample coordinates `(x_s, z_s)`
@@ -120,12 +129,12 @@ pub fn facet_normal(heights: &[f32], samples: u32, spacing: f32, x_s: f32, z_s: 
     if samples < 2 {
         return [0.0, 1.0, 0.0];
     }
-    let max_cell = (samples - 2) as f32;
-    let x = x_s.clamp(0.0, (samples - 1) as f32);
-    let z = z_s.clamp(0.0, (samples - 1) as f32);
+    let max_cell = u32_to_f32(samples - 2);
+    let x = x_s.clamp(0.0, u32_to_f32(samples - 1));
+    let z = z_s.clamp(0.0, u32_to_f32(samples - 1));
     let c = x.floor().min(max_cell);
     let r = z.floor().min(max_cell);
-    let (ci, ri) = (c as i64, r as i64);
+    let (ci, ri) = (f32_to_i64_saturating(c), f32_to_i64_saturating(r));
     let h00 = sample_clamped(heights, samples, ci, ri);
     let h10 = sample_clamped(heights, samples, ci + 1, ri);
     let h01 = sample_clamped(heights, samples, ci, ri + 1);
@@ -146,10 +155,10 @@ pub fn normal_at_sample(heights: &[f32], samples: u32, spacing: f32, col: u32, r
     let max = i64::from(samples.max(1)) - 1;
     let (left, right) = ((c - 1).max(0), (c + 1).min(max));
     let (back, front) = ((r - 1).max(0), (r + 1).min(max));
-    let dx_span = (right - left).max(1) as f32 * spacing;
-    let dz_span = (front - back).max(1) as f32 * spacing;
-    let dx = (sample_clamped(heights, samples, right, r) - sample_clamped(heights, samples, left, r)) / dx_span;
-    let dz = (sample_clamped(heights, samples, c, front) - sample_clamped(heights, samples, c, back)) / dz_span;
+    // Spans are 2 samples inside the grid, 1 at the border (one-sided difference).
+    let span = |low: i64, high: i64| if high - low > 1 { 2.0 * spacing } else { spacing };
+    let dx = (sample_clamped(heights, samples, right, r) - sample_clamped(heights, samples, left, r)) / span(left, right);
+    let dz = (sample_clamped(heights, samples, c, front) - sample_clamped(heights, samples, c, back)) / span(back, front);
     normalize([-dx, 1.0, -dz])
 }
 
@@ -204,42 +213,42 @@ impl ChunkLayout {
     }
 
     /// Chunks per side.
-    pub fn chunks_per_side(&self) -> u32 {
+    pub fn chunks_per_side(self) -> u32 {
         (self.samples - 1) / self.chunk_cells
     }
 
     /// Total number of chunks.
-    pub fn chunk_count(&self) -> u32 {
+    pub fn chunk_count(self) -> u32 {
         self.chunks_per_side() * self.chunks_per_side()
     }
 
     /// Flat index of chunk `(cx, cz)` (row-major, `cz` = row).
-    pub fn chunk_index(&self, cx: u32, cz: u32) -> Option<u32> {
+    pub fn chunk_index(self, cx: u32, cz: u32) -> Option<u32> {
         let n = self.chunks_per_side();
         (cx < n && cz < n).then_some(cz * n + cx)
     }
 
     /// Chunk coordinates of a flat index.
-    pub fn chunk_coord(&self, index: u32) -> Option<(u32, u32)> {
+    pub fn chunk_coord(self, index: u32) -> Option<(u32, u32)> {
         let n = self.chunks_per_side();
         (index < n * n).then_some((index % n, index / n))
     }
 
     /// First sample `(col, row)` of chunk `(cx, cz)`.
-    pub fn chunk_first_sample(&self, cx: u32, cz: u32) -> (u32, u32) {
+    pub fn chunk_first_sample(self, cx: u32, cz: u32) -> (u32, u32) {
         (cx * self.chunk_cells, cz * self.chunk_cells)
     }
 
     /// Chunk containing continuous sample coordinates (clamped to the grid; the far edge
     /// belongs to the last chunk).
-    pub fn chunk_at(&self, x_s: f32, z_s: f32) -> (u32, u32) {
+    pub fn chunk_at(self, x_s: f32, z_s: f32) -> (u32, u32) {
         let n = self.chunks_per_side();
-        let to_chunk = |s: f32| ((s.max(0.0) / self.chunk_cells as f32).floor() as u32).min(n - 1);
+        let to_chunk = |s: f32| f32_to_u32_saturating((s.max(0.0) / u32_to_f32(self.chunk_cells)).floor()).min(n - 1);
         (to_chunk(x_s), to_chunk(z_s))
     }
 
     /// Lowest and highest height of chunk `(cx, cz)` (its samples, edges included).
-    pub fn chunk_bounds(&self, heights: &[f32], cx: u32, cz: u32) -> (f32, f32) {
+    pub fn chunk_bounds(self, heights: &[f32], cx: u32, cz: u32) -> (f32, f32) {
         let (c0, r0) = self.chunk_first_sample(cx, cz);
         min_max_in(heights, self.samples, (c0, c0 + self.chunk_cells), (r0, r0 + self.chunk_cells))
     }
@@ -275,8 +284,10 @@ pub fn edge_interpolation_error(edge: &[f32], strides: &[u32]) -> f32 {
             if a == i || a == b {
                 continue;
             }
-            let t = (i - a) as f32 / (b - a) as f32;
-            let interpolated = edge[a] + (edge[b] - edge[a]) * t;
+            // a < i <= last and b <= last, so both are always present.
+            let (Some(&start), Some(&end)) = (edge.get(a), edge.get(b)) else { continue };
+            let t = usize_to_f32(i - a) / usize_to_f32(b - a);
+            let interpolated = start + (end - start) * t;
             worst = worst.max((interpolated - actual).abs());
         }
     }
@@ -287,12 +298,19 @@ pub fn edge_interpolation_error(edge: &[f32], strides: &[u32]) -> f32 {
 mod tests {
     use super::*;
 
+    /// `assert_eq!` for exact float results. This file is also compiled by `tools/terrain_bake`, so it
+    /// cannot use `crate::utils::testing::assert_exact_eq!`; same comparison, same intent.
+    #[track_caller]
+    fn assert_exact<T: PartialEq + std::fmt::Debug>(left: T, right: T) {
+        assert!(left == right, "assertion `left == right` failed (exact)\n  left: {left:?}\n right: {right:?}");
+    }
+
     fn ramp(samples: u32) -> Vec<f32> {
         // h = 2 * col + 3 * row: a plane.
         let mut heights = Vec::new();
         for row in 0..samples {
             for col in 0..samples {
-                heights.push(2.0 * col as f32 + 3.0 * row as f32);
+                heights.push(2.0 * u32_to_f32(col) + 3.0 * u32_to_f32(row));
             }
         }
         heights
@@ -301,7 +319,7 @@ mod tests {
     #[test]
     fn grid_spec_maths() {
         let spec = GridSpec { samples: 1537, size_m: 1536.0 };
-        assert_eq!(spec.spacing(), 1.0);
+        assert_exact(spec.spacing(), 1.0);
         assert_eq!(spec.cells(), 1536);
         assert_eq!(spec.len(), 1537 * 1537);
         assert_eq!(spec.index(3, 2), 2 * 1537 + 3);
@@ -316,18 +334,18 @@ mod tests {
             assert!((triangulated(&heights, 9, x, z) - expected).abs() < 1e-4);
         }
         // Clamped outside.
-        assert_eq!(triangulated(&heights, 9, -5.0, -5.0), 0.0);
-        assert_eq!(sample_clamped(&heights, 9, 100, 100), 2.0 * 8.0 + 3.0 * 8.0);
+        assert_exact(triangulated(&heights, 9, -5.0, -5.0), 0.0);
+        assert_exact(sample_clamped(&heights, 9, 100, 100), 2.0 * 8.0 + 3.0 * 8.0);
     }
 
     #[test]
     fn triangulation_uses_the_parry_diagonal() {
         // One cell, only (c+1, r+1) raised: triangle A does not touch it.
         let heights = vec![0.0, 0.0, 0.0, 4.0];
-        assert_eq!(triangulated(&heights, 2, 0.25, 0.25), 0.0);
-        assert_eq!(triangulated(&heights, 2, 0.5, 0.5), 0.0); // on the diagonal
+        assert_exact(triangulated(&heights, 2, 0.25, 0.25), 0.0);
+        assert_exact(triangulated(&heights, 2, 0.5, 0.5), 0.0); // on the diagonal
         assert!((triangulated(&heights, 2, 0.75, 0.75) - 2.0).abs() < 1e-6);
-        assert_eq!(triangulated(&heights, 2, 1.0, 1.0), 4.0);
+        assert_exact(triangulated(&heights, 2, 1.0, 1.0), 4.0);
         // Bilinear differs inside the cell.
         assert!((bilinear(&heights, 2, 0.5, 0.5) - 1.0).abs() < 1e-6);
     }
@@ -335,25 +353,25 @@ mod tests {
     #[test]
     fn normals_and_slopes() {
         let flat = vec![5.0; 16];
-        assert_eq!(normal_at_sample(&flat, 4, 1.0, 1, 1), [0.0, 1.0, 0.0]);
-        assert_eq!(slope_degrees([0.0, 1.0, 0.0]), 0.0);
+        assert_exact(normal_at_sample(&flat, 4, 1.0, 1, 1), [0.0, 1.0, 0.0]);
+        assert_exact(slope_degrees([0.0, 1.0, 0.0]), 0.0);
         // A 45 degree ramp along +X (h = x).
         let mut ramp_x = Vec::new();
         for _row in 0..5 {
             for col in 0..5 {
-                ramp_x.push(col as f32);
+                ramp_x.push(u32_to_f32(col));
             }
         }
         for col in 0..5 {
             let n = normal_at_sample(&ramp_x, 5, 1.0, col, 2);
             assert!((slope_degrees(n) - 45.0).abs() < 1e-3, "col {col}: {n:?}");
             assert!(n[0] < 0.0, "normal leans away from the rise");
-            let facet = facet_normal(&ramp_x, 5, 1.0, col as f32 * 0.9, 1.3);
+            let facet = facet_normal(&ramp_x, 5, 1.0, u32_to_f32(col) * 0.9, 1.3);
             assert!((slope_degrees(facet) - 45.0).abs() < 1e-3);
         }
         let n = normalize([3.0, 4.0, 0.0]);
         assert!((n[0] - 0.6).abs() < 1e-6 && (n[1] - 0.8).abs() < 1e-6);
-        assert_eq!(normalize([0.0, 0.0, 0.0]), [0.0, 1.0, 0.0]);
+        assert_exact(normalize([0.0, 0.0, 0.0]), [0.0, 1.0, 0.0]);
     }
 
     #[test]
@@ -404,11 +422,26 @@ mod tests {
     fn edge_error_measures_the_lod_crack() {
         // A spike in the middle of a straight edge: stride 2 skips it.
         let edge = [0.0, 0.0, 5.0, 0.0, 0.0];
-        assert_eq!(edge_interpolation_error(&edge, &[1]), 0.0);
-        assert_eq!(edge_interpolation_error(&edge, &[4]), 5.0);
+        assert_exact(edge_interpolation_error(&edge, &[1]), 0.0);
+        assert_exact(edge_interpolation_error(&edge, &[4]), 5.0);
         // Stride 2 keeps the spike (index 2) but its neighbours sit on the slopes to it.
-        assert_eq!(edge_interpolation_error(&edge, &[1, 2]), 2.5);
+        assert_exact(edge_interpolation_error(&edge, &[1, 2]), 2.5);
         let line = [0.0, 1.0, 2.0, 3.0, 4.0];
         assert!(edge_interpolation_error(&line, &[2, 4]) < 1e-6);
+        // Regression (indexing removed): degenerate edges and strides never panic.
+        assert_exact(edge_interpolation_error(&[], &[2]), 0.0);
+        assert_exact(edge_interpolation_error(&[3.0], &[2, 8]), 0.0);
+        assert_exact(edge_interpolation_error(&edge, &[0, 100]), 5.0);
+    }
+
+    #[test]
+    fn sampling_never_panics_out_of_range() {
+        let heights = ramp(4);
+        assert_exact(sample_clamped(&heights, 4, i64::MIN, i64::MAX), sample_clamped(&heights, 4, 0, 3));
+        assert_exact(sample_clamped(&heights[..5], 4, 3, 3), 0.0);
+        assert_exact(sample_clamped(&[], 0, 1, 1), 0.0);
+        assert!(triangulated(&heights, 4, 1.5, f32::INFINITY).is_finite());
+        assert!(normal_at_sample(&heights, 4, 1.0, 99, 99)[1] > 0.0);
+        assert_exact(ChunkLayout::new(9, 4).map(|layout| layout.chunk_at(f32::NAN, f32::INFINITY)), Some((0, 1)));
     }
 }

@@ -1,4 +1,4 @@
-//! The loading plan (stages per loading screen), from assets/config/loading_plan.ron,
+//! The loading plan (stages per loading screen), from `assets/config/loading_plan.ron`,
 //! embedded at compile time.
 //!
 //! The plan is parsed and validated while the app is built: it is needed before the
@@ -70,7 +70,7 @@ impl LoadingSubject {
 #[derive(Resource, Debug, Clone, Deserialize)]
 pub struct LoadingPlan {
     /// Schema version of the file (1).
-    #[allow(dead_code, reason = "read by a planned plan migration; checked by tests")]
+    #[cfg_attr(not(test), expect(dead_code, reason = "read by a planned plan migration; checked by tests"))]
     pub version: u32,
     /// Numbers shared by the loading UIs.
     pub presentation: PresentationTuning,

@@ -113,7 +113,7 @@ impl FrontEndTuning {
     pub fn fallback() -> Self {
         const STEP_SECS: f32 = 0.05;
         const BOOT_POSE: Pose = Pose { position: [-1.05, 1.35, 3.6], target: [-1.05, 1.05, 0.0] };
-        let title = snap_timeline(STEP_SECS, |channel| channel.boot_rest(), after_title_fallback, Vec::new());
+        let title = snap_timeline(STEP_SECS, Channel::boot_rest, after_title_fallback, Vec::new());
         let handoff = snap_timeline(
             STEP_SECS,
             after_title_fallback,
@@ -289,10 +289,10 @@ fn validate_timeline(name: &'static str, timeline: &Timeline) -> Result<(), Fron
     let in_clip = |at: f32| at.is_finite() && (0.0..=duration).contains(&at);
     for (index, track) in timeline.tracks.iter().enumerate() {
         let channel = track.channel;
-        if timeline.tracks[..index].iter().any(|earlier| earlier.channel == channel) {
+        if timeline.tracks.iter().take(index).any(|earlier| earlier.channel == channel) {
             return Err(FrontEndError::DuplicateTrack { timeline: name, channel });
         }
-        let sorted = !track.keys.is_empty() && track.keys.windows(2).all(|pair| pair[0].at < pair[1].at);
+        let sorted = !track.keys.is_empty() && track.keys.array_windows().all(|[earlier, later]| earlier.at < later.at);
         if !sorted {
             return Err(FrontEndError::BadKeys { timeline: name, channel });
         }

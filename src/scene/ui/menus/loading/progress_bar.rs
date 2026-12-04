@@ -9,6 +9,7 @@ use crate::scene::ui::theme::{FILL_GLOW_BLUR, LEAF, LEAF_DARK, LEAF_GLOW, TRACK,
 use crate::sdk::assets::plan::LoadingPlan;
 use crate::sdk::schedule::GameSet;
 use crate::sdk::settings::AccessibilitySettings;
+use crate::utils::math::cast::f32_to_u32_saturating;
 
 use super::in_loading_screen;
 
@@ -44,7 +45,7 @@ pub(super) enum LoadingText {
     Percent,
     /// The running stage's headline, e.g. "Loading armour parts".
     Headline,
-    /// "87 / 137 parts - Right_04_Forearm.gltf" (empty when no stage counts items).
+    /// "87 / 137 parts - `Right_04_Forearm.gltf`" (empty when no stage counts items).
     ItemLine,
 }
 
@@ -82,8 +83,8 @@ pub(super) fn progress_track(width: f32) -> impl Bundle {
 
 /// Whole percent of a 0.0..=1.0 value.
 fn whole_percent(fraction: f32) -> u32 {
-    // In 0..=100 after the clamp, so the cast cannot truncate.
-    (fraction.clamp(0.0, 1.0) * 100.0).round() as u32
+    // In 0..=100 after the clamp (NaN gives 0).
+    f32_to_u32_saturating((fraction.clamp(0.0, 1.0) * 100.0).round())
 }
 
 /// "62%".
@@ -96,7 +97,7 @@ fn progress_label(fraction: f32) -> String {
     format!("Loading progress {}", percent_text(fraction))
 }
 
-/// "87 / 137 parts - Right_04_Forearm.gltf", or "" when no stage counts items.
+/// "87 / 137 parts - `Right_04_Forearm.gltf`", or "" when no stage counts items.
 /// Printable ASCII only: the default font has no other glyphs.
 pub(super) fn item_line(counts: Option<ItemCounts>, current_item: Option<&str>) -> String {
     let Some(counts) = counts else {
@@ -180,6 +181,7 @@ fn update_loading_texts(
 mod tests {
     use super::*;
     use crate::scene::ui::widgets::display_text::display_safe;
+    use crate::utils::testing::assert_exact_eq;
 
     fn printable_ascii(text: &str) -> bool {
         text.chars().all(|c| c.is_ascii_graphic() || c == ' ')
@@ -212,8 +214,8 @@ mod tests {
     fn eased_bar_never_moves_backwards_and_snaps() {
         let eased = ease_toward(0.2, 0.8, 6.0, 0.1, false);
         assert!(eased > 0.2 && eased < 0.8);
-        assert_eq!(ease_toward(0.5, 0.3, 6.0, 0.1, false), 0.5);
-        assert_eq!(ease_toward(0.2, 0.8, 6.0, 0.1, true), 0.8);
-        assert_eq!(ease_toward(0.7999, 0.8, 6.0, 0.1, false), 0.8);
+        assert_exact_eq!(ease_toward(0.5, 0.3, 6.0, 0.1, false), 0.5);
+        assert_exact_eq!(ease_toward(0.2, 0.8, 6.0, 0.1, true), 0.8);
+        assert_exact_eq!(ease_toward(0.7999, 0.8, 6.0, 0.1, false), 0.8);
     }
 }

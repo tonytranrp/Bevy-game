@@ -237,7 +237,6 @@ fn spawn_stage_rows(
     }
 }
 
-#[allow(clippy::type_complexity, reason = "icon, mark and label are separate entities")]
 fn update_stage_rows(
     mut commands: Commands,
     a11y: Res<AccessibilitySettings>,

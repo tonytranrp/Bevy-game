@@ -10,7 +10,7 @@ pub struct PlayerQuery<'w, 's> {
     players: Query<'w, 's, (Entity, &'static PlayerView, &'static CurrentMovementMode), With<Player>>,
 }
 
-#[allow(dead_code, reason = "toolkit API: used by upcoming features (interaction, AI, audio)")]
+#[expect(dead_code, reason = "toolkit API: used by upcoming features (interaction, AI, audio)")]
 impl PlayerQuery<'_, '_> {
     /// The (first) player entity.
     pub fn entity(&self) -> Option<Entity> {

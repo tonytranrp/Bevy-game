@@ -101,6 +101,7 @@ pub fn daylight_factor(sun_elevation_deg: f32, night_deg: f32, day_deg: f32) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     fn close(a: Vec3, b: Vec3) -> bool {
         (a - b).length() < 1e-5
@@ -120,8 +121,8 @@ mod tests {
             assert!((elevation_of(direction) - elevation).abs() < 1e-3);
             assert!((azimuth_of(direction) - azimuth).abs() < 1e-3);
         }
-        assert_eq!(elevation_of(Vec3::ZERO), 0.0);
-        assert_eq!(azimuth_of(Vec3::Y), 0.0);
+        assert_exact_eq!(elevation_of(Vec3::ZERO), 0.0);
+        assert_exact_eq!(azimuth_of(Vec3::Y), 0.0);
     }
 
     #[test]
@@ -139,17 +140,17 @@ mod tests {
     #[test]
     fn illuminance_curve() {
         let curve = ElevationCurve { peak_lux: 100_000.0, full_at_deg: 4.0, zero_at_deg: -4.0 };
-        assert_eq!(curve.illuminance(45.0, 1.0), 100_000.0);
-        assert_eq!(curve.illuminance(4.0, 1.0), 100_000.0);
-        assert_eq!(curve.illuminance(-4.0, 1.0), 0.0);
-        assert_eq!(curve.illuminance(-30.0, 1.0), 0.0);
+        assert_exact_eq!(curve.illuminance(45.0, 1.0), 100_000.0);
+        assert_exact_eq!(curve.illuminance(4.0, 1.0), 100_000.0);
+        assert_exact_eq!(curve.illuminance(-4.0, 1.0), 0.0);
+        assert_exact_eq!(curve.illuminance(-30.0, 1.0), 0.0);
         assert!((curve.illuminance(0.0, 1.0) - 50_000.0).abs() < 1e-2);
         assert!((curve.illuminance(45.0, 0.25) - 25_000.0).abs() < 1e-2);
-        assert_eq!(curve.illuminance(45.0, -1.0), 0.0);
+        assert_exact_eq!(curve.illuminance(45.0, -1.0), 0.0);
         // Monotonic between the edges.
         let mut last = -1.0;
-        for step in 0..=80 {
-            let value = curve.factor(-4.0 + step as f32 * 0.1);
+        for step in 0..=80u8 {
+            let value = curve.factor(-4.0 + f32::from(step) * 0.1);
             assert!(value >= last);
             last = value;
         }
@@ -157,16 +158,16 @@ mod tests {
 
     #[test]
     fn smoothstep_edges_and_phase() {
-        assert_eq!(smoothstep(0.0, 1.0, -1.0), 0.0);
-        assert_eq!(smoothstep(0.0, 1.0, 2.0), 1.0);
-        assert_eq!(smoothstep(0.0, 1.0, 0.5), 0.5);
-        assert_eq!(smoothstep(1.0, 0.0, 0.0), 1.0, "reversed edges invert");
-        assert_eq!(smoothstep(2.0, 2.0, 2.0), 1.0);
-        assert_eq!(smoothstep(2.0, 2.0, 1.9), 0.0);
-        assert_eq!(moon_phase_factor(0.0), 0.0);
+        assert_exact_eq!(smoothstep(0.0, 1.0, -1.0), 0.0);
+        assert_exact_eq!(smoothstep(0.0, 1.0, 2.0), 1.0);
+        assert_exact_eq!(smoothstep(0.0, 1.0, 0.5), 0.5);
+        assert_exact_eq!(smoothstep(1.0, 0.0, 0.0), 1.0, "reversed edges invert");
+        assert_exact_eq!(smoothstep(2.0, 2.0, 2.0), 1.0);
+        assert_exact_eq!(smoothstep(2.0, 2.0, 1.9), 0.0);
+        assert_exact_eq!(moon_phase_factor(0.0), 0.0);
         assert!((moon_phase_factor(0.5) - 0.5).abs() < 1e-6);
         assert!((moon_phase_factor(1.0) - 1.0).abs() < 1e-6);
-        assert_eq!(daylight_factor(30.0, -12.0, 6.0), 1.0);
-        assert_eq!(daylight_factor(-30.0, -12.0, 6.0), 0.0);
+        assert_exact_eq!(daylight_factor(30.0, -12.0, 6.0), 1.0);
+        assert_exact_eq!(daylight_factor(-30.0, -12.0, 6.0), 0.0);
     }
 }

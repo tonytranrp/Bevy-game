@@ -38,7 +38,6 @@ pub struct GlowTarget {
 }
 
 /// Group opacity/offset onto UI members, opacity onto the scale of 3D members.
-#[allow(clippy::type_complexity, reason = "UI members and 3D members are separate queries")]
 pub(super) fn apply_groups(
     a11y: Res<AccessibilitySettings>,
     drivers: Query<&GroupDriver>,
@@ -100,13 +99,12 @@ pub(super) fn apply_glow(
         .find(|driver| driver.group == Group::LoadingOnly)
         .map_or(1.0, GroupDriver::opacity);
     for (mut target, mut shadow) in &mut targets {
-        let base = match target.base {
-            Some(base) => base,
-            None => {
-                let Some(first) = shadow.0.first().copied() else { continue };
-                target.base = Some(first);
-                first
-            }
+        let base = if let Some(base) = target.base {
+            base
+        } else {
+            let Some(first) = shadow.0.first().copied() else { continue };
+            target.base = Some(first);
+            first
         };
         let style = pulsed_shadow(base, pulse, tuning.glow.extra_blur_px, tuning.glow.extra_alpha, opacity);
         shadow.set_if_neq(BoxShadow(vec![style]));
@@ -116,13 +114,14 @@ pub(super) fn apply_glow(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::testing::assert_exact_eq;
 
     #[test]
     fn stage_members_grow_or_snap() {
-        assert_eq!(stage_opacity(0.3, false), 0.3);
-        assert_eq!(stage_opacity(0.3, true), 0.0);
-        assert_eq!(stage_opacity(0.7, true), 1.0);
-        assert_eq!(stage_opacity(2.0, false), 1.0);
+        assert_exact_eq!(stage_opacity(0.3, false), 0.3);
+        assert_exact_eq!(stage_opacity(0.3, true), 0.0);
+        assert_exact_eq!(stage_opacity(0.7, true), 1.0);
+        assert_exact_eq!(stage_opacity(2.0, false), 1.0);
     }
 
     #[test]

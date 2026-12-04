@@ -17,7 +17,9 @@ use super::holes::HoleMask;
 use super::mesh::{ChunkBuildInput, ChunkJob, ChunkMeshData, Edge, UploadBudget, build_chunk_mesh, free_task_slots, order_jobs};
 use super::query::sample_terrain;
 use super::TerrainPlugin;
+use crate::utils::math::cast::u32_to_f32;
 use crate::utils::math::heightfield::ChunkLayout;
+use crate::utils::testing::assert_exact_eq;
 
 /// Deterministic rough heights: ridges + hash noise (steep enough to open LOD cracks).
 fn rough_map(samples: u32, size_m: f32) -> Heightmap {
@@ -25,7 +27,7 @@ fn rough_map(samples: u32, size_m: f32) -> Heightmap {
     for row in 0..samples {
         for col in 0..samples {
             let hash = (col.wrapping_mul(73_856_093) ^ row.wrapping_mul(19_349_663)) % 1000;
-            let h = 40.0 + 25.0 * ((col as f32) * 0.31).sin() * ((row as f32) * 0.17).cos() + hash as f32 * 0.012;
+            let h = 40.0 + 25.0 * (u32_to_f32(col) * 0.31).sin() * (u32_to_f32(row) * 0.17).cos() + u32_to_f32(hash) * 0.012;
             heights.push(h);
         }
     }
@@ -101,12 +103,12 @@ fn lod_edges_match_at_every_pairing() {
                         .iter()
                         .find(|(p, _)| (*p - *position).length() < 1e-4)
                         .unwrap_or_else(|| panic!("LOD {lod_a}/{lod_b}: no twin for {position}"));
-                    assert_eq!(twin.1, *normal, "LOD {lod_a}/{lod_b}: shared vertex normals differ");
+                    assert_exact_eq!(twin.1, *normal, "LOD {lod_a}/{lod_b}: shared vertex normals differ");
                 }
                 // The two chunks hang equal skirts on the shared edge, deeper than any crack.
                 let depth_a = mesh_a.skirt_depths[edge_slot(edge_a)];
                 let depth_b = mesh_b.skirt_depths[edge_slot(edge_b)];
-                assert_eq!(depth_a, depth_b, "LOD {lod_a}/{lod_b}: skirt depths differ");
+                assert_exact_eq!(depth_a, depth_b, "LOD {lod_a}/{lod_b}: skirt depths differ");
                 for (position, _) in fine {
                     let gap = (polyline_height(coarse, axis, position[axis]) - position.y).abs();
                     assert!(gap <= depth_a, "LOD {lod_a}/{lod_b}: crack {gap} deeper than skirt {depth_a}");
@@ -140,19 +142,19 @@ fn skirts_face_outwards_and_surface_faces_up() {
 }
 
 /// Barycentric height of the LOD 0 mesh (terrain-local) at `p`, from its surface triangles.
-fn mesh_height(mesh: &ChunkMeshData, origin: Vec3, p: Vec2) -> Option<f32> {
+fn mesh_height(mesh: &ChunkMeshData, origin: Vec3, point: Vec2) -> Option<f32> {
     let surface = mesh.surface_vertices;
     for tri in mesh.indices.chunks_exact(3) {
         if tri.iter().any(|&i| i >= surface) {
             continue;
         }
         let [a, b, c] = [tri[0], tri[1], tri[2]].map(|i| Vec3::from_array(mesh.positions[i as usize]) + origin);
-        let (v0, v1, v2) = (b.xz() - a.xz(), c.xz() - a.xz(), p - a.xz());
+        let (v0, v1, v2) = (b.xz() - a.xz(), c.xz() - a.xz(), point - a.xz());
         let denominator = v0.x * v1.y - v1.x * v0.y;
-        let u = (v2.x * v1.y - v1.x * v2.y) / denominator;
-        let v = (v0.x * v2.y - v2.x * v0.y) / denominator;
-        if u >= -1e-5 && v >= -1e-5 && u + v <= 1.0 + 1e-5 {
-            return Some(a.y + u * (b.y - a.y) + v * (c.y - a.y));
+        // Barycentric weights of b and c.
+        let (weight_b, weight_c) = ((v2.x * v1.y - v1.x * v2.y) / denominator, (v0.x * v2.y - v2.x * v0.y) / denominator);
+        if weight_b >= -1e-5 && weight_c >= -1e-5 && weight_b + weight_c <= 1.0 + 1e-5 {
+            return Some(a.y + weight_b * (b.y - a.y) + weight_c * (c.y - a.y));
         }
     }
     None
@@ -174,7 +176,7 @@ fn collider_mesh_and_query_agree() {
     let mut checked = 0;
     for i in 0..300u32 {
         // Points spread over the grid, including some exactly on sample lines.
-        let local = Vec2::new(((i * 37) % 127) as f32 - 63.5 + (i % 3) as f32 * 0.25, ((i * 53) % 127) as f32 - 63.0);
+        let local = Vec2::new(u32_to_f32((i * 37) % 127) - 63.5 + u32_to_f32(i % 3) * 0.25, u32_to_f32((i * 53) % 127) - 63.0);
         let mesh_h = mesh_height(&mesh, origin, local).expect("inside the mesh");
         let collider_h = collider_height(&collider, local).expect("collider hit");
         let expected = map.height_at_local(local).expect("inside");
@@ -308,4 +310,69 @@ fn bad_descriptors_fail_cleanly() {
     assert!(app.world().get::<super::TerrainFailed>(a).is_some());
     assert!(app.world().get::<super::TerrainFailed>(b).is_some());
     assert!(app.world().get::<TerrainData>(a).is_none());
+}
+
+/// Regression (indexing removed from the transposition): Parry element (row, col) is sample (col, row).
+#[test]
+fn collider_heights_are_column_major() {
+    let samples = 5;
+    let heights: Vec<f32> = (0..samples * samples).map(|i| u32_to_f32(i % samples) + 10.0 * u32_to_f32(i / samples)).collect();
+    let map = Heightmap::new(HeightmapLayout { samples, size_m: 8.0, height_min_m: 0.0, height_max_m: 50.0 }, heights).expect("valid");
+    let collider = heightfield_collider(&map, None).expect("collider");
+    let field = collider.raw.as_heightfield().expect("heightfield");
+    for row in 0..samples {
+        for col in 0..samples {
+            assert_exact_eq!(field.heights()[(row as usize, col as usize)], map.sample(col, row), "row {row} col {col}");
+        }
+    }
+}
+
+/// Regression (`as u16` removed): small meshes get 16-bit indices; an index that does not fit
+/// keeps 32 bits instead of being truncated.
+#[test]
+fn mesh_indices_never_truncate() {
+    use bevy::mesh::Indices;
+    let triangle = ChunkMeshData {
+        positions: vec![[0.0; 3]; 3],
+        normals: vec![[0.0, 1.0, 0.0]; 3],
+        uvs: vec![[0.0; 2]; 3],
+        indices: vec![0, 1, 2],
+        ..default()
+    };
+    assert_eq!(triangle.byte_len(), 3 * 32 + 3 * 2);
+    let mesh = triangle.clone().into_mesh().expect("mesh");
+    assert!(matches!(mesh.indices(), Some(Indices::U16(indices)) if *indices == [0, 1, 2]));
+    let broken = ChunkMeshData { indices: vec![0, 1, 70_000], ..triangle };
+    let mesh = broken.into_mesh().expect("mesh");
+    assert!(matches!(mesh.indices(), Some(Indices::U32(indices)) if *indices == [0, 1, 70_000]));
+}
+
+/// Regression (skirt indexing removed): every skirt vertex copies its surface vertex, lowered
+/// by the edge's skirt depth.
+#[test]
+fn skirt_vertices_copy_their_surface_vertex() {
+    let map = rough_map(65, 128.0);
+    let input = input(&map, 64, None);
+    for stride in [1, 4] {
+        let (mesh, _) = build(&input, UVec2::ZERO, stride);
+        let n = mesh.vertices_per_side as usize;
+        let surface = mesh.surface_vertices as usize;
+        assert_eq!(mesh.positions.len(), surface + 4 * n, "stride {stride}: one skirt vertex per edge vertex");
+        for (slot, edge) in Edge::ALL.into_iter().enumerate() {
+            let depth = mesh.skirt_depths[slot];
+            let first = surface + slot * n;
+            for k in 0..n {
+                let low = mesh.positions[first + k];
+                // The matching surface vertex has the same x/z, `depth` higher.
+                let low_xz = Vec2::new(low[0], low[2]);
+                let top = mesh.positions[..surface]
+                    .iter()
+                    .position(|p| Vec2::new(p[0], p[2]).distance(low_xz) < 1e-6)
+                    .expect("surface vertex above the skirt vertex");
+                assert!((mesh.positions[top][1] - depth - low[1]).abs() < 1e-4, "{edge:?} k {k}");
+                assert_exact_eq!(mesh.normals[first + k], mesh.normals[top]);
+                assert_exact_eq!(mesh.uvs[first + k], mesh.uvs[top]);
+            }
+        }
+    }
 }

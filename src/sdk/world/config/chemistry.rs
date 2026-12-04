@@ -39,7 +39,7 @@ pub struct ItemSpec {
     pub id: ItemId,
     /// Printable ASCII.
     pub display_name: String,
-    /// Chemical formula for the UI, e.g. "SiO2" (printable ASCII, may be empty).
+    /// Chemical formula for the UI, e.g. `SiO2` (printable ASCII, may be empty).
     #[serde(default)]
     pub formula: String,
     /// Most of this item the inventory can hold.
@@ -190,7 +190,7 @@ impl ChemistryConfig {
         errors.extend(self.check_items(&recipe.outputs, &from));
         for list in [&recipe.inputs, &recipe.outputs] {
             let mut seen = HashSet::new();
-            for amount in list.iter() {
+            for amount in list {
                 if amount.amount == 0 || !seen.insert(amount.item.as_str()) {
                     errors.push(WorldDataError::BadNumber { what: format!("{from} amount of {}", amount.item) });
                 }
