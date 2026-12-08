@@ -26,6 +26,16 @@ pub struct Look;
 #[action_output(bool)]
 pub struct Sprint;
 
+/// Held to jump (the character controller decides take-off and how long a held jump keeps rising).
+#[derive(InputAction)]
+#[action_output(bool)]
+pub struct Jump;
+
+/// Held to crouch.
+#[derive(InputAction)]
+#[action_output(bool)]
+pub struct Crouch;
+
 /// Camera zoom steps: > 0 moves the camera closer (shorter boom), < 0 farther.
 #[derive(InputAction)]
 #[action_output(f32)]

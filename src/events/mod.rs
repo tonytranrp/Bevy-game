@@ -113,7 +113,7 @@ impl Plugin for EventsPlugin {
             i::RebindRequested, i::CursorLockChanged, i::InputDeviceChanged, i::BindingsChanged,
         ]);
         register_messages!(app, "player", [
-            p::SpawnPlayerRequested, p::TeleportRequested,
+            p::SpawnPlayerRequested, p::PlacePlayerRequested, p::PlayerPlaced,
             p::PlayerSpawned, p::PlayerDespawned, p::MovementModeChanged,
             p::PlayerJumped, p::PlayerLanded,
         ]);

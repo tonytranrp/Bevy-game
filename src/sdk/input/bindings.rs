@@ -6,8 +6,8 @@ use bevy_enhanced_input::prelude::*;
 #[cfg(feature = "dev")]
 use crate::sdk::input::actions::DevFreeCam;
 use crate::sdk::input::actions::{
-    Aim, Continue, GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip,
-    Look, MenuBack, MenuInput, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput, Zoom,
+    Aim, Continue, Crouch, GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip,
+    Jump, Look, MenuBack, MenuInput, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput, Zoom,
 };
 use crate::sdk::schedule::GameState;
 
@@ -25,6 +25,8 @@ const KEY_ZOOM_STEPS_PER_S: f32 = 5.0;
 const MOVE: &str = "Move";
 const LOOK: &str = "Look";
 const SPRINT: &str = "Sprint";
+const JUMP: &str = "Jump";
+const CROUCH: &str = "Crouch";
 const ZOOM: &str = "Zoom";
 const PAUSE: &str = "Pause";
 const RECENTER: &str = "Recenter";
@@ -35,6 +37,8 @@ const FREE_CAM: &str = "Free camera";
 /// Movement keys in prompt order: forward, left, back, right.
 const MOVE_KEYS: [KeyCode; 4] = [KeyCode::KeyW, KeyCode::KeyA, KeyCode::KeyS, KeyCode::KeyD];
 const SPRINT_KEY: KeyCode = KeyCode::ShiftLeft;
+const JUMP_KEY: KeyCode = KeyCode::Space;
+const CROUCH_KEY: KeyCode = KeyCode::ControlLeft;
 const ZOOM_IN_KEY: KeyCode = KeyCode::ArrowUp;
 const ZOOM_OUT_KEY: KeyCode = KeyCode::ArrowDown;
 const PAUSE_KEY: KeyCode = KeyCode::Escape;
@@ -95,6 +99,14 @@ pub fn spawn_gameplay_actions(commands: &mut Commands, context: Entity) {
     let sprint = spawn_action::<GameplayInput, Sprint>(commands, context, SPRINT, ());
     bind(commands, sprint, Binding::from(SPRINT_KEY));
     bind(commands, sprint, Binding::from(GamepadButton::LeftThumb));
+
+    let jump = spawn_action::<GameplayInput, Jump>(commands, context, JUMP, ());
+    bind(commands, jump, Binding::from(JUMP_KEY));
+    bind(commands, jump, Binding::from(GamepadButton::South));
+
+    let crouch = spawn_action::<GameplayInput, Crouch>(commands, context, CROUCH, ());
+    bind(commands, crouch, Binding::from(CROUCH_KEY));
+    bind(commands, crouch, Binding::from(GamepadButton::East));
 
     let zoom = spawn_action::<GameplayInput, Zoom>(commands, context, ZOOM, ());
     bind(commands, zoom, (Binding::from(ZOOM_IN_KEY), DeltaScale::default(), Scale::splat(KEY_ZOOM_STEPS_PER_S)));
@@ -200,6 +212,8 @@ fn gameplay_prompt_bindings() -> Vec<(&'static str, Vec<Binding>)> {
         (MOVE, MOVE_KEYS.into_iter().map(Binding::from).collect()),
         (LOOK, vec![Binding::mouse_motion()]),
         (SPRINT, vec![Binding::from(SPRINT_KEY)]),
+        (JUMP, vec![Binding::from(JUMP_KEY)]),
+        (CROUCH, vec![Binding::from(CROUCH_KEY)]),
         (ZOOM, vec![Binding::mouse_wheel()]),
         (RECENTER, vec![Binding::from(RECENTER_KEY), Binding::from(RECENTER_MOUSE)]),
         (SHOULDER, vec![Binding::from(SHOULDER_KEY)]),
