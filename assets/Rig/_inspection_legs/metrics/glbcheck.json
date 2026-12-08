@@ -1,0 +1,65 @@
+{
+ "Sentinel_Leg_Left_v6.glb": {
+  "nodes": 133,
+  "meshes": 48,
+  "skins": 1,
+  "animations": 100,
+  "skin_joints": [
+   84
+  ],
+  "ibm_counts": [
+   84
+  ],
+  "ibm_match": true,
+  "skinned_primitives": 72,
+  "max_influences": 3,
+  "weight_sum_range": [
+   1.0,
+   1.0
+  ],
+  "problems": [],
+  "n_problems": 0
+ },
+ "Sentinel_Leg_Right_v6.glb": {
+  "nodes": 134,
+  "meshes": 49,
+  "skins": 1,
+  "animations": 100,
+  "skin_joints": [
+   84
+  ],
+  "ibm_counts": [
+   84
+  ],
+  "ibm_match": true,
+  "skinned_primitives": 73,
+  "max_influences": 4,
+  "weight_sum_range": [
+   1.0,
+   1.0
+  ],
+  "problems": [],
+  "n_problems": 0
+ },
+ "Sentinel_Rig_v6.glb": {
+  "nodes": 268,
+  "meshes": 167,
+  "skins": 1,
+  "animations": 100,
+  "skin_joints": [
+   100
+  ],
+  "ibm_counts": [
+   100
+  ],
+  "ibm_match": true,
+  "skinned_primitives": 145,
+  "max_influences": 4,
+  "weight_sum_range": [
+   1.0,
+   1.0
+  ],
+  "problems": [],
+  "n_problems": 0
+ }
+}

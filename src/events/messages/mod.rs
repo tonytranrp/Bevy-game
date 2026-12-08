@@ -1,6 +1,7 @@
 //! Queued events (`#[derive(Message)]`), read with `MessageReader` / sent with `MessageWriter`.
 
 pub mod app;
+pub mod camera;
 pub mod chemistry;
 pub mod combat;
 pub mod energy;

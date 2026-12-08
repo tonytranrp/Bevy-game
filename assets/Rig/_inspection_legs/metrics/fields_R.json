@@ -1,0 +1,128 @@
+{
+ "side": "R",
+ "joints": [
+  {
+   "bone": "Hip_Rot",
+   "groups": [],
+   "chains": [
+    {
+     "parts": [
+      "01_Hip",
+      "02_Thigh",
+      "Thigh_Strap"
+     ],
+     "p": [
+      0.06,
+      0,
+      -0.015
+     ],
+     "n": [
+      0.482,
+      0,
+      -0.876
+     ],
+     "d0": 4,
+     "d1": 160.0,
+     "bones": [
+      "Pelvis",
+      "Hip_Half",
+      "Hip_Rot"
+     ]
+    }
+   ]
+  },
+  {
+   "bone": "Knee",
+   "rigid": {
+    "Kneecap": "Knee_Pad"
+   },
+   "groups": []
+  },
+  {
+   "bone": "Ankle_Flex",
+   "rigid": {
+    "Ankle_Ball_Inner": "Ankle_Half",
+    "Ankle_Ball_Outer": "Ankle_Half",
+    "Ankle_Bolt_Inner": "Ankle_Half",
+    "Ankle_Bolt_Outer": "Ankle_Half",
+    "Ankle_Fin_Inner": "Ankle_Half",
+    "Ankle_Fin_Outer": "Ankle_Half",
+    "Ankle_Front_Plate": "Ankle_Half",
+    "Ankle_Achilles_Bracket": "Ankle_Half",
+    "05_Ankle": "Ankle_Half"
+   },
+   "groups": [],
+   "chains": [
+    {
+     "parts": [
+      "04_Shin",
+      "Shin_Plate",
+      "Calf_Pistons"
+     ],
+     "p": [
+      0.20118,
+      0.02804,
+      -0.71604
+     ],
+     "n": [
+      -0.0351,
+      -0.05,
+      0.9981
+     ],
+     "table": [
+      [
+       25,
+       0.5
+      ],
+      [
+       130,
+       0.0
+      ]
+     ],
+     "bones": [
+      "Knee",
+      "Ankle_Half",
+      "Ankle_Inv"
+     ]
+    },
+    {
+     "parts": [
+      "06_Foot",
+      "07_Heel"
+     ],
+     "p": [
+      0.2106,
+      0.03668,
+      -0.82711
+     ],
+     "n": [
+      -0.0,
+      0.27,
+      0.9629
+     ],
+     "mode": "seam",
+     "hinge": "Ankle_Flex",
+     "table": [
+      [
+       0,
+       0.5
+      ],
+      [
+       30.0,
+       1.0
+      ]
+     ],
+     "rfar": [
+      122,
+      150
+     ],
+     "bones": [
+      "Knee",
+      "Ankle_Half",
+      "Ankle_Inv"
+     ]
+    }
+   ]
+  }
+ ]
+}

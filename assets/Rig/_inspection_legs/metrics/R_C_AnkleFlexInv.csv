@@ -1,0 +1,12 @@
+id,G_px,G_inter,G_inter_hard,G_back,G_cap,G_capm,G_holes,C_px,C_inter,C_inter_pct,C_inter_hard,C_back,C_cap,C_capm,C_holes,stretch_max,stretch_vis,flips,flips_vis,vol_min,vol_worst,pairs,pairs_pre_overlap,root_dz_mm,sole_min_z,pass_game,pass_close,pass_band,top_G
+C_AnkleFlexInv_-20_-15,149886,21,15,14,21,0,5,477840,4,0.0008,0,56,0,28,8,0.589,0.5236,1,0,0.8862,Right_07_Heel,1539,1477,0.0,-1.043757,0,0,0,cap:_07_Heel:19 back:_Calf_Pistons:7 _07_Heel|Ankle_Ball_Inner:6
+C_AnkleFlexInv_-20_0,150109,8,7,14,3,1,4,477780,4,0.0008,0,36,0,20,4,0.3355,0.3355,0,0,0.8982,Right_07_Heel,1293,1517,0.0,-1.031483,0,0,0,back:_Calf_Pistons:6 _Ankle_Ball_Inner|06_Foot:4 cap:_07_Heel:3
+C_AnkleFlexInv_-20_15,149905,13,8,22,8,0,3,477956,4,0.0008,0,76,0,32,8,0.7105,0.5227,0,0,0.9134,Right_07_Heel,938,1513,0.0,-1.016172,0,0,0,back:_Calf_Pistons:13 cap:_07_Heel:8 _06_Foot|Ankle_Ball_Inner:5
+C_AnkleFlexInv_-45_-15,151172,23,14,15,15,0,1,478200,8,0.0017,0,56,0,24,8,0.9825,0.9825,7,0,0.7667,Right_07_Heel,1903,1739,0.0,-1.094568,0,0,0,cap:_07_Heel:15 back:_Calf_Pistons:7 _07_Heel|Ankle_Ball_Inner:7
+C_AnkleFlexInv_-45_0,151359,9,7,17,0,0,2,478020,4,0.0008,0,68,0,4,4,0.8691,0.8691,0,0,0.7713,Right_07_Heel,1717,1743,0.0,-1.094162,0,0,0,back:_Calf_Pistons:12 _06_Foot|Ankle_Ball_Inner:6 back:_Shin_Plate:3
+C_AnkleFlexInv_-45_15,151063,18,14,14,10,0,4,478152,4,0.0008,0,56,0,20,8,0.9861,0.9483,6,0,0.7849,Right_07_Heel,1392,1845,0.0,-1.083551,0,0,0,cap:_07_Heel:10 _06_Foot|Ankle_Ball_Inner:9 back:_Shin_Plate:8
+C_AnkleFlexInv_0_-15,149011,10,8,20,16,0,3,477784,0,0.0,0,56,0,8,4,0.4841,0.269,0,0,0.9823,Right_07_Heel,994,930,0.0,-0.971535,0,0,0,cap:_07_Heel:16 back:_Calf_Pistons:9 _07_Heel|Ankle_Ball_Inner:4
+C_AnkleFlexInv_0_15,149462,10,4,15,12,0,0,478324,4,0.0008,0,56,0,12,0,0.5809,0.2616,0,0,0.9845,Right_06_Foot,523,1315,0.0,-0.959837,0,0,0,cap:_07_Heel:12 back:_Calf_Pistons:10 _07_Heel|05_Ankle:3
+C_AnkleFlexInv_25_-15,148896,5,3,14,9,0,1,479372,0,0.0,0,80,0,32,4,0.6126,0.5519,1,0,0.9063,Right_06_Foot,908,1339,0.0,-0.967662,0,0,0,back:_Calf_Pistons:10 cap:_07_Heel:8 back:_Shin_Plate:2
+C_AnkleFlexInv_25_0,149224,3,2,14,4,2,3,481012,0,0.0,0,32,0,28,4,0.458,0.458,1,0,0.89,Right_06_Foot,715,1470,0.0,-0.969596,0,0,0,back:_Calf_Pistons:10 cap:_Ankle_Ball_Inner:3 capm:_06_Foot:2
+C_AnkleFlexInv_25_15,149801,12,7,18,18,0,1,482068,0,0.0,0,36,0,0,4,0.766,0.62,1,0,0.876,Right_06_Foot,839,1535,0.0,-0.970446,0,0,0,cap:_07_Heel:16 back:_Calf_Pistons:13 _07_Heel|Ankle_Ball_Inner:4

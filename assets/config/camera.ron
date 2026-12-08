@@ -1,0 +1,80 @@
+// Game camera tuning (Design/GAME-Camera.md s10). Embedded at compile time, validated
+// (sdk/camera/validate.rs); an invalid file logs every error and uses the built-in fallback.
+// Dev builds reload this file when it changes on disk (every `dev.reload_poll_s`).
+// Units: metres, seconds, degrees unless a name says otherwise.
+(
+    version: 1,
+    // Mouse look defaults (radians per pixel); the player settings start from these.
+    look: (sensitivity_x: 0.003, sensitivity_y: 0.002, invert_y: false),
+    orbit: (
+        pivot_height_m: 1.55,
+        shoulder_offset_m: 0.45,
+        distance_m: (min: 1.8, default: 3.5, max: 6.0),
+        // View pitch: + looks up.
+        pitch_deg: (min: -70.0, max: 75.0),
+        zoom_step_m: 0.4,
+        start_pitch_deg: -11.5,
+        // Auto-recenter: after this long without mouse look, only while walking within
+        // recenter_max_input_deg of straight ahead, never faster than recenter_max_rate_deg_s.
+        recenter_after_s: 2.5,
+        recenter_half_life_s: 0.35,
+        recenter_max_rate_deg_s: 60.0,
+        recenter_max_input_deg: 30.0,
+        recenter_done_deg: 0.5,
+        smoothing: (position_half_life_s: 0.08, rotation_half_life_s: 0.04, distance_half_life_s: 0.15, dead_zone_m: 0.02),
+    ),
+    aim: (distance_m: 1.4, fov_deg: 48.0, shoulder_offset_m: 0.55, pivot_height_m: 1.6, blend_s: 0.2, max_range_m: 200.0),
+    fov: (default_deg: 60.0, min_deg: 50.0, max_deg: 75.0, sprint_kick_deg: 4.0, kick_half_life_s: 0.25),
+    collision: (
+        radius_m: 0.25,
+        pull_in_half_life_s: 0.03,
+        ease_out_half_life_s: 0.35,
+        near_limit_m: 0.5,
+        hysteresis_m: 0.05,
+        obstructed_report_m: 0.5,
+        // The followed Sentinel's capsule: the lens never enters it.
+        target_radius_m: 0.4,
+        target_height_m: 1.8,
+        terrain_margin_m: 0.3,
+    ),
+    self_fade: (start_m: 0.6, end_m: 0.35),
+    shake: (max_angle_deg: 2.5, max_offset_m: 0.04, decay_per_s: 1.6, frequency_hz: 18.0, impulse_half_life_s: 0.12),
+    traversal: (distance_add_m: 0.8, swing_deg: 20.0, override_hold_s: 1.5),
+    framing: (enabled: true, radius_m: 6.0, max_pivot_shift_m: 1.2, max_distance_add_m: 1.5),
+    look_ahead: (lead_s: 0.25, max_m: 0.6, min_speed_mps: 1.0),
+    wind: (max_angle_deg: 0.3, frequency_hz: 0.4, full_speed_mps: 15.0),
+    interior: (blend_s: 0.5),
+    // Mixed facing: the body turns toward its walk direction at this rate while exploring.
+    facing: (turn_rate_deg_s: 540.0),
+    dev_free: (speed_mps: 12.0, sprint_multiplier: 5.0),
+    // Ease names: sdk/animation/timeline.rs `Ease`.
+    blends: (default_s: 0.35, curve: CubicInOut, cut_settle_s: 0.25),
+    lens: (near_m: 0.05, far_m: 6000.0),
+    // TAA brings the motion-vector prepass; contact_shadow_steps 0 = no screen-space contact shadows;
+    // shadow_map_size = the sun's shadow map per cascade (the profile owns it while a game camera exists).
+    profiles: (
+        low: (aa: Smaa, occlusion_culling: false, bloom: false, motion_blur: false, contact_shadow_steps: 0, shadow_map_size: 1024),
+        medium: (aa: Taa, occlusion_culling: true, bloom: true, motion_blur: false, contact_shadow_steps: 0, shadow_map_size: 1024),
+        high: (aa: Taa, occlusion_culling: true, bloom: true, motion_blur: false, contact_shadow_steps: 0, shadow_map_size: 2048),
+        ultra: (aa: Taa, occlusion_culling: true, bloom: true, motion_blur: false, contact_shadow_steps: 16, shadow_map_size: 4096),
+        default: High,
+    ),
+    interactions: {
+        "pick_up": PushIn(distance_m: 1.6, fov_deg: 50.0, duration_s: 0.4),
+        "inspect": Inspect(distance_m: 0.7),
+    },
+    presets: {
+        "lab_interior": (distance_m: 2.2, pivot_height_m: 1.4),
+    },
+    photo: (max_distance_m: 8.0, fov_deg: (min: 20.0, max: 90.0)),
+    // Fixed spots (SENTINEL_CAMERA_SPOT=<n>, also SENTINEL_INSPECTION_SPOT): TestRegion terrain-local
+    // metres. Y is above sea level, or above the ground when above_ground. Yaw 0 = north (-Z), +90 = west.
+    spots: [
+        (name: "valley overview (south end, looking north up the river)", position: (60.0, 220.0, 740.0), above_ground: false, yaw_deg: 0.0, pitch_deg: -14.0),
+        (name: "plateau rim (looking west over the valley)", position: (250.0, 30.0, -399.0), above_ground: true, yaw_deg: 90.0, pitch_deg: -8.0),
+        (name: "valley floor (eye height, looking east at the ridges)", position: (-210.0, 1.7, 120.0), above_ground: true, yaw_deg: -90.0, pitch_deg: 4.0),
+        (name: "high ridge (north-west corner, looking south-east)", position: (-640.0, 470.0, -640.0), above_ground: false, yaw_deg: -135.0, pitch_deg: -16.0),
+        (name: "chunk seams (120 m above the valley, looking down at the chunk corner x = -256, z = 256)", position: (-256.0, 120.0, 340.0), above_ground: true, yaw_deg: 0.0, pitch_deg: -48.0),
+    ],
+    dev: (reload_poll_s: 0.5),
+)

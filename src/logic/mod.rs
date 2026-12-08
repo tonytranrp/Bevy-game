@@ -1,5 +1,6 @@
 //! Game rules. Owns the gameplay components. Never imports `scene/`.
 
+pub mod camera;
 pub mod character;
 pub mod chemistry;
 pub mod combat;
@@ -32,6 +33,7 @@ impl Plugin for LogicPlugin {
             time_weather::TimeWeatherPlugin,
             energy::EnergyPlugin,
             chemistry::ChemistryPlugin,
+            camera::CameraRulesPlugin,
         ));
     }
 }

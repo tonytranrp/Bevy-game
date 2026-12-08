@@ -1,30 +1,20 @@
-//! Keeps `PlayerView` (feet, eye, forward, aim, ...) up to date.
-//! Computed from local transforms so it is correct this frame, not last frame.
+//! Keeps `PlayerView` (feet, eye, forward, aim, ...) up to date: from the body, and from the game
+//! camera's brain pose for the eye and aim (third person; the pose before shake, so effects never bend
+//! the aim). Runs after the camera stages, so it is this frame's camera.
 
 use bevy::prelude::*;
 
-use crate::logic::player::components::{HeadFilter, Player, PlayerView};
+use crate::logic::player::components::{Player, PlayerView};
+use crate::sdk::camera::CameraBrain;
+use crate::sdk::camera::pose::yaw_pitch_of;
 
-pub(super) fn update_view(
-    mut bodies: Query<(&Transform, &mut PlayerView), With<Player>>,
-    heads: Query<(&ChildOf, &Transform), HeadFilter>,
-) {
-    for (child_of, head) in &heads {
-        let Ok((body, mut view)) = bodies.get_mut(child_of.parent()) else {
-            continue;
-        };
-        let look = body.rotation * head.rotation;
-        let (yaw, _, _) = body.rotation.to_euler(EulerRot::YXZ);
-        let (_, pitch, _) = head.rotation.to_euler(EulerRot::YXZ);
-        *view = PlayerView {
-            feet: body.translation,
-            eye: body.translation + body.rotation * head.translation,
-            forward: (body.rotation * Vec3::NEG_Z).with_y(0.0).normalize_or_zero(),
-            aim: look * Vec3::NEG_Z,
-            right: body.rotation * Vec3::X,
-            up: Vec3::Y,
-            yaw,
-            pitch,
-        };
+pub(super) fn update_view(mut bodies: Query<(&Transform, &mut PlayerView), With<Player>>, brains: Query<&CameraBrain>) {
+    let camera = brains.iter().find_map(|brain| brain.output);
+    for (body, mut view) in &mut bodies {
+        let forward = (body.rotation * Vec3::NEG_Z).with_y(0.0).normalize_or(Vec3::NEG_Z);
+        let (yaw, _) = yaw_pitch_of(forward);
+        let (eye, aim) = camera.map_or((body.translation, forward), |pose| (pose.position, pose.forward()));
+        let (_, pitch) = yaw_pitch_of(aim);
+        *view = PlayerView { feet: body.translation, eye, forward, aim, right: body.rotation * Vec3::X, up: Vec3::Y, yaw, pitch };
     }
 }

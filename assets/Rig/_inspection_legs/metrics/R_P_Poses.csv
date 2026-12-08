@@ -1,0 +1,10 @@
+id,G_px,G_inter,G_inter_hard,G_back,G_cap,G_capm,G_holes,C_px,C_inter,C_inter_pct,C_inter_hard,C_back,C_cap,C_capm,C_holes,stretch_max,stretch_vis,flips,flips_vis,vol_min,vol_worst,pairs,pairs_pre_overlap,root_dz_mm,sole_min_z,pass_game,pass_close,pass_band,top_G
+P_Crouch,110866,280,169,40,278,16,2,304584,980,0.3218,656,152,1492,56,8,1.9757,1.9757,5561,121,0.8879,Left_06_Foot,19991,3668,-403.666,-0.95142,0,0,0,cap:_01_Hip:183 cap:_Thigh_Pouch:94 _01_Hip|Thigh_Pouch:68
+P_HighStepL,152644,0,0,24,0,2,0,470584,0,0.0,0,76,0,0,0,1.9361,0.0,2588,0,0.9435,Left_02_Thigh,0,0,-0.002,-0.95142,0,0,0,back:_Calf_Pistons:7 back:_Calf_Strap:5 back:_Kneecap:3
+P_JumpTuck,109082,667,287,35,240,16,2,370656,2168,0.5849,780,160,1136,60,8,2.1669,2.1669,7017,83,0.8443,Left_07_Heel,29099,3824,-311.563,-0.95142,0,0,0,cap:_01_Hip:163 Toe_Inner_02_Tip|Toe_Inner_02_Tip:101 cap:_Thigh_Pouch:73
+P_KneelL,127178,501,112,32,71,19,5,561192,2280,0.4063,588,92,404,48,24,1.7474,0.7545,1984,2,0.7964,Right_07_Heel,19928,3907,-304.849,-0.321347,0,0,0,_04_Shin|02_Thigh:84 _02_Thigh|04_Shin:77 cap:_01_Hip:54
+P_RunSwing,149513,155,143,52,242,8,144,481684,632,0.1312,584,160,956,44,980,0.6867,0.2788,0,0,0.9692,Right_06_Foot,4766,2369,-4.45,-0.95142,0,0,0,cap:_01_Hip:163 cap:_Thigh_Pouch:79 _01_Hip|Thigh_Pouch:69
+P_Sit,129572,341,195,36,212,13,4,387892,1080,0.2784,596,196,788,44,0,1.8124,1.8124,3976,136,0.9665,Left_02_Thigh,13980,1633,-294.118,-0.95142,0,0,0,cap:_Thigh_Pouch:157 _Thigh_Pouch|02_Thigh:88 _04_Shin|Knee_Link_Arms:63
+P_Stand,149225,0,0,21,0,0,0,477776,0,0.0,0,40,0,4,0,0.0,0.0,0,0,1.0,Right_Toe_Outer_01_Base,0,0,0.001,-0.951417,0,0,1,back:_Calf_Pistons:6 back:_Calf_Strap:5 back:_Kneecap:4
+P_WalkContact,154251,75,71,55,122,5,144,513368,348,0.0678,332,200,544,48,716,0.4608,0.1486,2,0,0.9132,Right_Thigh_Strap,3757,2015,-0.736,-0.95142,0,0,0,cap:_01_Hip:102 _01_Hip|Thigh_Pouch:34 cap:_Thigh_Pouch:20
+P_WalkPushOff,155625,191,178,47,303,15,67,489920,780,0.1592,684,172,1236,16,220,0.3885,0.3885,4,0,0.8968,Left_Thigh_Strap,5128,2177,-16.004,-0.95142,0,0,0,cap:_01_Hip:195 cap:_Thigh_Pouch:100 _01_Hip|Thigh_Pouch:60

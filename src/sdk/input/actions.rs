@@ -26,10 +26,31 @@ pub struct Look;
 #[action_output(bool)]
 pub struct Sprint;
 
-/// Zoom steps: > 0 narrows the FOV (zoom in), < 0 widens it.
+/// Camera zoom steps: > 0 moves the camera closer (shorter boom), < 0 farther.
 #[derive(InputAction)]
 #[action_output(f32)]
 pub struct Zoom;
+
+/// Pressed once: swing the camera behind the Sentinel.
+#[derive(InputAction)]
+#[action_output(bool)]
+pub struct Recenter;
+
+/// Pressed once: move the camera to the other shoulder (right -> left -> centre).
+#[derive(InputAction)]
+#[action_output(bool)]
+pub struct SwitchShoulder;
+
+/// Held: shoulder aim (closer camera, crosshair, strafe facing).
+#[derive(InputAction)]
+#[action_output(bool)]
+pub struct Aim;
+
+/// `--features dev`: pressed once to toggle the free-fly debug camera.
+#[cfg(feature = "dev")]
+#[derive(InputAction)]
+#[action_output(bool)]
+pub struct DevFreeCam;
 
 /// Pressed once to pause the game.
 #[derive(InputAction)]

@@ -1,6 +1,6 @@
 {
  "schema": "sentinel-shoulder-joint/2",
- "source_blend": "assets/Rig/Sentinel_Rig_ShoulderBall_v2.blend",
+ "source_blend": "assets/Rig/Sentinel_Rig.blend",
  "coordinates": {
   "blender": "Z-up, character faces -Y, character Left = +X, metres",
   "gltf": "(x, y, z)_gltf = (x_b, z_b, -y_b)_blender"

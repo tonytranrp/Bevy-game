@@ -1,0 +1,23 @@
+id,G_px,G_inter,G_inter_hard,G_back,G_cap,G_capm,G_holes,C_px,C_inter,C_inter_pct,C_inter_hard,C_back,C_cap,C_capm,C_holes,stretch_max,stretch_vis,flips,flips_vis,vol_min,vol_worst,pairs,pairs_pre_overlap,root_dz_mm,sole_min_z,pass_game,pass_close,pass_band,top_G
+S_Toe_Inner_02_1,149225,0,0,3,0,0,0,477752,0,0.0,0,4,0,0,0,0.0467,0.0413,0,0,0.9996,Right_Toe_Inner_01_Base,0,0,0.0,-0.952822,0,0,1,back:_Calf_Strap:2 back:_Calf_Pistons:1
+S_Toe_Inner_02_2,149224,0,0,6,0,0,1,477752,0,0.0,0,8,0,0,0,0.0933,0.0827,0,0,0.9993,Right_Toe_Inner_01_Base,0,0,0.0,-0.954297,0,0,1,back:_Calf_Strap:4 back:_Calf_Pistons:1 back:_Kneecap:1
+S_Toe_Inner_02_3,149237,0,0,3,0,0,0,477752,0,0.0,0,8,0,0,0,0.1398,0.1243,0,0,0.9989,Right_Toe_Inner_01_Base,0,0,0.0,-0.955763,0,0,1,back:_Calf_Strap:3
+S_Toe_Inner_02_4,149231,0,0,3,0,0,0,477752,0,0.0,0,12,0,0,0,0.1862,0.1659,0,0,0.9985,Right_Toe_Inner_01_Base,0,0,0.0,-0.95722,0,0,1,back:_Calf_Strap:2 back:_Kneecap:1
+S_Toe_Inner_02_5,149233,0,0,2,0,0,0,477748,0,0.0,0,8,0,0,0,0.2324,0.2076,0,0,0.998,Right_Toe_Inner_01_Base,0,7,0.0,-0.958677,0,0,0,back:_Knee_Link_Mount_Lower:1 back:_Kneecap:1
+S_Toe_Inner_02_6,149239,0,0,3,0,0,0,477772,0,0.0,0,12,0,0,0,0.2784,0.2494,0,0,0.9976,Right_Toe_Inner_01_Base,0,3,0.0,-0.960139,0,0,0,back:_Calf_Strap:2 back:_Kneecap:1
+S_Toe_Inner_02_7,149239,0,0,2,0,1,0,477772,0,0.0,0,20,0,0,0,0.3241,0.2918,0,0,0.9971,Right_Toe_Inner_01_Base,0,4,0.0,-0.96159,0,0,0,back:_Calf_Pistons:2 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_8,149247,0,0,1,0,1,1,477772,0,0.0,0,12,0,0,0,0.3695,0.3348,0,0,0.9967,Right_Toe_Inner_01_Base,0,10,0.0,-0.96303,0,0,0,back:_Calf_Strap:1 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_9,149242,0,0,4,0,1,1,477776,0,0.0,0,20,0,0,0,0.4143,0.4123,0,0,0.9962,Right_Toe_Inner_01_Base,0,3,0.0,-0.964458,0,0,0,back:_Calf_Pistons:2 back:_Calf_Strap:2 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_10,149251,0,0,1,0,1,1,477752,0,0.0,0,12,0,0,0,0.4586,0.4577,0,0,0.9957,Right_Toe_Inner_01_Base,0,7,0.0,-0.965873,0,0,0,back:_Calf_Strap:1 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_11,149263,0,0,3,0,1,2,477752,0,0.0,0,16,0,0,0,0.503,0.4652,0,0,0.9952,Right_Toe_Inner_01_Base,0,3,0.0,-0.967275,0,0,0,back:_Calf_Strap:3 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_12,149253,0,0,0,0,1,2,477752,0,0.0,0,12,0,0,0,0.5483,0.5483,0,0,0.9947,Right_Toe_Inner_01_Base,0,6,0.0,-0.968665,0,0,0,capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_13,149252,0,0,1,0,1,1,477748,0,0.0,0,12,0,0,0,0.5934,0.5934,0,0,0.9942,Right_Toe_Inner_01_Base,0,9,0.0,-0.970041,0,0,0,back:_Calf_Pistons:1 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_14,149251,0,0,1,0,1,1,477772,0,0.0,0,16,0,0,0,0.6384,0.6384,0,0,0.9936,Right_Toe_Inner_01_Base,0,7,0.0,-0.971413,0,0,0,back:_Calf_Pistons:1 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_15,149256,0,0,0,0,1,3,477772,0,0.0,0,16,0,0,0,0.6833,0.6833,0,0,0.9931,Right_Toe_Inner_01_Base,0,9,0.0,-0.972794,0,0,0,capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_16,149256,0,0,5,0,1,2,477776,0,0.0,0,20,0,0,0,0.7281,0.7281,0,0,0.9925,Right_Toe_Inner_01_Base,0,4,0.0,-0.974161,0,0,0,back:_Calf_Pistons:3 back:_Calf_Strap:2 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_17,149276,0,0,2,0,1,2,477752,0,0.0,0,16,0,0,0,0.7727,0.7727,0,0,0.992,Right_Toe_Inner_01_Base,0,9,0.0,-0.975513,0,0,0,back:_Calf_Strap:2 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_18,149285,0,0,2,0,1,1,477748,0,0.0,0,16,0,0,0,0.8172,0.8172,0,0,0.9914,Right_Toe_Inner_01_Base,0,5,0.0,-0.976849,0,0,0,back:_Calf_Pistons:2 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_19,149282,0,0,1,0,1,1,477748,0,0.0,0,16,0,0,0,0.8616,0.8616,0,0,0.9908,Right_Toe_Inner_01_Base,0,4,0.0,-0.978169,0,0,0,back:_Calf_Strap:1 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_20,149283,0,0,3,0,1,2,477772,0,0.0,0,16,0,0,0,0.9059,0.9059,0,0,0.9902,Right_Toe_Inner_01_Base,0,3,0.0,-0.979472,0,0,0,back:_Calf_Strap:3 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_25,149296,0,0,6,0,1,5,477776,0,0.0,0,16,0,0,0,1.125,1.125,31,1,0.987,Right_Toe_Inner_01_Base,0,2,0.0,-0.985727,0,0,0,back:_Calf_Pistons:3 back:_Calf_Strap:3 capm:_Toe_Inner_01_Base:1
+S_Toe_Inner_02_30,149324,0,0,2,0,1,6,477776,0,0.0,0,12,0,0,0,1.3403,1.3403,72,1,0.9835,Right_Toe_Inner_01_Base,82,1,0.0,-0.99151,0,0,0,back:_Calf_Strap:2 capm:_Toe_Inner_01_Base:1

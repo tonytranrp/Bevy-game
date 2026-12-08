@@ -7,7 +7,7 @@ use bevy_enhanced_input::prelude::*;
 use crate::sdk::input::{GameplayInput, binding_label};
 
 /// Order the actions are listed in.
-const ORDER: [&str; 5] = ["Move", "Look", "Sprint", "Zoom", "Pause"];
+const ORDER: [&str; 9] = ["Move", "Look", "Sprint", "Zoom", "Aim", "Recenter", "Shoulder", "Pause", "Free camera"];
 
 #[derive(Component, Debug)]
 pub(super) struct ControlsHint;

@@ -1,0 +1,66 @@
+{
+ "L": {
+  "Hip_Flex_H": {
+   "src": "Hip_Flex",
+   "kind": "scale",
+   "k": 0.5
+  },
+  "Hip_Abd_H": {
+   "src": "Hip_Abd",
+   "kind": "scale",
+   "k": 0.5
+  },
+  "Hip_Half": {
+   "src": "Hip_Rot",
+   "kind": "scale",
+   "k": 0.5
+  },
+  "Ankle_Flex_H": {
+   "src": "Ankle_Flex",
+   "kind": "scale",
+   "k": 0.5
+  },
+  "Ankle_Half": {
+   "src": "Ankle_Inv",
+   "kind": "scale",
+   "k": 0.5
+  },
+  "Knee_Pad": {
+   "src": "Knee",
+   "kind": "scale",
+   "k": 0.0
+  }
+ },
+ "R": {
+  "Hip_Flex_H": {
+   "src": "Hip_Flex",
+   "kind": "scale",
+   "k": 0.5
+  },
+  "Hip_Abd_H": {
+   "src": "Hip_Abd",
+   "kind": "scale",
+   "k": 0.5
+  },
+  "Hip_Half": {
+   "src": "Hip_Rot",
+   "kind": "scale",
+   "k": 0.5
+  },
+  "Ankle_Flex_H": {
+   "src": "Ankle_Flex",
+   "kind": "scale",
+   "k": 0.5
+  },
+  "Ankle_Half": {
+   "src": "Ankle_Inv",
+   "kind": "scale",
+   "k": 0.5
+  },
+  "Knee_Pad": {
+   "src": "Knee",
+   "kind": "scale",
+   "k": 0.0
+  }
+ }
+}

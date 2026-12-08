@@ -3,17 +3,21 @@
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
 
+#[cfg(feature = "dev")]
+use crate::sdk::input::actions::DevFreeCam;
 use crate::sdk::input::actions::{
-    Continue, GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip,
-    Look, MenuBack, MenuInput, Move, Pause, Sprint, TitleInput, Zoom,
+    Aim, Continue, GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip,
+    Look, MenuBack, MenuInput, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput, Zoom,
 };
 use crate::sdk::schedule::GameState;
 
 /// Gamepad look speed, chosen so a full stick deflection turns about as fast
 /// as a brisk mouse flick (look intent is in "mouse pixels").
 const STICK_LOOK_SCALE: f32 = 1000.0;
-/// Mouse-wheel notches are coarse; one notch = several key-held frames.
-const WHEEL_ZOOM_SCALE: f32 = 5.0;
+/// Camera zoom steps per mouse-wheel notch.
+const WHEEL_ZOOM_SCALE: f32 = 1.0;
+/// Camera zoom steps per second while a zoom key is held.
+const KEY_ZOOM_STEPS_PER_S: f32 = 5.0;
 
 // Gameplay action names (entity `Name`s and on-screen prompt labels) and their default
 // keyboard keys. `spawn_gameplay_actions` and `default_gameplay_prompts` both read
@@ -23,12 +27,23 @@ const LOOK: &str = "Look";
 const SPRINT: &str = "Sprint";
 const ZOOM: &str = "Zoom";
 const PAUSE: &str = "Pause";
+const RECENTER: &str = "Recenter";
+const SHOULDER: &str = "Shoulder";
+const AIM: &str = "Aim";
+#[cfg(feature = "dev")]
+const FREE_CAM: &str = "Free camera";
 /// Movement keys in prompt order: forward, left, back, right.
 const MOVE_KEYS: [KeyCode; 4] = [KeyCode::KeyW, KeyCode::KeyA, KeyCode::KeyS, KeyCode::KeyD];
 const SPRINT_KEY: KeyCode = KeyCode::ShiftLeft;
 const ZOOM_IN_KEY: KeyCode = KeyCode::ArrowUp;
 const ZOOM_OUT_KEY: KeyCode = KeyCode::ArrowDown;
 const PAUSE_KEY: KeyCode = KeyCode::Escape;
+const RECENTER_KEY: KeyCode = KeyCode::KeyC;
+const RECENTER_MOUSE: MouseButton = MouseButton::Middle;
+const SHOULDER_KEY: KeyCode = KeyCode::KeyV;
+const AIM_MOUSE: MouseButton = MouseButton::Right;
+#[cfg(feature = "dev")]
+const FREE_CAM_KEY: KeyCode = KeyCode::F4;
 
 // Loading error panel actions (shared by `spawn_loading_actions` and `loading_prompts`).
 const RETRY: &str = "Retry";
@@ -82,9 +97,28 @@ pub fn spawn_gameplay_actions(commands: &mut Commands, context: Entity) {
     bind(commands, sprint, Binding::from(GamepadButton::LeftThumb));
 
     let zoom = spawn_action::<GameplayInput, Zoom>(commands, context, ZOOM, ());
-    bind(commands, zoom, Binding::from(ZOOM_IN_KEY));
-    bind(commands, zoom, (Binding::from(ZOOM_OUT_KEY), Negate::all()));
+    bind(commands, zoom, (Binding::from(ZOOM_IN_KEY), DeltaScale::default(), Scale::splat(KEY_ZOOM_STEPS_PER_S)));
+    bind(commands, zoom, (Binding::from(ZOOM_OUT_KEY), Negate::all(), DeltaScale::default(), Scale::splat(KEY_ZOOM_STEPS_PER_S)));
     bind(commands, zoom, (Binding::mouse_wheel(), SwizzleAxis::YXZ, Scale::splat(WHEEL_ZOOM_SCALE)));
+
+    let recenter = spawn_action::<GameplayInput, Recenter>(commands, context, RECENTER, Press::default());
+    bind(commands, recenter, Binding::from(RECENTER_KEY));
+    bind(commands, recenter, Binding::from(RECENTER_MOUSE));
+    bind(commands, recenter, Binding::from(GamepadButton::RightThumb));
+
+    let shoulder = spawn_action::<GameplayInput, SwitchShoulder>(commands, context, SHOULDER, Press::default());
+    bind(commands, shoulder, Binding::from(SHOULDER_KEY));
+    bind(commands, shoulder, Binding::from(GamepadButton::DPadRight));
+
+    let aim = spawn_action::<GameplayInput, Aim>(commands, context, AIM, ());
+    bind(commands, aim, Binding::from(AIM_MOUSE));
+    bind(commands, aim, Binding::from(GamepadButton::LeftTrigger2));
+
+    #[cfg(feature = "dev")]
+    {
+        let free = spawn_action::<GameplayInput, DevFreeCam>(commands, context, FREE_CAM, Press::default());
+        bind(commands, free, Binding::from(FREE_CAM_KEY));
+    }
 
     let pause = spawn_action::<GameplayInput, Pause>(commands, context, PAUSE, Press::default());
     bind(commands, pause, Binding::from(PAUSE_KEY));
@@ -162,13 +196,23 @@ pub fn default_gameplay_prompts() -> Vec<(&'static str, String)> {
 
 /// The keyboard/mouse bindings each gameplay prompt shows.
 fn gameplay_prompt_bindings() -> Vec<(&'static str, Vec<Binding>)> {
-    vec![
+    let prompts = vec![
         (MOVE, MOVE_KEYS.into_iter().map(Binding::from).collect()),
         (LOOK, vec![Binding::mouse_motion()]),
         (SPRINT, vec![Binding::from(SPRINT_KEY)]),
         (ZOOM, vec![Binding::mouse_wheel()]),
+        (RECENTER, vec![Binding::from(RECENTER_KEY), Binding::from(RECENTER_MOUSE)]),
+        (SHOULDER, vec![Binding::from(SHOULDER_KEY)]),
+        (AIM, vec![Binding::from(AIM_MOUSE)]),
         (PAUSE, vec![Binding::from(PAUSE_KEY)]),
-    ]
+    ];
+    #[cfg(feature = "dev")]
+    let prompts = {
+        let mut prompts = prompts;
+        prompts.push((FREE_CAM, vec![Binding::from(FREE_CAM_KEY)]));
+        prompts
+    };
+    prompts
 }
 
 fn spawn_action<C: Component, A: InputAction>(
@@ -269,6 +313,9 @@ mod tests {
         assert_eq!(prompts.first(), Some(&("Move", "W A S D".to_owned())));
         assert!(prompts.contains(&("Sprint", "Left Shift".to_owned())));
         assert!(prompts.contains(&("Pause", "Esc".to_owned())));
+        assert!(prompts.contains(&("Aim", "Mouse Right".to_owned())));
+        assert!(prompts.contains(&("Recenter", "C Mouse Middle".to_owned())));
+        assert!(prompts.contains(&("Shoulder", "V".to_owned())));
         assert!(
             prompts.iter().all(|(action, keys)| !keys.is_empty() && (action.chars().chain(keys.chars())).all(|c| c.is_ascii_graphic() || c == ' ')),
             "prompts are non-empty printable ASCII: {prompts:?}"

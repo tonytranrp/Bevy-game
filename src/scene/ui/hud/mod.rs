@@ -1,8 +1,7 @@
-//! In-game HUD: crosshair, controls hint and status line.
+//! In-game HUD: controls hint and status line (the aim crosshair is `scene/camera/crosshair.rs`).
 //! Hidden while paused, driven by the `GamePaused` / `GameResumed` events.
 
 mod controls_hint;
-mod crosshair;
 mod status;
 
 use bevy::prelude::*;
@@ -39,7 +38,7 @@ fn spawn_hud(mut commands: Commands) {
             ..default()
         },
         DespawnOnExit(AppState::InGame),
-        children![crosshair::crosshair(), controls_hint::controls_hint(), status::status_line()],
+        children![controls_hint::controls_hint(), status::status_line()],
     ));
 }
 

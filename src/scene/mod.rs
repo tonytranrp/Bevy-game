@@ -1,6 +1,7 @@
 //! Spawning and presentation: what you see on screen.
 
 pub mod audio;
+pub mod camera;
 pub mod characters;
 pub mod ui;
 pub mod vfx;
@@ -18,6 +19,7 @@ impl Plugin for ScenePlugin {
             ui::UiPlugin,
             vfx::plugin,
             audio::plugin,
+            camera::plugin,
         ));
     }
 }

@@ -2,7 +2,7 @@
  "schema": "sentinel.arm_joints.v3",
  "side": "L",
  "generated": "2026-12-03T03:04:49",
- "blend": "assets/Rig/Sentinel_Rig_Arms_v3.blend",
+ "blend": "assets/Rig/Sentinel_Rig.blend",
  "armature": "Sentinel_Rig",
  "chain_root_parent": "Shoulder_Tuck.L",
  "coordinates": {

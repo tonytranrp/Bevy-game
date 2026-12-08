@@ -1,4 +1,4 @@
-//! Player lifecycle, movement modes and camera.
+//! Player lifecycle and movement modes (the camera has its own area: `camera.rs`).
 
 use bevy::prelude::*;
 
@@ -13,13 +13,6 @@ pub struct SpawnPlayerRequested {
 pub struct TeleportRequested {
     pub player: Entity,
     pub position: Vec3,
-}
-
-/// Order: change the field of view by `steps` (> 0 zooms in).
-#[derive(Message, Debug, Clone, Copy)]
-pub struct FovStepRequested {
-    pub player: Entity,
-    pub steps: f32,
 }
 
 /// Fact: a player entity now exists.
@@ -63,11 +56,4 @@ pub struct PlayerJumped {
 pub struct PlayerLanded {
     pub player: Entity,
     pub impact_speed: f32,
-}
-
-/// Fact: the world field of view changed.
-#[derive(Message, Debug, Clone, Copy)]
-pub struct FovChanged {
-    pub player: Entity,
-    pub fov_degrees: f32,
 }

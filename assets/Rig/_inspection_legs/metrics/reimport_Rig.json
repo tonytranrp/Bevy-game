@@ -1,0 +1,87 @@
+{
+ "import_types": {
+  "EMPTY": 0,
+  "MESH": 168,
+  "ARMATURE": 1
+ },
+ "bones_imported": 100,
+ "ref_bones_present": 100,
+ "parent_mismatch": [],
+ "skinned_meshes": 95,
+ "max_influences": 4,
+ "verts_not_normalized": 0,
+ "actions": 100,
+ "pose_errors": {
+  "rest": {
+   "max_abs_err_m": 4.207434756153816e-07,
+   "samples": 5895,
+   "worst_object": "Left_Toe_Inner_01_Base"
+  },
+  "WalkMid": {
+   "max_abs_err_m": 7.935480539345008e-07,
+   "samples": 5895,
+   "worst_object": "Right_Toe_Middle_02_Tip"
+  },
+  "Crouch": {
+   "max_abs_err_m": 7.592284418933559e-07,
+   "samples": 5895,
+   "worst_object": "Left_Toe_Outer_Root_Dome"
+  },
+  "KneelL": {
+   "max_abs_err_m": 7.202056622190867e-07,
+   "samples": 5895,
+   "worst_object": "Left_Toe_Outer_Root_Dome"
+  }
+ },
+ "per_object_mm": {
+  "rest": {
+   "Left_07_Heel": 0.0004,
+   "Left_Toe_Inner_01_Base": 0.0004,
+   "Left_Toe_Inner_02_Tip": 0.0004,
+   "Left_Toe_Outer_01_Base": 0.0004,
+   "Left_04_Shin": 0.0003,
+   "Left_05_Ankle": 0.0003,
+   "Left_06_Foot": 0.0003,
+   "Left_Ankle_Achilles_Bracket": 0.0003
+  },
+  "WalkMid": {
+   "Right_Toe_Middle_01_Base": 0.0008,
+   "Right_Toe_Middle_02_Tip": 0.0008,
+   "Right_Toe_Outer_02_Tip": 0.0008,
+   "Right_06_Foot": 0.0007,
+   "Right_Toe_Middle_Root_Dome": 0.0007,
+   "Right_Toe_Outer_01_Base": 0.0007,
+   "Right_Toe_Outer_Root_Dome": 0.0007,
+   "Right_Toe_Inner_01_Base": 0.0006
+  },
+  "Crouch": {
+   "Left_Toe_Outer_Root_Dome": 0.0008,
+   "Left_Toe_Inner_01_Base": 0.0007,
+   "Left_Toe_Outer_01_Base": 0.0007,
+   "Right_Toe_Middle_01_Base": 0.0007,
+   "Right_Toe_Middle_02_Tip": 0.0007,
+   "Right_Toe_Outer_01_Base": 0.0007,
+   "Right_Toe_Outer_02_Tip": 0.0007,
+   "Left_06_Foot": 0.0006
+  },
+  "KneelL": {
+   "Left_Toe_Outer_01_Base": 0.0007,
+   "Left_Toe_Outer_Root_Dome": 0.0007,
+   "Left_Toe_Inner_01_Base": 0.0006,
+   "Left_Toe_Middle_01_Base": 0.0006,
+   "Left_Toe_Middle_02_Tip": 0.0006,
+   "Left_Toe_Middle_Root_Dome": 0.0006,
+   "Left_Toe_Outer_02_Tip": 0.0006,
+   "Right_Toe_Outer_02_Tip": 0.0006
+  }
+ },
+ "actions_named": [
+  "Leg_Cycle_Crouch",
+  "Leg_Cycle_Kneel",
+  "Leg_Cycle_Walk",
+  "Leg_Pose_Crouch",
+  "Leg_Pose_KneelL",
+  "Leg_Pose_WalkContact",
+  "Leg_Pose_WalkPushOff"
+ ]
+}

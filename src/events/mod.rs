@@ -84,7 +84,7 @@ pub struct EventsPlugin;
 impl Plugin for EventsPlugin {
     fn build(&self, app: &mut App) {
         use messages::{
-            app as a, chemistry as ch, combat as c, energy as e, frontend as f, input as i, loading as ld, lobby as l,
+            app as a, camera as cam, chemistry as ch, combat as c, energy as e, frontend as f, input as i, loading as ld, lobby as l,
             player as p, settings as s, ui as u, world as w,
         };
         use triggers::{animation as anim, damage as dmg, frontend as ft, interaction as inter, world as tw};
@@ -113,9 +113,16 @@ impl Plugin for EventsPlugin {
             i::RebindRequested, i::CursorLockChanged, i::InputDeviceChanged, i::BindingsChanged,
         ]);
         register_messages!(app, "player", [
-            p::SpawnPlayerRequested, p::TeleportRequested, p::FovStepRequested,
+            p::SpawnPlayerRequested, p::TeleportRequested,
             p::PlayerSpawned, p::PlayerDespawned, p::MovementModeChanged,
-            p::PlayerJumped, p::PlayerLanded, p::FovChanged,
+            p::PlayerJumped, p::PlayerLanded,
+        ]);
+        register_messages!(app, "camera", [
+            cam::CameraModeRequested, cam::CameraCutRequested, cam::CameraShakeRequested, cam::CameraImpulseRequested,
+            cam::CameraInteractionRequested, cam::CinematicRequested, cam::CameraPresetRequested,
+            cam::CameraProfileRequested, cam::PhotoModeRequested,
+            cam::CameraModeChanged, cam::CameraCutHappened, cam::CameraBlendFinished, cam::CameraInteractionFinished,
+            cam::CinematicFinished, cam::CameraObstructed, cam::CameraRequestRefused,
         ]);
         register_messages!(app, "combat", [c::DealDamageRequested, c::HealthChanged, c::EntityDied]);
         register_messages!(app, "world", [

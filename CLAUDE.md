@@ -59,8 +59,8 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 - Contexts follow `GameState` via `sync_context_to_state`: `GameplayInput` (on the player) is active while
   `Playing`, `MenuInput` (global) while `Paused`, `HubInput` while `HubIntro::Ready`. `LoadingInput` and
   `TitleInput` (`Continue` bound to `Binding::AnyKey`) are active while their entity exists.
-- Gameplay reads actions in `logic/player/input.rs` and writes intents (`MoveIntent`, `LookIntent`,
-  `WantsSprint`) or requests (`FovStepRequested`, `PauseRequested`).
+- Gameplay reads actions in `logic/player/input.rs` and writes intents (`MoveIntent` (camera-relative),
+  `LookIntent`, `WantsSprint`, `CameraIntent` (zoom, aim, recenter, shoulder)) or requests (`PauseRequested`).
 - Mouse lock: set `sdk::input::CursorLock.wanted`; `sdk/input/cursor.rs` applies it, releases on focus loss,
   re-locks only on a click.
 
@@ -154,12 +154,51 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `illuminance_scale`; moon) and `FogBlend` (clear -> haze -> fog). The sun is physical (~100 klx), so sky cameras
   own their exposure (EV100 13.5 day -> -1.5 night). Other cameras stacked on the same window must be `Hdr` too.
   Game cameras need a far plane beyond the region (~2.5 km+). Tuning `assets/config/sky.ron` (`SkyTuning`).
-  Not used by the live game yet (`scene/world/lighting/lights.rs` still lights `InGame`).
+  The game camera gets `SkyCamera` whenever a `Sky` exists (`scene/camera/spawn.rs`); the plain demo level
+  has no sky (`scene/world/lighting/lights.rs` lights it).
 - `sdk/foliage`, `sdk/water`: planned stubs.
 - Dev (`--features dev`, `scene/world/dev/`): `SENTINEL_TERRAIN_TEST=1` (TestRegion terrain + sky in `InGame`,
-  `DepthPrepass`, render diagnostics + a perf log line every 2 s), `SENTINEL_TIME_OF_DAY=<0..24>`,
-  `SENTINEL_INSPECTION_SPOT=<0..4>` (fixed camera spots). E.g. `SENTINEL_AUTO_CONTINUE_SECS=1
-  SENTINEL_AUTO_READY_SECS=1 SENTINEL_TERRAIN_TEST=1 SENTINEL_INSPECTION_SPOT=0 cargo run --features dev`.
+  render diagnostics + a perf log line every 2 s), `SENTINEL_TIME_OF_DAY=<0..24>`. Camera spots: see Camera.
+  E.g. `SENTINEL_AUTO_CONTINUE_SECS=1 SENTINEL_AUTO_READY_SECS=1 SENTINEL_TERRAIN_TEST=1 SENTINEL_CAMERA_SPOT=0
+  cargo run --features dev`.
+
+## Camera (`Design/GAME-Camera.md`)
+
+- Third person only. Virtual cameras (`VirtualCamera`: mode + state, priority, enabled, blend-in) are picked by
+  the `CameraBrain` on the real camera (highest enabled priority; blends with `blends` from the config; cuts on
+  `CameraCutRequested`: springs reset, TAA history reset, short settle). Modes are pure `solve`s
+  (`sdk/camera/modes/`, input = `RigInput`), modifiers are pure (`sdk/camera/modifiers/`). Layers:
+  `sdk/camera` (data, pure maths, ECS stages in `systems.rs`), `logic/camera` (mode rules, mixed facing,
+  travel cuts, order handlers, facts), `scene/camera` (spawn, crosshair, fades, dev tools).
+- Sets in `Update` inside `GameSet::Presentation`: `CameraSet::Input -> Targets -> Solve -> Modify -> Collide ->
+  Blend -> Apply -> Effects`; all but `Apply` only while `GameState::Playing` (pause freezes the camera).
+- REAL: orbit (zoom 1.8-6 m, shoulder L/C/R, pitch limits, auto-recenter), aim (RMB: closer, narrower,
+  crosshair, strafe facing), fixed spots, dev free fly (dev, F4); smoothing (critically damped springs),
+  Rapier sphere-sweep collision (`sdk/physics::CameraProbe`, groups: `CAMERA_BLOCKER`; plain colliders and the
+  terrain block), target-capsule guard, terrain clamp (`TerrainQuery`), shake + impulses, sprint FOV kick.
+  STUB (tested pure maths): interaction, authored shot, inspect, cinematic, traversal, framing, photo; look-ahead,
+  framing bias, obstruction fade, volumes, wind, self fade (`scene/camera/fade.rs` computes `FadeAlpha` only).
+- Mixed facing (`logic/camera/facing.rs`): exploring, the body turns toward its walk direction (walk is
+  camera-relative, `MoveBasis`); aiming strafes; the dev free camera locks the body. `PlayerView.eye`/`aim` are
+  the game camera's lens and view direction (third person).
+- Render: `game_camera(profile)` (`sdk/camera/render.rs`): `Hdr`, `DepthPrepass`, `Msaa::Off`; presets
+  Low (SMAA) / Medium / High (default) / Ultra (TAA, occlusion culling, bloom, contact shadows) applied by
+  inserting `GameRenderProfile` (an observer swaps the components). Graphics setting / `CameraProfileRequested`.
+- Config `assets/config/camera.ron` (`CameraTuning`, embedded, validated, `DataError<CameraTuning>` +
+  fallback; dev builds reload it when it changes on disk). Player settings `sdk/settings/camera.rs`
+  (`CameraSettings`: look feel, view, comfort, graphics; reduce motion = no shake / FOV kick / wind / auto swing).
+- Messages `events/messages/camera.rs`: orders `CameraModeRequested`, `CameraCutRequested`,
+  `CameraShakeRequested`, `CameraImpulseRequested`, `CameraProfileRequested` (real), `CameraInteractionRequested`,
+  `CinematicRequested`, `CameraPresetRequested`, `PhotoModeRequested` (refused until built); one handler each in
+  `logic/camera/orders.rs`. Facts `CameraModeChanged`, `CameraCutHappened`, `CameraBlendFinished`,
+  `CameraObstructed`, `CameraRequestRefused { request, reason }` (+ `CameraInteractionFinished`,
+  `CinematicFinished` later). Travel (`LocalTeleportCompleted`, `RegionEntered`) -> cut.
+- Dev (`--features dev`): `SENTINEL_CAMERA_MODE=<orbit|aim|fixed|dev_free>`, `SENTINEL_CAMERA_SPOT=<n>` (fixed spot
+  of `camera.ron` `spots`; `SENTINEL_INSPECTION_SPOT` is an alias), `SENTINEL_CAMERA_PROFILE=<low..ultra>`,
+  `SENTINEL_CAMERA_GIZMOS=1` (pivot, wanted/actual lens, sweep + hit, framing box). The egui tuning panel shows
+  while paused ("Save to RON" writes `camera.ron`). F4 toggles the free camera.
+- Tests: pure + proptest per mode/modifier, headless app tests `logic/camera/tests.rs`, replay goldens
+  `src/sdk/camera/golden.rs` vs `tests/camera_golden/*.ron` (`CAMERA_GOLDEN_UPDATE=1` regenerates on purpose).
 
 ## Libraries (Cargo.toml)
 

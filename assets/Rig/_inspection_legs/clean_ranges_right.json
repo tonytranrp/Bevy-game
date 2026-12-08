@@ -1,0 +1,369 @@
+{
+ "side": "right",
+ "definitions": {
+  "# strict": "every BRIEF gate at its literal value (GAME see-through 0 incl. back/capm specks, inter 0, CLOSE ..., band)",
+  "# game_noise": "GAME inter <= 15 px AND raw caps <= 15 AND new holes <= 15 (sum over 24 views of ~140k leg px = ~0.6 px / view);",
+  "# close_noise": "CLOSE inter <= 0.05 % of leg px AND CLOSE inter_hard <= 16 px (4 sampled px) AND CLOSE new holes <= 64 (16 sampled px)",
+  "# band": "stretch_max <= 0.30 AND vol_min >= 0.85 AND flips_vis == 0 (stretch_vis <= 0.20 reported separately)"
+ },
+ "Ankle_Flex": {
+  "tested": [
+   -50,
+   25
+  ],
+  "strict": [
+   0,
+   0
+  ],
+  "game_noise": [
+   -32,
+   25
+  ],
+  "game_and_close_noise": [
+   -32,
+   25
+  ],
+  "band": [
+   -17,
+   16
+  ],
+  "band_textured": [
+   -11,
+   11
+  ],
+  "all_noise_level": [
+   -17,
+   16
+  ]
+ },
+ "Ankle_Inv": {
+  "tested": [
+   -20,
+   30
+  ],
+  "strict": [
+   0,
+   0
+  ],
+  "game_noise": [
+   -13,
+   20
+  ],
+  "game_and_close_noise": [
+   -13,
+   20
+  ],
+  "band": [
+   -8,
+   8
+  ],
+  "band_textured": [
+   -11,
+   12
+  ],
+  "all_noise_level": [
+   -8,
+   8
+  ]
+ },
+ "Hip_Abd": {
+  "tested": [
+   -25,
+   45
+  ],
+  "strict": [
+   0,
+   0
+  ],
+  "game_noise": [
+   0,
+   0
+  ],
+  "game_and_close_noise": [
+   0,
+   0
+  ],
+  "band": [
+   -15,
+   15
+  ],
+  "band_textured": [
+   -10,
+   10
+  ],
+  "all_noise_level": [
+   0,
+   0
+  ]
+ },
+ "Hip_Flex": {
+  "tested": [
+   -25,
+   120
+  ],
+  "strict": [
+   0,
+   0
+  ],
+  "game_noise": [
+   0,
+   0
+  ],
+  "game_and_close_noise": [
+   0,
+   0
+  ],
+  "band": [
+   -13,
+   16
+  ],
+  "band_textured": [
+   -10,
+   10
+  ],
+  "all_noise_level": [
+   0,
+   0
+  ]
+ },
+ "Hip_Rot": {
+  "tested": [
+   -45,
+   40
+  ],
+  "strict": [
+   0,
+   0
+  ],
+  "game_noise": [
+   0,
+   0
+  ],
+  "game_and_close_noise": [
+   0,
+   0
+  ],
+  "band": [
+   -23,
+   22
+  ],
+  "band_textured": [
+   -15,
+   15
+  ],
+  "all_noise_level": [
+   0,
+   0
+  ]
+ },
+ "Knee": {
+  "tested": [
+   -5,
+   140
+  ],
+  "strict": [
+   0,
+   0
+  ],
+  "game_noise": [
+   0,
+   4
+  ],
+  "game_and_close_noise": [
+   0,
+   3
+  ],
+  "band": [
+   -5,
+   140
+  ],
+  "band_textured": [
+   -5,
+   140
+  ],
+  "all_noise_level": [
+   0,
+   3
+  ]
+ },
+ "Toe_Inner_01": {
+  "tested": [
+   -60,
+   30
+  ],
+  "strict": [
+   0,
+   0
+  ],
+  "game_noise": [
+   -60,
+   30
+  ],
+  "game_and_close_noise": [
+   -60,
+   30
+  ],
+  "band": [
+   -5,
+   5
+  ],
+  "band_textured": [
+   -5,
+   5
+  ],
+  "all_noise_level": [
+   -5,
+   5
+  ]
+ },
+ "Toe_Inner_02": {
+  "tested": [
+   1,
+   30
+  ],
+  "strict": [
+   0,
+   0
+  ],
+  "game_noise": [
+   0,
+   30
+  ],
+  "game_and_close_noise": [
+   0,
+   30
+  ],
+  "band": [
+   0,
+   6
+  ],
+  "band_textured": [
+   0,
+   4
+  ],
+  "all_noise_level": [
+   0,
+   6
+  ]
+ },
+ "Toe_Middle_01": {
+  "tested": [
+   -60,
+   30
+  ],
+  "strict": [
+   0,
+   0
+  ],
+  "game_noise": [
+   -2,
+   20
+  ],
+  "game_and_close_noise": [
+   -2,
+   20
+  ],
+  "band": [
+   -5,
+   4
+  ],
+  "band_textured": [
+   -3,
+   3
+  ],
+  "all_noise_level": [
+   -2,
+   4
+  ]
+ },
+ "Toe_Middle_02": {
+  "tested": [
+   1,
+   30
+  ],
+  "strict": [
+   0,
+   0
+  ],
+  "game_noise": [
+   0,
+   30
+  ],
+  "game_and_close_noise": [
+   0,
+   30
+  ],
+  "band": [
+   0,
+   5
+  ],
+  "band_textured": [
+   0,
+   4
+  ],
+  "all_noise_level": [
+   0,
+   5
+  ]
+ },
+ "Toe_Outer_01": {
+  "tested": [
+   -60,
+   30
+  ],
+  "strict": [
+   0,
+   0
+  ],
+  "game_noise": [
+   -21,
+   8
+  ],
+  "game_and_close_noise": [
+   -21,
+   8
+  ],
+  "band": [
+   -4,
+   5
+  ],
+  "band_textured": [
+   -3,
+   3
+  ],
+  "all_noise_level": [
+   -4,
+   5
+  ]
+ },
+ "Toe_Outer_02": {
+  "tested": [
+   1,
+   30
+  ],
+  "strict": [
+   0,
+   0
+  ],
+  "game_noise": [
+   0,
+   30
+  ],
+  "game_and_close_noise": [
+   0,
+   30
+  ],
+  "band": [
+   0,
+   6
+  ],
+  "band_textured": [
+   0,
+   4
+  ],
+  "all_noise_level": [
+   0,
+   6
+  ]
+ }
+}

@@ -7,10 +7,10 @@
 
 use bevy::curve::{Curve, EaseFunction, Interval};
 use bevy::prelude::*;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 /// Shape of one segment. Data form of the common `EaseFunction`s, plus `Step`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Reflect)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize, Reflect)]
 pub enum Ease {
     /// Straight line.
     #[default]

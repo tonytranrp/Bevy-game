@@ -14,9 +14,11 @@ use bevy_enhanced_input::prelude::*;
 
 use crate::sdk::schedule::{AppState, GameState, HubIntro};
 
+#[cfg(feature = "dev")]
+pub use actions::DevFreeCam;
 pub use actions::{
-    Continue, GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip,
-    Look, MenuBack, MenuInput, Move, Pause, Sprint, TitleInput, Zoom,
+    Aim, Continue, GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip,
+    Look, MenuBack, MenuInput, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput, Zoom,
 };
 pub use bindings::{
     binding_label, default_gameplay_prompts, gameplay_context, loading_prompts, spawn_loading_actions,

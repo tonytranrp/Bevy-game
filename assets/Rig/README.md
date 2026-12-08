@@ -1,47 +1,31 @@
-# Rig — Sentinel shoulder pitch
+# Rig — Sentinel (shoulders, arms, legs)
 
-Blender work file for rigging the Sentinel. Not loaded by the game yet: the game still uses the
-uncut `assets/Body` and `assets/Arms` glTF parts.
+One Blender work file holds the whole rigged character. Not loaded by the game yet: the game still uses the
+uncut `assets/Body`, `assets/Arms` and `assets/Legs` glTF parts. Older builds (shoulder pitch v1, shoulder ball v2 file,
+arms v3 file, legs v4 / v5) were removed on 2026-12-07; the tracked ones are still in git history.
 
 | File | What |
 |---|---|
-| `Sentinel_Rig_ShoulderPitch.blend` | Body + both arms with the shoulders cut out and a pitch rig (Git LFS, compressed) |
-| `_inspection/` | Planned-vs-drawn cut, cut close-ups, rig axes, pose sheet, clipping close-ups, demo video |
-| `_inspection/shoulder_pitch_LOG.md` | Full measurement log of the cut and rig (numbers below come from it) |
+| `Sentinel_Rig.blend` | Body + shoulders (v2 rig) + both arms (v3) + both skinned legs (v6) in armature `Sentinel_Rig` (Git LFS, compressed). `Body_Torso` / `Body_Head` hang on the `Root` bone, so the whole body follows the root height offsets of the leg cycles. |
+| `export/Sentinel_Rig.glb` | Whole character: 167 meshes, one skin of all 100 bones, 100 actions (arm, shoulder and leg tests, poses, cycles) |
+| `export/Sentinel_Arm_Left.glb`, `export/Sentinel_Arm_Right.glb` | One arm each (rigid bone-parented parts, arm actions) |
+| `export/Sentinel_Leg_Left.glb`, `export/Sentinel_Leg_Right.glb` | One leg each (skinned, max 4 influences, deform bones only) |
+| `shoulder_joint.json` | Shoulder yaw / pitch / tuck / plate rules (schema of the v2 shoulder) |
+| `arm_left_joints.json`, `arm_right_joints.json` | Arm joints (schema `sentinel.arm_joints.v3`) |
+| `leg_left_joints.json`, `leg_right_joints.json` | Leg joints, helper-bone rules, knee-link table, clean ranges (schema `sentinel.leg_joints.v3`) |
+| `_inspection_shoulders/`, `_inspection_arm_left/`, `_inspection_arm_right/`, `_inspection_legs/` | Pictures, videos and the full measurement log of each part |
 
-## What is in the .blend
-
-- **Cut** (2026-12-02): `Body_Torso` was split along the user's drawn line (top follows the
-  armour-plate groove, then straight down through the whole armpit, through the top armour).
-  - New pieces: `Left_00_ShoulderPitch` (collection `Arms_Left`), `Right_00_ShoulderPitch` (`Arms_Right`).
-  - No remesh: original vertices bit-identical, 1,060 triangles split, 1,131 new vertices,
-    total area change -2.4e-10 m², UVs and custom normals carried over.
-  - Backup of the uncut torso: `_backup_shoulder_pitch/Body_Torso_BACKUP` (hidden).
-  - Guide curves (hidden): `_shoulder_pitch_guides/_plan_L/_plan_R` (planned), `_cut_L/_cut_R` (actual).
-  - Each shoulder piece also holds 2 hidden internal "slot wall" scraps (between overlapping
-    plates); the right piece holds a pre-existing 38-face loose shard.
-- **Rig**: armature `Sentinel_Rig` (collection `Rig`): `Root`, `Shoulder_Pitch.L`, `Shoulder_Pitch.R`.
-  - Heads at (±167.26, 38.96, 533.61) mm = shoulder dome sphere centre (natural ball centre).
-  - Each bone points along ±X, so **local Y is the pitch axis**; only local Y rotation is unlocked.
-  - Forward pitch sign is stored on each pose bone as `pitch_forward_sign`: `.L` = -1, `.R` = +1.
-  - Each shoulder piece + its 24 arm parts are bone-parented (rigid, no weights) to its pitch bone.
-- **Action** `Shoulder_Pitch_Demo` (frames 1–240): forward 90°, back -45°, overhead 150°,
-  alternating swing. Rendered as `_inspection/11_pitch_demo.mp4`.
-
-## Known problems (next step)
-
-- Rotating the piece opens the cut: up to ~34–38 mm gaps that show the hollow inside of the body.
-- The piece edge sinks into the chest/back plates (intersecting triangle pairs, left side:
-  -45° 112, +45° 187, +90° 257, +150° 19 + upper arm). See `_inspection/10_clip_*.png`
-  (red = intersections, yellow = body cut edge, blue = shoulder cut edge).
-- No yaw yet; the layered shoulder plates do not contract when the arm rises.
+Interactive check: `tools/part-viewer/leg_rig.html` (served by the `part-viewer` launch config) poses the legs live
+on `export/Sentinel_Rig.glb` with sliders, draggable joints, foot IK and cycle playback; `__selfTest()` in its console
+compares its helper-bone / knee-link / root-height maths with the baked clips.
 
 Coordinates: character faces -Y, Left = +X, metres (Blender). Mesh_0 is not in this file and was never modified.
+Section titles below keep the build numbers they were made under (shoulders v2, arms v3, legs v6).
 
 ## v2 (2026-12-02): yaw, ball/socket, split shoulder plates — NOT clean yet
 
-File: `Sentinel_Rig_ShoulderBall_v2.blend` (v1 file above untouched). Game data: `shoulder_joint.json`.
-Pictures, 3 videos and the full measurement log: `_inspection_v2/` (`shoulder_v2_LOG.md`).
+Built in the former `Sentinel_Rig_ShoulderBall_v2.blend`, now part of `Sentinel_Rig.blend`. Game data: `shoulder_joint.json`.
+Pictures, 3 videos and the full measurement log: `_inspection_shoulders/` (`shoulder_v2_LOG.md`).
 
 - **Rig**: `Root -> Shoulder_Yaw.<s> -> Shoulder_Pitch.<s> -> Shoulder_Tuck.<s> -> Shoulder_Plate_01/02.<s>`, all heads on the
   v1 pivot (±167.26, 38.96, 533.61) mm. Yaw = bone-local Y = world +Z (vertical); `yaw_outward_sign` .L +1 / .R −1
@@ -66,10 +50,10 @@ Pictures, 3 videos and the full measurement log: `_inspection_v2/` (`shoulder_v2
 
 ## v3 left (2026-12-03): elbow, forearm twist, wrist, fingers, thumb — LEFT arm only
 
-File: `Sentinel_Rig_Arms_v3.blend` (v1/v2 files above untouched). Game data: `arm_left_joints.json`
+Built in the former `Sentinel_Rig.blend`, now part of `Sentinel_Rig.blend`. Game data: `arm_left_joints.json`
 (schema `sentinel.arm_joints.v3`, validated against the scene: 0 mismatches). Export: `export/Sentinel_Arm_Left.glb`
 (armature nodes + 34 rigid bone-parented left meshes + 43 actions; re-import check: 35/35 bone nodes, 0 hierarchy
-mismatches, max vertex error 3.0e-7 m at rest / Fist / Point). Pictures, videos and the full log: `_inspection_v3_left/`.
+mismatches, max vertex error 3.0e-7 m at rest / Fist / Point). Pictures, videos and the full log: `_inspection_arm_left/`.
 The right arm was added to the same file later: see "v3 right" below.
 
 - **Bones** (all under `Shoulder_Tuck.L`, one unlocked rotation axis each, sign props `rig_axis`, `anat_sign`,
@@ -99,15 +83,15 @@ The right arm was added to the same file later: see "v3 right" below.
 
 ## v3 right (2026-12-03): elbow, forearm twist, wrist, fingers, thumb — RIGHT arm
 
-Same file: `Sentinel_Rig_Arms_v3.blend` now holds both arms. The right arm was measured and built from its own geometry,
+The same build holds both arms. The right arm was measured and built from its own geometry,
 not mirrored (for example, the mirrored left elbow axis is 0.51° off the measured right one). Game data:
 `arm_right_joints.json` (schema `sentinel.arm_joints.v3`, side R). It was re-validated against the saved `.blend`:
 24 bones, 34 objects and 85 pose values, 0 mismatches. Exports:
 - `export/Sentinel_Arm_Right.glb`: armature nodes + 34 rigid right meshes.
-- `export/Sentinel_Rig_v3.glb`: the whole rigged character, both arms + body (70 meshes).
+- (The arms-only whole-character export of this build was replaced by `export/Sentinel_Rig.glb`.)
 
-Both exports carry all 81 actions of the file. Re-import check: 59/59 bone nodes, 0 hierarchy mismatches, max vertex error
-3.2e-7 m at rest / Fist / Point. Pictures, 31 videos, `clean_ranges_v2.json` and the full log: `_inspection_v3_right/`.
+The arm export carried all 81 actions of the file. Re-import check: 59/59 bone nodes, 0 hierarchy mismatches, max vertex error
+3.2e-7 m at rest / Fist / Point. Pictures, 31 videos, `clean_ranges_v2.json` and the full log: `_inspection_arm_right/`.
 
 ### Bones
 - Same chain and props as the left, with the `.R` suffix, under `Shoulder_Tuck.R`.
@@ -208,3 +192,94 @@ dome flanks or silhouette rims, never background. Real background shows only in 
 
 ### Test actions
 `R3_S_*`, `R3_C_*`, `R3_P_Poses`, `R3_PoseLibrary`, `R3_Pose_*` and `R3_Arm_Demo` (fake users).
+
+## v6 legs (skinned) (2026-12-04): game-standard skin weights + helper bones, judged from the game camera — NOT clean
+
+File: `Sentinel_Rig.blend`. Game data:
+`leg_left_joints.json`, `leg_right_joints.json` (schema `sentinel.leg_joints.v3`). Exports: `export/Sentinel_Leg_Left.glb`,
+`export/Sentinel_Leg_Right.glb`, `export/Sentinel_Rig.glb`. Pictures, videos, metric CSVs, `clean_ranges_left/right.json`
+and the full log: `_inspection_legs/`
+(`sheets/` GAME + CLOSE contact sheets per cycle and sweep, `zoom/` heavy-zoom sheets, `rest/` v4 vs v6 rest look,
+`checks/` the pictures behind the knee and pouch decisions, `videos/` every cycle, every sweep and `v6_demo_all_cycles.mp4`,
+`metrics/` one CSV per test and side).
+
+### What changed
+- The 95 leg parts of both legs are skinned meshes (Armature modifier on `Sentinel_Rig`, object parent instead of bone
+  parent). No vertex moved: geometry, UVs and topology are md5-identical to v5, and the skinned rest pose matches the
+  old rest within 1.6e-7 m. Hard parts (bolts, discs, knuckles, kneecap, ankle balls / fins / bolts / front plate /
+  bracket, foot bolts, toe tips, pouches) have one weight on one bone. Max 4 influences, weights sum to 1.
+- The v5 geometry is kept: knee carve, machined seam caps, rocker link, toe root domes. Body, arms, hands, shoulders and
+  head are unchanged (hashes); the body got no weights.
+- Helper bones (all keyed in every leg action with their evaluated value, so glTF / Bevy play them without drivers;
+  Blender drivers only for the live preview; rule + per-degree table in the JSON `helpers_v6`):
+  - `Hip_Flex_H` / `Hip_Abd_H` / `Hip_Half` (children of `Pelvis`, at the hip pivot): each = 0.5 × the main hip bone, so the
+    chain is half of the hip rotation. Only `Hip_Half` carries weights.
+  - `Ankle_Flex_H` (0.5 × `Ankle_Flex`, child of `Knee`) → `Ankle_Half` (0.5 × `Ankle_Inv`).
+  - `Knee_Pad` (child of `Knee`, at the measured kneecap bottom contact, ρ 46.6 / 46.0 mm): the kneecap rides on it. The
+    measured best rule is 0 extra rotation (0.8 / 0.9 × knee pushed the kneecap into the drum), so the kneecap turns
+    with the shin.
+- Deform bands (JSON `deform_bands_v6`; outside them every vertex is 100 % on one bone):
+  - **Hip:** `01_Hip`, `02_Thigh`, `Thigh_Strap`: `Pelvis → Hip_Half → Hip_Rot` by smoothstep of the distance below the
+    hip cut plane, 4..160 mm. The cuff rim stays on `Pelvis` (continuous with the body).
+  - **Knee:** none. It stays the v5 rigid hinge core + rocker link (see below).
+  - **Ankle:** "half hub": the `05_Ankle` block, balls, bolts, fins, front plate and Achilles bracket are rigid on
+    `Ankle_Half`. The shin side (`04_Shin`, `Shin_Plate`, `Calf_Pistons`) holds 0.5 up to 25 mm above the measured C4
+    seam and fades to `Knee` at 130 mm. The foot side (`06_Foot`, `07_Heel`) is 0.5 at the measured C5 seam plane and
+    reaches `Ankle_Inv` 30° below it (seen from the ankle axis) or beyond ρ 122–150 mm.
+  - **Toes:** neighbouring claw bases / domes share their fused sides 50/50 within 10 mm; base → tip band 15 mm.
+- Feet on the ground: `Root` keys in the cycles keep the lowest skinned sole point on the rest ground (0 mm sink on every
+  frame). Max drop: Walk 18, Run 78, Crouch 404, Kneel 305, Sit 294, Land 246, JumpTuck 312, Idle 16 mm (= v5).
+  The `Leg_Pose_*` actions have no `Root` channel: reset `Root` before playing one.
+- 2026-12-07 fix: `Body_Torso` and `Body_Head` were not parented to the rig, so a `Root` drop (Crouch 404 mm) moved
+  the arms and legs away from the torso. They now hang on the `Root` bone (rest pose unchanged, 1.3e-7 m); checked at
+  mid-Crouch: torso and upper arm both drop 403.7 mm. `export/Sentinel_Rig.glb` re-exported.
+- The knee link (`Knee_Link_Upper`) follows the knee through a non-linear table. The clips match it at every keyframe
+  (0.03°), but linear interpolation between keyframes can be up to 10° off in fast moves (Run, Land): in Bevy compute it
+  from the knee every frame (table `followers.link` in the leg JSON) or sample the clips densely.
+
+### Knee: why it stays rigid
+A shared deform field over the thigh and shin shells needs > 100 % strain at 130°, or crosses the rigid housings
+(tried and rejected, see the log). A "half hub" (whole core on a half-angle bone) squashes the bands by 39 % already at 60°.
+The knee keeps the v5 hinge core and rocker. From the GAME camera the knee shows no crossing (≤ 15 px over 24 views) up to
+**74° left / 79° right**. Then the rocker link hits the calf (80–90°) and the thigh back hits the shin (95°+); 545 / 416 px at
+130°. CLOSE crossing stays ≤ 0.05 % of leg pixels up to 79° / 85°. The rocker lifts off the housing from 2° (left) / 5° (right),
+and the background shows through the U link from the side up to 79° / 101°. To unlock the knee you need geometry: carve the lower
+thigh back and the calf top (visible armour), and replace the rocker with a link that slides into the housing.
+
+### Verification (GAME = 24 views, 3.5 m behind / 1.6 m up, 50° FOV, 1280×720; CLOSE = 16 views at 1.4 m; every 1°)
+Strict gates (see-through 0 incl. back-face specks, crossing 0, band stretch ≤ 30 %, volume ≥ 85 %, 0 visible flips) pass at
+**no angle on any bone** (the GAME see-through never reaches 0: 15–50 px of rest-level specks). The noise-level ranges use these
+gates: GAME crossing ≤ 15 px, raw caps ≤ 15, new holes ≤ 15 (summed over 24 views of ~141k leg px); CLOSE crossing ≤ 0.05 %; band:
+stretch ≤ 0.30, volume ≥ 0.85, 0 visible flips.
+
+| Bone (game range) | Left GAME / band | Right GAME / band |
+|---|---|---|
+| Hip_Flex (-25..110) | -25..28 / -13..16 | 0..0 (thigh pouch) / -13..16 |
+| Hip_Abd (-15..35) | -9..17 / -15..15 | 0..0 (thigh pouch) / -15..15 |
+| Hip_Rot (-30..30) | -35..14 / -23..23 | 0..0 (thigh pouch) / -23..22 |
+| Knee (0..130) | crossing 0..74, holes from 2 / no band | crossing 0..79, holes from 5 / no band |
+| Ankle_Flex (-45..25) | -50..25 / -17..16 | -32..25 / -17..16 |
+| Ankle_Inv (-15..15) | -11..20 / -11..7 | -13..20 / -8..8 |
+| Toe_*_01 (-45..20) | Inner -39..20, Middle -4..13, Outer -27..16 / -5..5 | Inner -60..30, Middle -2..20, Outer -21..8 / -5..5 |
+| Toe_*_02 (0..20) | 0..30 (Middle 0..15) / 0..5 | 0..30 / 0..5 |
+
+- **Hip stretch is geometric:** 0.0185 per degree (0.30 at ~16°, 0.56 at 30°, 1.16 at 60°, 2.1 at 110°). The back of the cuff
+  sits ~100 mm from the pivot, so a 156 mm band must stretch by about θ × 100 / 156. From 54° of flexion, the front crease
+  folds (4–223 visible flipped faces).
+- **Right hip:** `Right_Thigh_Pouch` (rigid on `Hip_Rot.R`) spans the whole hip band, so its top cuts into `01_Hip` and opens the
+  cuff's cut caps from 1° (GAME 28–884 px). Rigid on `Hip_Half` doubled it, and skinning it with the hip field twisted the box
+  (both tried, see the log). Fix needs geometry: hang the pouch from the belt, or move it below the band.
+- **Ankle:** GAME crossing 4–15 px over the whole range (`06_Foot|Ankle_Ball_Inner` 3–6 px); heel cut cap 7–21 px at inversion.
+- **Toes:** stretch 2.4–3.2 at -45° (V fold at the toe root). When one claw moves alone, the machined caps of the neighbour
+  tips show (≤ 266 px).
+- **Cycles** (GAME crossing median / max px, left | right): Walk 13/26 | 142/199, Run 18/163 | 190/429, Idle 4/16 | 80/93,
+  Crouch 142/234 | 280/345, Kneel 49/67 | 501/501, Sit 53/67 | 341/371, HighStep 159/222 | 0/0, Land 69/231 | 476/476,
+  JumpTuck 211/649 | 400/667 (the feet touch each other in the tuck). Feet: 0 mm sink.
+- Rest look v4 → v6: ≤ 0.015 % of character pixels in 32 GAME/CLOSE views, ≤ 0.32 % in 48 zoom views.
+- glb: one skin per file (84 / 84 / 100 joints = inverseBindMatrices), JOINTS_0/WEIGHTS_0 only, ≤ 4 influences, weights sum to 1.
+  Re-import: 0 hierarchy mismatches in `Sentinel_Rig.glb` (exported with every bone in the skin, because the rigid arm parts
+  hang on non-deform arm bones). Max vertex error vs Blender: 7.9e-7 m (rest, Walk mid-stride, Crouch, Kneel).
+  The leg-only files use deform bones only.
+- JSON reloaded and validated against the scene: 0 mismatches on both sides.
+- Meshy: not used (0 credits). The two gaps that remain (rear link window, right pouch crossing) are between moving rigid parts.
+  A cover would have to compress ~70 % or sit inside the same crossing.

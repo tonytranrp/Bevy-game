@@ -1,0 +1,756 @@
+{
+ "C_AnkleFlexInv": {
+  "frames": 11,
+  "fail_game_inter": 11,
+  "fail_game_see": 11,
+  "fail_close_see": 11,
+  "fail_close_inter": 0,
+  "fail_band": 11,
+  "fail_all": 11,
+  "max_G_inter": 23,
+  "max_G_see": 40,
+  "max_C_inter_pct": 0.0017,
+  "max_C_inter_hard": 0,
+  "max_C_see": 116,
+  "min_vol": 0.7667,
+  "max_stretch": 0.9861,
+  "max_stretch_vis": 0.9825,
+  "max_flips_vis": 0
+ },
+ "C_HipAbdRot": {
+  "frames": 19,
+  "fail_game_inter": 19,
+  "fail_game_see": 19,
+  "fail_close_see": 19,
+  "fail_close_inter": 19,
+  "fail_band": 17,
+  "fail_all": 19,
+  "max_G_inter": 847,
+  "max_G_see": 1720,
+  "max_C_inter_pct": 0.8058,
+  "max_C_inter_hard": 3708,
+  "max_C_see": 7580,
+  "min_vol": 0.7374,
+  "max_stretch": 0.9009,
+  "max_stretch_vis": 0.8812,
+  "max_flips_vis": 0
+ },
+ "C_HipFlexAbd": {
+  "frames": 23,
+  "fail_game_inter": 23,
+  "fail_game_see": 23,
+  "fail_close_see": 23,
+  "fail_close_inter": 23,
+  "fail_band": 23,
+  "fail_all": 23,
+  "max_G_inter": 370,
+  "max_G_see": 1069,
+  "max_C_inter_pct": 0.2934,
+  "max_C_inter_hard": 1448,
+  "max_C_see": 4644,
+  "min_vol": 0.6325,
+  "max_stretch": 2.2962,
+  "max_stretch_vis": 2.2962,
+  "max_flips_vis": 248
+ },
+ "C_HipFlexKnee": {
+  "frames": 35,
+  "fail_game_inter": 35,
+  "fail_game_see": 35,
+  "fail_close_see": 35,
+  "fail_close_inter": 35,
+  "fail_band": 30,
+  "fail_all": 35,
+  "max_G_inter": 778,
+  "max_G_see": 791,
+  "max_C_inter_pct": 0.6114,
+  "max_C_inter_hard": 1476,
+  "max_C_see": 3980,
+  "min_vol": 0.7222,
+  "max_stretch": 2.1669,
+  "max_stretch_vis": 2.1669,
+  "max_flips_vis": 101
+ },
+ "C_KneeAnkle": {
+  "frames": 24,
+  "fail_game_inter": 24,
+  "fail_game_see": 24,
+  "fail_close_see": 24,
+  "fail_close_inter": 20,
+  "fail_band": 20,
+  "fail_all": 24,
+  "max_G_inter": 460,
+  "max_G_see": 276,
+  "max_C_inter_pct": 0.3622,
+  "max_C_inter_hard": 212,
+  "max_C_see": 1544,
+  "min_vol": 0.7713,
+  "max_stretch": 0.8691,
+  "max_stretch_vis": 0.8691,
+  "max_flips_vis": 0
+ },
+ "C_ToesAnkle": {
+  "frames": 15,
+  "fail_game_inter": 15,
+  "fail_game_see": 15,
+  "fail_close_see": 15,
+  "fail_close_inter": 0,
+  "fail_band": 12,
+  "fail_all": 15,
+  "max_G_inter": 95,
+  "max_G_see": 37,
+  "max_C_inter_pct": 0.0008,
+  "max_C_inter_hard": 0,
+  "max_C_see": 88,
+  "min_vol": 0.7713,
+  "max_stretch": 0.8691,
+  "max_stretch_vis": 0.8691,
+  "max_flips_vis": 2
+ },
+ "P_Poses": {
+  "frames": 9,
+  "fail_game_inter": 7,
+  "fail_game_see": 9,
+  "fail_close_see": 9,
+  "fail_close_inter": 7,
+  "fail_band": 8,
+  "fail_all": 9,
+  "max_G_inter": 667,
+  "max_G_see": 446,
+  "max_C_inter_pct": 0.5849,
+  "max_C_inter_hard": 780,
+  "max_C_see": 2140,
+  "min_vol": 0.7964,
+  "max_stretch": 2.1669,
+  "max_stretch_vis": 2.1669,
+  "max_flips_vis": 136,
+  "max_root_drop_mm": 0.001
+ },
+ "S_Ankle_Flex": {
+  "frames": 71,
+  "fail_game_inter": 67,
+  "fail_game_see": 71,
+  "fail_close_see": 71,
+  "fail_close_inter": 0,
+  "fail_band": 49,
+  "fail_all": 71,
+  "max_G_inter": 17,
+  "max_G_see": 32,
+  "max_C_inter_pct": 0.0025,
+  "max_C_inter_hard": 0,
+  "max_C_see": 104,
+  "min_vol": 0.7465,
+  "max_stretch": 0.9853,
+  "max_stretch_vis": 0.9853,
+  "max_flips_vis": 0,
+  "clean_all": [
+   0,
+   0
+  ],
+  "clean_visible": [
+   0,
+   0
+  ],
+  "clean_game_inter": [
+   0,
+   4
+  ],
+  "clean_game": [
+   0,
+   0
+  ],
+  "tested": [
+   -50,
+   25
+  ]
+ },
+ "S_Ankle_Inv": {
+  "frames": 34,
+  "fail_game_inter": 32,
+  "fail_game_see": 34,
+  "fail_close_see": 34,
+  "fail_close_inter": 0,
+  "fail_band": 18,
+  "fail_all": 34,
+  "max_G_inter": 20,
+  "max_G_see": 45,
+  "max_C_inter_pct": 0.0033,
+  "max_C_inter_hard": 0,
+  "max_C_see": 108,
+  "min_vol": 0.9683,
+  "max_stretch": 1.2306,
+  "max_stretch_vis": 0.482,
+  "max_flips_vis": 0,
+  "clean_all": [
+   0,
+   0
+  ],
+  "clean_visible": [
+   0,
+   0
+  ],
+  "clean_game_inter": [
+   0,
+   2
+  ],
+  "clean_game": [
+   0,
+   0
+  ],
+  "tested": [
+   -20,
+   30
+  ]
+ },
+ "S_Hip_Abd": {
+  "frames": 54,
+  "fail_game_inter": 54,
+  "fail_game_see": 54,
+  "fail_close_see": 54,
+  "fail_close_inter": 54,
+  "fail_band": 34,
+  "fail_all": 54,
+  "max_G_inter": 829,
+  "max_G_see": 1631,
+  "max_C_inter_pct": 0.4633,
+  "max_C_inter_hard": 2116,
+  "max_C_see": 7092,
+  "min_vol": 0.882,
+  "max_stretch": 0.8632,
+  "max_stretch_vis": 0.8555,
+  "max_flips_vis": 0,
+  "clean_all": [
+   0,
+   0
+  ],
+  "clean_visible": [
+   0,
+   0
+  ],
+  "clean_game_inter": [
+   0,
+   0
+  ],
+  "clean_game": [
+   0,
+   0
+  ],
+  "tested": [
+   -25,
+   45
+  ]
+ },
+ "S_Hip_Flex": {
+  "frames": 137,
+  "fail_game_inter": 137,
+  "fail_game_see": 137,
+  "fail_close_see": 137,
+  "fail_close_inter": 137,
+  "fail_band": 117,
+  "fail_all": 137,
+  "max_G_inter": 330,
+  "max_G_see": 571,
+  "max_C_inter_pct": 0.2235,
+  "max_C_inter_hard": 1480,
+  "max_C_see": 2532,
+  "min_vol": 0.7222,
+  "max_stretch": 2.3531,
+  "max_stretch_vis": 2.3531,
+  "max_flips_vis": 132,
+  "clean_all": [
+   0,
+   0
+  ],
+  "clean_visible": [
+   0,
+   0
+  ],
+  "clean_game_inter": [
+   0,
+   0
+  ],
+  "clean_game": [
+   0,
+   0
+  ],
+  "tested": [
+   -25,
+   120
+  ]
+ },
+ "S_Hip_Rot": {
+  "frames": 65,
+  "fail_game_inter": 65,
+  "fail_game_see": 65,
+  "fail_close_see": 65,
+  "fail_close_inter": 65,
+  "fail_band": 35,
+  "fail_all": 65,
+  "max_G_inter": 884,
+  "max_G_see": 1448,
+  "max_C_inter_pct": 0.7988,
+  "max_C_inter_hard": 3844,
+  "max_C_see": 6108,
+  "min_vol": 0.7926,
+  "max_stretch": 0.6068,
+  "max_stretch_vis": 0.6068,
+  "max_flips_vis": 1,
+  "clean_all": [
+   0,
+   0
+  ],
+  "clean_visible": [
+   0,
+   0
+  ],
+  "clean_game_inter": [
+   0,
+   0
+  ],
+  "clean_game": [
+   0,
+   0
+  ],
+  "tested": [
+   -45,
+   40
+  ]
+ },
+ "S_Knee": {
+  "frames": 133,
+  "fail_game_inter": 133,
+  "fail_game_see": 133,
+  "fail_close_see": 133,
+  "fail_close_inter": 124,
+  "fail_band": 0,
+  "fail_all": 133,
+  "max_G_inter": 787,
+  "max_G_see": 349,
+  "max_C_inter_pct": 0.6871,
+  "max_C_inter_hard": 612,
+  "max_C_see": 1928,
+  "min_vol": 1.0,
+  "max_stretch": 0.0,
+  "max_stretch_vis": 0.0,
+  "max_flips_vis": 0,
+  "clean_all": [
+   0,
+   0
+  ],
+  "clean_visible": [
+   0,
+   0
+  ],
+  "clean_game_inter": [
+   0,
+   0
+  ],
+  "clean_game": [
+   0,
+   0
+  ],
+  "tested": [
+   -5,
+   140
+  ]
+ },
+ "S_Toe_Inner_01": {
+  "frames": 70,
+  "fail_game_inter": 48,
+  "fail_game_see": 70,
+  "fail_close_see": 40,
+  "fail_close_inter": 0,
+  "fail_band": 60,
+  "fail_all": 70,
+  "max_G_inter": 9,
+  "max_G_see": 19,
+  "max_C_inter_pct": 0.0,
+  "max_C_inter_hard": 0,
+  "max_C_see": 20,
+  "min_vol": 0.889,
+  "max_stretch": 1.9432,
+  "max_stretch_vis": 1.7268,
+  "max_flips_vis": 2,
+  "clean_all": [
+   0,
+   0
+  ],
+  "clean_visible": [
+   0,
+   0
+  ],
+  "clean_game_inter": [
+   0,
+   1
+  ],
+  "clean_game": [
+   0,
+   0
+  ],
+  "tested": [
+   -60,
+   30
+  ]
+ },
+ "S_Toe_Inner_02": {
+  "frames": 22,
+  "fail_game_inter": 0,
+  "fail_game_see": 22,
+  "fail_close_see": 22,
+  "fail_close_inter": 0,
+  "fail_band": 18,
+  "fail_all": 22,
+  "max_G_inter": 0,
+  "max_G_see": 12,
+  "max_C_inter_pct": 0.0,
+  "max_C_inter_hard": 0,
+  "max_C_see": 20,
+  "min_vol": 0.9835,
+  "max_stretch": 1.3403,
+  "max_stretch_vis": 1.3403,
+  "max_flips_vis": 1,
+  "clean_all": [
+   0,
+   0
+  ],
+  "clean_visible": [
+   0,
+   0
+  ],
+  "clean_game_inter": [
+   0,
+   20
+  ],
+  "clean_game": [
+   0,
+   0
+  ],
+  "tested": [
+   1,
+   30
+  ]
+ },
+ "S_Toe_Middle_01": {
+  "frames": 70,
+  "fail_game_inter": 70,
+  "fail_game_see": 70,
+  "fail_close_see": 3,
+  "fail_close_inter": 0,
+  "fail_band": 64,
+  "fail_all": 70,
+  "max_G_inter": 42,
+  "max_G_see": 235,
+  "max_C_inter_pct": 0.0,
+  "max_C_inter_hard": 0,
+  "max_C_see": 20,
+  "min_vol": 0.7758,
+  "max_stretch": 3.2437,
+  "max_stretch_vis": 2.8674,
+  "max_flips_vis": 7,
+  "clean_all": [
+   0,
+   0
+  ],
+  "clean_visible": [
+   0,
+   0
+  ],
+  "clean_game_inter": [
+   0,
+   0
+  ],
+  "clean_game": [
+   0,
+   0
+  ],
+  "tested": [
+   -60,
+   30
+  ]
+ },
+ "S_Toe_Middle_02": {
+  "frames": 22,
+  "fail_game_inter": 16,
+  "fail_game_see": 22,
+  "fail_close_see": 0,
+  "fail_close_inter": 0,
+  "fail_band": 18,
+  "fail_all": 22,
+  "max_G_inter": 12,
+  "max_G_see": 29,
+  "max_C_inter_pct": 0.0,
+  "max_C_inter_hard": 0,
+  "max_C_see": 0,
+  "min_vol": 1.0,
+  "max_stretch": 1.7058,
+  "max_stretch_vis": 1.7058,
+  "max_flips_vis": 2,
+  "clean_all": [
+   0,
+   0
+  ],
+  "clean_visible": [
+   0,
+   0
+  ],
+  "clean_game_inter": [
+   0,
+   6
+  ],
+  "clean_game": [
+   0,
+   0
+  ],
+  "tested": [
+   1,
+   30
+  ]
+ },
+ "S_Toe_Outer_01": {
+  "frames": 70,
+  "fail_game_inter": 60,
+  "fail_game_see": 70,
+  "fail_close_see": 65,
+  "fail_close_inter": 0,
+  "fail_band": 64,
+  "fail_all": 70,
+  "max_G_inter": 152,
+  "max_G_see": 273,
+  "max_C_inter_pct": 0.0,
+  "max_C_inter_hard": 0,
+  "max_C_see": 44,
+  "min_vol": 0.8646,
+  "max_stretch": 4.251,
+  "max_stretch_vis": 3.6468,
+  "max_flips_vis": 6,
+  "clean_all": [
+   0,
+   0
+  ],
+  "clean_visible": [
+   0,
+   0
+  ],
+  "clean_game_inter": [
+   -1,
+   2
+  ],
+  "clean_game": [
+   0,
+   0
+  ],
+  "tested": [
+   -60,
+   30
+  ]
+ },
+ "S_Toe_Outer_02": {
+  "frames": 22,
+  "fail_game_inter": 22,
+  "fail_game_see": 21,
+  "fail_close_see": 20,
+  "fail_close_inter": 0,
+  "fail_band": 18,
+  "fail_all": 22,
+  "max_G_inter": 11,
+  "max_G_see": 34,
+  "max_C_inter_pct": 0.0,
+  "max_C_inter_hard": 0,
+  "max_C_see": 48,
+  "min_vol": 0.9415,
+  "max_stretch": 1.2711,
+  "max_stretch_vis": 1.2711,
+  "max_flips_vis": 2,
+  "clean_all": [
+   0,
+   0
+  ],
+  "clean_visible": [
+   0,
+   0
+  ],
+  "clean_game_inter": [
+   0,
+   0
+  ],
+  "clean_game": [
+   0,
+   0
+  ],
+  "tested": [
+   1,
+   30
+  ]
+ },
+ "Y_Crouch": {
+  "frames": 49,
+  "fail_game_inter": 47,
+  "fail_game_see": 49,
+  "fail_close_see": 49,
+  "fail_close_inter": 47,
+  "fail_band": 45,
+  "fail_all": 49,
+  "max_G_inter": 345,
+  "max_G_see": 733,
+  "max_C_inter_pct": 0.4218,
+  "max_C_inter_hard": 1512,
+  "max_C_see": 3668,
+  "min_vol": 0.8879,
+  "max_stretch": 1.9757,
+  "max_stretch_vis": 1.9757,
+  "max_flips_vis": 141,
+  "max_root_drop_mm": 0.001
+ },
+ "Y_HighStep": {
+  "frames": 41,
+  "fail_game_inter": 0,
+  "fail_game_see": 41,
+  "fail_close_see": 41,
+  "fail_close_inter": 0,
+  "fail_band": 33,
+  "fail_all": 41,
+  "max_G_inter": 0,
+  "max_G_see": 39,
+  "max_C_inter_pct": 0.0,
+  "max_C_inter_hard": 0,
+  "max_C_see": 132,
+  "min_vol": 0.9435,
+  "max_stretch": 1.9361,
+  "max_stretch_vis": 0.0,
+  "max_flips_vis": 0,
+  "max_root_drop_mm": 0.389
+ },
+ "Y_Idle": {
+  "frames": 49,
+  "fail_game_inter": 49,
+  "fail_game_see": 49,
+  "fail_close_see": 49,
+  "fail_close_inter": 49,
+  "fail_band": 0,
+  "fail_all": 49,
+  "max_G_inter": 93,
+  "max_G_see": 141,
+  "max_C_inter_pct": 0.0774,
+  "max_C_inter_hard": 380,
+  "max_C_see": 604,
+  "min_vol": 0.9814,
+  "max_stretch": 0.087,
+  "max_stretch_vis": 0.0846,
+  "max_flips_vis": 0,
+  "max_root_drop_mm": 16.488
+ },
+ "Y_JumpTuck": {
+  "frames": 33,
+  "fail_game_inter": 31,
+  "fail_game_see": 33,
+  "fail_close_see": 33,
+  "fail_close_inter": 31,
+  "fail_band": 27,
+  "fail_all": 33,
+  "max_G_inter": 667,
+  "max_G_see": 717,
+  "max_C_inter_pct": 0.5849,
+  "max_C_inter_hard": 1460,
+  "max_C_see": 3572,
+  "min_vol": 0.8443,
+  "max_stretch": 2.1669,
+  "max_stretch_vis": 2.1669,
+  "max_flips_vis": 134,
+  "max_root_drop_mm": 18.612
+ },
+ "Y_Kneel": {
+  "frames": 49,
+  "fail_game_inter": 47,
+  "fail_game_see": 49,
+  "fail_close_see": 49,
+  "fail_close_inter": 47,
+  "fail_band": 43,
+  "fail_all": 49,
+  "max_G_inter": 501,
+  "max_G_see": 331,
+  "max_C_inter_pct": 0.4063,
+  "max_C_inter_hard": 616,
+  "max_C_see": 1828,
+  "min_vol": 0.7964,
+  "max_stretch": 1.7474,
+  "max_stretch_vis": 0.7545,
+  "max_flips_vis": 2,
+  "max_root_drop_mm": 39.8
+ },
+ "Y_Land": {
+  "frames": 37,
+  "fail_game_inter": 35,
+  "fail_game_see": 37,
+  "fail_close_see": 37,
+  "fail_close_inter": 35,
+  "fail_band": 33,
+  "fail_all": 37,
+  "max_G_inter": 476,
+  "max_G_see": 714,
+  "max_C_inter_pct": 0.6574,
+  "max_C_inter_hard": 1548,
+  "max_C_see": 3516,
+  "min_vol": 0.8879,
+  "max_stretch": 1.3838,
+  "max_stretch_vis": 1.3838,
+  "max_flips_vis": 145,
+  "max_root_drop_mm": 0.001
+ },
+ "Y_Run": {
+  "frames": 21,
+  "fail_game_inter": 21,
+  "fail_game_see": 21,
+  "fail_close_see": 21,
+  "fail_close_inter": 21,
+  "fail_band": 21,
+  "fail_all": 21,
+  "max_G_inter": 429,
+  "max_G_see": 814,
+  "max_C_inter_pct": 0.2812,
+  "max_C_inter_hard": 1080,
+  "max_C_see": 4068,
+  "min_vol": 0.8017,
+  "max_stretch": 0.9782,
+  "max_stretch_vis": 0.9782,
+  "max_flips_vis": 1,
+  "max_root_drop_mm": 52.645
+ },
+ "Y_Sit": {
+  "frames": 41,
+  "fail_game_inter": 39,
+  "fail_game_see": 41,
+  "fail_close_see": 41,
+  "fail_close_inter": 39,
+  "fail_band": 37,
+  "fail_all": 41,
+  "max_G_inter": 371,
+  "max_G_see": 742,
+  "max_C_inter_pct": 0.3749,
+  "max_C_inter_hard": 1552,
+  "max_C_see": 3864,
+  "min_vol": 0.9665,
+  "max_stretch": 1.8124,
+  "max_stretch_vis": 1.8124,
+  "max_flips_vis": 170,
+  "max_root_drop_mm": 0.001
+ },
+ "Y_Walk": {
+  "frames": 33,
+  "fail_game_inter": 33,
+  "fail_game_see": 33,
+  "fail_close_see": 33,
+  "fail_close_inter": 33,
+  "fail_band": 30,
+  "fail_all": 33,
+  "max_G_inter": 199,
+  "max_G_see": 594,
+  "max_C_inter_pct": 0.1592,
+  "max_C_inter_hard": 752,
+  "max_C_see": 2816,
+  "min_vol": 0.8959,
+  "max_stretch": 0.4749,
+  "max_stretch_vis": 0.4749,
+  "max_flips_vis": 1,
+  "max_root_drop_mm": 18.017
+ }
+}

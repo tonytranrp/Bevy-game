@@ -1,0 +1,23 @@
+id,G_px,G_inter,G_inter_hard,G_back,G_cap,G_capm,G_holes,C_px,C_inter,C_inter_pct,C_inter_hard,C_back,C_cap,C_capm,C_holes,stretch_max,stretch_vis,flips,flips_vis,vol_min,vol_worst,pairs,pairs_pre_overlap,root_dz_mm,sole_min_z,pass_game,pass_close,pass_band,top_G
+S_Toe_Inner_02_1,141593,0,0,5,0,0,0,440708,0,0.0,0,8,0,0,0,0.0456,0.0399,0,0,0.9994,Left_Toe_Inner_01_Base,0,0,0.0,-0.952136,0,0,1,back:Knee_Link_Mount_Lower:3 back:Shin_Plate:2
+S_Toe_Inner_02_2,141591,0,0,4,0,0,0,440732,0,0.0,0,12,0,24,0,0.0908,0.0883,0,0,0.9989,Left_Toe_Inner_01_Base,0,0,0.0,-0.953628,0,0,1,back:Knee_Link_Mount_Lower:2 back:Shin_Plate:2
+S_Toe_Inner_02_3,141606,0,0,2,0,0,0,440732,0,0.0,0,16,0,24,0,0.1357,0.1203,0,0,0.9983,Left_Toe_Inner_01_Base,0,0,0.0,-0.955118,0,0,1,back:Shin_Plate:1 back:Knee_Link_Mount_Lower:1
+S_Toe_Inner_02_4,141615,0,0,2,0,0,0,440716,0,0.0,0,24,0,48,0,0.1801,0.1607,0,0,0.9977,Left_Toe_Inner_01_Base,0,0,0.0,-0.956598,0,0,1,back:Knee_Link_Mount_Lower:1 back:Shin_Plate:1
+S_Toe_Inner_02_5,141615,0,0,1,0,0,0,440716,0,0.0,0,24,0,48,0,0.2245,0.2013,0,0,0.9971,Left_Toe_Inner_01_Base,0,0,0.0,-0.958068,0,0,0,back:Shin_Plate:1
+S_Toe_Inner_02_6,141619,0,0,1,0,0,0,440692,0,0.0,0,20,0,24,0,0.2688,0.2464,0,0,0.9965,Left_Toe_Inner_01_Base,0,0,0.0,-0.959528,0,0,0,back:Knee_Link_Mount_Lower:1
+S_Toe_Inner_02_7,141615,0,0,2,0,0,0,440708,0,0.0,0,4,0,0,0,0.3127,0.3081,0,0,0.9958,Left_Toe_Inner_01_Base,0,0,0.0,-0.960976,0,0,0,back:Knee_Link_Mount_Lower:2
+S_Toe_Inner_02_8,141606,0,0,4,0,0,1,440708,0,0.0,0,0,0,0,0,0.3562,0.3518,0,0,0.9952,Left_Toe_Inner_01_Base,0,0,0.0,-0.962415,0,1,0,back:Shin_Plate:2 back:Knee_Link_Mount_Lower:1 back:Calf_Pistons:1
+S_Toe_Inner_02_9,141620,0,0,3,0,0,0,440716,0,0.0,0,24,0,48,0,0.3992,0.3954,0,0,0.9945,Left_Toe_Inner_01_Base,0,0,0.0,-0.963864,0,0,0,back:Knee_Link_Mount_Lower:1 back:Shin_Plate:1 back:Calf_Pistons:1
+S_Toe_Inner_02_10,141621,0,0,2,0,0,2,440716,0,0.0,0,24,0,48,0,0.4423,0.4389,0,0,0.9938,Left_Toe_Inner_01_Base,0,0,0.0,-0.965301,0,0,0,back:Knee_Link_Mount_Lower:1 back:Calf_Pistons:1
+S_Toe_Inner_02_11,141633,0,0,3,0,0,4,440692,0,0.0,0,20,0,24,0,0.4864,0.4824,0,0,0.9931,Left_Toe_Inner_01_Base,0,0,0.0,-0.966725,0,0,0,back:Knee_Link_Mount_Lower:1 back:Shin_Plate:1 back:Calf_Pistons:1
+S_Toe_Inner_02_12,141627,0,0,3,0,0,3,440708,0,0.0,0,0,0,0,0,0.5304,0.5257,0,0,0.9924,Left_Toe_Inner_01_Base,0,0,0.0,-0.968136,0,1,0,back:Knee_Link_Mount_Lower:1 back:Shin_Plate:1 back:Calf_Pistons:1
+S_Toe_Inner_02_13,141625,0,0,4,0,0,2,440708,0,0.0,0,0,0,0,0,0.5742,0.5689,0,0,0.9916,Left_Toe_Inner_01_Base,0,0,0.0,-0.969533,0,1,0,back:Shin_Plate:2 back:Knee_Link_Mount_Lower:1 back:Calf_Pistons:1
+S_Toe_Inner_02_14,141625,0,0,3,0,0,2,440716,0,0.0,0,24,0,48,0,0.6177,0.612,0,0,0.9909,Left_Toe_Inner_01_Base,0,0,0.0,-0.970916,0,0,0,back:Knee_Link_Mount_Lower:1 back:Shin_Plate:1 back:Calf_Pistons:1
+S_Toe_Inner_02_15,141629,0,0,3,0,0,4,440716,0,0.0,0,24,0,48,0,0.6609,0.655,0,0,0.9901,Left_Toe_Inner_01_Base,0,0,0.0,-0.972285,0,0,0,back:Knee_Link_Mount_Lower:1 back:Shin_Plate:1 back:Calf_Pistons:1
+S_Toe_Inner_02_16,141625,0,0,3,0,0,3,440708,0,0.0,0,0,0,0,0,0.7035,0.6979,0,0,0.9894,Left_Toe_Inner_01_Base,0,0,0.0,-0.973639,0,1,0,back:Knee_Link_Mount_Lower:1 back:Shin_Plate:1 back:Calf_Pistons:1
+S_Toe_Inner_02_17,141653,0,0,2,0,0,2,440708,0,0.0,0,0,0,0,0,0.7453,0.7406,0,0,0.9886,Left_Toe_Inner_01_Base,0,0,0.0,-0.974977,0,1,0,back:Knee_Link_Mount_Lower:1 back:Calf_Pistons:1
+S_Toe_Inner_02_18,141652,0,0,4,0,0,1,440732,0,0.0,0,4,0,24,0,0.7858,0.7832,0,0,0.9878,Left_Toe_Inner_01_Base,0,0,0.0,-0.9763,0,0,0,back:Shin_Plate:2 back:Knee_Link_Mount_Lower:1 back:Calf_Pistons:1
+S_Toe_Inner_02_19,141654,0,0,3,0,0,1,440732,0,0.0,0,4,0,24,0,0.8257,0.8257,0,0,0.987,Left_Toe_Inner_01_Base,0,0,0.0,-0.977607,0,0,0,back:Knee_Link_Mount_Lower:1 back:Shin_Plate:1 back:Calf_Pistons:1
+S_Toe_Inner_02_20,141655,0,0,4,0,0,2,440732,0,0.0,0,4,0,24,0,0.8681,0.8681,0,0,0.9862,Left_Toe_Inner_01_Base,0,0,0.0,-0.978899,0,0,0,back:Shin_Plate:2 back:Knee_Link_Mount_Lower:1 back:Calf_Pistons:1
+S_Toe_Inner_02_25,141671,0,0,3,0,0,2,440732,0,0.0,0,4,0,24,0,1.0777,1.0777,39,0,0.9819,Left_Toe_Inner_01_Base,0,0,0.0,-0.985171,0,0,0,back:Knee_Link_Mount_Lower:1 back:Shin_Plate:1 back:Calf_Pistons:1
+S_Toe_Inner_02_30,141682,0,0,4,0,0,5,440732,0,0.0,0,4,0,24,0,1.3058,1.3058,75,1,0.9773,Left_Toe_Inner_01_Base,56,0,0.0,-0.99106,0,0,0,back:Shin_Plate:2 back:Knee_Link_Mount_Lower:1 back:Calf_Pistons:1
