@@ -7,6 +7,9 @@ pub mod frontend;
 pub mod handles;
 pub mod loaders;
 pub mod plan;
+#[cfg(test)]
+mod plan_tests;
+pub mod plan_validate;
 pub mod stages;
 pub mod tracking;
 
