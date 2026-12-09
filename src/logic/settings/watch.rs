@@ -4,8 +4,10 @@
 //! live sections (plus the preserved unknown or newer ones). The first composition after startup is the
 //! baseline (what is on disk, or the defaults). When the text differs from the baseline and has not changed for
 //! `debounce_secs`, it is written on `IoTaskPool` with the crash-safe writer (tmp + sync + rename, `backups`
-//! older versions); [`poll_settings_write`] then sends `SettingsChanged`, or `SettingsSaveFailed` (the next change
-//! retries). Changes still waiting when the app exits are written synchronously by [`flush_on_exit`].
+//! older versions); [`poll_settings_write`] then sends `SettingsChanged`, or `SettingsSaveFailed`. A failed write
+//! keeps the old baseline (the change is still not on disk) and is retried after `retry_secs`, then twice that, ...
+//! at most `max_retries` times (no write loop on a full or read-only disk); a new change starts over. Changes still
+//! waiting when the app exits, failed ones included, are written synchronously by [`flush_on_exit`].
 
 use bevy::ecs::message::MessageCursor;
 use bevy::prelude::*;
@@ -16,7 +18,9 @@ use crate::events::messages::settings::{SettingsChanged, SettingsSaveFailed};
 use crate::sdk::save::storage::file::write_atomic;
 use crate::sdk::save::storage::{SettingsRoot, StorageError};
 use crate::sdk::settings::SettingsPolicy;
-use crate::sdk::settings::persist::{PreservedSections, capture_sections, compose_file, parse_file};
+use crate::sdk::settings::persist::{
+    PreservedSections, RejectedSections, capture_sections, compose_keeping, parse_file,
+};
 
 /// The settings writer's state.
 #[derive(Resource, Default)]
@@ -32,6 +36,27 @@ pub struct SettingsWriter {
     last_poll: f64,
     /// The write in flight and the text it writes.
     writing: Option<(String, Task<Result<(), StorageError>>)>,
+    /// The last write that failed, waiting for its retry.
+    failed: Option<FailedWrite>,
+}
+
+/// A failed write (see the module doc).
+#[derive(Debug, Clone, PartialEq)]
+struct FailedWrite {
+    /// The text that could not be written.
+    text: String,
+    /// Retries already made.
+    retries: u32,
+    /// Real seconds after which the next retry may start.
+    retry_at: f64,
+}
+
+impl FailedWrite {
+    /// Whether `text` may be written at `now`: always when it is not the failed text (a new change), else once
+    /// the back-off passed and retries are left.
+    fn allows(failed: Option<&Self>, text: &str, now: f64, max_retries: u32) -> bool {
+        failed.is_none_or(|failed| failed.text != text || (now >= failed.retry_at && failed.retries < max_retries))
+    }
 }
 
 impl SettingsWriter {
@@ -57,10 +82,16 @@ fn valid_settings(bytes: &[u8]) -> bool {
     std::str::from_utf8(bytes).is_ok_and(|text| parse_file(text).is_ok())
 }
 
-/// The live file text (`None` when it cannot be composed; logged).
-fn compose(world: &World) -> Option<String> {
+/// The live file text (`None` when it cannot be composed; logged). Refused sections the player left alone are
+/// written back as stored; one the player changed is let go (its live values count from now on).
+pub(super) fn compose(world: &mut World) -> Option<String> {
+    let live = capture_sections(world);
+    if let Some(mut rejected) = world.get_resource_mut::<RejectedSections>() {
+        rejected.follow(&live);
+    }
     let preserved = world.get_resource::<PreservedSections>().cloned().unwrap_or_default();
-    compose_file(&capture_sections(world), &preserved)
+    let rejected = world.get_resource::<RejectedSections>().cloned().unwrap_or_default();
+    compose_keeping(&live, &preserved, &rejected)
         .map_err(|error| error!("settings: cannot compose the file: {error}"))
         .ok()
 }
@@ -90,7 +121,11 @@ pub(super) fn watch_settings(world: &mut World) {
         }
     };
     let settled = now - changed_at >= f64::from(policy.debounce_secs);
-    if writer.writing.is_some() || !settled || writer.baseline.as_ref() == Some(&text) {
+    if writer.writing.is_some()
+        || !settled
+        || writer.baseline.as_ref() == Some(&text)
+        || !FailedWrite::allows(writer.failed.as_ref(), &text, now, policy.max_retries)
+    {
         return;
     }
     let Some(path) = path else { return };
@@ -100,8 +135,10 @@ pub(super) fn watch_settings(world: &mut World) {
     writer.writing = Some((text, task));
 }
 
-/// Reports a finished write.
+/// Reports a finished write; a failure schedules its retry (see the module doc).
 pub(super) fn poll_settings_write(
+    time: Res<Time<Real>>,
+    policy: Option<Res<SettingsPolicy>>,
     mut writer: ResMut<SettingsWriter>,
     mut changed: MessageWriter<SettingsChanged>,
     mut failed: MessageWriter<SettingsSaveFailed>,
@@ -113,12 +150,18 @@ pub(super) fn poll_settings_write(
         Ok(()) => {
             info!("settings saved");
             writer.baseline = Some(text);
+            writer.failed = None;
             changed.write(SettingsChanged);
         }
         Err(reason) => {
-            warn!("settings could not be saved: {reason}");
-            // Retry only after the next change (no write loop on a full or read-only disk).
-            writer.baseline = Some(text);
+            // The baseline stays: the change is not on disk, so the exit flush still writes it.
+            let retries =
+                writer.failed.as_ref().filter(|failed| failed.text == text).map_or(0, |failed| failed.retries + 1);
+            let first_delay = policy.map_or(0.0, |policy| f64::from(policy.retry_secs));
+            let retry_at =
+                time.elapsed_secs_f64() + first_delay * 2f64.powi(i32::try_from(retries).unwrap_or(i32::MAX));
+            warn!("settings could not be saved: {reason} (failed attempts: {})", retries + 1);
+            writer.failed = Some(FailedWrite { text, retries, retry_at });
             failed.write(SettingsSaveFailed { reason });
         }
     }

@@ -204,11 +204,13 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `app.register_settings_section_with::<S>(apply)` when applying needs a higher layer (e.g. an order message).
   Registered: `camera`, `accessibility` (`sdk/settings/sections.rs`), `graphics` (applied through
   `CameraProfileRequested`, `logic/settings`). The file is plain RON (`persist.rs`): unknown or newer sections are
-  preserved verbatim; loaded synchronously in the `LoadSettings` schedule (before the first state transition, so
+  preserved verbatim, and so is a known section the loader refuses (defaults live, the stored text written back)
+  until the player changes that section; loaded synchronously in the `LoadSettings` schedule (before the first state transition, so
   before the boot screen); a damaged file -> kept as `settings.ron.corrupt-<n>` + `warn!` + `SettingsFileProblem`,
   then the newest good `settings.ron.bak<k>` (rewritten as the main file) or the defaults; a file that exists but
   cannot be read -> defaults and no writes this session. Saved debounced (`settings.ron` policy) with the
-  crash-safe writer, compared against the file's own text (no needless writes), flushed on exit.
+  crash-safe writer, compared against the file's own text (no needless writes); a failed write stays pending
+  (retried after `retry_secs`, doubling, at most `max_retries` times) and is flushed on exit.
   `ChangeSettingRequested { key: "<section>.<field>", value: <RON literal> }`: one handler (`logic/settings/change.rs`),
   out-of-range values refused (`SettingRefused`), the write then sends `SettingsChanged`.
 - Dev (`logic/save/dev.rs`): `SENTINEL_AUTO_SAVE_SLOT=<n>` (+ `SENTINEL_AUTO_SAVE_SECS`, default 5),

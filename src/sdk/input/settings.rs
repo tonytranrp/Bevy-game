@@ -3,8 +3,11 @@
 //! Stored: only the actions whose bindings differ from the defaults ([`InputBindingsV1`]), so a later
 //! build's new default bindings still reach players who never rebound that action. Loading rebuilds the
 //! profile (defaults + stored rebinds) and checks it with [`BindingProfile::validate`]: an unknown action
-//! id, a non-button binding, a conflict or an empty required action refuses the whole section (the
-//! settings loader logs a warning and sends `SettingsFileProblem`; the defaults stay). Applying replaces
+//! id, a non-button binding, a conflict or an empty required action refuses the section as stored (the
+//! settings loader logs a warning and sends `SettingsFileProblem`), but the rebinds that still fit are used
+//! ([`InputBindingsV1::salvage`]: each added in turn, kept if the profile stays valid), so one conflict with a
+//! new default binding costs only that action; the stored section stays in the file until the player rebinds
+//! something (`sdk/settings/persist.rs`). Applying replaces
 //! the [`BindingProfile`] resource and rebinds the live action entities (new ones pick it up when they
 //! spawn, `apply.rs`).
 //!
@@ -47,6 +50,29 @@ impl InputBindingsV1 {
         Self { rebound }
     }
 
+    /// The rebinds that fit this build (each added in turn, kept if the profile stays valid) and the ids left
+    /// out (unknown, not a button binding, or a conflict).
+    pub fn salvage(&self) -> (Self, Vec<String>) {
+        let mut kept = Self { rebound: BTreeMap::new() };
+        let mut left_out = Vec::new();
+        for (id, bindings) in &self.rebound {
+            let mut trial = kept.clone();
+            trial.rebound.insert(id.clone(), bindings.clone());
+            if trial.to_profile().validate().is_ok() {
+                kept = trial;
+            } else {
+                left_out.push(id.clone());
+            }
+        }
+        (kept, left_out)
+    }
+
+    /// The section's stored RON text (tests write settings files with it; `ron` stays inside `sdk`).
+    #[cfg(test)]
+    pub fn to_ron(&self) -> String {
+        ron::to_string(self).unwrap_or_default()
+    }
+
     /// The defaults with these rebinds (not validated).
     pub fn to_profile(&self) -> BindingProfile {
         let mut profile = BindingProfile::default();
@@ -66,6 +92,12 @@ impl SettingsSection for InputBindingsSection {
 
     fn validate(data: Self::Data, _world: &World) -> Result<Self::Data, String> {
         data.to_profile().validate().map(|()| data).map_err(|refusal| refusal.to_string())
+    }
+
+    /// Keeps the rebinds that still fit (see the module doc); `None` when none does.
+    fn salvage(data: Self::Data, _world: &World) -> Option<(Self::Data, String)> {
+        let (kept, left_out) = data.salvage();
+        (!kept.rebound.is_empty()).then(|| (kept, left_out.join(", ")))
     }
 
     fn apply(world: &mut World, data: Self::Data) {
@@ -120,6 +152,27 @@ mod tests {
             rebound: BTreeMap::from([("gameplay.jump".to_owned(), vec![Binding::from(KeyCode::KeyF)])]),
         };
         assert!(InputBindingsSection::validate(fine, &world).is_ok());
+    }
+
+    #[test]
+    fn salvage_keeps_the_rebinds_that_still_fit() {
+        let stored = InputBindingsV1 {
+            rebound: BTreeMap::from([
+                ("gameplay.jump".to_owned(), vec![Binding::from(KeyCode::KeyF)]),
+                ("gameplay.crouch".to_owned(), vec![Binding::from(KeyCode::KeyW)]),
+                ("gameplay.teleport".to_owned(), vec![Binding::from(KeyCode::KeyT)]),
+            ]),
+        };
+        let world = World::new();
+        assert!(InputBindingsSection::validate(stored.clone(), &world).is_err(), "refused as stored");
+        let (kept, text) = InputBindingsSection::salvage(stored, &world).expect("something fits");
+        assert_eq!(kept.rebound.keys().collect::<Vec<_>>(), ["gameplay.jump"]);
+        assert_eq!(text, "gameplay.crouch, gameplay.teleport");
+        assert!(InputBindingsSection::validate(kept, &world).is_ok());
+        let nothing = InputBindingsV1 {
+            rebound: BTreeMap::from([("gameplay.crouch".to_owned(), vec![Binding::from(KeyCode::KeyW)])]),
+        };
+        assert_eq!(InputBindingsSection::salvage(nothing, &world), None);
     }
 
     #[test]
