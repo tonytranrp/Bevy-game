@@ -1,13 +1,13 @@
 //! Bridge: gameplay action values -> player and camera intents.
 
 use bevy::prelude::*;
-use bevy_enhanced_input::prelude::*;
 
 use crate::logic::player::components::{CameraIntent, CameraPresses, LookIntent, MoveIntent, Player, WantsCrouch, WantsJump, WantsSprint};
 #[cfg(feature = "dev")]
-use crate::sdk::input::DevFreeCam;
-use crate::sdk::input::actions::{Crouch, Jump};
-use crate::sdk::input::{Aim, GameplayInput, Look, Move, Recenter, Sprint, SwitchShoulder, Zoom};
+use crate::sdk::input::prelude::DevFreeCam;
+use crate::sdk::input::prelude::{
+    Action, ActionEvents, Actions, Aim, Crouch, GameplayInput, Jump, Look, Move, Recenter, Sprint, SwitchShoulder, Zoom,
+};
 
 type IntentQuery<'w, 's> = Query<
     'w,

@@ -45,11 +45,6 @@ mod tree {
             path_prefix: "src/utils/",
             reason: "pure maths crate (noise); utils may use pure maths crates (CLAUDE.md layer table)",
         },
-        CrateAllowance {
-            krate: "bevy_enhanced_input",
-            path_prefix: "src/logic/player/input.rs",
-            reason: "agent C's file during the infra run; converted to sdk::input::prelude in the final pass",
-        },
     ];
 
     /// Rule 3 exceptions: the blanket suppressions that exist today, as `(file, target)` where
