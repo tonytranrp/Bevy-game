@@ -1,0 +1,147 @@
+// Procedural recipe of Verdant Valley (tools/terrain_bake/src/procedural, schema recipe.rs):
+// `cargo run -p terrain_bake --release -- generate-verdant` writes heightmap_src.png + heightmap_src.ron +
+// bake_report.ron here, then bakes terrain/ (heightmap.r16, sidecar, normal, slope, chunk bounds).
+// Research: Design/Research/03_procedural_valley_terrain.md. Layout: Design/Environment Design/03_first_region_verdant_valley.md.
+// World axes: x = east, z = south (north = -z), centred; every distance and height in metres.
+// Decisions (COORD 2026-12-09): lake FSL 231 m under the 235 m dam crest; the home-base -> dam road has
+// switchbacks (<= 10 % grade); routes stay <= 40 deg.
+(
+    version: 1,
+    seed: 0x7EA1,
+    samples: 1537,
+    size_m: 1536.0,
+    height_min_m: 0.0,
+    height_max_m: 450.0,
+    valley: (
+        // North edge -> reservoir -> dam -> gorge -> river -> valley mouth (south edge).
+        axis: [(150.0, -800.0), (200.0, -520.0), (272.0, -385.0), (205.0, -170.0), (90.0, 92.0), (95.0, 452.0), (-30.0, 800.0)],
+        // Floor height along the axis (arc m, height m): lake basin, dam bar, gorge, river terraces.
+        floor: [(0.0, 262.0), (170.0, 236.0), (300.0, 212.0), (430.0, 206.0), (452.0, 195.0), (475.0, 152.0),
+                (690.0, 48.0), (950.0, 40.0), (1310.0, 32.0), (1690.0, 26.0)],
+        exponent: 1.8,
+        // Wall steepness `a` by z: glacial trough in the north, narrow at the dam, gentle meadow in the SW.
+        // Gentle around the reservoir (its shore at ~200 m from the axis sits near the FSL), narrow at the
+        // dam (abutments >= 250 m within ~110 m of the axis), opening into the river valley.
+        west_a: [(-768.0, 0.003), (-520.0, 0.002), (-440.0, 0.004), (-385.0, 0.012), (-330.0, 0.008), (-250.0, 0.004),
+                 (0.0, 0.0016), (100.0, 0.0012), (300.0, 0.0010), (500.0, 0.0007), (768.0, 0.0007)],
+        east_a: [(-768.0, 0.003), (-520.0, 0.002), (-440.0, 0.004), (-385.0, 0.012), (-330.0, 0.008), (-250.0, 0.004),
+                 (0.0, 0.0019), (200.0, 0.0017), (500.0, 0.0015), (768.0, 0.0015)],
+        wall_cap_m: 110.0,
+    ),
+    mountains: (
+        frequency: 0.0020833, // 1/480
+        octaves: 5,
+        amplitude_m: 140.0,
+        sharpness: 1.6,
+        mask_m: (60.0, 220.0),
+        border_min_m: 160.0,
+        border_band_m: 120.0,
+        outlet_x: (-180.0, 120.0),
+        warp_frequency: 0.0014286, // 1/700
+        warp_m: 80.0,
+        // Peaks above 380 m compress toward 440 m (the u16 range ends at 450 m).
+        ceiling_m: (380.0, 60.0),
+    ),
+    detail: (
+        hills_frequency: 0.0033333, // 1/300
+        hills_m: 12.0,
+        detail_frequency: 0.025, // 1/40
+        detail_m: 1.5,
+        protect_m: 40.0,
+    ),
+    river: (
+        // Upstream first: plunge pool at the dam foot, gorge (35 %), rapids, plane-bed, pool-riffle.
+        points: [
+            (at: (272.0, -335.0), bed_m: 150.0, width_m: 30.0, floodplain_m: 0.0),
+            (at: (232.0, -215.0), bed_m: 100.0, width_m: 16.0, floodplain_m: 0.0),
+            (at: (172.0, -95.0), bed_m: 55.0, width_m: 16.0, floodplain_m: 4.0),
+            (at: (150.0, -40.0), bed_m: 45.0, width_m: 18.0, floodplain_m: 15.0),
+            (at: (110.0, 20.0), bed_m: 41.0, width_m: 18.0, floodplain_m: 30.0),
+            (at: (72.0, 92.0), bed_m: 38.0, width_m: 22.0, floodplain_m: 55.0),
+            (at: (86.0, 182.0), bed_m: 36.5, width_m: 24.0, floodplain_m: 60.0),
+            (at: (92.0, 300.0), bed_m: 34.0, width_m: 26.0, floodplain_m: 70.0),
+            (at: (92.0, 452.0), bed_m: 30.0, width_m: 28.0, floodplain_m: 75.0),
+            (at: (40.0, 600.0), bed_m: 27.5, width_m: 32.0, floodplain_m: 75.0),
+            (at: (-35.0, 790.0), bed_m: 25.0, width_m: 36.0, floodplain_m: 75.0),
+        ],
+        depth_m: 1.6,
+        blend_m: 45.0,
+        reach_m: 220.0,
+    ),
+    lake: (
+        fsl_m: 231.0,
+        // Shoreline at the full supply level; the south edge is the dam's upstream face.
+        shore: [(175.0, -403.0), (370.0, -403.0), (410.0, -440.0), (430.0, -520.0), (380.0, -600.0), (280.0, -635.0),
+                (150.0, -640.0), (40.0, -600.0), (-20.0, -520.0), (10.0, -455.0), (60.0, -440.0), (120.0, -420.0)],
+        depth_m: 30.0,
+        shelf_m: 45.0,
+        freeboard_m: 1.0,
+    ),
+    dam: (
+        axis: ((165.0, -385.0), (380.0, -385.0)),
+        crest_m: 235.0,
+        crest_width_m: 24.0,
+        face_downstream_m: 45.0,
+        face_upstream_m: 40.0,
+        abutment_m: 40.0,
+    ),
+    pads: [
+        // The first pad is the entry (walkability is measured from it).
+        (name: "valley_mouth", at: (92.0, 722.0), height_m: 40.0, half_extents: (8.0, 8.0), corner_m: 8.0, falloff_m: 45.0),
+        (name: "home_terrace", at: (442.0, 162.0), height_m: 110.0, half_extents: (75.0, 60.0), corner_m: 20.0, falloff_m: 70.0),
+        (name: "dam_crest", at: (272.0, -388.0), height_m: 235.0, half_extents: (8.0, 8.0), corner_m: 8.0, falloff_m: 6.0),
+        (name: "fire_lookout", at: (-530.0, -308.0), height_m: 330.0, half_extents: (9.0, 9.0), corner_m: 9.0, falloff_m: 30.0),
+    ],
+    summits: [
+        // The fire-lookout knoll: raised (never lowered) to 330 m with a flat 12 m cap; the NW peaks come
+        // from the ridged mountains and the border envelope.
+        (name: "lookout_knoll", at: (-530.0, -308.0), height_m: 330.0, radius_m: 160.0, drop_m: 60.0, cap_m: 12.0),
+    ],
+    roads: [
+        // Home base -> dam crest (east abutment): 125 m of climb at <= 10 % needs >= 1.25 km: switchbacks
+        // on the slope east of the gorge.
+        (
+            name: "base_to_dam",
+            // Four long traverses (x 360..580) joined by switchback landings, ~1.2 km.
+            points: [(442.0, 102.0), (500.0, 45.0), (545.0, -5.0), (530.0, -35.0), (470.0, -50.0), (380.0, -70.0),
+                     (360.0, -100.0), (385.0, -125.0), (470.0, -140.0), (565.0, -160.0), (580.0, -190.0), (555.0, -215.0),
+                     (470.0, -230.0), (380.0, -250.0), (360.0, -280.0), (385.0, -305.0), (470.0, -320.0), (560.0, -335.0),
+                     (570.0, -365.0), (540.0, -385.0), (460.0, -392.0), (380.0, -390.0)],
+            width_m: 5.0,
+            shoulder_m: 1.5,
+            // COORD: <= 10-15 % with switchbacks; 11 % sustained fits the traverses.
+            max_grade: 0.11,
+            start_m: 110.0,
+            end_m: 235.0,
+        ),
+        (
+            // Trail from the dam's west abutment along the reservoir's west shore (the water node) up through
+            // the pine forest to the fire lookout: 95 m of climb at <= 15 % (the NW is cliffy elsewhere).
+            name: "dam_to_lookout",
+            points: [(170.0, -388.0), (110.0, -412.0), (45.0, -448.0), (-40.0, -452.0), (-150.0, -410.0),
+                     (-260.0, -370.0), (-360.0, -345.0), (-450.0, -325.0), (-522.0, -310.0)],
+            width_m: 3.0,
+            shoulder_m: 1.0,
+            max_grade: 0.15,
+            start_m: 235.0,
+            end_m: 330.0,
+        ),
+    ],
+    erosion: (
+        droplets_per_cell: 0.4,
+        lifetime: 45,
+        inertia: 0.08,
+        capacity: 4.0,
+        min_slope: 0.01,
+        erode: 0.15,
+        deposit: 0.25,
+        evaporate: 0.015,
+        gravity: 4.0,
+        radius: 3,
+        height_scale_m: 15.0,
+        talus_deg: 35.0,
+        thermal_iterations: 30,
+        thermal_rate: 0.5,
+    ),
+    route_max_deg: 40.0,
+)

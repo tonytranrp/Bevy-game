@@ -25,6 +25,7 @@ pub mod noise;
 pub mod bake_noise;
 pub mod generate;
 pub mod pipeline;
+pub mod procedural;
 
 use std::fmt;
 use std::path::{Path, PathBuf};

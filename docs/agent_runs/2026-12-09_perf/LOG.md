@@ -175,7 +175,7 @@ switchback road <= 10 %, routes <= 40 deg, determinism by hash on one machine):
   envelope, gorge and ridges; left for tuning), walkable 1.64 km2 of 2.36, pads flat (max slope 0.00 deg,
   error <= 2 mm), river rises 0, lake leaks 0, roads 1341 m @ 11.0 % and 729 m @ 15.0 % (no deficit),
   erosion 2.8 M m3 eroded / 1.0 M deposited, mean change 0.99 m, max 74 m; every manifest target reachable
-  on foot from the entry pad. Hash 6c93faf203b6815d (two runs equal).
+  on foot from the entry pad. Hash 22072475b6ab742a (two runs equal; untouched cells are no longer rewritten through the droplet height scale).
 - region.ron: lake_water_01 moved to the west shore (32, -446) on the trail, pine_resin_02 to (-330, -385) next
   to the trail, verdant_dam to the crest (272, 235, -378); every resource node's y = the terrain's (report);
   `terrain.splat_maps` + `terrain.water` added. FSL 231 lives in the recipe and the generated water.ron.
