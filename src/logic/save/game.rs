@@ -17,6 +17,8 @@ use crate::sdk::save::dto::game::{GameSaveV1, PlayerSaveV1};
 use crate::sdk::schedule::AppState;
 use crate::sdk::world::{RegionCatalog, RegionId};
 
+use super::autosave::AutosaveGate;
+
 /// The current game as a save: the world plus the player's spot. A spot the player is about to be put at wins
 /// over where the body stands: a loaded save's spot still waiting for its region (`ArrivalOverride`), then a
 /// pending arrival placement, then the player's transform.
@@ -43,6 +45,9 @@ pub fn unknown_region(save: &GameSaveV1, catalog: &RegionCatalog) -> Option<Regi
 /// Restores `save` and arranges the arrival (see the module doc). The caller checked `unknown_region` first.
 pub fn apply_game(world: &mut World, save: &GameSaveV1) {
     restore(world, &save.world);
+    if let Some(mut gate) = world.get_resource_mut::<AutosaveGate>() {
+        gate.loaded = true;
+    }
     match &save.player {
         Some(player) => world.insert_resource(ArrivalOverride { region: player.region.clone(), at: player.at.to_transform() }),
         None => {

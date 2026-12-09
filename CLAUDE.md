@@ -158,10 +158,12 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 - Storage (`sdk/save/storage/`): envelope = text header (`SENTINELSAVE 1`, kind, payload version, game version,
   payload length, FNV-1a 64 checksum) + RON payload; reads check size, magic, versions, length, checksum, kind ->
   typed `StorageError` (`NotFound`, `Corrupt { reason }`, `UnsupportedVersion { found, supported }`, `Io { kind }`,
-  `NoStorage`). Writes: `<file>.tmp` + flush + `sync_all` + read-back, rotate `<file>.bak1..N` (a damaged or newer
-  current file is set aside as `<file>.corrupt-<n>`, never made a backup), `std::fs::rename` over the target
-  (Windows: `MoveFileExW(REPLACE_EXISTING)`). Reads fall back to the newest valid backup. Payload migrations:
-  ordered text->text steps (`migrate.rs`). Blocking: run on `IoTaskPool`.
+  `NoStorage`). Writes (`file.rs`): size limit, `<file>.tmp` + flush + `sync_all` + read-back, stage the current
+  file (valid -> `.bak.tmp`; damaged or newer -> a copy kept as `<file>.corrupt-<n>`, never a backup; unreadable
+  -> stop), `std::fs::rename` over the target (Windows: `MoveFileExW(REPLACE_EXISTING)`), THEN rotate
+  `<file>.bak1..N` (a failed commit leaves the backups untouched). Reads (`read_first_valid`) fall back to the
+  newest backup that decodes, never past a newer-version file. Payload migrations: ordered text->text steps
+  (`migrate.rs`). Blocking: run on `IoTaskPool`.
 - Paths (`paths.rs`): `SaveRoot` = `dirs::data_local_dir()/Sentinel/saves/slot_<n>.sav`, `SettingsRoot` =
   `dirs::config_dir()/Sentinel/settings.ron`; injectable resources (tests use temp folders); dev
   `SENTINEL_DATA_DIR=<folder>` moves both (use a scratch folder under `target/`).
@@ -169,8 +171,10 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   (`GameSaveV1` = `WorldSaveV1` + player spot) -> write on `IoTaskPool` -> `GameSaved` after the commit;
   `LoadGameRequested` -> read/verify/migrate on `IoTaskPool` -> catalog check -> restore -> in game the saved region
   is re-entered (`PendingRegion` + `LoadingRegion`) and the player goes to the saved spot (`ArrivalOverride`);
-  in the menu the next "Entering the world" goes there. Autosaves (`save.ron`): interval of game time while
-  playing, and after each region arrival.
+  in the menu the next "Entering the world" goes there. One slot is never read and written at once. Saves still
+  running at `AppExit` are finished synchronously (`OnAppExitSystems`). Autosaves (`save.ron`): interval of game
+  time while playing, and after each region arrival except the first arrival of a session that did not load a
+  save (launching a new game never overwrites the last session's autosave at once).
 - Settings sections (contract C5, `sdk/settings/registry.rs`): implement `SettingsSection` (`KEY`, `VERSION`,
   `Data: Serialize + DeserializeOwned`, `capture`, `validate` (clamp or `Err` -> defaults), `apply`, `set_field`
   via `settings_fields!`, optional `migrate`) and register it with `app.register_settings_section::<S>()`, or
@@ -178,8 +182,10 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   Registered: `camera`, `accessibility` (`sdk/settings/sections.rs`), `graphics` (applied through
   `CameraProfileRequested`, `logic/settings`). The file is plain RON (`persist.rs`): unknown or newer sections are
   preserved verbatim; loaded synchronously in the `LoadSettings` schedule (before the first state transition, so
-  before the boot screen); a damaged file -> defaults + `warn!` + kept as `settings.ron.corrupt-<n>` +
-  `SettingsFileProblem`; saved debounced (`settings.ron` policy) with the crash-safe writer, flushed on exit.
+  before the boot screen); a damaged file -> kept as `settings.ron.corrupt-<n>` + `warn!` + `SettingsFileProblem`,
+  then the newest good `settings.ron.bak<k>` (rewritten as the main file) or the defaults; a file that exists but
+  cannot be read -> defaults and no writes this session. Saved debounced (`settings.ron` policy) with the
+  crash-safe writer, compared against the file's own text (no needless writes), flushed on exit.
   `ChangeSetting { key: "<section>.<field>", value: <RON literal> }`: one handler (`logic/settings/change.rs`),
   out-of-range values refused (`SettingRefused`), the write then sends `SettingsChanged`.
 - Dev (`logic/save/dev.rs`): `SENTINEL_AUTO_SAVE_SLOT=<n>` (+ `SENTINEL_AUTO_SAVE_SECS`, default 5),

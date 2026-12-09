@@ -13,7 +13,7 @@ use crate::logic::player::Player;
 use crate::logic::time_weather::WorldClock;
 use crate::logic::world::current::PendingRegion;
 use crate::logic::world::placement::ArrivalOverride;
-use crate::logic::world::test_support::{app_state, drain, enter_region, id, send, test_region, world_app};
+use crate::logic::world::test_support::{app_state, drain, enter_region, id, reenter_region, send, test_region, world_app};
 use crate::logic::world::UnlockState;
 use crate::sdk::save::dto::game::decode;
 use crate::sdk::save::storage::{SaveRoot, StorageError};
@@ -27,14 +27,17 @@ use super::{SaveJobs, SavePlugin, SavePolicy};
 fn save_app(folder: &Path) -> App {
     let mut app = world_app();
     app.insert_resource(SaveRoot(Some(folder.to_path_buf()))).add_plugins(SavePlugin);
-    app.world_mut().resource_mut::<SavePolicy>().autosave_on_region_entry = false;
+    let mut policy = app.world_mut().resource_mut::<SavePolicy>();
+    policy.autosave_on_region_entry = false;
+    policy.autosave_interval_secs = 0.0;
     app.update();
     app
 }
 
-/// Steps until the save jobs are idle (real IO on the task pool; bounded, no sleeps).
+/// Steps until the save jobs are idle (real IO on the task pool; bounded by a wall-clock deadline, no sleeps).
 fn settle(app: &mut App) {
-    for _ in 0..10_000 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_mins(2);
+    while std::time::Instant::now() < deadline {
         app.update();
         if app.world().resource::<SaveJobs>().is_idle() {
             app.update();
@@ -42,7 +45,7 @@ fn settle(app: &mut App) {
         }
         std::thread::yield_now();
     }
-    panic!("save jobs did not finish");
+    panic!("save jobs did not finish within 2 min");
 }
 
 fn in_game_with_player(app: &mut App, at: Transform) -> Entity {
@@ -161,8 +164,11 @@ fn a_damaged_slot_loads_its_backup_and_autosaves_follow_the_policy() {
     app.world_mut().resource_mut::<SavePolicy>().autosave_on_region_entry = true;
     in_game_with_player(&mut app, Transform::default());
     settle(&mut app);
+    assert!(drain(&app, &mut saved).is_empty(), "no autosave on the first arrival of a new game");
     let autosave_slot = app.world().resource::<SavePolicy>().autosave_slot;
-    assert_eq!(drain(&app, &mut saved).iter().map(|fact| fact.slot).collect::<Vec<_>>(), vec![autosave_slot], "autosave on arrival");
+    reenter_region(&mut app, test_region(), "test_spawn");
+    settle(&mut app);
+    assert_eq!(drain(&app, &mut saved).iter().map(|fact| fact.slot).collect::<Vec<_>>(), vec![autosave_slot], "autosave on the next arrival");
 
     // A second save makes a backup; then the main file is damaged.
     send(&mut app, SaveGameRequested { slot: autosave_slot });
@@ -215,4 +221,46 @@ fn one_slot_is_never_read_and_written_at_once() {
     assert_eq!(app.world().resource::<Inventory>().count(&quartz), 3, "the load read the committed save");
     let file = decode(&std::fs::read(dir.path().join("slot_1.sav")).expect("file")).expect("valid");
     assert!(file.world.inventory.iter().any(|stack| stack.item == quartz && stack.count == 3), "the deferred save holds the loaded state");
+}
+
+#[test]
+fn quitting_finishes_the_save_and_a_newer_slot_file_is_kept_aside() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let mut app = save_app(dir.path());
+    in_game_with_player(&mut app, Transform::default());
+    // A slot file from a newer build (payload version 2): never loaded, never turned into a backup.
+    let newer = crate::sdk::save::storage::envelope::seal("game", 2, "9.0.0", b"(from the future)");
+    std::fs::write(dir.path().join("slot_2.sav"), &newer).expect("newer file");
+
+    // Save and quit in the same frame: the save is finished before the app ends.
+    send(&mut app, SaveGameRequested { slot: 2 });
+    app.world_mut().write_message(AppExit::Success);
+    app.update();
+    let bytes = std::fs::read(dir.path().join("slot_2.sav")).expect("written before exit");
+    assert!(decode(&bytes).is_ok());
+    assert_eq!(std::fs::read(dir.path().join("slot_2.sav.corrupt-1")).ok(), Some(newer), "the newer file is kept");
+    assert!(!dir.path().join("slot_2.sav.bak1").exists(), "and never became a backup");
+}
+
+#[test]
+fn loading_in_the_menu_arms_the_next_entry() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let mut app = save_app(dir.path());
+    let spot = Transform::from_xyz(5.0, 61.0, 595.0);
+    in_game_with_player(&mut app, spot);
+    send(&mut app, SaveGameRequested { slot: 1 });
+    settle(&mut app);
+
+    app.world_mut().resource_mut::<NextState<AppState>>().set(AppState::MainMenu);
+    app.update();
+    let mut loaded = MessageCursor::<GameLoaded>::default();
+    send(&mut app, LoadGameRequested { slot: 1 });
+    settle(&mut app);
+    assert_eq!(drain(&app, &mut loaded), vec![GameLoaded { slot: 1, from_backup: None }]);
+    assert_eq!(app_state(&app), AppState::MainMenu, "a menu load does not start the game");
+    assert_eq!(
+        app.world().get_resource::<crate::logic::world::current::ResumeRegion>().map(|resume| resume.region.clone()),
+        Some(id("test_region"))
+    );
+    assert_eq!(app.world().get_resource::<ArrivalOverride>().map(|spot| spot.at), Some(spot));
 }

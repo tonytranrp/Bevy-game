@@ -111,3 +111,99 @@ Facts that shape the design:
   `settle` returned before the first poll (is_clean was true until the writer polled); now it waits one poll +
   debounce period first. `cargo test --features dev`: 371 passed, 1 failed (14:01): a text assertion expected
   `reduced_motion: true`, the raw section text is compact (`reduced_motion:true`). Fixed.
+
+## 14:07 Commit d525146 (B1-B6, one commit: the items share files such as events/mod.rs, logic/mod.rs,
+feedback.rs, CLAUDE.md; gates ran on the whole tree: clippy -D warnings clean, cargo test 371 passed)
+
+## 14:12-14:22 B7 runtime checks (dev build of d525146, copied to target/b7/bevy_game_world_dev.exe, run with
+BEVY_ASSET_ROOT = this worktree; game lock taken per run; nothing typed or clicked into the window)
+
+Script: `scratchpad/worldB/run.sh <name> ENV=..`; logs and PNGs in `target/b7/`. All runs:
+`SENTINEL_AUTO_CONTINUE_SECS=1 SENTINEL_AUTO_READY_SECS=1`, data under `target/b7/<data dir>`.
+1. `valley_noon`: Verdant Valley, `SENTINEL_TIME_OF_DAY=12 SENTINEL_CAMERA_SPOT=0`. Log: heightmap "Path not
+   found" -> `TerrainFailed` -> "using the placeholder ground" -> toast "Terrain of Verdant Valley is not baked
+   yet: placeholder ground" -> placeholder 4 chunks x 4 LODs ready in ~0.1 s -> `PlacePlayerRequested` at
+   (92, 40.09, 722) (ground 40.04 + 0.05). Picture: the placeholder ground (rolling surface with height/slope
+   bands, bowls and plateaus around content points), overcast haze (the drawn weather was Overcast), noon sky.
+2. `test_noon`: TestRegion via `SENTINEL_TERRAIN_TEST=1`, noon, spot 0. 144 chunks x 4 LODs, collider (placement
+   sent) 0.49 s after entry, all meshes 3.5 s; perf lines ~17-24 ms/frame, GPU ~6 ms. Picture: the baked valley
+   and ridges, heavy haze (drawn weather: Storm), a yellow glowing dot = a placeholder resource node near spawn.
+3. `test_dusk`: `SENTINEL_TIME_OF_DAY=19.8`. Picture: orange horizon, sun low in the west lighting the left
+   ridges, long shadows, darker valley: the sky follows the override.
+4. `test_fast`: `SENTINEL_TIME_SCALE=240`, no override. Clock 0.34 -> 0.79 in 4.5 s; `DayPhaseChanged` Dusk then
+   Night; weather Storm -> Cloudy (roll 2). Picture: evening light, warm low sun on the right peaks, valley in
+   shadow, less haze than the storm (the blend moves the fog).
+5. `persist_run1`: `SENTINEL_TIME_SCALE=60 SENTINEL_UNLOCK_ALL=1 SENTINEL_AUTO_SAVE_SLOT=1 SENTINEL_AUTO_SAVE_SECS=5
+   SENTINEL_CHANGE_SETTING=camera.fov_deg=75.0`. Slot 1 written (1371 bytes), clock fraction in the file
+   0.458718575; the setting applied in memory but settings.ron was NOT written (bug, see below). Also the
+   arrival autosave wrote slot 0 (review item 1).
+6. `persist_run2`: `SENTINEL_AUTO_LOAD_SLOT=1`. "game loaded from slot 1", region left and re-entered, clock
+   0.4587, weather Overcast seed/rolls equal, site states equal, `PlacePlayerRequested` at the saved spot snapped
+   to the ground (0, 105.11, 0). Settings: fov 60 (the run 1 change had not been written).
+   Note: on this branch nothing handles `PlacePlayerRequested` (C's handler), so the saved player spot is the
+   unplaced body at the origin; the round trip of the spot is exact either way.
+
+Bug found by run 5: the settings writer took its baseline from the first poll, AFTER a change made in the first
+frame, so that change counted as "already stored". Fix (with review item 10): the startup load gives the writer
+the file's own text (or the defaults' text on a first run) as the baseline.
+
+## 14:10-14:15 Independent review (general-purpose subagent, read-only, given the diff and the rules, not my
+conclusions): 15 findings, none high. Handled:
+- 1 (medium-high) arrival autosave overwrote the last session's autosave at every launch: no arrival autosave on
+  the first arrival of a session that did not load a save (`AutosaveGate`); the dev auto-load now runs before the
+  save orders. Remaining limit (documented): a new game's interval autosave still rotates the old autosave into
+  backups; a new-game/continue menu choice should settle it (suggestion for COORD).
+- 2, 9: the "may become a backup" check of a slot file now decodes the payload (newer payload versions and
+  undecodable payloads are kept aside, not rotated); loads fall back to backups when the payload does not decode
+  (`read_first_valid`).
+- 3: saves running or queued at `AppExit` are finished synchronously (`finish_saves_on_exit`, `OnAppExitSystems`).
+- 4: `write_atomic` refuses bytes over the size limit.
+- 5, 8: write order is now stage -> rename -> rotate; a failed rename leaves backups untouched; a damaged main is
+  COPIED aside before the rename; an unreadable current file (locked) stops the write.
+- 6: `flush_on_exit` first finishes an in-flight debounced write (same tmp file).
+- 7, 8: settings load falls back to the newest good backup (rewritten as main); an unreadable file is never
+  moved, and writing is disabled for the session.
+- 10: spurious settings write each launch: fixed by the file-text baseline.
+- 12: a duplicate `register_settings_section_with` no longer replaces the first apply.
+- 14: `ArrivalOverride` is used or dropped by the next arrival.
+- doc path in save.ron; tests: wall-clock-bounded waits (120 s) instead of update counts, autosaves off in the save
+  test app, `SettingsChanged` counted by a collector system. New tests: exit save + newer payload kept aside,
+  menu load, stale override, settings exit flush, backup restore, unreadable settings file, failed commit,
+  undecodable payload fallback, oversized write.
+Not changed: 11 (two profile changes in one frame: the queued order of the first wins; rare, noted), 13 (the
+player waits at the spawn transform until the ground collider exists: C holds the body still, measured 0.5 s;
+a manifest with `collider: false` would snap onto ground without collider: manifest choice, noted), 15 (sky
+drivers in sdk/sky read last frame's SunState: one frame of lag, sdk/sky is not mine; moon declination is an
+approximation, documented).
+
+## 14:26-15:18 Gates, round 3 (after the review fixes)
+
+- clippy default: test code only: `duration_suboptimal_units` (`from_secs(120)` -> `from_mins(2)`), fixed.
+  clippy --features dev: exit 0 (with that fix).
+- cargo test (15:01): an internal compiler error while writing `target/debug/incremental/...` (A and C deleted the
+  shared incremental folder at the disk floor at 15:01, per BOARD.md); not a code problem, re-run.
+- cargo test --features dev (15:17): 375 passed, 4 failed, all test mistakes:
+  - `camera.fov_deg = 80.0` is out of range (camera.ron `fov.max_deg` 75): the order was refused, nothing to
+    flush; the test now uses 71.0;
+  - `NextState::set` to the state the app is already in does not re-run `OnEnter(InGame)` here, so a second
+    `enter_region` from `InGame` did not arrive again (autosave and stale-override tests); new test helper
+    `reenter_region` goes through `LoadingRegion` like real travel;
+  - a storage test expected a backup that, by construction, never existed (the test overwrote the only file).
+
+## 15:18-16:15 Gates, round 4
+
+- clippy default: clean (15:52). clippy dev: clean (15:59). cargo test: 378 passed, 0 failed (16:05).
+- cargo test --features dev (16:15): 378 passed, 1 failed: the proptest `a_flipped_byte_is_always_caught` found a real
+  hole in the envelope: the checksum line is not covered by the checksum, and `u64::from_str_radix` accepts upper
+  case hex (and a leading '+'), so flipping bit 5 of a checksum letter ('a' <-> 'A') was accepted. Fix: the
+  checksum must be exactly 16 lower-case hex digits; a deterministic regression assertion was added next to the
+  other envelope failure cases. Round 5 runs all four gates again.
+
+## 16:15-17:37 Gates, round 5 (final code)
+
+- `cargo clippy --all-targets -- -D warnings`: exit 0 (16:33).
+- `cargo clippy --all-targets --features dev -- -D warnings`: exit 0 (16:46).
+- `cargo test`: 378 passed, 0 failed (17:23).
+- `cargo test --features dev`: 379 passed, 0 failed (17:37).
+(At f1d4de2 the tree had 319 `#[test]` functions; now 379: 60 new, one dev-only test removed with the fixed
+time-of-day arc it tested.)

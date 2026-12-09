@@ -10,7 +10,7 @@
 use bevy::ecs::message::MessageCursor;
 use bevy::prelude::*;
 use bevy::tasks::futures::check_ready;
-use bevy::tasks::{IoTaskPool, Task};
+use bevy::tasks::{IoTaskPool, Task, block_on};
 
 use crate::events::messages::settings::{SettingsChanged, SettingsSaveFailed};
 use crate::sdk::save::storage::file::write_atomic;
@@ -21,8 +21,11 @@ use crate::sdk::settings::persist::{PreservedSections, capture_sections, compose
 /// The settings writer's state.
 #[derive(Resource, Default)]
 pub struct SettingsWriter {
-    /// What the file holds (or would hold: the defaults on a first run).
+    /// What the file holds (set by the startup load: the file's text, or the defaults on a first run; empty when
+    /// the file must be rewritten, e.g. after a recovery from a backup).
     baseline: Option<String>,
+    /// No writes this session (the file exists but could not be read: never overwrite what was not read).
+    disabled: bool,
     /// The latest composed text and when it last changed (real seconds).
     observed: Option<(String, f64)>,
     /// Real seconds of the last poll.
@@ -32,6 +35,16 @@ pub struct SettingsWriter {
 }
 
 impl SettingsWriter {
+    /// Sets what the file holds (the startup load).
+    pub fn set_baseline(&mut self, text: String) {
+        self.baseline = Some(text);
+    }
+
+    /// Stops writing for this session (see `disabled`).
+    pub fn disable(&mut self) {
+        self.disabled = true;
+    }
+
     /// Whether everything live is on disk and nothing is being written (tests wait for this).
     #[cfg(test)]
     pub fn is_clean(&self) -> bool {
@@ -55,7 +68,7 @@ pub(super) fn watch_settings(world: &mut World) {
     let Some(now) = world.get_resource::<Time<Real>>().map(Time::elapsed_secs_f64) else { return };
     let Some(policy) = world.get_resource::<SettingsPolicy>().cloned() else { return };
     let Some(writer) = world.get_resource::<SettingsWriter>() else { return };
-    if now - writer.last_poll < f64::from(policy.poll_secs) && writer.baseline.is_some() {
+    if writer.disabled || (now - writer.last_poll < f64::from(policy.poll_secs) && writer.baseline.is_some()) {
         return;
     }
     let Some(text) = compose(world) else { return };
@@ -63,6 +76,7 @@ pub(super) fn watch_settings(world: &mut World) {
     let Some(mut writer) = world.get_resource_mut::<SettingsWriter>() else { return };
     writer.last_poll = now;
     if writer.baseline.is_none() {
+        // The startup load did not run (no config folder): the first composition is what counts as stored.
         writer.baseline = Some(text);
         return;
     }
@@ -109,6 +123,21 @@ pub(super) fn poll_settings_write(mut writer: ResMut<SettingsWriter>, mut change
 pub(super) fn flush_on_exit(world: &mut World, mut exits: Local<MessageCursor<AppExit>>) {
     let exiting = world.get_resource::<Messages<AppExit>>().is_some_and(|messages| exits.read(messages).count() > 0);
     if !exiting {
+        return;
+    }
+    // A debounced write still running targets the same temporary file: let it finish first.
+    let in_flight = world.get_resource_mut::<SettingsWriter>().and_then(|mut writer| if writer.disabled { None } else { writer.writing.take() });
+    if let Some((text, task)) = in_flight {
+        match block_on(task) {
+            Ok(()) => {
+                if let Some(mut writer) = world.get_resource_mut::<SettingsWriter>() {
+                    writer.baseline = Some(text);
+                }
+            }
+            Err(reason) => warn!("settings could not be saved: {reason}"),
+        }
+    }
+    if world.get_resource::<SettingsWriter>().is_none_or(|writer| writer.disabled) {
         return;
     }
     let (Some(text), Some(path), Some(policy)) =

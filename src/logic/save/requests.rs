@@ -15,13 +15,15 @@
 //!
 //! Nothing here waits on `Time<Virtual>`: saving and loading work while paused.
 
+use bevy::ecs::message::MessageCursor;
 use bevy::prelude::*;
 use bevy::tasks::futures::check_ready;
-use bevy::tasks::{IoTaskPool, Task};
+use bevy::tasks::{IoTaskPool, Task, block_on};
 
 use crate::events::messages::save::{GameLoaded, GameSaved, LoadGameRequested, LoadRefused, SaveGameRequested, SaveRefusal, SaveRefused};
 use crate::sdk::save::dto::game::{GAME_KIND, GAME_MIGRATIONS, GameSaveV1, decode_payload, encode};
-use crate::sdk::save::storage::file::{is_envelope_of, read_verified, write_atomic};
+use crate::sdk::save::storage::envelope::open;
+use crate::sdk::save::storage::file::{read_first_valid, write_atomic};
 use crate::sdk::save::storage::{SaveRoot, StorageError};
 use crate::sdk::schedule::AppState;
 use crate::sdk::world::RegionCatalog;
@@ -32,9 +34,10 @@ use super::game::{apply_game, capture_game, unknown_region};
 /// The build's version, written into every file's header (information only).
 const GAME_VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// A valid game save file (the current slot file may become a backup only if this holds).
+/// A game save this build can load (the current slot file may become a backup only if this holds: a damaged
+/// file or one from a newer build is kept aside instead).
 fn is_game_file(bytes: &[u8]) -> bool {
-    is_envelope_of(bytes, GAME_KIND)
+    open(bytes, GAME_KIND).is_ok_and(|(info, payload)| decode_payload(info.payload_version, payload, GAME_MIGRATIONS).is_ok())
 }
 
 /// One slot being written.
@@ -217,9 +220,7 @@ pub(super) fn start_loads(policy: Res<SavePolicy>, root: Res<SaveRoot>, mut jobs
     let Some(path) = root.slot_path(slot) else { return };
     let (max_bytes, backups) = (policy.max_file_bytes, policy.backups);
     let task = IoTaskPool::get().spawn(async move {
-        let file = read_verified(&path, GAME_KIND, max_bytes, backups)?;
-        let save = decode_payload(file.info.payload_version, &file.payload, GAME_MIGRATIONS)?;
-        Ok((save, file.from_backup))
+        read_first_valid(&path, GAME_KIND, max_bytes, backups, |info, payload| decode_payload(info.payload_version, payload, GAME_MIGRATIONS))
     });
     jobs.loading = Some(LoadJob { slot, task });
 }
@@ -258,6 +259,42 @@ pub(super) fn finish_loads(world: &mut World) {
         Err(reason) => {
             warn!("loading slot {slot} failed: {reason}");
             world.write_message(LoadRefused { slot, reason });
+        }
+    }
+}
+
+/// `Last`, in `OnAppExitSystems`: on `AppExit`, finishes every save that is running or queued (synchronously:
+/// the IO threads end with the process, and a dropped task would lose the save without a word).
+pub(super) fn finish_saves_on_exit(world: &mut World, mut exits: Local<MessageCursor<AppExit>>) {
+    let exiting = world.get_resource::<Messages<AppExit>>().is_some_and(|messages| exits.read(messages).count() > 0);
+    if !exiting {
+        return;
+    }
+    let (writing, queued) = match world.get_resource_mut::<SaveJobs>() {
+        Some(mut jobs) => (std::mem::take(&mut jobs.writing), std::mem::take(&mut jobs.queued)),
+        None => return,
+    };
+    for job in writing {
+        match block_on(job.task) {
+            Ok(bytes) => info!("game saved to slot {} on exit ({bytes} bytes)", job.slot),
+            Err(error) => warn!("saving slot {} failed on exit: {error}", job.slot),
+        }
+    }
+    if queued.is_empty() {
+        return;
+    }
+    let (Some(policy), Some(root)) = (world.get_resource::<SavePolicy>().cloned(), world.get_resource::<SaveRoot>().cloned()) else {
+        return;
+    };
+    let save = capture_game(world);
+    for slot in queued {
+        let result = encode(&save, GAME_VERSION).and_then(|bytes| match root.slot_path(slot) {
+            Some(path) => write_atomic(&path, &bytes, is_game_file, policy.max_file_bytes, policy.backups),
+            None => Err(StorageError::NoStorage),
+        });
+        match result {
+            Ok(()) => info!("game saved to slot {slot} on exit"),
+            Err(error) => warn!("saving slot {slot} failed on exit: {error}"),
         }
     }
 }

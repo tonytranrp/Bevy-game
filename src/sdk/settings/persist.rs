@@ -89,6 +89,12 @@ pub fn load_file(world: &mut World, file: SettingsFile) -> LoadReport {
     report
 }
 
+/// The text of `file` exactly as [`compose_file`] writes it (the writer compares texts to decide whether the
+/// live settings differ from the file).
+pub fn file_text(file: &SettingsFile) -> Result<String, String> {
+    ron::ser::to_string_pretty(file, ron::ser::PrettyConfig::default()).map_err(|error| error.to_string())
+}
+
 /// The live values of every registered section, as `key -> RON text` (sections not available yet are absent).
 pub fn capture_sections(world: &World) -> BTreeMap<String, (u32, String)> {
     let Some(registry) = world.get_resource::<SettingsRegistry>() else {

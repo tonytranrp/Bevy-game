@@ -219,6 +219,10 @@ impl RegisterSettingsSection for App {
 
     fn register_settings_section_with<S: SettingsSection>(&mut self, apply: fn(&mut World, S::Data)) -> &mut Self {
         self.init_resource::<SettingsRegistry>();
+        if self.world().resource::<SettingsRegistry>().entry(S::KEY).is_some() {
+            error!("settings section {:?} is registered twice; the second one is ignored", S::KEY);
+            return self;
+        }
         // A plain `fn` pointer cannot capture `apply`: it travels through a resource keyed by the section.
         self.world_mut().resource_mut::<SettingsRegistry>().add(SectionEntry {
             key: S::KEY,

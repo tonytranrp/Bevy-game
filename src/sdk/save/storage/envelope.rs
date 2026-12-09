@@ -93,6 +93,12 @@ pub fn open<'a>(bytes: &'a [u8], expected_kind: &str) -> Result<(EnvelopeInfo, &
     let mut covered = first.len() + 1;
     for line in lines {
         if let Some(value) = field(line, CHECKSUM_KEY) {
+            // Exactly as written: 16 lower-case hex digits. The checksum line is not covered by itself, so a looser
+            // parse (upper case, a leading '+') would let a damaged digit through.
+            let canonical = value.len() == 16 && value.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte));
+            if !canonical {
+                return Err(corrupt("bad checksum field"));
+            }
             checksum = Some(u64::from_str_radix(value, 16).map_err(|_| corrupt("bad checksum field"))?);
             break;
         }
@@ -167,6 +173,14 @@ mod tests {
         assert_eq!(open(newer.as_bytes(), "game"), Err(StorageError::UnsupportedVersion { found: 2, supported: 1 }));
         let header_only = bytes.get(..20).expect("prefix");
         assert!(corrupt(open(header_only, "game")), "cut inside the header");
+        // Regression (found by the proptest below): an upper-case or '+'-prefixed checksum must not parse.
+        let text = String::from_utf8_lossy(&bytes).into_owned();
+        let digits = text.split("fnv1a64: ").nth(1).and_then(|rest| rest.get(..16)).expect("checksum digits").to_owned();
+        if digits.chars().any(|c| c.is_ascii_alphabetic()) {
+            assert!(corrupt(open(text.replacen(&digits, &digits.to_uppercase(), 1).as_bytes(), "game")));
+        }
+        let plus = format!("+{}", digits.get(1..).expect("tail"));
+        assert!(corrupt(open(text.replacen(&digits, &plus, 1).as_bytes(), "game")));
         let missing = String::from_utf8_lossy(&bytes).replacen("game_version: 0.1.0\n", "", 1);
         assert!(corrupt(open(missing.as_bytes(), "game")), "missing field");
         let mut huge_header = b"SENTINELSAVE 1\n".to_vec();

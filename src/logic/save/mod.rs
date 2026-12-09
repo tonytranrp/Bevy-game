@@ -19,6 +19,7 @@ pub mod requests;
 #[cfg(test)]
 mod tests;
 
+use bevy::app::OnAppExitSystems;
 use bevy::prelude::*;
 
 pub use crate::sdk::save::SavePolicy;
@@ -37,6 +38,7 @@ impl Plugin for SavePlugin {
         app.init_resource::<SaveRoot>()
             .init_resource::<SaveJobs>()
             .init_resource::<autosave::AutosaveClock>()
+            .init_resource::<autosave::AutosaveGate>()
             .add_systems(
                 Update,
                 (
@@ -53,6 +55,7 @@ impl Plugin for SavePlugin {
                     .in_set(GameSet::Logic)
                     .after(WorldSet::Travel),
             );
+        app.add_systems(Last, requests::finish_saves_on_exit.in_set(OnAppExitSystems));
         #[cfg(feature = "dev")]
         app.add_plugins(dev::plugin);
     }

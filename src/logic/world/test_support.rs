@@ -64,6 +64,13 @@ pub fn enter_region(app: &mut App, manifest: RegionManifest, point: &str) {
     app.update();
 }
 
+/// Leaves the region (a loading screen) and arrives in `manifest`'s region again at `point`.
+pub fn reenter_region(app: &mut App, manifest: RegionManifest, point: &str) {
+    app.world_mut().resource_mut::<NextState<AppState>>().set(AppState::LoadingRegion);
+    app.update();
+    enter_region(app, manifest, point);
+}
+
 /// Sends a message as if a system had written it.
 pub fn send<M: Message>(app: &mut App, message: M) {
     app.world_mut().resource_mut::<Messages<M>>().write(message);

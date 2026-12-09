@@ -57,7 +57,9 @@ pub(super) fn plugin(app: &mut App) {
     if dev.save.is_some() || dev.load.is_some() || dev.exit_after.is_some() {
         info!("dev saves: {dev:?}");
     }
-    app.insert_resource(dev).add_systems(Update, (drive_dev_saves, log_summary));
+    // Before the save orders are handled, so an automatic load is never raced by the arrival autosave.
+    app.insert_resource(dev)
+        .add_systems(Update, (drive_dev_saves.before(super::requests::handle_load_requests), log_summary));
 }
 
 fn drive_dev_saves(

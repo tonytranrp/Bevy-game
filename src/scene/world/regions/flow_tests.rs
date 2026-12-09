@@ -34,7 +34,8 @@ fn flow_app() -> App {
     manifest.terrain.heightmap = "Regions/TestRegion/terrain/not_baked.r16".to_owned();
     enter_region(&mut app, manifest, "test_spawn");
     // Wait for the placeholder ground (its collider puts the content on the ground).
-    for _ in 0..5_000 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_mins(2);
+    while std::time::Instant::now() < deadline {
         app.update();
         let world = app.world_mut();
         if world.query::<(&RegionGround, &TerrainBuildProgress)>().iter(world).any(|(ground, progress)| ground.placeholder && progress.collider_ready) {

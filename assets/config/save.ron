@@ -1,5 +1,5 @@
 // Save policy (logic/save). Embedded at compile time: rebuild after editing.
-// Schema: src/logic/save/config.rs. Invalid file -> error logged, built-in fallback used.
+// Schema: src/sdk/save/policy.rs. Invalid file -> error logged, built-in fallback used.
 // Saves live in <local data folder>/Sentinel/saves/slot_<n>.sav (dev: SENTINEL_DATA_DIR).
 (
     version: 1,

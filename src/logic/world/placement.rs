@@ -2,7 +2,8 @@
 //! rules handle it; nothing here writes the player's `Transform`).
 //!
 //! An arrival queues one pending placement (the latest wins):
-//! - `RegionEntered` -> its `at` (or the saved spot, when a save load set an [`ArrivalOverride`] for that region);
+//! - `RegionEntered` -> its `at` (or the saved spot, when a save load set an [`ArrivalOverride`] for that region;
+//!   the override is used or dropped by the next arrival, never kept);
 //! - `LocalTeleportCompleted` -> its `at`.
 //!
 //! [`send_pending_placement`] sends it as `PlacePlayerRequested` once
@@ -69,11 +70,12 @@ pub(super) fn queue_arrivals(
 ) {
     let now = time.elapsed_secs_f64();
     for entry in entered.read() {
+        // The override is for one arrival: used if it is for this region, dropped as stale otherwise.
+        if arrival_override.is_some() {
+            commands.remove_resource::<ArrivalOverride>();
+        }
         let at = match arrival_override.as_deref() {
-            Some(spot) if spot.region == entry.region => {
-                commands.remove_resource::<ArrivalOverride>();
-                spot.at
-            }
+            Some(spot) if spot.region == entry.region => spot.at,
             _ => entry.at,
         };
         placement.pending = Some(PendingPlacement { at, queued_at_secs: now });
@@ -248,6 +250,14 @@ mod tests {
         assert_eq!(sent.len(), 1);
         assert_exact_eq!(sent[0].at.translation, Vec3::new(3.0, 5.0 + clearance(&app), 4.0));
         assert!(app.world().get_resource::<ArrivalOverride>().is_none(), "used once");
+
+        // An override for another region is dropped by the next arrival, never used.
+        app.world_mut().insert_resource(ArrivalOverride { region: crate::logic::world::test_support::id("verdant_valley"), at: spot });
+        crate::logic::world::test_support::reenter_region(&mut app, test_region(), "test_spawn");
+        app.update();
+        assert!(app.world().get_resource::<ArrivalOverride>().is_none(), "stale override dropped");
+        let sent = placements(&app, &mut cursor);
+        assert!(sent.iter().all(|order| order.at.translation.xz() != spot.translation.xz()), "{sent:?}");
 
         app.world_mut().resource_mut::<PlayerPlacement>().pending = Some(PendingPlacement { at: spot, queued_at_secs: 0.0 });
         app.world_mut().resource_mut::<NextState<AppState>>().set(AppState::MainMenu);

@@ -29,13 +29,23 @@ use super::{SettingsPersistencePlugin, SettingsWriter};
 
 const FRAME: Duration = Duration::from_millis(100);
 
+/// Every `SettingsChanged` so far (messages only live two frames; tests count later).
+#[derive(Resource, Default)]
+struct Writes(usize);
+
+fn count_writes(mut changed: MessageReader<SettingsChanged>, mut writes: ResMut<Writes>) {
+    writes.0 += changed.read().count();
+}
+
 /// The settings stack on a headless app, files in `folder` (loaded by the first update, like the game).
 fn settings_app(folder: &Path) -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, StatesPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(FRAME))
         .insert_resource(SettingsRoot(Some(folder.to_path_buf())))
-        .add_plugins((SchedulePlugin, EventsPlugin, GameSettingsPlugin, CameraPlugin, SettingsPersistencePlugin));
+        .init_resource::<Writes>()
+        .add_plugins((SchedulePlugin, EventsPlugin, GameSettingsPlugin, CameraPlugin, SettingsPersistencePlugin))
+        .add_systems(Last, count_writes);
     app
 }
 
@@ -51,14 +61,15 @@ fn settle(app: &mut App) {
     for _ in 0..quiet {
         app.update();
     }
-    for _ in 0..5_000 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_mins(2);
+    while std::time::Instant::now() < deadline {
         app.update();
         if app.world().resource::<SettingsWriter>().is_clean() {
             return;
         }
         std::thread::yield_now();
     }
-    panic!("settings writer did not settle");
+    panic!("settings writer did not settle within 2 min");
 }
 
 #[test]
@@ -156,7 +167,6 @@ fn unknown_and_newer_sections_survive_a_save_and_bad_sections_fall_back() {
 fn writes_are_debounced_with_manual_time() {
     let dir = tempfile::tempdir().expect("temp dir");
     let mut app = settings_app(dir.path());
-    let mut changed = MessageCursor::<SettingsChanged>::default();
     app.update();
     settle(&mut app);
     let debounce = app.world().resource::<SettingsPolicy>().debounce_secs;
@@ -168,15 +178,8 @@ fn writes_are_debounced_with_manual_time() {
         app.update();
     }
     assert!(!file(dir.path()).exists(), "still inside the debounce ({debounce} s)");
-    let mut writes = 0;
-    for _ in 0..30 {
-        app.update();
-        writes += drain(&app, &mut changed).len();
-        std::thread::yield_now();
-    }
     settle(&mut app);
-    writes += drain(&app, &mut changed).len();
-    assert_eq!(writes, 1, "one write for the whole drag");
+    assert_eq!(app.world().resource::<Writes>().0, 1, "one write for the whole drag");
     let text = std::fs::read_to_string(file(dir.path())).expect("file");
     assert!(text.contains("fov_deg:63.0"), "{text}");
     assert!(!dir.path().join("settings.ron.tmp").exists());
@@ -221,4 +224,55 @@ fn change_setting_validates_and_applies() {
     assert!(matches!(bad.as_slice(), [SettingRefused { reason: SettingRefusal::Field(FieldError::BadValue(_)), .. }]), "{bad:?}");
     assert_exact_eq!(app.world().resource::<CameraSettings>().view.fov_deg, 72.0, "refused changes change nothing");
     assert_eq!(split_key("camera.look.x"), Some(("camera", "look.x")));
+}
+
+#[test]
+fn a_change_right_before_quitting_is_written_on_exit() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let mut app = settings_app(dir.path());
+    app.update();
+    send(&mut app, ChangeSetting { key: "camera.fov_deg".to_owned(), value: "71.0".to_owned() });
+    app.world_mut().write_message(AppExit::Success);
+    app.update();
+    let text = std::fs::read_to_string(file(dir.path())).expect("written on exit");
+    assert!(text.contains("fov_deg:71.0"), "{text}");
+}
+
+#[test]
+fn a_damaged_file_is_restored_from_its_backup() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let mut first = settings_app(dir.path());
+    first.update();
+    send(&mut first, ChangeSetting { key: "camera.fov_deg".to_owned(), value: "66.0".to_owned() });
+    settle(&mut first);
+    send(&mut first, ChangeSetting { key: "camera.fov_deg".to_owned(), value: "67.0".to_owned() });
+    settle(&mut first);
+    assert!(dir.path().join("settings.ron.bak1").exists());
+    std::fs::write(file(dir.path()), "(version: 1, sections: {").expect("damage the main file");
+
+    let mut second = settings_app(dir.path());
+    let mut problems = MessageCursor::<SettingsFileProblem>::default();
+    second.update();
+    assert_exact_eq!(second.world().resource::<CameraSettings>().view.fov_deg, 66.0, "the backup's value");
+    assert_eq!(drain(&second, &mut problems).len(), 1);
+    assert!(dir.path().join("settings.ron.corrupt-1").exists());
+    settle(&mut second);
+    let text = std::fs::read_to_string(file(dir.path())).expect("main file rewritten");
+    assert!(text.contains("fov_deg:66.0"), "{text}");
+}
+
+#[test]
+fn a_file_that_cannot_be_read_is_never_replaced() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    // A folder where the file should be stands in for a file locked by another program.
+    std::fs::create_dir_all(file(dir.path())).expect("blocking folder");
+    let mut app = settings_app(dir.path());
+    let mut problems = MessageCursor::<SettingsFileProblem>::default();
+    app.update();
+    assert_eq!(drain(&app, &mut problems).len(), 1);
+    send(&mut app, ChangeSetting { key: "camera.fov_deg".to_owned(), value: "70.0".to_owned() });
+    settle(&mut app);
+    assert_exact_eq!(app.world().resource::<CameraSettings>().view.fov_deg, 70.0, "the change applies in memory");
+    assert!(file(dir.path()).is_dir(), "nothing was written over it");
+    assert!(!dir.path().join("settings.ron.corrupt-1").exists(), "and nothing was moved");
 }

@@ -54,14 +54,15 @@ fn unbaked(mut manifest: RegionManifest) -> RegionManifest {
 
 /// Steps until `done` (bounded; async terrain tasks and asset loads need real frames).
 fn update_until(app: &mut App, what: &str, done: impl Fn(&mut World) -> bool) {
-    for _ in 0..5_000 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_mins(2);
+    while std::time::Instant::now() < deadline {
         app.update();
         if done(app.world_mut()) {
             return;
         }
         std::thread::yield_now();
     }
-    panic!("{what}: not reached within 5000 updates");
+    panic!("{what}: not reached within 2 min");
 }
 
 fn count<F: bevy::ecs::query::QueryFilter>(app: &mut App) -> usize {
