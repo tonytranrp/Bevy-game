@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use crate::events::messages::loading::{
     LoadingRetryRequested, LoadingSkipRequested, LoadingStageRetrying, LoadingStageSkipped,
 };
-use crate::sdk::assets::stages::{StageStartError, apply_skip_fallback, retry_failed_items, start_stage};
+use crate::sdk::assets::stages::{StageStartError, apply_skip_fallback, retry_unfinished_items, start_stage};
 
 use super::run::{ActiveLoading, LoadingPhase};
 use super::stages::{LoadingStageState, StageStatus};
@@ -44,7 +44,7 @@ pub(super) fn handle_loading_requests(
             commands.entity(request.stage).remove::<StageStartError>();
             commands.queue(start_stage(request.stage, stage.kind.clone(), now));
         } else {
-            commands.queue(retry_failed_items(request.stage));
+            commands.queue(retry_unfinished_items(request.stage));
         }
         stage.attempts = 0;
         stage.resume(now);
@@ -81,7 +81,7 @@ pub(super) fn handle_loading_requests(
     }
 }
 
-/// `RetryWaiting` stages whose delay passed: reload the failed items, back to `Running`.
+/// `RetryWaiting` stages whose delay passed: reload the unfinished items (failed or stalled), back to `Running`.
 pub(super) fn resume_retries(
     mut commands: Commands,
     time: Res<Time<Real>>,
@@ -95,7 +95,7 @@ pub(super) fn resume_retries(
         if now < resume_at_secs {
             continue;
         }
-        commands.queue(retry_failed_items(entity));
+        commands.queue(retry_unfinished_items(entity));
         stage.resume(now);
     }
 }

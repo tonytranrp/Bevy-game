@@ -43,11 +43,22 @@ pub fn on_failure(attempts: u32, policy: &FailurePolicy, now_secs: f32) -> Failu
     }
 }
 
-/// True when nothing finished or failed for the stage's stall timeout.
+/// Most doublings of the stall timeout (x16): a slow disk gets 8 min on a 30 s stage, never forever.
+pub const MAX_STALL_DOUBLINGS: u32 = 4;
+
+/// The stall timeout after `stalls` earlier stalls of the stage: doubled each time. A stall retry restarts the
+/// loads still in progress, so on a slow disk (one big file taking longer than the timeout) an unchanged timeout
+/// would restart the same load forever; a hung load is still restarted at each retry.
+pub fn stall_timeout(policy: &FailurePolicy, stalls: u32) -> f32 {
+    let doublings = i32::try_from(stalls.min(MAX_STALL_DOUBLINGS)).unwrap_or(0);
+    policy.stall_timeout_secs * 2f32.powi(doublings)
+}
+
+/// True when nothing finished or failed for `timeout_secs` (see [`stall_timeout`]).
 /// `running_since_secs` is when the stage last (re)started, so time spent waiting
 /// for a retry or for the player never counts as a stall.
-pub fn is_stalled(last_change_secs: f32, running_since_secs: f32, now_secs: f32, policy: &FailurePolicy) -> bool {
-    now_secs - last_change_secs.max(running_since_secs) >= policy.stall_timeout_secs
+pub fn is_stalled(last_change_secs: f32, running_since_secs: f32, now_secs: f32, timeout_secs: f32) -> bool {
+    now_secs - last_change_secs.max(running_since_secs) >= timeout_secs
 }
 
 /// Text for the default UI font: printable ASCII only, every other character becomes `?`.
@@ -101,12 +112,20 @@ mod tests {
         assert_eq!(on_failure(0, &policy(0), 5.0), FailureOutcome::Block);
 
         // Stall: counted from the later of the last change and the (re)start.
-        let p = policy(1);
-        assert!(!is_stalled(0.0, 0.0, 9.9, &p));
-        assert!(is_stalled(0.0, 0.0, 10.0, &p));
-        assert!(!is_stalled(5.0, 0.0, 14.0, &p), "a recent change resets the timer");
-        assert!(!is_stalled(0.0, 20.0, 25.0, &p), "a manual retry resets the timer");
-        assert!(is_stalled(0.0, 20.0, 30.0, &p));
+        let p = stall_timeout(&policy(1), 0);
+        assert!(!is_stalled(0.0, 0.0, 9.9, p));
+        assert!(is_stalled(0.0, 0.0, 10.0, p));
+        assert!(!is_stalled(5.0, 0.0, 14.0, p), "a recent change resets the timer");
+        assert!(!is_stalled(0.0, 20.0, 25.0, p), "a manual retry resets the timer");
+        assert!(is_stalled(0.0, 20.0, 30.0, p));
+    }
+
+    /// F4 follow-up: each stall doubles the timeout (capped), so restarting slow loads cannot loop forever.
+    #[test]
+    fn the_stall_timeout_grows_with_each_stall() {
+        let p = policy(2);
+        let timeouts: Vec<f32> = (0..7).map(|stalls| stall_timeout(&p, stalls)).collect();
+        assert_eq!(timeouts, [10.0, 20.0, 40.0, 80.0, 160.0, 160.0, 160.0]);
     }
 
     #[test]
