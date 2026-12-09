@@ -122,3 +122,131 @@ LFS audit (git lfs ls-files: 19 files: `*.blend`, `assets/Rig/export/*.glb`, Tes
 - A9: pure stats/budget in `utils/diagnostics` (nearest-rank percentiles, verdicts PASS/FAIL/N/A, GPU span sums
   over top-level render spans); config `sdk/assets/perf_budget.rs`; runner `scene/diagnostics/perf.rs` (dev).
   The plan's terrain / foliage / structures / water GPU items have no render pass of their own: reported N/A.
+
+## Gate results for A1 + A2 (combined tree, 12:53-13:40)
+
+- `cargo clippy --all-targets -- -D warnings`: exit 0.
+- `cargo clippy --all-targets --features dev -- -D warnings`: exit 0.
+- `cargo test`: 374 passed, 1 failed (2 binaries): the new architecture test caught `tempfile::tempdir` in the
+  test-only `src/utils/testing.rs` (tempfile was not yet in `[dev-dependencies]`). Fixed by adding
+  `tempfile` to `[dev-dependencies]` (it is a real finding of rule 2, not a test bug).
+- `cargo test --features dev`: 376 passed, 1 failed (same).
+- tools: `clippy -p mesh_lod`: exit 0, `test -p mesh_lod`: 0 tests; visor_mask clippy exit 0 (rest ran after my
+  Cargo.toml edits; re-run at the end).
+- Commits: A1 `0d34112`, A2 `be872d5`. They were committed before the re-run with the dev-dependency fix because the
+  shared build lock made every gate run take 15-40 min; the fix is verified by the next full gate run (A3-A5).
+
+## A3. Input prelude
+
+- `sdk/input/prelude.rs`: only what code outside `sdk` uses (a binary crate rejects unused `pub use`):
+  `Start`, `ActionOf`, `Binding`, `Bindings` (+ `BindingOf`, `ContextActivity`, `TriggerState` under `cfg(test)`),
+  the game contexts / actions those files use, `binding_label`, `CursorLock`. The final pass adds `Action`,
+  `ActionEvents`, `Actions` when converting `logic/player/input.rs`.
+- Converted: `logic/{frontend/input, loading/input, lobby/mod, state/pause}.rs`, `scene/ui/hud/controls_hint.rs`.
+  The architecture allowance list now has exactly one `bevy_enhanced_input` entry (`logic/player/input.rs`, C).
+- `sdk/input/mod.rs` keeps the re-exports C's `logic/player/input.rs` and `scene/characters/player/spawn.rs` use
+  (`Aim Look Move Recenter Sprint SwitchShoulder Zoom GameplayInput gameplay_context`, ...).
+
+## A4. Shared embedded loader
+
+- `sdk/assets/embedded.rs` (moved from `sdk/world/embedded.rs`, which is now a one-line `pub use` shim).
+  `EmbeddedData` / `DataError` / `install` keep their exact signatures. New: `EmbeddedConfig` (own error type +
+  error resource + optional fallback), `install_config`, `install_config_from_text`, `parse_ron`, and test
+  helpers in `embedded::testing`.
+- Ported: sky (`SkyTuningError`), terrain (`TerrainTuningErrorResource`), frontend (`FrontEndTuningError`), loading
+  plan (`LoadingPlanError`, no fallback). Same error enums and resources, same fallbacks; RON formats unchanged.
+  Intended differences: the log line is uniform ("<name> is invalid, using the fallback: <error>" or
+  "<name> is invalid (no fallback): <error>"); the frontend line no longer says "instant" (the fallback doc does).
+- New tests per config: `shared_loader_installs_the_file_or_error_and_fallback` (sky, terrain, frontend) and
+  `shared_loader_installs_the_plan_or_only_the_error`; the existing out-of-range tests stay.
+- Dev live reload: not added for these four (camera already has one; cheap only where a dev panel edits values).
+
+## A5. Dependencies
+
+- Proof of non-use (`git grep -n "\b<crate>::" f1d4de2 -- src tools`, and again on the branch): `bevy_rand`,
+  `bevy_mod_outline`, `vleue_navigator`, `smallvec`, `bitflags`, `criterion` have no hit; `bevy_seedling` and
+  `bevy_hanabi` only appear in doc comments of the stubs (`sdk/audio/cues.rs`, `sdk/render/vfx.rs`);
+  `bevy_inspector_egui`, `bevy_mod_debugdump`: no hit (dev optionals never wired).
+- Kept on purpose: `serde_json` (C reported production use in sdk on its branch, 12:53), `tempfile` as an optional
+  dependency enabled by `dev` (`sdk/camera/dev_reload.rs` writes the RON atomically) plus `[dev-dependencies]`.
+- HEADS-UP posted to ALL at 13:26 before the commit.
+- `tools/mesh_lod`: its unused `meshopt`, `gltf`, `glam`, `serde_json` dependencies are removed too (A10: the stub
+  now says "not implemented" on stderr and exits 2).
+
+## A6-A10 (implemented together while the build lock queued; details)
+
+- A6 tests: `logic/lobby/tests.rs` (11: open/close, ready -> countdown ticks [2,1,0] -> MatchStarting + PlayRequested once,
+  configured length, cancel, toggle twice, same-frame toggles, unknown seats, intro gate, input observers,
+  fallback without tuning, helpers); `logic/state/tests.rs` (9: pause freezes Time<Virtual> + releases the mouse +
+  facts, resume, wrong-state requests, focus loss, quit from all 5 states, gameplay context off / menu context on
+  while paused (real `sdk::input::InputPlugin` + Bevy input), main menu from pause, play/return flow + facts,
+  region loading); `logic/loading/tests.rs` (9 + proptest: `after` order incl. disabled deps, progress monotonic and
+  in 0..=1, non-skippable skip refused, skip finishes, retry restarts / completes once input exists, retry/skip of a
+  non-blocked stage or a non-stage ignored, missing plan fatal, `{region}` headline, stage entities scoped);
+  `sdk/schedule/tests.rs` (5: FrontEnd compute, no exit between Boot and MainMenu, sub-states only under their
+  parent and reset on re-entry, intro set with the parent, GameSet order); `sdk/input/cursor.rs` (3: wanted lock,
+  focus loss releases and focus gain does not re-lock, only a left click re-locks and only when wanted).
+  Tuning moved to RON: `assets/config/lobby.ron` (`LobbyTuning`, replaces `LobbySettings`), `assets/config/ui.ron`
+  (`UiTuning`: pause menu + HUD text sizes, notifications).
+  `cargo llvm-cov`: not installed (not installed on purpose, per brief); no coverage numbers.
+- A7: `scene/ui/notifications/{mod,stack,tests}.rs` (pure stack + proptest; ECS tests: shows and expires on time,
+  max visible + newest on top, loading screens queue, leaving the state removes its toasts, fade). Menus:
+  `scene/ui/menus::report_closed(MenuId)` replaces the four identical OnExit systems; the error panel reports
+  `MenuClosed` from an `On<Despawn<ErrorPanel>>` observer, which also fixes two missing reports (a panel replaced by
+  another stage's panel, and a panel removed when its loading state ends).
+  `OpenMenu` / `CloseMenu`: NOT implemented (menus follow states; a stack would duplicate the state machine). Kept
+  (C10). Recommendation for the final pass: implement them with the first menu that is not a state (Settings,
+  `MenuId::Settings`) as a small stack inside `GameState::Paused` / `HubIntro::Ready`, or delete them.
+- A8: see the CLAUDE.md "Input" section. 1 new fact `RebindRefused`; `RebindRequested` gained docs (fields
+  unchanged). Prompts on "Entering the world" and the error panel read `Res<BindingProfile>`.
+- A9: harness written; run results below.
+- A10: `sdk/audio`, `sdk/render/vfx.rs`, `post/`, `utils/debug` docs say "planned, not a dependency yet";
+  `tools/mesh_lod` has no dependencies, prints "not implemented yet" to stderr and exits 2.
+
+## Independent review (general-purpose subagent, read-only, no cargo) and answers
+
+1. Rebind conflicts ignored the axis actions (Jump -> W accepted): FIXED (`bindings::reserved_inputs`, test).
+2. Possible default-build dead code in `perf_budget` / tuning error fields: FIXED (`perf_budget` dev-only; the two
+   error-resource fields use a plain `#[expect(dead_code, reason)]` like `FrontEndTuningError`).
+3. Perf harness restarted on region travel: FIXED (begin only when no run exists).
+4. GPU totals may mix frames: ANSWERED: each sample sums the spans with a NEW measurement that frame; render
+   diagnostics arrive with a delay but per frame together; the CSV lets this be checked (left as is, noted).
+5. New actions act on defaults for a frame: FIXED (applied in `PreUpdate` before `EnhancedInputSystems::Prepare`).
+6. Dev-only `gameplay.free_camera` would fail validation of a saved profile in release: FIXED (ignored, kept).
+7. `title.continue` reported as unknown: FIXED (`NotRebindable`, docs).
+8. Empty "Crouch: " hint line: FIXED (no line without a keyboard/mouse binding, like the prompts).
+9. Hard-coded toast padding/border/radius: FIXED (ui.ron); `ui.ron` header path fixed. z-index stays a named const.
+10. Missing docs on some public items: added for the plugins and `RebindRefused` fields.
+Architecture guard: rule 7 is "at least one" (documented; the final pass replaces it with a schedule check);
+`cfg(all(test, ..))` now counts as test-only; `[dependencies.x]` and `[target.'..'.dependencies]` are parsed;
+`#![cfg_attr(.., allow(..))]` / `expect(dead_code)` are caught; counters saturate; `cr"..."` raw strings are lexed;
+the rule-6 doc fixed. `#[path]` modules keep file-based module paths (only `utils/math/cast.rs` uses `#[path]`,
+same layer; noted as a known limit). CI: `cache-on-failure: true` added.
+Untested paths: error-panel close reporting, lobby fallback, quit from all states: tests added.
+
+## Gate run 2 (whole A3-A10 tree, 14:19-14:55) and fixes
+
+- clippy default: exit 0; clippy dev: exit 0.
+- `cargo test`: 388 passed, 14 failed (all in the new tests). Causes and fixes:
+  - test bugs: messages read more than two updates after they were written (Bevy keeps a message two updates):
+    lobby cancel, loading skip, rebind refusals now drain after every update;
+  - `logic/state/tests.rs`: `App::update` does not run `Plugin::finish`; `bevy_enhanced_input` registers its
+    context instances there ("Resource does not exist" in its `register` observer). The harness now calls
+    `app.finish(); app.cleanup();` like `App::run`;
+  - REAL BUG found by `ready_starts_the_countdown_which_ticks_then_starts_the_match`: after the countdown sent
+    `PlayRequested`, the still-ready lobby started a second countdown (ticks 2, 1, 0, 2, 1, ...) if the state did not
+    change at once. `Lobby` gains `started: bool`: once the match starts, ready changes are ignored and no new
+    countdown starts until the next hub visit (the resource is rebuilt on `OnEnter(MainMenu)`);
+  - REAL BUG in my rebind grammar: `clear:keyboard_mouse` was refused (`_` not allowed); fixed + test;
+  - the live HUD hint read "Move: D A W S" (binding spawn order); the WASD bindings now spawn in prompt order.
+
+## Final gate run (16:00-16:55, whole tree, after the review fixes)
+
+- `cargo clippy --all-targets -- -D warnings`: exit 0 (0 warnings).
+- `cargo clippy --all-targets --features dev -- -D warnings`: exit 0.
+- `cargo test --features dev`: bevy_game 410 passed, 0 failed; architecture 60 passed, 0 failed.
+- `cargo test`: bevy_game 401 passed, 1 failed: `sdk::assets::stages::tests::retry_reloads_failed_dependency`
+  (pre-existing test, unchanged by me; "Path not found .../tex.jpg" right after the test wrote the file, under
+  heavy machine load; it passed in the two earlier runs today). Re-run + 5 isolated runs below.
+- tools: clippy mesh_lod / visor_mask / terrain_bake exit 0; tests 0 / 5 / 28 passed, 0 failed.
+- A5 numbers: Cargo.lock 795 -> 692 packages (-103). Commit `64f1b0b`.

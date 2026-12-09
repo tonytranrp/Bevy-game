@@ -74,6 +74,8 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           key: game-${{ matrix.features }}
+          # Keep the (expensive) dependency build even when clippy or a test fails.
+          cache-on-failure: true
 
       - name: Clippy (all targets)
         run: cargo clippy --locked --all-targets ${{ matrix.features }} -- -D warnings
@@ -100,6 +102,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           key: tools
+          cache-on-failure: true
 
       - name: Clippy and tests per tool
         run: |

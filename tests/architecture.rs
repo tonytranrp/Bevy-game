@@ -9,9 +9,10 @@
 //! 3. No blanket lint suppressions (`#![allow(..)]`, module-level `expect(dead_code)`).
 //! 4. Every folder under `src/` has a `mod.rs`.
 //! 5. `src/events/` holds types and registration only, no systems.
-//! 6. Non-test source files stay under 600 lines (lines outside `#[cfg(test)]` items).
-//! 7. Every order (`...Requested` in `src/events/messages/`) has a `MessageReader` handler in
-//!    `src/logic/` or `src/scene/`, or is listed as planned below.
+//! 6. Source files stay at or under 600 lines (an inline test module counts; test-only files do not).
+//! 7. Every order (`...Requested` in `src/events/messages/`) has at least one `MessageReader` in
+//!    non-test code of `src/logic/` or `src/scene/`, or is listed as planned below. (A text check:
+//!    "exactly one handler" needs the built schedules; the infra final pass replaces this rule.)
 //!
 //! Every exception list is exact: an entry that is no longer needed fails the test too, so the
 //! lists only ever shrink. The parsers and rules are unit-tested on synthetic files in the
@@ -49,12 +50,6 @@ mod tree {
             path_prefix: "src/logic/player/input.rs",
             reason: "agent C's file during the infra run; converted to sdk::input::prelude in the final pass",
         },
-        // Converted to `sdk::input::prelude` by work item A3 (these entries go with it).
-        CrateAllowance { krate: "bevy_enhanced_input", path_prefix: "src/logic/frontend/input.rs", reason: "until A3" },
-        CrateAllowance { krate: "bevy_enhanced_input", path_prefix: "src/logic/loading/input.rs", reason: "until A3" },
-        CrateAllowance { krate: "bevy_enhanced_input", path_prefix: "src/logic/lobby/mod.rs", reason: "until A3" },
-        CrateAllowance { krate: "bevy_enhanced_input", path_prefix: "src/logic/state/pause.rs", reason: "until A3" },
-        CrateAllowance { krate: "bevy_enhanced_input", path_prefix: "src/scene/ui/hud/controls_hint.rs", reason: "until A3" },
     ];
 
     /// Rule 3 exceptions: the blanket suppressions that exist today, as `(file, target)` where
@@ -98,7 +93,6 @@ mod tree {
             owner: "C",
             reason: "handled on infra/sentinel (contract C1); remove this entry when that branch merges",
         },
-        PlannedOrder { name: "RebindRequested", owner: "A", reason: "handled by work item A8 (input rebinding)" },
     ];
 
     fn root() -> &'static Path {

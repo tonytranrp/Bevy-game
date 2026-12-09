@@ -14,6 +14,7 @@ use serde::Deserialize;
 use crate::sdk::schedule::AppState;
 
 pub use super::plan_validate::{LoadingPlanError, PlanError};
+use super::embedded::{EmbeddedConfig, install_config, parse_ron};
 
 const PLAN_RON: &str = include_str!("../../../assets/config/loading_plan.ron");
 
@@ -213,12 +214,13 @@ fn default_true() -> bool {
 impl LoadingPlan {
     /// Parses and validates a plan.
     pub fn parse(text: &str) -> Result<Self, PlanError> {
-        let plan: Self = ron::from_str(text).map_err(|error| PlanError::Parse(error.to_string()))?;
+        let plan: Self = parse_ron(text).map_err(PlanError::Parse)?;
         plan.validate()?;
         Ok(plan)
     }
 
-    /// The plan compiled into the binary.
+    /// The plan compiled into the binary (test fixture; the app installs it through the shared loader).
+    #[cfg(test)]
     pub fn embedded() -> Result<Self, PlanError> {
         Self::parse(PLAN_RON)
     }
@@ -229,15 +231,30 @@ impl LoadingPlan {
     }
 }
 
+impl EmbeddedConfig for LoadingPlan {
+    const CONFIG_NAME: &'static str = "loading plan";
+    type Error = PlanError;
+    type ErrorResource = LoadingPlanError;
+
+    fn config_text() -> &'static str {
+        PLAN_RON
+    }
+
+    fn parse_config(text: &str) -> Result<Self, PlanError> {
+        Self::parse(text)
+    }
+
+    /// No fallback: without a plan the loading screens go to their fatal path (Quit only).
+    fn config_fallback() -> Option<Self> {
+        None
+    }
+
+    fn error_resource(error: PlanError) -> LoadingPlanError {
+        LoadingPlanError(error)
+    }
+}
+
 /// Inserts [`LoadingPlan`], or [`LoadingPlanError`] when the embedded file is invalid.
 pub fn plugin(app: &mut App) {
-    match LoadingPlan::embedded() {
-        Ok(plan) => {
-            app.insert_resource(plan);
-        }
-        Err(error) => {
-            error!("loading plan is invalid: {error}");
-            app.insert_resource(LoadingPlanError(error));
-        }
-    }
+    install_config::<LoadingPlan>(app);
 }

@@ -137,7 +137,7 @@ fn matching_close(tokens: &[Token], open_index: usize) -> Option<usize> {
         if token.is("{") {
             depth += 1;
         } else if token.is("}") {
-            depth -= 1;
+            depth = depth.saturating_sub(1);
             if depth == 0 {
                 return Some(i);
             }

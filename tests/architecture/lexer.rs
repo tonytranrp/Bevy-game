@@ -97,7 +97,7 @@ impl Stripper {
                 if opens {
                     depth += 1;
                 } else {
-                    depth -= 1;
+                    depth = depth.saturating_sub(1);
                     if depth == 0 {
                         break;
                     }
@@ -109,14 +109,15 @@ impl Stripper {
         true
     }
 
-    /// Raw string: `r".."`, `r#".."#`, `br#".."#`. (`r#ident` is a raw identifier, not a string.)
+    /// Raw string: `r".."`, `r#".."#`, `br#".."#`, `cr#".."#`. (`r#ident` is a raw identifier.)
     fn raw_string(&mut self) -> bool {
         let prev_is_ident = self.i > 0 && self.chars.get(self.i - 1).is_some_and(|&c| is_ident_char(c));
         let first = self.at(0);
-        if prev_is_ident || !(first == Some('r') || (first == Some('b') && self.at(1) == Some('r'))) {
+        let prefixed = matches!(first, Some('b' | 'c')) && self.at(1) == Some('r');
+        if prev_is_ident || !(first == Some('r') || prefixed) {
             return false;
         }
-        let start = if first == Some('b') { 2 } else { 1 };
+        let start = if prefixed { 2 } else { 1 };
         let mut quote = start;
         while self.at(quote) == Some('#') {
             quote += 1;
@@ -263,6 +264,13 @@ mod tests {
         assert!(!out.contains("scene"));
         assert!(!out.contains("inner"));
         assert!(!out.contains("x::y"));
+        assert!(out.contains("ok();"));
+    }
+
+    #[test]
+    fn c_raw_strings_are_blanked() {
+        let out = strip_comments_and_strings("let s = cr#\"crate::scene \"x\" \"#; ok();");
+        assert!(!out.contains("scene"));
         assert!(out.contains("ok();"));
     }
 

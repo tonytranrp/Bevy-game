@@ -3,6 +3,14 @@
 use super::plan::*;
 use crate::sdk::schedule::AppState;
 
+#[test]
+fn shared_loader_installs_the_plan_or_only_the_error() {
+    use crate::sdk::assets::embedded::testing::{assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid};
+    assert_eq!(assert_embedded_is_valid::<LoadingPlan>().version, 1);
+    let message = assert_broken_text_installs_error_and_fallback::<LoadingPlan>();
+    assert!(message.starts_with("cannot parse loading plan"), "{message}");
+}
+
 fn embedded() -> LoadingPlan {
     LoadingPlan::embedded().expect("embedded plan is valid")
 }

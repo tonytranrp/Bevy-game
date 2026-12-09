@@ -63,6 +63,18 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `LookIntent`, `WantsSprint`, `CameraIntent` (zoom, aim, recenter, shoulder)) or requests (`PauseRequested`).
 - Mouse lock: set `sdk::input::CursorLock.wanted`; `sdk/input/cursor.rs` applies it, releases on focus loss,
   re-locks only on a click.
+- Code outside `sdk` imports the input vocabulary from `sdk::input::prelude` (`Start`, `ActionOf`, `Binding`,
+  `Bindings`, the game's contexts/actions, `binding_label`, `CursorLock`), never `bevy_enhanced_input` directly
+  (`tests/architecture.rs` enforces it; the one exception is `logic/player/input.rs` until the final pass).
+- Rebinding (`sdk/input/rebind.rs`, `apply.rs`; handler `logic/input`): button actions have stable ids
+  (`gameplay.jump`, `menu.back`, `hub.ready`, `loading.retry`, ...; table `bindings::button_actions`) and the
+  `BindingProfile` resource (action id -> bindings, serde RON, version 1, `validate`). Order
+  `RebindRequested { action, binding: "key:KeyF" | "mouse:Right" | "pad:South" | "clear:keyboard_mouse" |
+  "clear:gamepad" }` -> `BindingsChanged`, or `RebindRefused { reason }` (unknown action, axis action not
+  rebindable yet, bad text, conflict in the same context, last binding of a required action). Action entities
+  carry `InputActionId`; newly spawned actions get the active profile. Prompts: `gameplay_prompts(&profile)`,
+  `loading_prompts_for(&profile)`; the HUD hint reads the live binding entities. Persisting the profile = final
+  pass (`input_bindings` settings section).
 
 ## States and pause
 
@@ -98,6 +110,11 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `sdk/assets/stages.rs`) + a RON entry.
 - Lobby (`logic/lobby`, only in `HubIntro::Ready`): `ReadyToggleRequested` -> `ReadyChanged` -> `AllPlayersReady` + `CountdownStarted`
   -> `CountdownTick` -> `MatchStarting` + `PlayRequested`. Built for several seats (`LobbySlot`), one today.
+  Countdown length: `assets/config/lobby.ron` (`LobbyTuning`).
+- Notifications: `ShowNotification { text, seconds }` (one handler, `scene/ui/notifications`): a toast stack,
+  newest on top, shown in `MainMenu` and `InGame` (also paused), queued during loading screens, real time; text
+  cleaned to printable ASCII; limits, fades and layout in `assets/config/ui.ron` (`UiTuning`, also the pause menu
+  and HUD text sizes). Menus report `MenuOpened` / `MenuClosed` (`scene/ui/menus::report_closed`).
 - Rules in `src/logic/state/`: `app_state.rs` handles Play / Return-to-menu, `pause.rs` handles Pause/Resume/Quit.
 - Paused = `Time<Virtual>` paused, gameplay context off, cursor released, HUD hidden, pause menu shown.
 - Game systems: `.in_set(GameSet::Input | Logic | Presentation)` (chained, `sdk/schedule/sets.rs`) and
@@ -205,11 +222,16 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<area>/`.
 - Physics + collision + cloth (Rapier soft bodies): `bevy_rapier3d` 0.37 -> `sdk/physics`, `sdk/cloth`.
   Character controller: `bevy-tnua` + `bevy-tnua-rapier3d`. Input: `bevy_enhanced_input`.
-- Assets: `bevy_asset_loader`, `bevy_common_assets` (json/ron), `serde`. Audio: `bevy_seedling` (Bevy `audio`
-  feature is OFF). VFX: `bevy_hanabi`. Outline: `bevy_mod_outline`. RNG: `bevy_rand`/`bevy_prng`. Noise: `fastnoise-lite`.
+- Assets: `bevy_asset_loader`, `bevy_common_assets` (json/ron), `serde`, `serde_json`, `ron`. Errors: `thiserror`.
+  RNG: `bevy_prng` + `rand` (`sdk/world/random.rs`). Noise: `fastnoise-lite` (`utils/math`). Saves: `dirs`.
+  Dev feature: `bevy_egui` (camera panel), `tempfile` (atomic RON save). Tests: `proptest`, `tempfile`.
+- Planned, NOT dependencies until their system is built (removed 2026-12-08 as unused; re-add with a Bevy 0.20
+  check): audio `bevy_seedling` (Bevy's `audio` feature stays OFF; `sdk/audio` is a log-only stub), particles
+  `bevy_hanabi` (`sdk/render/vfx.rs` stub), outlines `bevy_mod_outline`, navigation `vleue_navigator`.
 - Never add `glam`, `nalgebra`, `parry3d` or `rapier3d` directly: use `bevy::math` and `bevy_rapier3d::{parry, rapier}`.
 - Prefer proven crates over custom solvers/math; check crates.io for Bevy 0.20 support before adding one.
-- `tools/mesh_lod/` is a separate workspace crate (meshopt + gltf) for offline mesh work; not linked into the game.
+- `tools/mesh_lod/` is a separate workspace crate for offline mesh work (planned: meshopt + gltf); not linked into the
+  game. Today a stub without dependencies that exits with "not implemented".
 - `tools/visor_mask/` (workspace crate, `image`) bakes `assets/Body/textures/Image_0_visor_mask.png` from `Image_0.jpg`;
   rerun `cargo run -p visor_mask` if that texture changes (`cargo test -p visor_mask` checks it).
 - `tools/terrain_bake/` (workspace crate, `image` + `fastnoise-lite`, shares `utils/math/{heightfield,noise}.rs`):
@@ -232,6 +254,16 @@ Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<ar
 
 - No `.unwrap()` / `expect()` / panics in systems: use `let ... else { return };` or `Result`.
 - No hard-coded keys outside `sdk/input`; no hard-coded tuning numbers in systems (use settings components).
+- Tuning files: `assets/config/<name>.ron`, embedded with `include_str!` and installed by the one loader
+  `sdk::assets::embedded` (`EmbeddedConfig` + `install_config`: own error type, error resource, optional fallback;
+  `EmbeddedData` / `DataError<T>` / `install` for world data). Tuning structs need serde, so they live in `sdk`
+  (e.g. `sdk/assets/{ui_tuning,lobby_tuning,perf_budget}.rs`), never in `logic`/`scene`.
+- `tests/architecture.rs` (`cargo test --test architecture`) guards: layer imports, third-party crates only in
+  `src/sdk/` (test code may use `[dev-dependencies]`), no `#![allow]` / module-level `expect(dead_code)` beyond the
+  listed legacy ones, `mod.rs` in every folder, no systems in `src/events/`, files <= 600 lines, every
+  `...Requested` has a `MessageReader` in `logic`/`scene` or is listed as planned. Its exception lists are exact.
+- CI (`.github/workflows/ci.yml`) runs without Git LFS data: a test that needs an LFS binary must skip with
+  `utils::testing::lfs_asset_available(path)`.
 - Run `cargo clippy` and `cargo build` before committing (`cargo clippy --features dev` for dev-only code).
 - First build is slow (~20 min, all crates optimised); later builds are incremental.
 
@@ -239,7 +271,10 @@ Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<ar
 
 ```
 cargo run                        # play the demo
-cargo run --features dev         # + inspector, physics debug, event logging
+cargo run --features dev         # + camera tuning panel, physics debug, event logging
+# perf harness (dev): budget assets/config/perf_budget.ron, writes <target>/perf/<unix secs>/{perf.csv,summary.ron}
+SENTINEL_AUTO_CONTINUE_SECS=1 SENTINEL_AUTO_READY_SECS=1 SENTINEL_TERRAIN_TEST=1 SENTINEL_PERF_RUN=1 cargo run --features dev
+cargo test --test architecture   # the architecture guard only
 cargo run --release --features profiling   # Tracy profiling
 cargo run -p mesh_lod            # offline mesh tool (stub)
 cargo run -p terrain_bake -- generate-test   # TestRegion terrain files (bake <Region> for real ones)

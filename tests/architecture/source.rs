@@ -154,7 +154,7 @@ fn matching_open(tokens: &[Token], close_index: usize, open: &str, close: &str) 
         if token.is(close) {
             depth += 1;
         } else if token.is(open) {
-            depth -= 1;
+            depth = depth.saturating_sub(1);
             if depth == 0 {
                 return Some(i);
             }
@@ -178,7 +178,7 @@ pub fn attribute_text(tokens: &[Token], hash_index: usize) -> String {
             }
         }
         if token.is("]") {
-            depth -= 1;
+            depth = depth.saturating_sub(1);
             if depth == 0 {
                 break;
             }
@@ -195,9 +195,9 @@ pub fn item_end(tokens: &[Token], start: usize) -> usize {
     for (i, token) in tokens.iter().enumerate().skip(start) {
         match token.text.as_str() {
             "(" | "[" | "{" => depth += 1,
-            ")" | "]" => depth -= 1,
+            ")" | "]" => depth = depth.saturating_sub(1),
             "}" => {
-                depth -= 1;
+                depth = depth.saturating_sub(1);
                 if depth == 0 {
                     return i + 1;
                 }
@@ -209,14 +209,42 @@ pub fn item_end(tokens: &[Token], start: usize) -> usize {
     tokens.len()
 }
 
-/// Byte ranges of every item carrying exactly `#[cfg(test)]` (functions, impls, modules, uses).
+/// True for a `cfg` attribute that only holds in test builds: `cfg(test)` or `cfg(all(.., test, ..))`.
+pub fn is_test_cfg(attribute: &str) -> bool {
+    if attribute == "cfg(test)" {
+        return true;
+    }
+    let Some(inner) = attribute.strip_prefix("cfg(all(").and_then(|rest| rest.strip_suffix("))")) else {
+        return false;
+    };
+    // Top-level arguments of `all(..)`.
+    let mut depth = 0usize;
+    let mut start = 0;
+    let mut args = Vec::new();
+    for (i, c) in inner.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
+            ',' if depth == 0 => {
+                args.push(&inner[start..i]);
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    args.push(&inner[start..]);
+    args.contains(&"test")
+}
+
+/// Byte ranges of every item carrying a test-only `cfg` (see [`is_test_cfg`]): functions, impls,
+/// modules, uses.
 fn cfg_test_item_ranges(tokens: &[Token]) -> Vec<(usize, usize)> {
     let mut ranges = Vec::new();
     let mut i = 0;
     while i < tokens.len() {
         let is_cfg_test = tokens[i].is("#")
             && tokens.get(i + 1).is_some_and(|t| t.is("["))
-            && attribute_text(tokens, i) == "cfg(test)";
+            && is_test_cfg(&attribute_text(tokens, i));
         if !is_cfg_test {
             i += 1;
             continue;
@@ -230,7 +258,7 @@ fn cfg_test_item_ranges(tokens: &[Token]) -> Vec<(usize, usize)> {
                 if token.is("[") {
                     depth += 1;
                 } else if token.is("]") {
-                    depth -= 1;
+                    depth = depth.saturating_sub(1);
                     if depth == 0 {
                         break;
                     }
@@ -376,6 +404,22 @@ mod tests {
         assert!(file.is_test_at(text.find("fn t()").unwrap()));
         assert!(file.is_test_at(text.find("helper").unwrap()));
         assert!(!file.is_test_at(text.find("also_real").unwrap()));
+    }
+
+    #[test]
+    fn cfg_all_with_test_is_test_only() {
+        assert!(is_test_cfg("cfg(test)"));
+        assert!(is_test_cfg("cfg(all(test,feature=\"dev\"))"));
+        assert!(is_test_cfg("cfg(all(not(windows),test))"));
+        assert!(!is_test_cfg("cfg(any(test,feature=\"dev\"))"));
+        assert!(!is_test_cfg("cfg(all(not(test),unix))"));
+        assert!(!is_test_cfg("cfg(not(test))"));
+        let text = "#[cfg(all(test, feature = \"dev\"))]
+mod dev_tests {
+    fn t() {}
+}
+";
+        assert_eq!(SourceFile::new("src/sdk/x.rs", text).test_ranges.len(), 1);
     }
 
     #[test]

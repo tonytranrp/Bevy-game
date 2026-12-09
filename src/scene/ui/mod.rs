@@ -3,6 +3,7 @@
 pub mod frontend;
 pub mod hud;
 pub mod menus;
+pub mod notifications;
 pub mod teleport;
 pub mod theme;
 pub mod widgets;
@@ -19,6 +20,7 @@ impl Plugin for UiPlugin {
             menus::hub::plugin,
             menus::loading::plugin,
             menus::pause::plugin,
+            notifications::plugin,
             widgets::button::plugin,
             widgets::display_text::plugin,
             widgets::fade::plugin,

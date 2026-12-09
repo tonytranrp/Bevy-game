@@ -7,13 +7,14 @@ use crate::logic::player::PlayerQuery;
 #[derive(Component, Debug)]
 pub(super) struct StatusLine;
 
-pub(super) fn status_line() -> impl Bundle {
+/// The status line, `font_px` tall (`UiTuning`).
+pub(super) fn status_line(font_px: f32) -> impl Bundle {
     (
         Name::new("Status line"),
         StatusLine,
         Text::default(),
         TextFont {
-            font_size: FontSize::Px(14.0),
+            font_size: FontSize::Px(font_px),
             ..default()
         },
         TextColor(Color::srgba(1.0, 1.0, 1.0, 0.8)),

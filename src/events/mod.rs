@@ -110,7 +110,7 @@ impl Plugin for EventsPlugin {
             f::ParticleBurstRequested, f::SoundCueRequested, f::HeroDocked, f::HandoffFinished,
         ]);
         register_messages!(app, "input", [
-            i::RebindRequested, i::CursorLockChanged, i::InputDeviceChanged, i::BindingsChanged,
+            i::RebindRequested, i::CursorLockChanged, i::InputDeviceChanged, i::BindingsChanged, i::RebindRefused,
         ]);
         register_messages!(app, "player", [
             p::SpawnPlayerRequested, p::PlacePlayerRequested, p::PlayerPlaced,

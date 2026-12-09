@@ -24,7 +24,7 @@ use crate::scene::ui::widgets::{
 };
 use crate::sdk::assets::handles::ui::UiFonts;
 use crate::sdk::assets::plan::LoadingScreenId;
-use crate::sdk::input::loading_prompts;
+use crate::sdk::input::{BindingProfile, loading_prompts_for};
 use crate::sdk::schedule::{AppState, GameSet};
 
 use super::in_loading_screen;
@@ -63,7 +63,7 @@ pub(super) struct ErrorPanel {
 }
 
 pub(super) fn plugin(app: &mut App) {
-    app.add_systems(
+    app.add_observer(report_panel_closed).add_systems(
         Update,
         (close_error_panel, open_error_panel)
             .chain()
@@ -141,6 +141,7 @@ fn open_error_panel(
     fonts: Option<Res<UiFonts>>,
     app_state: Res<State<AppState>>,
     panels: Query<(Entity, &ErrorPanel)>,
+    profile: Res<BindingProfile>,
     mut opened: MessageWriter<MenuOpened>,
 ) {
     let Some(failure) = failed.read().last() else { return };
@@ -167,7 +168,7 @@ fn open_error_panel(
     let can_retry = !fatal;
     let can_skip = failure.can_skip && !fatal;
     let stage = failure.stage;
-    let hint = key_hint(&loading_prompts(), can_retry, can_skip);
+    let hint = key_hint(&loading_prompts_for(&profile), can_retry, can_skip);
     let button_font = || fonts.as_ref().map_or_else(|| default_font(BUTTON_PX), |f| f.display(BUTTON_PX));
 
     let panel = commands
@@ -229,6 +230,12 @@ fn open_error_panel(
     opened.write(MenuOpened { menu: MenuId::LoadingError });
 }
 
+/// Every way a panel goes away (resolved, replaced by another stage's panel, its loading state
+/// ends) reports `MenuClosed`, so `MenuOpened` / `MenuClosed` always pair up.
+fn report_panel_closed(_despawned: On<Despawn<ErrorPanel>>, mut closed: MessageWriter<MenuClosed>) {
+    closed.write(MenuClosed { menu: MenuId::LoadingError });
+}
+
 /// Closes the panel when its stage retries, is skipped or starts again, or when
 /// nothing is blocked any more.
 fn close_error_panel(
@@ -238,7 +245,6 @@ fn close_error_panel(
     mut started: MessageReader<LoadingStageStarted>,
     progress: Option<Res<LoadingProgress>>,
     panels: Query<(Entity, &ErrorPanel)>,
-    mut closed: MessageWriter<MenuClosed>,
 ) {
     let mut resumed: Vec<Entity> = retrying.read().map(|message| message.stage).collect();
     resumed.extend(skipped.read().map(|message| message.stage));
@@ -250,7 +256,6 @@ fn close_error_panel(
             continue;
         }
         commands.entity(entity).despawn();
-        closed.write(MenuClosed { menu: MenuId::LoadingError });
     }
 }
 
@@ -275,6 +280,21 @@ mod tests {
             "Armour parts: no progress for 30 s."
         );
         assert!(error_body("Br\u{fc}cke", StageFailure::MissingInput, None).is_ascii());
+    }
+
+    #[test]
+    fn every_panel_despawn_reports_menu_closed() {
+        use bevy::ecs::message::MessageCursor;
+        let mut app = App::new();
+        app.add_message::<MenuClosed>().add_observer(report_panel_closed);
+        let stage = app.world_mut().spawn_empty().id();
+        let first = app.world_mut().spawn(ErrorPanel { stage, fatal: false }).id();
+        let second = app.world_mut().spawn(ErrorPanel { stage, fatal: true }).id();
+        app.world_mut().despawn(first);
+        app.world_mut().despawn(second);
+        let mut cursor = MessageCursor::<MenuClosed>::default();
+        let closed: Vec<MenuId> = cursor.read(app.world().resource::<Messages<MenuClosed>>()).map(|closed| closed.menu).collect();
+        assert_eq!(closed, [MenuId::LoadingError, MenuId::LoadingError]);
     }
 
     #[test]

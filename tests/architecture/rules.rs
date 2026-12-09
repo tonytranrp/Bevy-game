@@ -59,14 +59,21 @@ pub fn dev_dependency_crates(cargo_toml: &str) -> Vec<String> {
     table_crates(cargo_toml, "[dev-dependencies]")
 }
 
-/// Crate names (as Rust identifiers: `-` becomes `_`) of one dependency table.
+/// Crate names (as Rust identifiers: `-` becomes `_`) of one dependency table (`table` is
+/// `[dependencies]` or `[dev-dependencies]`), also from its platform-specific form
+/// `[target.'..'.dependencies]` and from `[dependencies.<crate>]` sub-tables.
 fn table_crates(cargo_toml: &str, table: &str) -> Vec<String> {
+    let name = table.trim_start_matches('[').trim_end_matches(']');
     let mut crates = Vec::new();
     let mut inside = false;
     for line in cargo_toml.lines() {
         let line = line.trim();
         if line.starts_with('[') {
-            inside = line == table;
+            let header = line.trim_start_matches('[').trim_end_matches(']');
+            inside = header == name || (header.starts_with("target.") && header.ends_with(&format!(".{name}")));
+            if let Some(krate) = header.strip_prefix(&format!("{name}.")) {
+                crates.push(krate.trim_matches('"').replace('-', "_"));
+            }
             continue;
         }
         if !inside || line.is_empty() || line.starts_with('#') {
@@ -158,7 +165,9 @@ pub fn blanket_suppressions(files: &[SourceFile]) -> Vec<Suppression> {
             // Inner attributes: `#` `!` `[` ...
             if token.is("#") && tokens.get(i + 1).is_some_and(|t| t.is("!")) && tokens.get(i + 2).is_some_and(|t| t.is("[")) {
                 let text = inner_attribute_text(tokens, i + 2);
-                if text.starts_with("allow(") || (text.starts_with("expect(") && text.contains("dead_code")) {
+                let allow = text.starts_with("allow(") || (text.starts_with("cfg_attr(") && text.contains("allow("));
+                let expect_dead_code = (text.starts_with("expect(") || text.starts_with("cfg_attr(")) && text.contains("expect(dead_code");
+                if allow || expect_dead_code {
                     out.push(Suppression { file: file.rel_path.clone(), line: file.line(token.offset), target: "inner".to_owned() });
                 }
                 continue;
@@ -193,7 +202,7 @@ fn inner_attribute_text(tokens: &[super::lexer::Token], open: usize) -> String {
                 continue;
             }
         } else if token.is("]") {
-            depth -= 1;
+            depth = depth.saturating_sub(1);
             if depth == 0 {
                 break;
             }
@@ -284,7 +293,7 @@ pub fn handled_messages(files: &[SourceFile]) -> BTreeSet<String> {
                 match t.text.as_str() {
                     "<" => depth += 1,
                     ">" => {
-                        depth -= 1;
+                        depth = depth.saturating_sub(1);
                         if depth == 0 {
                             break;
                         }
@@ -402,6 +411,21 @@ mod tests {
                          [dev-dependencies]\nproptest = \"1\"\ntempfile = \"3\"\n";
 
     #[test]
+    fn dependency_list_reads_target_tables_and_sub_tables() {
+        let cargo = "[dependencies]
+bevy = \"1\"
+[dependencies.serde-json]
+version = \"1\"
+                     [target.'cfg(windows)'.dependencies]
+winapi = \"0.3\"
+[target.'cfg(unix)'.dev-dependencies]
+nix = \"1\"
+";
+        assert_eq!(dependency_crates(cargo), ["bevy", "serde_json", "winapi"]);
+        assert_eq!(dev_dependency_crates(cargo), ["nix"]);
+    }
+
+    #[test]
     fn dependency_list_reads_only_the_dependencies_table() {
         assert_eq!(dependency_crates(CARGO), ["bevy", "bevy_tnua", "bevy_enhanced_input", "fastnoise_lite", "serde", "tempfile"]);
         assert_eq!(dev_dependency_crates(CARGO), ["proptest", "tempfile"]);
@@ -466,6 +490,15 @@ mod tests {
         let targets: Vec<&str> = found.iter().map(|s| s.target.as_str()).collect();
         assert_eq!(targets, ["inner", "mod a", "mod b"]);
         assert_eq!(found[1].line, 2);
+    }
+
+    #[test]
+    fn suppression_rule_finds_cfg_attr_inner_allows() {
+        let text = "#![cfg_attr(not(test), allow(unused_imports))]
+#![cfg_attr(test, expect(dead_code, reason = \"x\"))]
+fn f() {}
+";
+        assert_eq!(blanket_suppressions(&[file("src/sdk/x.rs", text)]).len(), 2);
     }
 
     #[test]

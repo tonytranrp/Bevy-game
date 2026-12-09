@@ -10,6 +10,7 @@ use crate::events::messages::{
     app::{GamePaused, GameResumed},
     ui::HudVisibilityChanged,
 };
+use crate::sdk::assets::ui_tuning::UiTuning;
 use crate::sdk::schedule::{AppState, GameSet};
 
 /// Root node of the HUD.
@@ -28,7 +29,7 @@ pub fn plugin(app: &mut App) {
     );
 }
 
-fn spawn_hud(mut commands: Commands) {
+fn spawn_hud(mut commands: Commands, tuning: Res<UiTuning>) {
     commands.spawn((
         Name::new("HUD"),
         HudRoot,
@@ -38,7 +39,10 @@ fn spawn_hud(mut commands: Commands) {
             ..default()
         },
         DespawnOnExit(AppState::InGame),
-        children![controls_hint::controls_hint(), status::status_line()],
+        children![
+            controls_hint::controls_hint(tuning.text.hud_hint),
+            status::status_line(tuning.text.hud_status)
+        ],
     ));
 }
 

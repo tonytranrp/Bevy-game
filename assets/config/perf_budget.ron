@@ -1,0 +1,35 @@
+// Performance budget (sdk/assets/perf_budget.rs, `PerfBudget`) for the dev perf harness
+// (`SENTINEL_PERF_RUN=1`, scene/diagnostics/perf.rs). Numbers from
+// Design/Environment Design/06_tech_plan.md "Performance budget": RTX 3060 class, 1080p, 60 fps.
+// Embedded at compile time and validated; an invalid file logs an error and the harness refuses to run.
+(
+    version: 1,
+    // Frames after reaching a camera spot before sampling starts (shader warm-up, LOD settle).
+    warmup_frames: 120,
+    // Frames sampled per spot.
+    sample_frames: 600,
+    // Seconds to wait for the terrain to be ready before measuring anyway (logged).
+    terrain_timeout_secs: 180.0,
+    // Fixed camera spots of assets/config/camera.ron `spots` to visit, in order.
+    spots: [0, 1, 2, 3],
+    // Whole frame: 60 fps.
+    frame: (statistic: P95, limit_ms: 16.6),
+    // Main-thread CPU time of one main-world update (First .. Last): "CPU main thread under 8 ms".
+    cpu_main: (statistic: P95, limit_ms: 8.0),
+    // Sum of every top-level GPU pass (needs GPU timestamps: Vulkan / DX12).
+    gpu_total: (statistic: P95, limit_ms: 16.6),
+    // The GPU split of the plan. `passes`: substrings of Bevy render pass names whose GPU times
+    // add up to the item. Items without passes (content inside the main passes) cannot be split
+    // by pass and are reported as N/A until they get their own passes or markers.
+    gpu: [
+        (name: "shadows", limit_ms: 3.0, passes: ["shadow"]),
+        (name: "terrain", limit_ms: 1.5, passes: []),
+        (name: "grass_trees_rocks", limit_ms: 4.5, passes: []),
+        (name: "structures_props_characters", limit_ms: 2.5, passes: []),
+        (name: "water", limit_ms: 1.0, passes: []),
+        (name: "sky_fog_volumetrics", limit_ms: 1.5, passes: ["atmosphere", "sky", "fog", "volumetric"]),
+        (name: "post_and_ui", limit_ms: 1.5, passes: ["tonemap", "bloom", "taa", "smaa", "fxaa", "upscal", "ui", "dof", "contrast"]),
+    ],
+    // Planned headroom of the 16.6 ms GPU frame (reported, not measured).
+    gpu_headroom_ms: 1.1,
+)

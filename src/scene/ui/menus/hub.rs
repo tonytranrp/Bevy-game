@@ -13,8 +13,9 @@ use bevy::{
 use crate::events::messages::{
     app::QuitRequested,
     lobby::ReadyToggleRequested,
-    ui::{MenuClosed, MenuId, MenuOpened},
+    ui::{MenuId, MenuOpened},
 };
+use crate::scene::ui::menus::report_closed;
 use crate::logic::lobby::{LOCAL_SLOT, Lobby};
 use crate::scene::ui::frontend::{Spot, fade_group, hero_slot};
 use crate::scene::ui::theme::{DISABLED_TEXT, MUTED, SAGE};
@@ -51,7 +52,7 @@ struct LobbyButton;
 pub fn plugin(app: &mut App) {
     app.add_systems(OnEnter(AppState::MainMenu), open_hub)
         .add_systems(OnEnter(HubIntro::Ready), enable_lobby_buttons)
-        .add_systems(OnExit(AppState::MainMenu), report_closed)
+        .add_systems(OnExit(AppState::MainMenu), report_closed(MenuId::Hub))
         .add_systems(
             Update,
             show_lobby_state
@@ -172,6 +173,3 @@ fn show_lobby_state(
     }
 }
 
-fn report_closed(mut closed: MessageWriter<MenuClosed>) {
-    closed.write(MenuClosed { menu: MenuId::Hub });
-}

@@ -7,13 +7,12 @@
 //! - UI, settings, saving and quitting keep working.
 
 use bevy::{prelude::*, window::WindowFocused};
-use bevy_enhanced_input::prelude::*;
 
 use crate::events::messages::{
     app::{GamePaused, GameResumed, PauseRequested, QuitRequested, ResumeRequested},
     input::CursorLockChanged,
 };
-use crate::sdk::input::{CursorLock, MenuBack, Pause};
+use crate::sdk::input::prelude::{CursorLock, MenuBack, Pause, Start};
 use crate::sdk::schedule::{AppState, GameSet, GameState};
 
 pub(super) fn plugin(app: &mut App) {

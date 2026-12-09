@@ -5,9 +5,12 @@
 //! observers, or `Action<A>` values) and never reads raw keys.
 
 pub mod actions;
+pub mod apply;
 pub mod bindings;
 pub mod cursor;
 pub mod devices;
+pub mod prelude;
+pub mod rebind;
 
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
@@ -17,20 +20,22 @@ use crate::sdk::schedule::{AppState, GameState, HubIntro};
 #[cfg(feature = "dev")]
 pub use actions::DevFreeCam;
 pub use actions::{
-    Aim, Continue, GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip,
-    Look, MenuBack, MenuInput, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput, Zoom,
+    Aim, GameplayInput, HubInput, LoadingInput, Look, MenuInput, Move, Recenter, Sprint, SwitchShoulder, TitleInput, Zoom,
 };
-pub use bindings::{
-    binding_label, default_gameplay_prompts, gameplay_context, loading_prompts, spawn_loading_actions,
-    spawn_title_actions,
-};
+pub use apply::{InputActionId, apply_action};
+pub use bindings::{gameplay_context, gameplay_prompts, loading_prompts_for, spawn_loading_actions, spawn_title_actions};
 pub use cursor::CursorLock;
+pub use rebind::BindingProfile;
 
 pub struct InputPlugin;
 
 impl Plugin for InputPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins((EnhancedInputPlugin, cursor::CursorPlugin))
+            // The active bindings (defaults until the final pass loads the saved profile, contract C5).
+            .init_resource::<BindingProfile>()
+            // Before the actions are evaluated, so a new context never acts on its defaults for a frame.
+            .add_systems(PreUpdate, apply::apply_profile_to_new_actions.before(EnhancedInputSystems::Prepare))
             .add_input_context::<GameplayInput>()
             .add_input_context::<MenuInput>()
             .add_input_context::<HubInput>()
