@@ -85,6 +85,7 @@ pub fn fog_settings(tuning: &FogTuning, blend: FogBlend, daylight: f32) -> Dista
 }
 
 /// Distance (m) at which `fog` keeps `contrast` of the original colour (green channel).
+#[cfg_attr(not(test), expect(dead_code, reason = "sky toolkit API (CLAUDE.md, Terrain and sky): for the weather driver"))]
 pub fn visibility_of(fog: &DistanceFog, contrast: f32) -> f32 {
     match fog.falloff {
         FogFalloff::Atmospheric { extinction, .. } if extinction.y > 0.0 => -contrast.clamp(1e-6, 1.0).ln() / extinction.y,

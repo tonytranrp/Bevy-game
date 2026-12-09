@@ -16,6 +16,7 @@ pub struct HoleMask {
     bits: Vec<u64>,
 }
 
+#[cfg_attr(not(test), expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"))]
 impl HoleMask {
     /// A mask with no holes for a grid of `cells_per_side` x `cells_per_side` cells.
     pub fn new(cells_per_side: u32) -> Self {

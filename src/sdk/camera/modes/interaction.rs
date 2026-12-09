@@ -18,6 +18,7 @@ pub struct PushIn {
     pub elapsed_s: f32,
 }
 
+#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
 impl PushIn {
     pub fn new(from: CameraPose, focus: Vec3, distance_m: f32, fov_deg: f32, duration_s: f32) -> Self {
         Self { from, focus, distance_m, fov_deg, duration_s, elapsed_s: 0.0 }

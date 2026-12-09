@@ -32,7 +32,7 @@ use crate::logic::time_weather::ClockRate;
 use crate::logic::time_weather::sky::TimeOfDayOverride;
 use crate::logic::world::current::ResumeRegion;
 use crate::sdk::schedule::AppState;
-use crate::sdk::terrain::TerrainReady;
+use crate::sdk::terrain::desc::TerrainReady;
 use crate::sdk::world::{RegionCatalog, RegionGround, RegionId};
 
 const TERRAIN_TEST: &str = "SENTINEL_TERRAIN_TEST";

@@ -132,7 +132,7 @@ pub enum SkyTuningErrorKind {
 
 /// Present (next to the fallback tuning) when the embedded file is invalid.
 #[derive(Resource, Debug, Clone)]
-pub struct SkyTuningError(pub SkyTuningErrorKind);
+pub struct SkyTuningError(#[expect(dead_code, reason = "read by the debug inspector and tests; the error is also logged")] pub SkyTuningErrorKind);
 
 fn bad(what: impl Into<String>) -> SkyTuningErrorKind {
     SkyTuningErrorKind::BadValue(what.into())
@@ -155,6 +155,7 @@ impl SkyTuning {
     }
 
     /// The text compiled into the binary.
+    #[cfg(test)]
     pub fn embedded_text() -> &'static str {
         TUNING_RON
     }

@@ -12,12 +12,6 @@
 //! - `sun.rs`: the two directional lights and their driver.
 //! - `shadows.rs`: cascade config. `fog.rs`: presets and blending. `config.rs`: tuning.
 
-#![allow(
-    dead_code,
-    unused_imports,
-    reason = "toolkit API: the dev test scene uses part of it today; the world clock and weather drive the rest later"
-)]
-
 pub mod atmosphere;
 pub mod config;
 pub mod fog;
@@ -27,11 +21,7 @@ pub mod sun;
 use bevy::prelude::*;
 
 pub use atmosphere::{Sky, SkyCamera};
-pub use config::SkyTuning;
 pub use fog::FogBlend;
-pub use sun::{Moon, Sun};
-
-use crate::utils::math::sun::{azimuth_of, direction_to_body, elevation_of};
 
 /// Where the moon is and how full it is.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -68,19 +58,6 @@ impl Default for SunState {
     }
 }
 
-impl SunState {
-    /// Unit vector from the scene towards the sun.
-    pub fn sun_direction(&self) -> Vec3 {
-        direction_to_body(self.elevation_deg, self.azimuth_deg)
-    }
-
-    /// Sets the sun from a direction towards it (any length > 0).
-    pub fn set_sun_direction(&mut self, towards_sun: Vec3) {
-        self.elevation_deg = elevation_of(towards_sun);
-        self.azimuth_deg = azimuth_of(towards_sun);
-    }
-}
-
 /// Registers the tuning, the state resources, the spawn/camera observers and the drivers.
 pub struct SkyPlugin;
 
@@ -93,21 +70,5 @@ impl Plugin for SkyPlugin {
             .add_observer(atmosphere::add_sky_camera)
             .add_observer(atmosphere::remove_sky_camera)
             .add_systems(Update, (sun::drive_lights, atmosphere::drive_sky_cameras));
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn sun_direction_round_trip() {
-        let mut state = SunState::default();
-        let direction = state.sun_direction();
-        assert!(direction.y > 0.0);
-        state.set_sun_direction(Vec3::new(1.0, 1.0, 0.0));
-        assert!((state.elevation_deg - 45.0).abs() < 1e-3);
-        assert!((state.azimuth_deg - 90.0).abs() < 1e-3, "east");
-        assert!((state.sun_direction() - Vec3::new(1.0, 1.0, 0.0).normalize()).length() < 1e-5);
     }
 }

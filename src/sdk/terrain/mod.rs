@@ -2,7 +2,7 @@
 //! material (WESL), a Rapier heightfield collider and height queries.
 //!
 //! Spawn: insert a [`TerrainDesc`] (heightmap handle + options) on a new entity; the build
-//! runs on the async compute pool and ends with [`TerrainReady`] on the root (progress in
+//! runs on the async compute pool and ends with [`TerrainReady`](desc::TerrainReady) on the root (progress in
 //! [`TerrainBuildProgress`], errors in [`TerrainFailed`]). Query: [`TerrainQuery`].
 //! Tuning: `assets/config/terrain.ron` ([`TerrainTuning`]).
 //!
@@ -13,12 +13,6 @@
 //! - `build.rs`: the build systems ([`TerrainSystems`]).
 //! - `material.rs`: [`TerrainMaterial`] (`assets/shaders/terrain/terrain_splat.wesl`).
 //! - `collider.rs`, `holes.rs`, `query.rs`.
-
-#![allow(
-    dead_code,
-    unused_imports,
-    reason = "toolkit API: the dev test scene uses part of it today; region loading, foliage and gameplay use the rest later"
-)]
 
 pub mod build;
 pub mod chunk;
@@ -38,13 +32,10 @@ mod tests;
 use bevy::prelude::*;
 use bevy::render::RenderApp;
 
-pub use build::{TerrainData, TerrainSystems};
-pub use config::TerrainTuning;
-pub use desc::{TerrainBuildProgress, TerrainDesc, TerrainFailed, TerrainReady, TerrainRoot};
+pub use desc::{TerrainBuildProgress, TerrainDesc, TerrainFailed};
 pub use heightmap::{Heightmap, HeightmapLayout};
-pub use holes::HoleMask;
-pub use material::{TerrainMaterial, TerrainTextures};
-pub use query::{TerrainQuery, TerrainSample};
+pub use material::TerrainMaterial;
+pub use query::TerrainQuery;
 
 /// Registers the heightmap asset and loader, the tuning, the material and the build systems.
 pub struct TerrainPlugin;

@@ -53,6 +53,7 @@ pub struct TerrainQuery<'w, 's> {
     terrains: Query<'w, 's, (Entity, &'static TerrainData, &'static GlobalTransform), With<TerrainRoot>>,
 }
 
+#[expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay")]
 impl TerrainQuery<'_, '_> {
     /// The highest terrain surface under `world_xz`, if any.
     pub fn sample(&self, world_xz: Vec2) -> Option<TerrainSample> {

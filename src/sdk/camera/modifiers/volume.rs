@@ -8,6 +8,7 @@ use crate::sdk::camera::pose::RigFrame;
 
 /// An axis-aligned box that applies a camera preset while the target is inside.
 #[derive(Component, Debug, Clone, PartialEq)]
+#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
 pub struct CameraVolume {
     pub min: Vec3,
     pub max: Vec3,
@@ -15,6 +16,7 @@ pub struct CameraVolume {
     pub preset: String,
 }
 
+#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
 impl CameraVolume {
     /// True if `point` is inside (bounds included).
     pub fn contains(&self, point: Vec3) -> bool {
@@ -24,6 +26,7 @@ impl CameraVolume {
 
 /// Pure: `frame` with the preset applied by `weight` (0 = unchanged, 1 = the preset's distance and
 /// pivot height above `feet_y`).
+#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
 pub fn apply_preset(frame: &RigFrame, preset: CameraPreset, feet_y: f32, weight: f32) -> RigFrame {
     let w = weight.clamp(0.0, 1.0);
     let pivot_y = feet_y + preset.pivot_height_m;

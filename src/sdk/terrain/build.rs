@@ -36,6 +36,7 @@ pub struct TerrainSystems;
 
 /// The data a built terrain answers queries from (inserted on the root by the build).
 #[derive(Component, Debug, Clone)]
+#[expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay")]
 pub struct TerrainData {
     /// The heights actually used (size override applied).
     pub map: Heightmap,
@@ -59,6 +60,7 @@ pub struct TerrainBuild {
     max_in_flight: u32,
 }
 
+#[expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay")]
 impl TerrainBuild {
     /// Mesh tasks currently on the task pool.
     pub fn tasks_in_flight(&self) -> usize {

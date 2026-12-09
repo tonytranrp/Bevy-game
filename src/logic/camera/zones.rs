@@ -14,6 +14,7 @@ pub fn preset_for<'a>(tuning: &'a CameraTuning, name: &str) -> Result<&'a Camera
 }
 
 /// Pure: the first zone containing `xz` (zones are axis-aligned rectangles: centre +- half extents).
+#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2 camera stub (Design/GAME-Camera.md): zone presets land with region zones"))]
 pub fn zone_at(zones: &[ZoneSpec], xz: Vec2) -> Option<&ZoneSpec> {
     zones.iter().find(|zone| {
         let [cx, cz] = zone.center;

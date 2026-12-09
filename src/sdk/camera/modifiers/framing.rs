@@ -8,6 +8,7 @@ use crate::sdk::camera::pose::RigFrame;
 use bevy::prelude::*;
 
 /// Pure: framing weight 0..=1 for a target `distance_m` away: 1 at the subject, 0 at `radius_m`.
+#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
 pub fn framing_weight(distance_m: f32, tuning: &FramingTuning) -> f32 {
     if !(distance_m.is_finite() && tuning.radius_m > 0.0) {
         return 0.0;
@@ -16,6 +17,7 @@ pub fn framing_weight(distance_m: f32, tuning: &FramingTuning) -> f32 {
 }
 
 /// Pure: `frame` moved part of the way (`weight`) toward the frame that shows both.
+#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
 pub fn bias_frame(frame: &RigFrame, target: Vec3, weight: f32, tuning: &FramingTuning) -> RigFrame {
     let both = frame_both(frame, target, tuning);
     let w = weight.clamp(0.0, 1.0);

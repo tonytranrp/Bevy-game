@@ -8,7 +8,8 @@
 use std::f32::consts::TAU;
 
 use crate::heightfield::GridSpec;
-use crate::noise::{DomainWarp, Fbm, NoiseParams, Ridged};
+use crate::bake_noise::{DomainWarp, Ridged, unit};
+use crate::noise::{Fbm, NoiseParams};
 use crate::{BakeError, HeightGrid, HeightmapLayout, REGION_SAMPLES, REGION_SIZE_M};
 
 /// Seed of the committed TestRegion recipe.
@@ -106,7 +107,7 @@ impl Recipe {
         let v = z / size;
         let (wx, wz) = fields.warp.warp(x, z);
         let ridge = fields.ridges.sample01(wx, wz);
-        let hill = fields.hills.sample01(wx, wz);
+        let hill = unit(fields.hills.sample(wx, wz));
         let mountains = self.mountain_base_m + self.ridge_m * ridge.powf(1.6) + self.hill_m * hill;
 
         let to_river = (x - river_x).abs();
@@ -129,7 +130,7 @@ impl Recipe {
         let samples = spec.samples as usize;
         let spacing = spec.spacing();
         let size = spec.size_m;
-        let mut heights = vec![0.0f32; spec.len()];
+        let mut heights = vec![0.0f32; spec.sample_count()];
         let threads = std::thread::available_parallelism().map_or(4, |n| n.get()).clamp(1, 32);
         let rows_per_thread = samples.div_ceil(threads).max(1);
         std::thread::scope(|scope| {

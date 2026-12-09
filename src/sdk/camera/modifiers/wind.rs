@@ -6,6 +6,7 @@ use bevy::prelude::*;
 use crate::sdk::camera::config::WindTuning;
 
 /// Pure: the sway rotation at `time_s` for a wind of `speed_mps`.
+#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
 pub fn wind_sway(time_s: f32, speed_mps: f32, tuning: &WindTuning, scale: f32) -> Quat {
     if !(scale > 0.0 && scale.is_finite() && speed_mps.is_finite() && time_s.is_finite()) || tuning.full_speed_mps <= 0.0 {
         return Quat::IDENTITY;

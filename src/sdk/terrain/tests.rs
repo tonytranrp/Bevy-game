@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use bevy::prelude::*;
-use bevy_rapier3d::parry::query::{Ray, RayCast};
+use bevy_rapier3d::parry::query::Ray;
 use bevy_rapier3d::parry::shape::HeightFieldCellStatus;
 
 use super::build::{TerrainBuild, TerrainData};
