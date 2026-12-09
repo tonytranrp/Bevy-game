@@ -1,5 +1,7 @@
-# STATUS A (Foundation): final pass in progress
+# STATUS A (Foundation): final pass done
 
-- Base: infra/foundation fast-forwarded to 470e572. Done so far: item 4 (6d6eb16 player input via prelude), item 5 (0ca39a7 shim removed).
-- In working tree, gates running: items 1 (no blanket suppressions), 2 (events audit + InputDeviceChanged wired + rule 7 unused events), 3 (built-game handler test), 6 (input_bindings section), 7 (flaky retry test: file watcher off in test apps).
-- Next: commits per item, smoke run under the game lock, docs, report.
+- Commits on infra/foundation after 470e572: 6d6eb16 (item 4), 0ca39a7 (item 5), e872918 (item 7), 44af543 (item 6),
+  19d16b9 (item 3), 634b866 (item 2), 7aced20 (item 1), log commit.
+- Gates on 7aced20: clippy default + dev clean; cargo test 530 + 56 arch; --features dev 538 + 56; tools green.
+- Smoke run: Boot -> lobby -> InGame on TestRegion with the Sentinel, 0 errors / panics. Lock released.
+- Not formatted (COORD runs cargo fmt).
