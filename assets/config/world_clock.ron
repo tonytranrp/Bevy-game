@@ -17,4 +17,10 @@
         dusk: 0.83,  // 19:55
         night: 0.9,  // 21:36
     ),
+    // The moon (logic/time_weather/sky.rs): new moon -> full moon after half of synodic_days. TUNING.
+    moon: (
+        synodic_days: 29.53,
+        // Age on day 0: 10 days = a waxing gibbous moon in the first evenings. TUNING.
+        start_age_days: 10.0,
+    ),
 )

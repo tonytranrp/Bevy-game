@@ -1,6 +1,6 @@
 //! [`CameraSettings`]: the player's camera options (plan s9): look feel, view, comfort, graphics.
 //! Defaults come from `camera.ron`; [`CameraSettings::clamped`] keeps every value in its range.
-//! Persisted later with Bevy's `SettingsPlugin` (like `AccessibilitySettings`).
+//! Persisted as the `camera` (look, view, comfort) and `graphics` settings sections (`sections.rs`).
 //!
 //! Reduce motion (`AccessibilitySettings`) overrides comfort: no shake, no FOV effects, no wind sway, no
 //! auto swing (orbit auto-recenter and the traversal swing) ([`CameraSettings::comfort`]).

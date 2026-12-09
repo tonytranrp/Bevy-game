@@ -1,6 +1,7 @@
 //! [`SunSample`]: where the sun is for the current region, from the world clock (time of day, calendar
 //! day) and the region's latitude (manifest `sky`). The maths is `utils/math/sun_position.rs`.
-//! Read by the sky (presentation) and by solar sites.
+//! Read by the sky driver (`sky.rs`) and by solar sites. A `TimeOfDayOverride` (dev) replaces the clock's
+//! time of day.
 
 use bevy::prelude::*;
 
@@ -9,6 +10,7 @@ use crate::sdk::world::config::WorldClockConfig;
 use crate::utils::math::sun_position::sun_position;
 
 use super::clock::WorldClock;
+use super::sky::TimeOfDayOverride;
 
 /// The sun right now.
 #[derive(Resource, Debug, Clone, Copy, PartialEq)]
@@ -32,12 +34,14 @@ pub(super) fn update_sun(
     current: Res<CurrentRegion>,
     clock: Res<WorldClock>,
     config: Res<WorldClockConfig>,
+    time_override: Option<Res<TimeOfDayOverride>>,
     mut sun: ResMut<SunSample>,
 ) {
     let Some(visit) = current.visit() else {
         return;
     };
-    let position = sun_position(clock.fraction, clock.day_of_year(&config), f64::from(visit.manifest.sky.latitude_deg));
+    let fraction = time_override.as_deref().map_or(clock.fraction, |frozen| frozen.fraction());
+    let position = sun_position(fraction, clock.day_of_year(&config), f64::from(visit.manifest.sky.latitude_deg));
     let next = SunSample { elevation: position.elevation, azimuth: position.azimuth, direction: position.direction };
     if *sun != next {
         *sun = next;

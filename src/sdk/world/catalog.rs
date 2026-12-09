@@ -1,5 +1,6 @@
 //! The region catalog, from `assets/config/regions.ron` (embedded at compile time): every region, its
-//! manifest, how it is unlocked and where travel arrives; plus the start region.
+//! manifest, how it is unlocked and where travel arrives; plus the start region and the arrival tuning
+//! (how the player is put on the ground, `logic/world/placement.rs`).
 //!
 //! Needed before any asset is loaded (travel rules check it), so it is embedded like the loading plan.
 //! Invalid file -> [`DataError<RegionCatalog>`](super::embedded::DataError) and no catalog: travel is
@@ -23,6 +24,19 @@ pub struct RegionCatalog {
     pub start_region: RegionId,
     /// The regions, in teleport-device list order.
     pub regions: Vec<RegionEntry>,
+    /// How arrivals put the player on the ground.
+    pub arrival: ArrivalTuning,
+}
+
+/// How an arrival (region entry, local teleport, save load) puts the player on the ground.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct ArrivalTuning {
+    /// Height above the ground the player is placed at (m, 0..=5): the manifest heights are estimates, so
+    /// arrivals snap to the real ground under the point plus this gap.
+    pub ground_clearance_m: f32,
+    /// Real seconds an arrival waits for the region ground's collider before placing the player anyway
+    /// (unsnapped, with a warning). Keeps a broken terrain from holding the player forever.
+    pub ground_wait_secs: f32,
 }
 
 /// One region as listed in the catalog.

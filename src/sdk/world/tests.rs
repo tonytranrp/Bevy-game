@@ -83,6 +83,13 @@ fn catalog_rules() {
     empty.regions.clear();
     assert!(has(&validate_catalog(&empty), |e| matches!(e, WorldDataError::Empty { .. })));
 
+    for (clearance, wait) in [(-0.1, 20.0), (5.5, 20.0), (f32::NAN, 20.0), (0.05, 0.0), (0.05, f32::INFINITY)] {
+        let mut arrival = good.clone();
+        arrival.arrival.ground_clearance_m = clearance;
+        arrival.arrival.ground_wait_secs = wait;
+        assert!(has(&validate_catalog(&arrival), |e| matches!(e, WorldDataError::BadNumber { .. })), "{clearance} {wait}");
+    }
+
     let mut duplicate = good.clone();
     duplicate.regions.push(duplicate.regions[0].clone());
     assert!(has(&validate_catalog(&duplicate), |e| matches!(e, WorldDataError::DuplicateId { what: "region", .. })));
@@ -148,6 +155,15 @@ fn manifest_rules() {
     let mut terrain = good.clone();
     terrain.terrain.size_m = 1024.0;
     assert!(has(&validate_manifest(&terrain), |e| matches!(e, WorldDataError::BadNumber { .. })));
+
+    assert!(good.terrain.collider && good.terrain.lod_distances_m.is_none(), "terrain option defaults");
+    let mut lods = good.clone();
+    lods.terrain.lod_distances_m = Some([200.0, 400.0, 800.0]);
+    assert!(validate_manifest(&lods).is_empty());
+    for bad in [[400.0, 200.0, 800.0], [0.0, 400.0, 800.0], [200.0, 400.0, f32::NAN], [200.0, 200.0, 800.0]] {
+        lods.terrain.lod_distances_m = Some(bad);
+        assert!(has(&validate_manifest(&lods), |e| matches!(e, WorldDataError::BadNumber { .. })), "{bad:?}");
+    }
 
     let mut heights = good.clone();
     heights.height_min_m = heights.height_max_m;

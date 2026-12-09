@@ -63,6 +63,16 @@ pub struct TerrainSection {
     pub height_min_m: f32,
     /// Height of the largest sample value (m).
     pub height_max_m: f32,
+    /// Build a physics collider for the ground (default true; walking needs it).
+    #[serde(default = "yes")]
+    pub collider: bool,
+    /// LOD hand-over distances (m, increasing); `None` = the terrain tuning's (`assets/config/terrain.ron`).
+    #[serde(default)]
+    pub lod_distances_m: Option<[f32; 3]>,
+}
+
+fn yes() -> bool {
+    true
 }
 
 /// A named rectangular area.

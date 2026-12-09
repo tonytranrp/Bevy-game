@@ -74,3 +74,15 @@ pub enum SiteState {
     /// Producing power (output follows the site's model).
     Powered,
 }
+
+impl std::fmt::Display for SiteState {
+    /// Lower-case words for player-facing text ("the site is broken").
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Broken => "broken",
+            Self::Repairing => "being repaired",
+            Self::Repaired => "repaired",
+            Self::Powered => "powered",
+        })
+    }
+}

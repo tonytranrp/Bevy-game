@@ -6,11 +6,13 @@
 //! - `sun.rs`: `SunSample` (elevation, azimuth, direction).
 //! - `weather.rs`: `WeatherState`, `WeatherBlend`, `WeatherChanged`.
 //! - `wind.rs`: `WindState`, `WindChanged` (thresholds only).
+//! - `sky.rs`: the clock, moon and weather drive the sky (`SunState`, `FogBlend`); `TimeOfDayOverride` (dev).
 //!
 //! Everything runs in `AppState::InGame`: the clock in `WorldSet::Clock`, the rest in `WorldSet::Weather`.
 //! Values that change every frame are resources, never messages.
 
 pub mod clock;
+pub mod sky;
 pub mod sun;
 pub mod weather;
 pub mod wind;
@@ -20,7 +22,7 @@ mod tests;
 
 use bevy::prelude::*;
 
-pub use clock::WorldClock;
+pub use clock::{ClockRate, WorldClock};
 pub use sun::SunSample;
 pub use weather::{WeatherBlend, WeatherState};
 pub use wind::WindState;
@@ -33,17 +35,21 @@ pub struct TimeWeatherPlugin;
 impl Plugin for TimeWeatherPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<WorldClock>()
+            .init_resource::<ClockRate>()
             .init_resource::<SunSample>()
             .init_resource::<WeatherState>()
             .init_resource::<WeatherBlend>()
             .init_resource::<WindState>()
+            // The sky's inputs (also created by `SkyPlugin`; here so the rules run without a renderer).
+            .init_resource::<crate::sdk::sky::SunState>()
+            .init_resource::<crate::sdk::sky::FogBlend>()
             .add_systems(
                 Update,
                 (clock::tick_clock, sun::update_sun).chain().in_set(WorldSet::Clock).run_if(in_state(AppState::InGame)),
             )
             .add_systems(
                 Update,
-                (weather::enter_region_weather, weather::advance_weather, wind::update_wind)
+                (weather::enter_region_weather, weather::advance_weather, wind::update_wind, sky::drive_sky)
                     .chain()
                     .in_set(WorldSet::Weather)
                     .run_if(in_state(AppState::InGame)),

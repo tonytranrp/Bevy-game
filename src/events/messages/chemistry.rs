@@ -31,6 +31,19 @@ pub enum GatherRefusal {
     InventoryFull,
 }
 
+impl std::fmt::Display for GatherRefusal {
+    /// Short player-facing text (sentence case, no trailing period).
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::UnknownNode => "there is nothing to gather here",
+            Self::NoTuning => "the node has no tuning data",
+            Self::Depleted => "it is empty for now",
+            Self::OutOfRange => "it is too far away",
+            Self::InventoryFull => "the inventory is full",
+        })
+    }
+}
+
 /// Fact: a gather order was refused; nothing changed.
 #[derive(Message, Debug, Clone, Copy)]
 pub struct GatherRefused {
@@ -68,6 +81,20 @@ pub enum RefineRefusal {
     MissingInputs,
     /// The outputs would not fit in the inventory.
     NoSpace,
+}
+
+impl std::fmt::Display for RefineRefusal {
+    /// Short player-facing text (sentence case, no trailing period).
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::UnknownStation => "there is no such station",
+            Self::UnknownRecipe => "the recipe is unknown",
+            Self::WrongStation => "this recipe needs another station",
+            Self::StationBusy => "the station is busy",
+            Self::MissingInputs => "the ingredients are missing",
+            Self::NoSpace => "there is no room for the products",
+        })
+    }
 }
 
 /// Fact: a refine order was refused; nothing changed.

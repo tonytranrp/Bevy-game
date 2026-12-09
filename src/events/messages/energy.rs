@@ -44,6 +44,20 @@ pub enum SiteRefusal {
     NothingToRefuel,
 }
 
+impl std::fmt::Display for SiteRefusal {
+    /// Short player-facing text (sentence case, no trailing period).
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::UnknownSite => f.write_str("there is no such site here"),
+            Self::NoTuning => f.write_str("the site has no tuning data"),
+            Self::WrongState(state) => write!(f, "the site is {state}"),
+            Self::MissingItems => f.write_str("the repair items are missing"),
+            Self::NoFuel => f.write_str("this site burns no fuel"),
+            Self::NothingToRefuel => f.write_str("there is nothing to refuel with"),
+        }
+    }
+}
+
 /// Fact: a site order was refused; nothing changed.
 #[derive(Message, Debug, Clone)]
 pub struct SiteRequestRefused {

@@ -168,6 +168,11 @@ pub fn validate_catalog(catalog: &RegionCatalog) -> Vec<WorldDataError> {
             });
         }
     }
+    let arrival = catalog.arrival;
+    if !(arrival.ground_clearance_m.is_finite() && (0.0..=5.0).contains(&arrival.ground_clearance_m)) {
+        errors.push(WorldDataError::BadNumber { what: "arrival.ground_clearance_m (0..=5)".to_owned() });
+    }
+    check_positive(&mut errors, "arrival.ground_wait_secs", arrival.ground_wait_secs);
     match catalog.region(&catalog.start_region) {
         None => errors.push(WorldDataError::StartRegionUnknown(catalog.start_region.to_string())),
         Some(start) if start.unlock != UnlockRequirement::Always => {
@@ -232,6 +237,13 @@ pub fn validate_manifest(manifest: &RegionManifest) -> Vec<WorldDataError> {
         && same(terrain.height_max_m, manifest.height_max_m))
     {
         errors.push(WorldDataError::BadNumber { what: "terrain size / height range must match the region".to_owned() });
+    }
+    if let Some(distances) = terrain.lod_distances_m {
+        let positive = distances.iter().all(|distance| distance.is_finite() && *distance > 0.0);
+        let increasing = distances.array_windows().all(|[near, far]| near < far);
+        if !(positive && increasing) {
+            errors.push(WorldDataError::BadNumber { what: "terrain.lod_distances_m (positive, increasing)".to_owned() });
+        }
     }
 
     check_unique(&mut errors, "zone", manifest.zones.iter().map(|zone| zone.id.as_str()));

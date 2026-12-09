@@ -85,7 +85,7 @@ impl Plugin for EventsPlugin {
     fn build(&self, app: &mut App) {
         use messages::{
             app as a, camera as cam, chemistry as ch, combat as c, energy as e, frontend as f, input as i, loading as ld, lobby as l,
-            player as p, settings as s, ui as u, world as w,
+            player as p, save as sv, settings as s, ui as u, world as w,
         };
         use triggers::{animation as anim, damage as dmg, frontend as ft, interaction as inter, world as tw};
 
@@ -143,7 +143,12 @@ impl Plugin for EventsPlugin {
             u::ShowNotification, u::OpenMenu, u::CloseMenu,
             u::MenuOpened, u::MenuClosed, u::HudVisibilityChanged,
         ]);
-        register_messages!(app, "settings", [s::ChangeSetting, s::SettingsChanged]);
+        register_messages!(app, "settings", [
+            s::ChangeSetting, s::SettingsChanged, s::SettingRefused, s::SettingsFileProblem, s::SettingsSaveFailed,
+        ]);
+        register_messages!(app, "save", [
+            sv::SaveGameRequested, sv::LoadGameRequested, sv::GameSaved, sv::GameLoaded, sv::SaveRefused, sv::LoadRefused,
+        ]);
 
         register_triggers!(app, "combat", [dmg::Damage]);
         register_triggers!(app, "interaction", [inter::Interacted, inter::FocusGained, inter::FocusLost]);

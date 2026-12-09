@@ -1,25 +1,43 @@
-//! User settings: accessibility.rs, camera.rs (look feel, view, comfort, graphics); controls.rs later.
+//! User settings and their persistence.
 //!
-//! Persistence (Bevy's own `SettingsPlugin` from the `bevy_settings` feature, TOML in
-//! the user's preferences folder) is planned: the resources here will gain
-//! `#[derive(SettingsGroup, Reflect)]`. Bevy loads those synchronously when the
-//! plugin is built, so a later "Settings" loading stage only confirms they exist.
+//! - `accessibility.rs`, `camera.rs`: the live settings resources (`CameraSettings` is inserted by `sdk/camera`,
+//!   its defaults come from `camera.ron`).
+//! - `registry.rs`: the settings-section registry (contract C5): `SettingsSection`, `register_settings_section`.
+//! - `sections.rs`: the `camera`, `accessibility` and `graphics` sections.
+//! - `persist.rs`: the settings file format (plain RON, unknown sections preserved).
+//! - `policy.rs`: `assets/config/settings.ron` (debounce, backups, size limit).
+//!
+//! Loading at startup, debounced saving and the `ChangeSetting` order live in `logic/settings`. Bevy's own
+//! `SettingsPlugin` is not used: the registry keeps stable keys and versions per section, preserves unknown
+//! sections and writes through the crash-safe save storage.
 
 pub mod accessibility;
 pub mod camera;
+pub mod persist;
+pub mod policy;
+pub mod registry;
+pub mod sections;
 
 use bevy::prelude::*;
 
 pub use accessibility::AccessibilitySettings;
 pub use camera::CameraSettings;
+pub use policy::SettingsPolicy;
+pub use registry::{RegisterSettingsSection, SettingsRegistry};
 
-/// Inserts the default settings resources. Named so it does not clash with Bevy's
-/// `SettingsPlugin`. `CameraSettings` is inserted by `sdk/camera` (its defaults come from
-/// `camera.ron`).
+use crate::sdk::world::embedded;
+
+/// Inserts the default settings resources and registers the `camera` and `accessibility` sections. Named so
+/// it does not clash with Bevy's `SettingsPlugin`. `CameraSettings` is inserted by `sdk/camera` (its defaults
+/// come from `camera.ron`); `graphics` is registered by `logic/settings` (it applies through an order).
 pub struct GameSettingsPlugin;
 
 impl Plugin for GameSettingsPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<AccessibilitySettings>();
+        embedded::install::<SettingsPolicy>(app);
+        app.init_resource::<AccessibilitySettings>()
+            .init_resource::<SettingsRegistry>()
+            .register_settings_section::<sections::CameraSection>()
+            .register_settings_section::<sections::AccessibilitySection>();
     }
 }

@@ -1,0 +1,14 @@
+// Settings persistence policy (logic/settings). Embedded at compile time: rebuild after editing.
+// Schema: src/sdk/settings/policy.rs. Invalid file -> error logged, built-in fallback used.
+// The settings file itself is <config folder>/Sentinel/settings.ron (dev: SENTINEL_DATA_DIR).
+(
+    version: 1,
+    // Write the file this long (real seconds) after the last change, so a slider drag is one write. TUNING.
+    debounce_secs: 0.5,
+    // How often (real seconds) the live settings are compared with the file. TUNING.
+    poll_secs: 0.25,
+    // Older versions kept as settings.ron.bak1 .. bak<backups> (0..=10).
+    backups: 1,
+    // A settings file larger than this is treated as damaged (bytes, >= 1024).
+    max_file_bytes: 262144,
+)

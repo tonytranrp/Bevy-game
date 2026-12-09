@@ -1,0 +1,18 @@
+// Save policy (logic/save). Embedded at compile time: rebuild after editing.
+// Schema: src/logic/save/config.rs. Invalid file -> error logged, built-in fallback used.
+// Saves live in <local data folder>/Sentinel/saves/slot_<n>.sav (dev: SENTINEL_DATA_DIR).
+(
+    version: 1,
+    // Slots 0 .. slots - 1. TUNING.
+    slots: 4,
+    // The slot autosaves write to (< slots).
+    autosave_slot: 0,
+    // Seconds of game time (paused time does not count) between autosaves; 0 = off. TUNING.
+    autosave_interval_secs: 300.0,
+    // Autosave right after arriving in a region (travel, first entry, load). TUNING.
+    autosave_on_region_entry: true,
+    // Older versions kept per slot as slot_<n>.sav.bak1 (newest) .. bak<backups> (0..=10). TUNING.
+    backups: 2,
+    // A slot file larger than this is refused as damaged, before it is read (bytes, >= 1024).
+    max_file_bytes: 16777216,
+)

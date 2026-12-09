@@ -30,4 +30,12 @@
             entry_point: "test_spawn",
         ),
     ],
+    // Arrivals (region entry, local teleport, save load) put the player on the real ground under the point:
+    // the manifest heights are estimates. Read by logic/world/placement.rs.
+    arrival: (
+        // Gap between the ground and the player's feet when placed (m, 0..=5). TUNING.
+        ground_clearance_m: 0.05,
+        // Real seconds to wait for the region ground's collider before placing the player anyway. TUNING.
+        ground_wait_secs: 20.0,
+    ),
 )

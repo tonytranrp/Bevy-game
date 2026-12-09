@@ -54,6 +54,7 @@ fn entry(region: &str, unlock: UnlockRequirement) -> RegionEntry {
 fn chain_catalog() -> RegionCatalog {
     RegionCatalog {
         version: 1,
+        arrival: catalog().arrival,
         start_region: id("a"),
         regions: vec![
             entry("a", UnlockRequirement::Always),
@@ -401,6 +402,10 @@ fn every_world_order_has_exactly_one_handler() {
         ("SiteRefuelRequested", "logic::energy::sites::handle_site_requests"),
         ("GatherRequested", "logic::chemistry::gather::handle_gather_requests"),
         ("RefineRequested", "logic::chemistry::refine::handle_refine_requests"),
+        ("SaveGameRequested", "logic::save::requests::handle_save_requests"),
+        ("LoadGameRequested", "logic::save::requests::handle_load_requests"),
+        // The settings order predates the naming rule (`ChangeSetting`, not `...Requested`).
+        ("ChangeSetting", "logic::settings::change::handle_change_setting"),
     ];
     let mut app = App::new();
     app.add_plugins(crate::events::EventsPlugin);
@@ -408,7 +413,10 @@ fn every_world_order_has_exactly_one_handler() {
     let mut orders: Vec<&str> = catalog
         .entries
         .iter()
-        .filter(|entry| matches!(entry.area, "world" | "energy" | "chemistry") && entry.name.ends_with("Requested"))
+        .filter(|entry| {
+            let world_order = matches!(entry.area, "world" | "energy" | "chemistry" | "save") && entry.name.ends_with("Requested");
+            world_order || (entry.area == "settings" && entry.name == "ChangeSetting")
+        })
         .inspect(|entry| assert_eq!(entry.kind, EventKind::Message))
         .map(|entry| entry.name)
         .collect();

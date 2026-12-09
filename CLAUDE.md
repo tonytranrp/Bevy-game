@@ -47,8 +47,12 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `WeatherChanged`, `WindChanged` on thresholds), `messages/energy.rs` (orders `SiteRepairRequested`,
   `SitePowerOnRequested`, `SiteRefuelRequested`; facts incl. `SitePoweredOn`, `SiteOutputChanged` on bands),
   `messages/chemistry.rs` (orders `GatherRequested`, `RefineRequested`; facts incl. `InventoryChanged`),
-  `triggers/world.rs` (`TeleportPadEntered`, `ResourceNodeDepleted`, `ResourceNodeRespawned`). Every refused
-  order sends a `...Refused` fact with a reason. Each order's handler is named in its module doc and in
+  `triggers/world.rs` (`TeleportPadEntered`, `ResourceNodeDepleted`, `ResourceNodeRespawned`),
+  `messages/save.rs` (orders `SaveGameRequested`, `LoadGameRequested`; facts `GameSaved`, `GameLoaded`,
+  `SaveRefused`, `LoadRefused`), `messages/settings.rs` (order `ChangeSetting`; facts `SettingsChanged`,
+  `SettingRefused`, `SettingsFileProblem`, `SettingsSaveFailed`). Every refused order sends a `...Refused` fact
+  with a reason (`Display` = short player text; `scene/world/feedback.rs` turns them into `ShowNotification`
+  toasts). Each order's handler is named in its module doc and in
   `logic/world/tests.rs::every_world_order_has_exactly_one_handler`.
 
 ## Input
@@ -113,24 +117,77 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `random.rs` (counter-based draws on `bevy_prng::WyRand`), `validate.rs` (typed error lists; file-existence
   checks separate). Embedded + validated configs (error resource `DataError<T>` + fallback, `embedded.rs`):
   `assets/config/regions.ron` (catalog: regions, manifest path, unlock `Always | SitePowered | RegionUnlocked`,
-  entry point, start region), `world_clock.ron`, `weather.ron`, `energy_sites.ron`, `recipes.ron`.
+  entry point, start region, `arrival` = ground clearance + ground wait), `world_clock.ron` (+ moon cycle),
+  `weather.ron` (+ `sky`: weather -> fog/dimming maps), `energy_sites.ron`, `recipes.ron`,
+  `region_visuals.ron` (placeholder looks, pad sensor, placeholder ground, toast seconds), `lighting.ron`
+  (no-region fallback level + light), `save.ron` (`sdk/save/policy.rs`), `settings.ron` (`sdk/settings/policy.rs`).
+  Config TYPES live in `sdk` (serde only in sdk); `scene`/`logic` read the resources.
   Region manifests `assets/Regions/<Region>/region.ron` (terrain section, zones, teleport points, energy
-  sites, resource nodes, stations, weather odds, latitude, ambience) are assets: loaded + validated by
-  `sdk/assets/loaders/region_manifest.rs`. Save DTO: `sdk/save/dto/world.rs` (`WorldSaveV1`, versioned).
+  sites, resource nodes, stations, weather odds, latitude, ambience; terrain options `collider`,
+  `lod_distances_m`) are assets: loaded + validated by `sdk/assets/loaders/region_manifest.rs`.
+  `RegionGround` (`sdk/world/ground.rs`) marks a region's walkable ground root.
 - Loading: stages `Collections([RegionCatalog])` then `Collections([RegionManifest])` (`sdk/assets/handles/region.rs`,
   target = `RegionLoadTarget`) on both "Entering the world" (start region) and `EnteringRegion`; `{region}` in a
   headline = `LoadingSubject`. Terrain / foliage / zones stages are disabled extension points in the RON.
 - `logic/world`: `CurrentRegion` / `PendingRegion` / `ResumeRegion`, region life cycle (`current.rs`), travel and
   local teleport handlers (`travel.rs`), `UnlockState` + `PointDirectory` (`unlocks.rs`), `persist.rs`
-  (`capture` / `restore` <-> `WorldSaveV1`). Logic spawns region data entities on `RegionEntered` (pads,
-  `EnergySite`, `ResourceNode`, `RefineStation`); the scene adds visuals and moves the player (`RegionEntered.at`,
-  `LocalTeleportCompleted.at`); `TeleportPadEntered` is sent by the scene.
-- `logic/time_weather`: `WorldClock` (one clock, `Time<Virtual>`, every crossing reported once), `SunSample`
-  (`utils/math/sun_position.rs`), `WeatherState` + `WeatherBlend` (seeded, per-region odds, smooth blends,
-  wetness), `WindState`. `logic/energy`: `SiteLedger`, `Broken -> Repairing -> Repaired -> Powered` (no
+  (`capture` / `restore` <-> `WorldSaveV1`), `placement.rs` (contract C1: `RegionEntered` / `LocalTeleportCompleted`
+  / a save's `ArrivalOverride` queue ONE pending placement, sent as `PlacePlayerRequested` once a `Player` exists
+  and the region's `RegionGround` has its collider (or after `arrival.ground_wait_secs`), y snapped to the ground
+  + clearance; logic never writes the player's transform). `RegionArrivalSet` (OnEnter InGame) for ordering.
+  Logic spawns region data entities on `RegionEntered` (pads, `EnergySite`, `ResourceNode`, `RefineStation`).
+- Region presentation (`scene/world/regions/`): on `RegionEntered` the terrain root (`TerrainDesc` from the
+  manifest, `RegionGround`, `RegionScoped`) and a `Sky`; a failed terrain (heightmap not baked = today's
+  Verdant Valley, LFS pointer, bad data) is replaced by the PLACEHOLDER ground (generated heightmap through the
+  manifest's content heights, IDW) + `warn!` + toast. PLACEHOLDER visuals (child mesh per data entity, `On<Add<T>>`;
+  finish follows `SiteLedger` state / node units / pad unlock). Pad sensor (pure distance + height band with
+  re-arm margin) triggers `TeleportPadEntered`. No region at all (e.g. invalid catalog) -> the fallback level
+  (`levels/test_level.rs`, `lighting.ron`) + toast.
+- `logic/time_weather`: `WorldClock` (one clock, `Time<Virtual>` x `ClockRate`, every crossing reported once),
+  `SunSample` (`utils/math/sun_position.rs`), `WeatherState` + `WeatherBlend` (seeded, per-region odds, smooth
+  blends, wetness), `WindState`; `sky.rs` drives the sky: `SunState` (sun from `SunSample`, moon from its cycle,
+  `illuminance_scale` from cloud cover) and `FogBlend` (haze from cloud + rain, fog from fog density), written
+  only on change. Precedence: `TimeOfDayOverride` (dev `SENTINEL_TIME_OF_DAY`) > the clock's time of day, for
+  sun, moon and `SunSample`; weather always drives fog and dimming. `logic/energy`: `SiteLedger`, `Broken -> Repairing -> Repaired -> Powered` (no
   `Faulted`), output models in `model.rs`. `logic/chemistry`: `Inventory` (stack limits + job reservations),
   `ResourceNode` + `NodeLedger` (respawn on the clock), `RefineJobs` (timed, run while away).
 - Shared test harness: `logic/world/test_support.rs` (`world_app`, `enter_region`, `send`, `drain`).
+
+## Saves and settings (`sdk/save`, `sdk/settings`, `logic/save`, `logic/settings`)
+
+- Storage (`sdk/save/storage/`): envelope = text header (`SENTINELSAVE 1`, kind, payload version, game version,
+  payload length, FNV-1a 64 checksum) + RON payload; reads check size, magic, versions, length, checksum, kind ->
+  typed `StorageError` (`NotFound`, `Corrupt { reason }`, `UnsupportedVersion { found, supported }`, `Io { kind }`,
+  `NoStorage`). Writes: `<file>.tmp` + flush + `sync_all` + read-back, rotate `<file>.bak1..N` (a damaged or newer
+  current file is set aside as `<file>.corrupt-<n>`, never made a backup), `std::fs::rename` over the target
+  (Windows: `MoveFileExW(REPLACE_EXISTING)`). Reads fall back to the newest valid backup. Payload migrations:
+  ordered text->text steps (`migrate.rs`). Blocking: run on `IoTaskPool`.
+- Paths (`paths.rs`): `SaveRoot` = `dirs::data_local_dir()/Sentinel/saves/slot_<n>.sav`, `SettingsRoot` =
+  `dirs::config_dir()/Sentinel/settings.ron`; injectable resources (tests use temp folders); dev
+  `SENTINEL_DATA_DIR=<folder>` moves both (use a scratch folder under `target/`).
+- Game saves (`logic/save`): `SaveGameRequested { slot }` (in `InGame`, also paused) -> exclusive capture
+  (`GameSaveV1` = `WorldSaveV1` + player spot) -> write on `IoTaskPool` -> `GameSaved` after the commit;
+  `LoadGameRequested` -> read/verify/migrate on `IoTaskPool` -> catalog check -> restore -> in game the saved region
+  is re-entered (`PendingRegion` + `LoadingRegion`) and the player goes to the saved spot (`ArrivalOverride`);
+  in the menu the next "Entering the world" goes there. Autosaves (`save.ron`): interval of game time while
+  playing, and after each region arrival.
+- Settings sections (contract C5, `sdk/settings/registry.rs`): implement `SettingsSection` (`KEY`, `VERSION`,
+  `Data: Serialize + DeserializeOwned`, `capture`, `validate` (clamp or `Err` -> defaults), `apply`, `set_field`
+  via `settings_fields!`, optional `migrate`) and register it with `app.register_settings_section::<S>()`, or
+  `app.register_settings_section_with::<S>(apply)` when applying needs a higher layer (e.g. an order message).
+  Registered: `camera`, `accessibility` (`sdk/settings/sections.rs`), `graphics` (applied through
+  `CameraProfileRequested`, `logic/settings`). The file is plain RON (`persist.rs`): unknown or newer sections are
+  preserved verbatim; loaded synchronously in the `LoadSettings` schedule (before the first state transition, so
+  before the boot screen); a damaged file -> defaults + `warn!` + kept as `settings.ron.corrupt-<n>` +
+  `SettingsFileProblem`; saved debounced (`settings.ron` policy) with the crash-safe writer, flushed on exit.
+  `ChangeSetting { key: "<section>.<field>", value: <RON literal> }`: one handler (`logic/settings/change.rs`),
+  out-of-range values refused (`SettingRefused`), the write then sends `SettingsChanged`.
+- Dev (`logic/save/dev.rs`): `SENTINEL_AUTO_SAVE_SLOT=<n>` (+ `SENTINEL_AUTO_SAVE_SECS`, default 5),
+  `SENTINEL_AUTO_LOAD_SLOT=<n>` (on the first arrival), `SENTINEL_AUTO_EXIT_SECS=<s>`; every save/load logs a world
+  summary line ("dev saves: ...") for comparing runs. `logic/settings/dev.rs`: `SENTINEL_CHANGE_SETTING=<key>=<value>`
+  (one `ChangeSetting` on the first frame) and a "dev settings: ..." log at start and after each save.
+  `scene/world/dev`: `SENTINEL_SCREENSHOT=<file.png>` (+ `SENTINEL_SCREENSHOT_SECS`) captures the window once after
+  the first arrival (no input into the window needed).
 
 ## Terrain and sky (`sdk/terrain`, `sdk/sky`)
 
@@ -154,11 +211,14 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `illuminance_scale`; moon) and `FogBlend` (clear -> haze -> fog). The sun is physical (~100 klx), so sky cameras
   own their exposure (EV100 13.5 day -> -1.5 night). Other cameras stacked on the same window must be `Hdr` too.
   Game cameras need a far plane beyond the region (~2.5 km+). Tuning `assets/config/sky.ron` (`SkyTuning`).
-  The game camera gets `SkyCamera` whenever a `Sky` exists (`scene/camera/spawn.rs`); the plain demo level
-  has no sky (`scene/world/lighting/lights.rs` lights it).
+  The game camera gets `SkyCamera` whenever a `Sky` exists (`scene/camera/spawn.rs`); every region has a sky
+  (`scene/world/regions/ground.rs`), driven by the world clock and weather (`logic/time_weather/sky.rs`).
 - `sdk/foliage`, `sdk/water`: planned stubs.
-- Dev (`--features dev`, `scene/world/dev/`): `SENTINEL_TERRAIN_TEST=1` (TestRegion terrain + sky in `InGame`,
-  render diagnostics + a perf log line every 2 s), `SENTINEL_TIME_OF_DAY=<0..24>`. Camera spots: see Camera.
+- Dev (`--features dev`, `scene/world/dev/`): `SENTINEL_TERRAIN_TEST=1` ("Entering the world" goes to the test
+  region through the normal region path: its terrain + sky; render diagnostics + a perf log line every 2 s),
+  `SENTINEL_TIME_OF_DAY=<0..24>` (freezes the sky's time of day, wins over the clock), `SENTINEL_TIME_SCALE=<x>`
+  (clock speed), `SENTINEL_UNLOCK_ALL=1` (unlock cheat for every region on the first arrival). Camera spots: see
+  Camera.
   E.g. `SENTINEL_AUTO_CONTINUE_SECS=1 SENTINEL_AUTO_READY_SECS=1 SENTINEL_TERRAIN_TEST=1 SENTINEL_CAMERA_SPOT=0
   cargo run --features dev`.
 

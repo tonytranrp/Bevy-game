@@ -11,6 +11,8 @@ pub mod loading;
 pub mod lobby;
 pub mod player;
 pub mod rules;
+pub mod save;
+pub mod settings;
 pub mod state;
 pub mod time_weather;
 pub mod world;
@@ -34,6 +36,8 @@ impl Plugin for LogicPlugin {
             energy::EnergyPlugin,
             chemistry::ChemistryPlugin,
             camera::CameraRulesPlugin,
+            save::SavePlugin,
+            settings::SettingsPersistencePlugin,
         ));
     }
 }
