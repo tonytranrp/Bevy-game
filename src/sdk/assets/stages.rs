@@ -17,6 +17,7 @@ use crate::sdk::assets::handles::{
     game::GameAssets,
     menu::MenuSceneAssets,
     region::{check_region_catalog, insert_loaded_region, request_region_manifest},
+    sentinel_lod::SentinelLodAssets,
     sentinel_rig::SentinelRigAssets,
     ui::UiFonts,
     visor::VisorMask,
@@ -85,6 +86,7 @@ pub fn finish_stage(kind: StageKind) -> impl Command {
                 CollectionKey::RegionCatalog => {}
                 CollectionKey::RegionManifest => insert_loaded_region(world),
                 CollectionKey::SentinelRig => insert_collection::<SentinelRigAssets>(world),
+                CollectionKey::SentinelLod => insert_collection::<SentinelLodAssets>(world),
             }
         }
     }
@@ -178,6 +180,7 @@ fn load_collections(world: &mut World, keys: &[CollectionKey]) -> Result<Tracked
                 request_region_manifest(world)?.0.into_iter().map(|item| item.handle).collect()
             }
             CollectionKey::SentinelRig => typed_handles::<SentinelRigAssets>(world),
+            CollectionKey::SentinelLod => typed_handles::<SentinelLodAssets>(world),
         });
     }
     Ok(TrackedAssets::from_handles(&server, handles))

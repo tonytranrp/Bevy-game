@@ -10,7 +10,7 @@
 //!    `upload_budget_bytes_per_frame` (shared by all terrains, at least one per frame) and
 //!    spawns the LOD entities; inserts [`TerrainReady`] when done.
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 
 use bevy::camera::visibility::VisibilityRange;
@@ -19,7 +19,7 @@ use bevy::tasks::futures::check_ready;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use bevy_rapier3d::prelude::Collider;
 
-use super::chunk::{TerrainChunk, TerrainLod, chunk_origin, lod_ranges};
+use super::chunk::{TerrainChunk, TerrainLod, chunk_lod_distances, chunk_origin, lod_ranges};
 use super::collider::{TerrainColliderError, heightfield_collider};
 use super::config::{LOD_COUNT, TerrainTuning, validate_layers};
 use super::desc::{TerrainBuildProgress, TerrainDesc, TerrainFailed, TerrainReady, TerrainRoot};
@@ -29,7 +29,8 @@ use super::material::{TerrainMaterial, terrain_material};
 use super::mesh::{
     ChunkBuildInput, ChunkJob, ChunkMeshData, UploadBudget, build_chunk_mesh, free_task_slots, order_jobs,
 };
-use crate::utils::math::heightfield::ChunkLayout;
+use crate::utils::math::cast::u32_to_f32;
+use crate::utils::math::heightfield::{ChunkLayout, lod_interior_error};
 
 /// The terrain build systems (in `Update`). Order game systems that need a ready terrain
 /// after this set, or simply wait for [`TerrainReady`].
@@ -61,7 +62,8 @@ pub struct TerrainBuild {
     running: Vec<(ChunkJob, Task<ChunkMeshData>)>,
     finished: VecDeque<(ChunkJob, ChunkMeshData)>,
     collider: Option<Task<Result<Collider, TerrainColliderError>>>,
-    ranges: [VisibilityRange; LOD_COUNT],
+    /// Every chunk's LOD ranges (per chunk when the tuning has a screen-error target).
+    ranges: HashMap<UVec2, [VisibilityRange; LOD_COUNT]>,
     max_in_flight: u32,
 }
 
@@ -168,6 +170,7 @@ pub fn begin_terrain_builds(
         });
 
         let mut jobs = Vec::with_capacity(layout.chunk_count() as usize * LOD_COUNT);
+        let mut ranges = HashMap::new();
         for index in 0..layout.chunk_count() {
             let Some((cx, cz)) = layout.chunk_coord(index) else { continue };
             let coord = UVec2::new(cx, cz);
@@ -183,6 +186,20 @@ pub fn begin_terrain_builds(
             for (lod, &stride) in (0u8..).zip(strides.iter()) {
                 jobs.push(ChunkJob { chunk, coord, lod, stride, origin: chunk_origin });
             }
+            let distances = match (desc.lod_distances_m, tuning.screen_error) {
+                (None, Some(target)) => {
+                    let first = layout.chunk_first_sample(cx, cz);
+                    let errors: [f32; LOD_COUNT - 1] = std::array::from_fn(|level| {
+                        let stride = strides.get(level + 1).copied().unwrap_or(1);
+                        lod_interior_error(map.heights(), map.samples(), first, layout.chunk_cells, stride)
+                    });
+                    let half_diagonal =
+                        u32_to_f32(layout.chunk_cells) * map.spacing() * std::f32::consts::FRAC_1_SQRT_2;
+                    chunk_lod_distances(errors, &target, tuning.crossfade_margin_m, half_diagonal)
+                }
+                (fixed, _) => fixed.unwrap_or(tuning.lod_distances_m),
+            };
+            ranges.insert(coord, lod_ranges(distances, tuning.crossfade_margin_m));
         }
         let focus = cameras
             .iter()
@@ -194,7 +211,6 @@ pub fn begin_terrain_builds(
             let (map, holes) = (map.clone(), desc.holes.clone());
             AsyncComputeTaskPool::get().spawn(async move { heightfield_collider(&map, holes.as_deref()) })
         });
-        let distances = desc.lod_distances_m.unwrap_or(tuning.lod_distances_m);
         let meshes_total = u32::try_from(jobs.len()).unwrap_or(u32::MAX);
         info!(
             "terrain {root}: building {} chunks x {LOD_COUNT} LODs ({} samples, {} m)",
@@ -210,7 +226,7 @@ pub fn begin_terrain_builds(
                 running: Vec::new(),
                 finished: VecDeque::new(),
                 collider,
-                ranges: lod_ranges(distances, tuning.crossfade_margin_m),
+                ranges,
                 max_in_flight: tuning.max_tasks_in_flight,
             },
             TerrainBuildProgress { meshes_total, meshes_ready: 0, collider_ready: !desc.collider },
@@ -288,7 +304,10 @@ pub fn upload_chunk_meshes(
                     continue;
                 }
             };
-            let Some(range) = build.ranges.get(job.lod as usize).cloned() else { continue };
+            let Some(range) = build.ranges.get(&job.coord).and_then(|ranges| ranges.get(job.lod as usize)).cloned()
+            else {
+                continue;
+            };
             commands.spawn((
                 Name::new(format!("LOD {}", job.lod)),
                 TerrainLod { level: job.lod },

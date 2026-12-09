@@ -4,6 +4,7 @@
 //! cargo run -p terrain_bake -- generate-test            # assets/Regions/TestRegion/terrain/*
 //! cargo run -p terrain_bake -- bake <Region>            # from terrain/source/heightmap_src.png
 //! cargo run -p terrain_bake -- bake <Region> --paths --water   # + planned road / river steps
+//! cargo run -p terrain_bake --release -- generate-verdant  # procedural Verdant Valley source + bake
 //! ```
 
 use std::process::ExitCode;
@@ -31,6 +32,7 @@ fn run() -> Result<(), String> {
             let grid = generate::test_region().map_err(|error| error.to_string())?;
             write_terrain(&dir, &grid).map_err(|error| error.to_string())?
         }
+        Some("generate-verdant") if args.len() == 1 => generate_verdant()?,
         Some("bake") => {
             let region = args.get(1).ok_or("bake needs a region name, e.g. `bake VerdantValley`")?;
             let mut requests = Vec::new();
@@ -45,11 +47,76 @@ fn run() -> Result<(), String> {
             bake(&paths, &requests).map_err(|error| error.to_string())?
         }
         _ => {
-            return Err("usage: terrain_bake generate-test | terrain_bake bake <Region> [--paths] [--water]".to_owned());
+            return Err(
+                "usage: terrain_bake generate-test | generate-verdant | bake <Region> [--paths] [--water]".to_owned()
+            );
         }
     };
     print_report(&report, started.elapsed().as_secs_f32());
     Ok(())
+}
+
+/// `generate-verdant`: recipe + manifest -> `terrain/source/` (16-bit PNG, layout, report) -> bake.
+fn generate_verdant() -> Result<BakeReport, String> {
+    use terrain_bake::procedural::{generate, manifest, recipe::Recipe, write_source};
+    let paths = BakePaths::new(&assets_dir(), "VerdantValley").map_err(|error| error.to_string())?;
+    let read = |path: std::path::PathBuf| {
+        std::fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))
+    };
+    let recipe =
+        Recipe::from_ron(&read(paths.source_dir.join("procedural.ron"))?).map_err(|error| error.to_string())?;
+    let targets = manifest::targets(&read(paths.region_dir.join("region.ron"))?).map_err(|error| error.to_string())?;
+    let generated = generate(&recipe, &targets).map_err(|error| error.to_string())?;
+    let report = &generated.report;
+    println!(
+        "generated in {:.1} s: heights {:.1}..{:.1} m, {:.1} % steeper than 45 deg, walkable {:.2} km2, hash {}",
+        report.seconds,
+        report.height_min_m,
+        report.height_max_m,
+        report.slope_over_45_pct,
+        report.walkable_km2,
+        report.fnv1a64
+    );
+    for pad in &report.pads {
+        println!("  pad {:<14} max slope {:5.2} deg, max error {:.3} m", pad.name, pad.max_slope_deg, pad.max_error_m);
+    }
+    for road in &report.roads {
+        println!(
+            "  road {:<14} {:.0} m, max grade {:.1} %, length deficit {:.0} m",
+            road.name,
+            road.length_m,
+            road.max_grade * 100.0,
+            road.deficit_m
+        );
+    }
+    for target in &report.targets {
+        println!(
+            "  {:<18} manifest y {:6.1}, terrain {:6.1}{}",
+            target.id,
+            target.manifest_y,
+            target.terrain_y,
+            if target.reachable { "" } else { "  NOT REACHABLE" }
+        );
+    }
+    println!(
+        "  river rises {}, lake shore leaks {}, erosion {:?}",
+        report.river_rises, report.lake_leaks, report.erosion
+    );
+    for file in write_source(&paths.source_dir, &generated).map_err(|error| error.to_string())? {
+        println!("  wrote {}", file.display());
+    }
+    let failures = report.failures();
+    if !failures.is_empty() {
+        return Err(format!("hard limits broken (source written for inspection): {}", failures.join("; ")));
+    }
+    let mut report = bake(&paths, &[]).map_err(|error| error.to_string())?;
+    report.files.extend(
+        terrain_bake::procedural::write_splat(&paths.terrain_dir, &generated).map_err(|error| error.to_string())?,
+    );
+    report
+        .files
+        .push(terrain_bake::procedural::write_water(&paths.region_dir, &generated).map_err(|error| error.to_string())?);
+    Ok(report)
 }
 
 fn print_report(report: &BakeReport, secs: f32) {

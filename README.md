@@ -88,7 +88,7 @@ are incremental and fast.
 | `cargo run --features dev` | Adds the camera tuning panel, physics debug drawing and a console log of every game event |
 | `cargo run --release --features profiling` | Profiling with Tracy (GUI v0.15.0) |
 | `cargo clippy` / `cargo build` | Must pass before every commit |
-| `cargo run -p mesh_lod` | Offline mesh tool (stub; for triangle trimming later) |
+| `cargo run -p mesh_lod --release -- sentinel` | Regenerate the Sentinel's LODs + shadow proxy (`assets/Rig/export/lod/`) |
 | `cargo run -p visor_mask` | Regenerate the visor glow mask from `Body/textures/Image_0.jpg` (`--check` compares) |
 
 ### Demo controls
@@ -233,7 +233,7 @@ Bevy game/
 │   └── Cape/                  hood, static mantle, Cloth/ (simulation-ready cape + cloth_spec.json)
 ├── tools/
 │   ├── part-viewer/           browser viewer: index.html (all parts), cape.html (cape motion replay)
-│   ├── mesh_lod/              offline mesh tool crate, NOT IMPLEMENTED (stub), not part of the game
+│   ├── mesh_lod/              offline LOD + shadow-proxy generator for skinned glTF (meshopt), not part of the game
 │   └── visor_mask/            offline generator of the visor glow mask (see its README), not part of the game
 └── .claude/
     ├── skills/                Bevy 0.20 coding guides used by Claude Code
@@ -278,7 +278,7 @@ is generated and not committed.
 | Random, noise | `bevy_prng` + `rand`, `fastnoise-lite` | `sdk/world`, `utils/math` |
 | Saves | `serde` + `ron`, `dirs` | `sdk/save` |
 | Debug (dev only) | `bevy_egui` (camera panel), `tempfile` | `sdk/camera` |
-| Mesh tools (offline) | planned: `meshopt`, `gltf` | `tools/mesh_lod` (stub) |
+| Mesh tools (offline) | `meshopt`, `gltf` | `tools/mesh_lod` |
 
 Math comes from Bevy itself (`bevy::math`). Libraries are only used inside `sdk/` (pure math helpers in `utils/`).
 

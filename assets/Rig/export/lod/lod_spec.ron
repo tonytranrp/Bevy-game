@@ -1,0 +1,26 @@
+// LOD spec of the in-game Sentinel (tools/mesh_lod, `cargo run -p mesh_lod --release -- sentinel`).
+// Paths are relative to the workspace root. Rerun the command after every re-export of the source glb:
+// the output records the source's size and FNV-1a hash (`asset.extras.mesh_lod`), and
+// `cargo test -p mesh_lod` fails while the LOD file is stale.
+//
+// Each level stops at `ratio` of the source triangles or at `max_error_m` (absolute geometric error in
+// metres, bind space), whichever comes first. The game picks levels by distance
+// (assets/config/player_lod.ron); keep its switch distances consistent with the errors measured here
+// (printed by the tool, written into each mesh's `extras.lod.error_m`).
+(
+    source: "assets/Rig/export/Sentinel_Rig.glb",
+    output: "assets/Rig/export/lod/Sentinel_Lod.glb",
+    levels: [
+        // No 100 % level: 20 % has 0.8 mm error, under half a pixel from 1.6 m (the camera's closest orbit).
+        (name: "LOD0", ratio: 0.2, max_error_m: 0.001, permissive: true),
+        (name: "LOD1", ratio: 0.06, max_error_m: 0.003, permissive: true, lock_borders: Some(false), attribute_scale: 0.5),
+        (name: "LOD2", ratio: 0.02, max_error_m: 0.008, permissive: true, lock_borders: Some(false), attribute_scale: 0.25),
+        (name: "LOD3", ratio: 0.006, max_error_m: 0.025, permissive: true, lock_borders: Some(false), attribute_scale: 0.25),
+    ],
+    shadow: Some((name: "Shadow", ratio: 0.01, max_error_m: 0.006, keep_normals: false)),
+    merge: true,
+    keep_animations: false,
+    lock_borders: true,
+    normal_weight: 0.5,
+    uv_weight: 0.5,
+)

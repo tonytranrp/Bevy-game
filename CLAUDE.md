@@ -249,7 +249,13 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   Game cameras need a far plane beyond the region (~2.5 km+). Tuning `assets/config/sky.ron` (`SkyTuning`).
   The game camera gets `SkyCamera` whenever a `Sky` exists (`scene/camera/spawn.rs`); every region has a sky
   (`scene/world/regions/ground.rs`), driven by the world clock and weather (`logic/time_weather/sky.rs`).
-- `sdk/foliage`, `sdk/water`: planned stubs.
+- Water (`sdk/water`): `WaterSurfaces { data }` + a region `water.ron` (lakes: shore polygon + level; rivers:
+  centreline x, z, surface, width) -> ear-clipped lake / river ribbon meshes with `WaterMaterial` (WESL
+  `assets/shaders/water/water.wesl`: depth-prepass thickness -> colour/alpha, shore foam, scrolling ripples, PBR
+  fresnel); look in `assets/config/water.ron`. Spawned by the region scene from the manifest's `terrain.water`.
+- Terrain LOD hand-overs are per chunk from each LOD's measured error (`terrain.ron` `screen_error`: 1 px at
+  1440p / 60 deg; `heightfield::lod_interior_error`, `chunk::chunk_lod_distances`).
+- `sdk/foliage`: planned stub (grass on `bevy_grass` 0.20 planned).
 - Dev (`--features dev`, `scene/world/dev/`): `SENTINEL_TERRAIN_TEST=1` ("Entering the world" goes to the test
   region through the normal region path: its terrain + sky; render diagnostics + a perf log line every 2 s),
   `SENTINEL_TIME_OF_DAY=<0..24>` (freezes the sky's time of day, wins over the clock), `SENTINEL_TIME_SCALE=<x>`
@@ -330,8 +336,15 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   knee link from the knee through the JSON table, helpers = k x source, root height cancel. Maths ported from
   `tools/part-viewer/leg_rig.html` (`rig/maths.rs`); golden test `rig/golden.rs` vs `tests/rig_golden/leg_cycles.ron`
   (re-extract with `python -I -B tests/rig_golden/extract.py` after a rig export; no LFS needed by tests).
-- Self fade: `scene/characters/player/fade.rs` hides the body when the camera's `FadeAlpha` drops below
-  `self_fade.hide_below` (hysteresis); a dithered material is the planned upgrade.
+- Self fade: `scene/characters/player/fade.rs` swaps the body's meshes to their dithered twins
+  (`sdk/render/materials/dither_fade.rs`, WESL `assets/shaders/character/dither_fade*.wesl`, screen door in colour
+  AND depth prepass) while the camera's `FadeAlpha` < 1; the shadow proxy keeps casting. Dev `SENTINEL_FORCE_PLAYER_FADE=<a>`.
+- Body LOD (`scene/characters/player/lod.rs`, owner P): levels `LOD0..3` + `Shadow` of
+  `assets/Rig/export/lod/Sentinel_Lod.glb` (stage `sentinel_lod`) are skinned to the instance's own joints (by name),
+  `VisibilityRange` crossfades (`assets/config/player_lod.ron`), base glb meshes hidden; the shadow proxy is on
+  render layer 7 (cameras: 0; shadow-casting lights get 7 added). Regenerate after every rig re-export:
+  `cargo run -p mesh_lod --release -- sentinel` (`cargo test -p mesh_lod` fails while stale).
+  Dev `SENTINEL_PLAYER_LOD=off|<n>`.
 - Configs (embedded, validated, `DataError<T>` + fallback): `assets/config/controller.ron` (`ControllerTuning`:
   physics rate, capsule, speeds, jump, crouch, settle) and `assets/config/character.ron` (`CharacterTuning`).
 - Dev (`--features dev`, `scene/characters/player/dev.rs`): `SENTINEL_AUTOWALK=idle:2,walk:3,sprint:2,jump:1,...`,
@@ -354,14 +367,19 @@ Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<ar
   `bevy_hanabi` (`sdk/render/vfx.rs` stub), outlines `bevy_mod_outline`, navigation `vleue_navigator`.
 - Never add `glam`, `nalgebra`, `parry3d` or `rapier3d` directly: use `bevy::math` and `bevy_rapier3d::{parry, rapier}`.
 - Prefer proven crates over custom solvers/math; check crates.io for Bevy 0.20 support before adding one.
-- `tools/mesh_lod/` is a separate workspace crate for offline mesh work (planned: meshopt + gltf); not linked into the
-  game. Today a stub without dependencies that exits with "not implemented".
+- `tools/mesh_lod/` (workspace crate, `meshopt` + `gltf`): LOD + shadow-proxy generator for skinned glTF
+  (`sentinel` = spec `assets/Rig/export/lod/lod_spec.ron`; generic `lod <in> <out> --ratios ..`): rigid parts become
+  one-joint skinned parts, identical materials/textures merged, one primitive per material and level, meshopt
+  simplification (permissive, absolute error), vertex cache/fetch optimised. Not linked into the game.
 - `tools/visor_mask/` (workspace crate, `image`) bakes `assets/Body/textures/Image_0_visor_mask.png` from `Image_0.jpg`;
   rerun `cargo run -p visor_mask` if that texture changes (`cargo test -p visor_mask` checks it).
 - `tools/terrain_bake/` (workspace crate, `image` + `fastnoise-lite`, shares `utils/math/{heightfield,noise}.rs`):
   `generate-test` writes `assets/Regions/TestRegion/terrain/` (`heightmap.r16` + sidecar, `normal.png`, `slope.png`,
   `chunk_bounds.ron`; seed fixed, 1537 x 1537, 0..450 m); `bake <Region> [--paths] [--water]` reads
   `terrain/source/heightmap_src.png` (16-bit grey) + `heightmap_src.ron`; road/river steps are planned `HeightModifier`s.
+  `generate-verdant` (`src/procedural/`, recipe `assets/Regions/VerdantValley/terrain/source/procedural.ron`): valley
+  prior + mountains + lake/dam/river carving + droplet/thermal erosion + pads + graded roads -> source PNG, report
+  (`bake_report.ron`: pads, river, roads, lake, walkability, manifest heights, hash), bake, splat maps, `water.ron`.
   `*.r16` and `assets/Regions/**/terrain/**/*.png` are Git LFS.
 
 ## Assets
@@ -403,7 +421,7 @@ cargo run --features dev         # + camera tuning panel, physics debug, event l
 SENTINEL_AUTO_CONTINUE_SECS=1 SENTINEL_AUTO_READY_SECS=1 SENTINEL_TERRAIN_TEST=1 SENTINEL_PERF_RUN=1 cargo run --features dev
 cargo test --test architecture   # the architecture guard only
 cargo run --release --features profiling   # Tracy profiling
-cargo run -p mesh_lod            # offline mesh tool (stub)
+cargo run -p mesh_lod --release -- sentinel   # Sentinel LODs + shadow proxy (after a rig re-export)
 cargo run -p terrain_bake -- generate-test   # TestRegion terrain files (bake <Region> for real ones)
 ```
 Part viewer: `.claude/launch.json` config `part-viewer` (python http.server on 127.0.0.1:8765),
