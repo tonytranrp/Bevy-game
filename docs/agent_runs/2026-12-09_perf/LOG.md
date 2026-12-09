@@ -1,0 +1,181 @@
+# Agent P (pipeline + performance), phase 2 log
+
+Worktree `Bevy game-worktrees/perf`, branch `phase2/perf`, from 65f4d9f. Times are local (UTC-ish, from the
+session clock).
+
+## 2026-12-09 P1 design: `tools/mesh_lod`
+
+Measured on the source (`assets/Rig/export/Sentinel_Rig.glb`, 155.6 MB, python inspection of the JSON chunk):
+
+- 167 meshes / **306 primitives**, **2,510,060 triangles**, 3,158,376 vertices (1.26 vertices per triangle:
+  heavy per-corner splitting), 268 nodes, 1 skin of 100 joints, 100 animations (112k keys, ~1 MB).
+- 95 mesh nodes are skinned, 72 are rigid (bone-parented armour); every rigid one has a joint ancestor and no
+  animated non-joint node sits between (all 100 animation targets are joints).
+- **53 materials, 153 textures, 9 images.** After resolving texture -> image, 49 of the 53 materials are
+  identical (same 2048^2 base colour / normal / metal-rough maps); only 5 distinct materials exist.
+- Bevy's glTF loader (`bevy_gltf-0.20.1/src/loader/mod.rs` ~l.622, `load_image`) decodes and uploads **every
+  glTF texture separately** (label `Texture{i}`), so the base file costs 147 decodes of 2048^2 PNG/JPEG and
+  ~49 x 3 x 16 MB = **~2.3 GB of VRAM** for three images, with no mipmaps. Largest single finding so far.
+
+Decisions:
+- One output file `assets/Rig/export/lod/Sentinel_Lod.glb` holding every level (`LOD0`..`LOD3`, `Shadow`) +
+  the de-duplicated textures once (14 MB) -> smallest LFS footprint, one load.
+- Rigid parts become one-joint skinned parts (`v' = inverse(IBM_J) * inverse(world_J) * world_node * v`,
+  joints (j,0,0,0), weights (1,0,0,0)), so a whole level is <= 5 primitives (one per distinct material).
+- Simplify per merged group (not per part) so meshopt's error scale is the body, not a 2 cm bolt; LockBorder
+  keeps part cut outlines; normals + UV0 weighted; ErrorAbsolute (metres).
+- LOD0 = merged + optimised, not simplified (draw calls 306 -> 5, textures 153 -> 9).
+- Animations dropped from the LOD file (`keep_animations: false`): the game binds the LOD meshes to the base
+  instance's joint entities by name, so the base file's clips (M's, re-exported often) keep driving them and
+  the animation runs once.
+- No tangents written: the materials keep their normal maps, so Bevy's loader generates tangents (mikktspace)
+  for the LOD meshes at load, as it does for the base.
+- Output JSON = the source JSON edited as `serde_json::Value` (unknown fields pass through); accessors read
+  with the `gltf` crate; meshopt 0.7.0 (latest, meshoptimizer with Permissive/Prune options); gltf 1.4.1 (same
+  as bevy_gltf).
+- Staleness: the output records the source's size + FNV-1a 64 (`asset.extras.mesh_lod`);
+  `cargo test -p mesh_lod` fails when it no longer matches (only the tool's tests, so M's gates stay green).
+
+COORD extra items received (vision research): (a) sky exposure retune (day EV ~14.5-15, auto-exposure trim,
+fog comment 5 %, mist preset), (b) terrain LOD error per chunk + screen-space-error switch distances, CDLOD
+morph evaluation. Slotted after P4.
+
+## P1 iterations (release tool, `./target/release/mesh_lod.exe sentinel`)
+
+1. Fixed ratios 100/50/20/6 %, seam-preserving: levels stalled at 65 / 50 / 46 % (error limits reached).
+   The export is fragmented (~1.3 vertices per triangle; one 38 k-triangle group is a pure triangle soup), so
+   almost every vertex is on a UV / normal seam. Also found **a meshopt 0.7.0 wrapper bug**:
+   `optimize_vertex_fetch_remap` truncates the remap table (indexed by OLD vertex) to the NEW vertex count,
+   so late vertices silently map to 0 (96 k degenerate shadow triangles, bounds 0.56 m instead of 1.86 m).
+   `Geometry::compact` now builds the first-use remap itself (test `compact_drops_unused_vertices...`).
+2. `Permissive` collapses (across attribute seams, weighed by the normal + UV error): 50 / 20 / 10.8 / 9.3 %,
+   file 147 MB. The two big groups stalled at ~110 k triangles: `LockBorder` pins every open part outline.
+3. Per-level `lock_borders` override (off for far levels), per-level `attribute_scale` (far levels weigh
+   shading less), and UVs dropped for materials without textures (Joint_Metal_v3: 1.16 M triangles whose
+   UVs are never sampled; their seams blocked welding): every level reached its ratio:
+
+| level | triangles | % | vertices | prims | error (mm) |
+|---|---|---|---|---|---|
+| LOD0 | 1,254,816 | 50.0 | 1,202,175 | 5 | 0.236 |
+| LOD1 | 501,768 | 20.0 | 495,797 | 5 | 0.839 |
+| LOD2 | 150,600 | 6.0 | 122,238 | 5 | 1.122 |
+| LOD3 | 50,198 | 2.0 | 41,459 | 5 | 2.364 |
+| Shadow | 25,067 | 1.0 | 12,780 | 1 | 5.439 |
+
+   File 104.9 MB, 102 s. The error is meshopt's combined metric (position + weighted attributes, metres).
+
+Decision: drop the 50 % level. One pixel at distance d is 1.07 mm per metre (1080p, the camera's 60 deg
+vertical FOV), so the 20 % level (0.84 mm) is under half a pixel from 1.6 m, and the orbit camera never gets
+closer than ~1.8 m except in collision pull-ins, where the self fade starts at ~0.6 m. Final levels
+20 / 6 / 2 / 0.6 % + shadow 1 %.
+
+Final run (spec as committed): 20 / 6 / 2 / 0.6 % + shadow 1 %, **46.2 MB** (14 MB of it the 9 images), 190 s on
+a loaded machine (102 s alone):
+
+| level | triangles | % | vertices | prims | materials | error (mm) | shows from (0.5 px) |
+|---|---|---|---|---|---|---|---|
+| LOD0 | 501,768 | 20.0 | 495,797 | 5 | 5 | 0.839 | 0 m |
+| LOD1 | 150,600 | 6.0 | 122,238 | 5 | 5 | 1.122 | 2.2 m |
+| LOD2 | 50,198 | 2.0 | 41,459 | 5 | 5 | 2.364 | 5.0 m |
+| LOD3 | 15,057 | 0.6 | 12,695 | 5 | 5 | 10.903 | 20 m |
+| Shadow | 25,067 | 1.0 | 12,780 | 1 | 1 | 5.439 | always (shadow maps only) |
+
+Source: 2,510,060 triangles, 3,158,376 vertices, 306 primitives, 53 materials, 153 textures.
+
+## P2 design: runtime LOD + shadow proxy
+
+- Stage `sentinel_lod` (new `CollectionKey::SentinelLod`, `sdk/assets/handles/sentinel_lod.rs`, skippable) loads
+  the LOD glb in the "Entering the world" screen next to M's `sentinel_rig`.
+- `scene/characters/player/lod.rs`: observer on `Add<SentinelModel>` (M's binding). Resolves the LOD skin's joint
+  names against the instance's `Name`d descendants (stale file / missing joint -> warn, base meshes stay), spawns
+  per level one entity per primitive under the instance root with `SkinnedMesh { joints: instance joints }`
+  (so M's single AnimationPlayer drives them: no second animation), `DynamicSkinnedMeshBounds`,
+  `VisibilityRange` (dithered crossfade, 10 % of the switch distance), `NotShadowCaster`; hides the base glb's
+  meshes (`ReplacedByLod` + `Visibility::Hidden`).
+- Shadow proxy: `RenderLayers::layer(7)`; cameras are on layer 0 so they never draw it; a PostUpdate system
+  adds layer 7 to every shadow-casting light. Verified in `bevy_light-0.20.1/src/lib.rs`
+  `check_dir_light_mesh_visibility`: a mesh enters a cascade when `light_layers.intersects(mesh_layers)`;
+  `NotShadowCaster` entities are excluded there.
+- Tuning `assets/config/player_lod.ron` (`CharacterLodTuning`, embedded, validated, error resource + fallback),
+  switch distances from the measured errors at 0.5 px / 1080p / 60 deg FOV.
+- Dev: `SENTINEL_PLAYER_LOD=off|<n>` (before/after, one level for captures).
+
+## P3 design: dithered self fade
+
+- `sdk/render/materials/dither_fade.rs`: `ExtendedMaterial<StandardMaterial, DitherFadeExt>` (uniform 100:
+  alpha), WESL colour shader + prepass shader (`assets/shaders/character/`), 4x4 Bayer screen door. The twin's
+  base is the original with `AlphaMode::Mask` so Bevy runs the prepass fragment shader (`MAY_DISCARD`, checked in
+  `bevy_pbr-0.20.1/src/prepass/mod.rs` `fragment_required`): depth prepass and colour cut the same holes.
+- `fade.rs`: FadeAlpha < 0.999 -> every visible mesh of the body swaps to its twin (one twin per plain
+  material, cached on the body root), alpha follows FadeAlpha; at 1 the plain material comes back. The shadow
+  proxy is never swapped, so the shadow stays. Works for LOD levels, base meshes and the capsule alike.
+- Dev: `SENTINEL_FORCE_PLAYER_FADE=<a>`.
+
+## P4 design: per-content GPU cost
+
+Bevy's GPU timings are per render pass; terrain and characters draw inside the shared prepass / opaque /
+shadow passes, so per-draw markers would need render-graph surgery. Chosen instead: **ablation** in the
+harness. Budget items get `ablate: Some(Terrain | PlayerBody)`; after the full sample at a spot the harness
+hides that content (Visibility::Hidden on `TerrainRoot`s / the `Player`), waits `ablation_warmup_frames`, samples
+the GPU total again, restores; cost = with - without per statistic (`ablation_cost`). Measures the true cost
+including the content's shadows and prepass. perf.rs split into perf.rs / perf_report.rs / perf_ablation.rs.
+
+## P5 design: procedural Verdant Valley (`terrain_bake generate-verdant`)
+
+Scoped v1 of `Design/Research/03_procedural_valley_terrain.md` (COORD decisions: FSL 231 under the 235 crest,
+switchback road <= 10 %, routes <= 40 deg, determinism by hash on one machine):
+- Recipe `assets/Regions/VerdantValley/terrain/source/procedural.ron` (every number; validated: river bed never
+  rises, FSL < crest, pads do not overlap at different heights, ...). Manifest positions read from region.ron
+  (tool-side mirror, unknown fields ignored).
+- Stages: valley prior `floor(s) + a(z, side) |d|^1.8` around a valley axis (soft cap by tanh), blurred far
+  from the axis (no medial-line creases); ridged mountains masked by wall height; border envelope >= 160 m on
+  N/E/W and S outside the river outlet; summits (lookout knoll, NW peaks); masked hills/detail noise (fade to 0
+  within 40 m of any constraint); lake basin + closed shore ring (>= FSL + 1 just outside); **the dam is terrain
+  for now** (a rock bar with a flat 24 m crest at 235 m, 62 deg downstream face to the 150 m plunge pool) until a
+  dam mesh exists, so the dam_crest pad is on real ground; river channel (parabolic, bed + 1.6 m floodplain,
+  45 m blend; bed non-increasing by construction); droplet erosion (counter-hashed, 256-cell tiles in 4 phases on
+  padded local copies: thread-count independent) + thermal talus (Jacobi, rock > 50 deg keeps 60 deg); constraints
+  re-applied; pads (smootherstep falloff); the base->dam road graded with forward/backward Lipschitz passes
+  (pinned 110 / 235 m) and cut/fill banks at 34 deg; single-cell spike clamp; range clamp [2, 448].
+- Report (stdout + `terrain/source/bake_report.ron`): FNV-1a of the quantised heights, slope histogram, pads
+  (slope, error), river rises, road grade / length deficit, lake shore leaks, walkability BFS from the entry pad
+  (<= 40 deg steps, never into the lake) for every manifest target, terrain height at every target. Hard limits
+  fail the command (source still written for inspection).
+- Splat maps (`terrain/splat_0.png`, `splat_1.png`, 8 slots of terrain.ron) + `grass_density.png` (for P7).
+- Not built (later): membrane solve, stream power, waterfall / hanging valley, meanders, sight-line caps.
+
+## P4b (COORD, vision research): terrain LOD switch distances from screen-space error
+
+- `utils/math/heightfield.rs::lod_interior_error`: a LOD's geometric error = the largest vertical distance
+  between the full-resolution samples of a chunk and the chunk meshed every `stride` samples with the mesh's
+  own triangle split (exact for the render mesh).
+- `sdk/terrain/chunk.rs::chunk_lod_distances`: per chunk, LOD l shows from `error_l / (2 tan(fov/2) / H * px)`
+  + the chunk's half diagonal (distances are to the chunk centre), at least `min_distance_m` (100 m: the chunk
+  under the camera keeps LOD 0) and increasing. Target in `terrain.ron` `screen_error`: 1 px at 1440p, 60 deg
+  (= 0.80 mm per metre; the fixed 240/480/900 m were only safe for errors < 0.19/0.38/0.72 m). Computed once per
+  terrain build (144 chunks x 3 strides x 16.6 k samples), stored per chunk in `TerrainBuild.ranges`.
+- Not done: CDLOD-style vertex morphing (would replace the hard switch + skirts; needs a terrain vertex
+  shader and per-LOD morph targets) — evaluated, left for later: with SSE distances the switch is sub-pixel by
+  construction, so popping should be invisible; check in captures first.
+
+## P5 runs (release `terrain_bake generate-verdant`, 1537^2, 11-34 s per run on the loaded machine)
+
+- v1: walls/peaks OK-ish but: road max grade 435 % (infeasible pins made the backward Lipschitz pass jump at
+  the start), boxy road terraces (cut/fill clamp with no falloff), 2543 cells clamped at 448 m, 435 lake-shore
+  leaks (road cuts beside the shore), erosion mean 2.4 m / max 156 m (too strong), NW volcano cones (summit
+  lerp), lookout in a bowl. Preview (scratchpad `verdant_v1.png`, hillshade + manifest points) looked at.
+- Fixes: grade limiter grades evenly at the smallest feasible grade when the pins demand more (reported);
+  banks blend out between 24 and 40 m past the shoulder; soft ceiling (380 m knee, 60 m room); erosion 0.4
+  droplets/cell, lifetime 45, erode 0.15, rock 3x harder (slope 35..45 deg); summits raise-only with ridge
+  detail, NW cones removed; shore guard after roads/pads (4 m band >= FSL + 1); walkability no longer lets
+  steep cells be entered by contour steps; valley `a` per z (gentle around the reservoir, 0.012 at the dam,
+  opening south); dam abutments 40 m; new serpentine road (4 traverses, 11 % — COORD allows 10-15 %);
+  a 15 % trail dam -> west shore -> pine forest -> fire lookout (the NW is cliffy elsewhere).
+- v3 (committed): heights 25.3..438.7 m, 19.2 % of cells > 45 deg (research target 5-15 %: the border
+  envelope, gorge and ridges; left for tuning), walkable 1.64 km2 of 2.36, pads flat (max slope 0.00 deg,
+  error <= 2 mm), river rises 0, lake leaks 0, roads 1341 m @ 11.0 % and 729 m @ 15.0 % (no deficit),
+  erosion 2.8 M m3 eroded / 1.0 M deposited, mean change 0.99 m, max 74 m; every manifest target reachable
+  on foot from the entry pad. Hash 6c93faf203b6815d (two runs equal).
+- region.ron: lake_water_01 moved to the west shore (32, -446) on the trail, pine_resin_02 to (-330, -385) next
+  to the trail, verdant_dam to the crest (272, 235, -378); every resource node's y = the terrain's (report);
+  `terrain.splat_maps` + `terrain.water` added. FSL 231 lives in the recipe and the generated water.ron.
