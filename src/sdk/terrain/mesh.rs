@@ -71,6 +71,7 @@ pub struct ChunkMeshData {
     pub skirt_depths: [f32; 4],
 }
 
+#[cfg_attr(not(test), expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"))]
 impl ChunkMeshData {
     /// Bytes this mesh uploads (vertex attributes + indices).
     pub fn byte_len(&self) -> usize {
@@ -257,6 +258,7 @@ pub struct UploadBudget {
     admitted: u32,
 }
 
+#[cfg_attr(not(test), expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"))]
 impl UploadBudget {
     /// A fresh allowance of `bytes` for this frame.
     pub fn new(bytes: usize) -> Self {

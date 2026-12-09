@@ -249,6 +249,18 @@ mod tests {
         std::fs::read(path).expect("a real jpg texture from the repo")
     }
 
+    /// Assets from `dir`, without the file watcher. With `--features dev` (Bevy's `file_watcher`) the
+    /// watcher would see the test write `tex.jpg` and reload it on its own thread, in real time: that
+    /// reload could read the half-written file and fail with a new error, racing the retry under test
+    /// (the cause of the old flaky `retry_reloads_failed_dependency`). Retries are what these tests check.
+    fn test_asset_plugin(dir: &tempfile::TempDir) -> AssetPlugin {
+        AssetPlugin {
+            file_path: dir.path().to_string_lossy().into_owned(),
+            watch_for_changes_override: Some(false),
+            ..default()
+        }
+    }
+
     fn update_until(app: &mut App, max_updates: usize, what: &str, done: impl Fn(&World) -> bool) {
         for _ in 0..max_updates {
             app.update();
@@ -282,7 +294,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins((
             TaskPoolPlugin::default(),
-            AssetPlugin { file_path: dir.path().to_string_lossy().into_owned(), ..default() },
+            test_asset_plugin(&dir),
             TimePlugin,
             bevy::image::ImagePlugin::default(),
             bevy::mesh::MeshPlugin,
@@ -331,7 +343,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins((
             TaskPoolPlugin::default(),
-            AssetPlugin { file_path: dir.path().to_string_lossy().into_owned(), ..default() },
+            test_asset_plugin(&dir),
             TimePlugin,
         ))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(100)))

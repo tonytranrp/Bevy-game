@@ -55,7 +55,8 @@ mod tests {
     use super::*;
     use crate::logic::world::test_support::{enter_region, test_region, world_app};
     use crate::sdk::terrain::build::TerrainData;
-    use crate::sdk::terrain::{Heightmap, HeightmapLayout, TerrainRoot};
+    use crate::sdk::terrain::desc::TerrainRoot;
+    use crate::sdk::terrain::{Heightmap, HeightmapLayout};
     use crate::utils::math::heightfield::ChunkLayout;
     use crate::utils::testing::assert_exact_eq;
 

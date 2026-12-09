@@ -25,6 +25,7 @@ pub enum StageFailure {
 
 /// Fact: a loading screen began.
 #[derive(Message, Debug, Clone, Copy)]
+#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
 pub struct LoadingStarted {
     pub screen: LoadingScreenId,
     /// Number of enabled stages on this screen.
@@ -33,6 +34,7 @@ pub struct LoadingStarted {
 
 /// Fact: a stage started loading (its dependencies are completed or skipped).
 #[derive(Message, Debug, Clone)]
+#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
 pub struct LoadingStageStarted {
     pub screen: LoadingScreenId,
     /// The stage entity (lives until the loading state is left).
@@ -43,6 +45,7 @@ pub struct LoadingStageStarted {
 
 /// Fact: one asset of a stage failed to load. Sent once per failure and attempt.
 #[derive(Message, Debug, Clone)]
+#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
 pub struct LoadingAssetFailed {
     pub screen: LoadingScreenId,
     pub stage: Entity,
@@ -57,6 +60,7 @@ pub struct LoadingAssetFailed {
 
 /// Fact: a stage will retry its failed assets after `delay_secs`.
 #[derive(Message, Debug, Clone)]
+#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
 pub struct LoadingStageRetrying {
     pub screen: LoadingScreenId,
     pub stage: Entity,
@@ -67,6 +71,7 @@ pub struct LoadingStageRetrying {
 
 /// Fact: a stage stopped and needs the player: Retry, Skip (if `can_skip`) or Quit.
 #[derive(Message, Debug, Clone)]
+#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
 pub struct LoadingStageFailed {
     pub screen: LoadingScreenId,
     pub stage: Entity,
@@ -78,6 +83,7 @@ pub struct LoadingStageFailed {
 
 /// Fact: a stage was skipped; its fallback (if it has one) is in place.
 #[derive(Message, Debug, Clone)]
+#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
 pub struct LoadingStageSkipped {
     pub screen: LoadingScreenId,
     pub stage: Entity,
@@ -86,6 +92,7 @@ pub struct LoadingStageSkipped {
 
 /// Fact: every asset of a stage is loaded and its resources are inserted.
 #[derive(Message, Debug, Clone)]
+#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
 pub struct LoadingStageCompleted {
     pub screen: LoadingScreenId,
     pub stage: Entity,
@@ -99,6 +106,7 @@ pub struct LoadingStageCompleted {
 /// Fact: every stage is completed or skipped. The screen now holds for its
 /// minimum display time, fades out, then asks to leave.
 #[derive(Message, Debug, Clone, Copy)]
+#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
 pub struct LoadingFinished {
     pub screen: LoadingScreenId,
     /// Real seconds since the screen started.

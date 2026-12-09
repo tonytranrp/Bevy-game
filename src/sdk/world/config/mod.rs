@@ -1,5 +1,5 @@
 //! Embedded, validated tuning files of the world rules (`assets/config/*.ron`). Each follows the
-//! embedded-data pattern (`sdk/world/embedded.rs`): resource on success, error resource plus a safe
+//! embedded-data pattern (`sdk/assets/embedded.rs`): resource on success, error resource plus a safe
 //! fallback on failure, never a panic.
 //!
 //! - `clock.rs`: `world_clock.ron` (day length, start time, day-phase thresholds, moon cycle).

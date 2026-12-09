@@ -10,9 +10,9 @@
 //! 4. Every folder under `src/` has a `mod.rs`.
 //! 5. `src/events/` holds types and registration only, no systems.
 //! 6. Source files stay at or under 600 lines (an inline test module counts; test-only files do not).
-//! 7. Every order (`...Requested` in `src/events/messages/`) has at least one `MessageReader` in
-//!    non-test code of `src/logic/` or `src/scene/`, or is listed as planned below. (A text check:
-//!    "exactly one handler" needs the built schedules; the infra final pass replaces this rule.)
+//! 7. Every declared event is sent, read or handled in non-test code outside `src/events/`, or
+//!    listed as planned (the events audit, kept permanent). "Exactly one handler per order" needs
+//!    the built schedules: `src/scene/order_handlers_tests.rs` checks it on the built game.
 //!
 //! Every exception list is exact: an entry that is no longer needed fails the test too, so the
 //! lists only ever shrink. The parsers and rules are unit-tested on synthetic files in the
@@ -35,7 +35,7 @@ mod source;
 mod tree {
     use std::path::Path;
 
-    use super::rules::{self, CrateAllowance, PlannedOrder};
+    use super::rules::{self, CrateAllowance, PlannedEvent};
     use super::source::{self, SourceFile};
 
     /// Rule 2 exceptions: where a third-party crate may be used outside `src/sdk/`.
@@ -45,48 +45,14 @@ mod tree {
             path_prefix: "src/utils/",
             reason: "pure maths crate (noise); utils may use pure maths crates (CLAUDE.md layer table)",
         },
-        CrateAllowance {
-            krate: "bevy_enhanced_input",
-            path_prefix: "src/logic/player/input.rs",
-            reason: "agent C's file during the infra run; converted to sdk::input::prelude in the final pass",
-        },
     ];
 
-    /// Rule 3 exceptions: the blanket suppressions that exist today, as `(file, target)` where
-    /// target is `inner` (`#![...]`) or `mod <name>`. The final pass removes them and empties
-    /// this list; nothing may be added.
-    const SUPPRESSION_ALLOWLIST: &[(&str, &str)] = &[
-        ("src/events/mod.rs", "mod messages"),
-        ("src/events/mod.rs", "mod triggers"),
-        ("src/logic/camera/mod.rs", "mod zones"),
-        ("src/sdk/camera/modes/mod.rs", "mod stubs"),
-        ("src/sdk/camera/modifiers/mod.rs", "mod stubs"),
-        ("src/sdk/sky/mod.rs", "inner"),
-        ("src/sdk/terrain/mod.rs", "inner"),
-        ("src/utils/math/heightfield.rs", "inner"),
-        ("src/utils/math/noise.rs", "inner"),
-        ("src/utils/math/sun.rs", "inner"),
-    ];
 
     /// Rule 5 exception: the dev-feature message logger generic over every message type.
     const EVENTS_ALLOWED: &[(&str, &str)] = &[("src/events/mod.rs", "MessageReader")];
 
     /// Rule 6 limit.
     const MAX_FILE_LINES: usize = 600;
-
-    /// Rule 7: orders declared ahead of their handler.
-    const PLANNED_ORDERS: &[PlannedOrder] = &[
-        PlannedOrder {
-            name: "DealDamageRequested",
-            owner: "final pass (combat area is frozen in phase 1)",
-            reason: "combat is not built yet",
-        },
-        PlannedOrder {
-            name: "SpawnPlayerRequested",
-            owner: "C / final pass events audit",
-            reason: "the player is spawned on state entry today; the order is unused",
-        },
-    ];
 
     fn root() -> &'static Path {
         Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -133,24 +99,14 @@ mod tree {
         for allowance in CRATE_ALLOWANCES {
             assert!(!allowance.reason.is_empty(), "{} needs a reason", allowance.path_prefix);
         }
-        for order in PLANNED_ORDERS {
-            assert!(!order.reason.is_empty() && !order.owner.is_empty(), "{} needs an owner and a reason", order.name);
-        }
     }
 
     #[test]
-    fn no_new_blanket_lint_suppressions() {
-        let found = rules::blanket_suppressions(&files());
-        let mut problems: Vec<String> = found
+    fn no_blanket_lint_suppressions() {
+        let problems: Vec<String> = rules::blanket_suppressions(&files())
             .iter()
-            .filter(|s| !SUPPRESSION_ALLOWLIST.contains(&(s.file.as_str(), s.target.as_str())))
             .map(|s| format!("{}:{}: blanket suppression on {} (use a per-item #[expect(lint, reason)])", s.file, s.line, s.target))
             .collect();
-        for &(file, target) in SUPPRESSION_ALLOWLIST {
-            if !found.iter().any(|s| s.file == file && s.target == target) {
-                problems.push(format!("allow-list entry ({file}, {target}) is gone from the code: remove it from the list"));
-            }
-        }
         fail_if_any("blanket lint suppressions", &problems);
     }
 
@@ -172,10 +128,29 @@ mod tree {
         fail_if_any("oversized files", &rules::oversized_files(&files(), MAX_FILE_LINES));
     }
 
+    /// Rule 7: events declared ahead of their first sender / reader.
+    const PLANNED_EVENTS: &[PlannedEvent] = &[
+        PlannedEvent { name: "DealDamageRequested", reason: "combat is not built yet (combat area frozen)" },
+        PlannedEvent { name: "HealthChanged", reason: "combat is not built yet" },
+        PlannedEvent { name: "EntityDied", reason: "combat is not built yet" },
+        PlannedEvent { name: "Damage", reason: "combat trigger, not built yet" },
+        PlannedEvent {
+            name: "CameraInteractionFinished",
+            reason: "Design/GAME-Camera.md phase 2: sent when the interaction camera exists (its order is refused today)",
+        },
+        PlannedEvent {
+            name: "CinematicFinished",
+            reason: "Design/GAME-Camera.md phase 3: sent when cinematics exist (their order is refused today)",
+        },
+    ];
+
     #[test]
-    fn every_order_has_a_handler_or_is_planned() {
+    fn every_event_is_used_or_planned() {
         let files = files();
-        assert!(rules::declared_orders(&files).contains_key("PauseRequested"), "orders not found in src/events/messages/");
-        fail_if_any("orders without handlers", &rules::orders_without_handlers(&files, PLANNED_ORDERS));
+        assert!(rules::declared_events(&files).contains_key("Footstep"), "events not found in src/events/");
+        for event in PLANNED_EVENTS {
+            assert!(!event.reason.is_empty(), "{} needs a reason", event.name);
+        }
+        fail_if_any("unused events", &rules::unused_events(&files, PLANNED_EVENTS));
     }
 }

@@ -1,4 +1,5 @@
-//! Input rules: the one handler of `RebindRequested` (contract C7). The profile, its rules and
+//! Input rules: the one handler of `RebindRequested` (contract C7), and the `InputDeviceChanged`
+//! fact when the player switches between keyboard / mouse and a gamepad. The profile, its rules and
 //! the binding entities are `sdk::input` (`rebind.rs`, `apply.rs`); this module turns the order
 //! into a profile change, applies it to the live actions and reports `BindingsChanged`, or
 //! refuses it with `RebindRefused { reason }`.
@@ -8,15 +9,32 @@ mod tests;
 
 use bevy::prelude::*;
 
-use crate::events::messages::input::{BindingsChanged, RebindRefused, RebindRequested};
+use crate::events::messages::input::{BindingsChanged, InputDeviceChanged, RebindRefused, RebindRequested};
 use crate::sdk::input::prelude::Bindings;
 use crate::sdk::input::rebind::{BindingProfile, parse_change};
+use crate::sdk::input::devices::{ActiveInputDevice, InputDevice};
 use crate::sdk::input::{InputActionId, apply_action};
 use crate::sdk::schedule::GameSet;
 
 /// Adds the rebind order handler.
 pub fn plugin(app: &mut App) {
-    app.add_systems(Update, handle_rebind_requests.in_set(GameSet::Logic).run_if(on_message::<RebindRequested>));
+    app.add_systems(Update, handle_rebind_requests.in_set(GameSet::Logic).run_if(on_message::<RebindRequested>))
+        .add_systems(Update, report_device_change.in_set(GameSet::Input).run_if(resource_exists_and_changed::<ActiveInputDevice>));
+}
+
+/// Sends `InputDeviceChanged` when the active device differs from the last one reported (the first
+/// value is only remembered: nothing changed yet).
+fn report_device_change(
+    active: Res<ActiveInputDevice>,
+    mut last: Local<Option<InputDevice>>,
+    mut changed: MessageWriter<InputDeviceChanged>,
+) {
+    let device = active.0;
+    if last.is_some_and(|last| last != device) {
+        info!("input device: {device:?}");
+        changed.write(InputDeviceChanged { device });
+    }
+    *last = Some(device);
 }
 
 /// The single handler of `RebindRequested`. Requests of one frame apply in order to the profile;

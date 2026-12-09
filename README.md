@@ -143,7 +143,7 @@ drive the same player later.
 - **Requests** (`PauseRequested`, `FovStepRequested`): orders, each handled by exactly one system.
 - **Facts** (`GamePaused`, `PlayerSpawned`, `MovementModeChanged`): anything may listen.
 - Queued messages live in `src/events/messages/` (`app`, `loading`, `frontend`, `lobby`, `input`, `player`, `combat`, `world`, `ui`, `settings`);
-  instant entity events (`Damage`, `Interacted`, `Footstep`, the front-end clip keyframes) live in `src/events/triggers/`.
+  instant entity events (`Damage`, `Footstep`, the front-end clip keyframes) live in `src/events/triggers/`.
 - All of them are registered in `src/events/mod.rs`, which also keeps an `EventCatalog` and, with
   `--features dev`, prints every event as it happens.
 - Values that change every frame (position, move direction) are components, not events.
@@ -166,7 +166,7 @@ Losing window focus (Alt-Tab) pauses automatically.
 Bevy game/
 ├── Cargo.toml                 dependencies (all verified for Bevy 0.20.1) + workspace
 ├── .github/workflows/ci.yml   clippy + tests (default and dev), tools; checks out without Git LFS
-├── tests/architecture.rs      architecture guard (layers, crates, lint suppressions, folders, file size, orders)
+├── tests/architecture.rs      architecture guard (layers, crates, lint suppressions, folders, file size, unused events)
 ├── rust-toolchain.toml        rustc 1.97.1
 ├── CLAUDE.md                  rules for AI assistants working in this repo
 ├── src/
@@ -184,8 +184,8 @@ Bevy game/
 │   │   │                      ui_tuning.rs, lobby_tuning.rs, perf_budget.rs, frontend/ (frontend.ron schema + validation),
 │   │   │                      tracking.rs (asset counts), stages.rs (stage operations),
 │   │   │                      handles/ (ui, character + CharacterParts, cloth, menu, game, visor mask), loaders/ (parts_manifest, cloth_spec)
-│   │   ├── input/             actions.rs, bindings.rs (gameplay, menu, hub, loading), cursor.rs (mouse lock), devices/,
-│   │   │                      prelude.rs (input vocabulary for other layers), rebind.rs + apply.rs (BindingProfile)
+│   │   ├── input/             actions.rs, bindings.rs (gameplay, menu, hub, loading), cursor.rs (mouse lock), devices/ (active device),
+│   │   │                      prelude.rs (input vocabulary for other layers), rebind.rs + apply.rs (BindingProfile), settings.rs (input_bindings section)
 │   │   ├── camera/            layers.rs (render layers), rigs/first_person.rs (world + view-model cameras)
 │   │   ├── physics/           (planned) bevy_rapier3d, bevy-tnua
 │   │   ├── cloth/             (planned) Rapier soft-body cape: solver/, colliders/
@@ -208,7 +208,7 @@ Bevy game/
 │   │   ├── world/             regions, travel, unlocks, persist, placement (PlacePlayerRequested), grounding
 │   │   ├── time_weather/      world clock, sun, weather, wind, sky (clock + weather -> SunState / FogBlend)
 │   │   ├── save/              save / load orders, IO jobs, autosave
-│   │   ├── settings/          settings file load (startup), debounced writes, ChangeSetting
+│   │   ├── settings/          settings file load (startup), debounced writes, ChangeSettingRequested
 │   │   ├── player/            components, input (actions -> intents), look, movement, fov, view, query (PlayerQuery)
 │   │   ├── character/         (planned) rig/, animation/, cape
 │   │   ├── combat/            (planned) weapons/

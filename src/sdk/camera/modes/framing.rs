@@ -17,6 +17,7 @@ pub struct FramingState {
     pub target: Option<Vec3>,
 }
 
+#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
 impl FramingState {
     pub fn new(orbit: OrbitState) -> Self {
         Self { orbit, target: None }

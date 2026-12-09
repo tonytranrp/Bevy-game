@@ -7,7 +7,7 @@ use std::collections::HashSet;
 use bevy::prelude::*;
 use serde::Deserialize;
 
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::ids::{ItemId, NodeKindId, RecipeId, StationKindId};
 use crate::sdk::world::validate::{WorldDataError, check_ascii, check_positive, check_unique};
 

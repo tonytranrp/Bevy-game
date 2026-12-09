@@ -13,7 +13,7 @@ use crate::logic::chemistry::Inventory;
 use crate::logic::time_weather::WeatherBlend;
 use crate::logic::world::test_support::{drain, enter_region, id, send, test_region, world_app};
 use crate::sdk::world::config::{ChemistryConfig, EnergyConfig, OutputModel};
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::manifest::EnergySiteSpec;
 use crate::sdk::world::{EnergySiteKind, ItemId, RegionCatalog, RegionEntry, SiteId, SiteState, UnlockRequirement};
 

@@ -11,27 +11,15 @@ pub mod dev_free;
 pub mod fixed;
 pub mod orbit;
 
-/// The Phase 2/3 stub modes (files stay in this folder; grouped here so one lint expectation covers
-/// exactly them and not the real modes).
-#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 stub modes: pure maths unit-tested now, wired when their feature lands"))]
-mod stubs {
-    #[path = "../authored.rs"]
-    pub mod authored;
-    #[path = "../cinematic.rs"]
-    pub mod cinematic;
-    #[path = "../framing.rs"]
-    pub mod framing;
-    #[path = "../inspect.rs"]
-    pub mod inspect;
-    #[path = "../interaction.rs"]
-    pub mod interaction;
-    #[path = "../photo.rs"]
-    pub mod photo;
-    #[path = "../traversal.rs"]
-    pub mod traversal;
-}
-
-pub use stubs::{authored, cinematic, framing, inspect, interaction, photo, traversal};
+// Phase 2/3 stubs: pure maths unit-tested now, wired when their feature lands (unused items
+// carry an item-level `expect(dead_code)`).
+pub mod authored;
+pub mod cinematic;
+pub mod framing;
+pub mod inspect;
+pub mod interaction;
+pub mod photo;
+pub mod traversal;
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};

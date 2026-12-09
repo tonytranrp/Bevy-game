@@ -6,8 +6,6 @@ use bevy::ecs::message::MessageCursor;
 use bevy::prelude::*;
 use bevy::window::WindowFocused;
 
-use crate::events::EventCatalog;
-use crate::events::EventKind;
 use crate::events::messages::energy::SitePoweredOn;
 use crate::events::messages::world::{
     LocalTeleportCompleted, LocalTeleportRefusal, LocalTeleportRefused, LocalTeleportRequested, RegionEntered, RegionLeft,
@@ -24,7 +22,7 @@ use crate::sdk::input::CursorLock;
 use crate::sdk::save::dto::world::{decode, encode};
 use crate::sdk::schedule::AppState;
 use crate::sdk::settings::AccessibilitySettings;
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::{
     EnergySiteKind, ItemId, RegionCatalog, RegionEntry, RegionId, RegionLoadTarget, RegionScoped, SiteId, SiteState, UnlockRequirement,
 };
@@ -389,44 +387,3 @@ fn save_round_trip_through_the_live_resources() {
     assert_eq!(world.resource::<WorldClock>().phase, crate::sdk::world::DayPhase::Day);
 }
 
-/// Every order of the world areas is listed with its single handler; the catalog must not hold an
-/// order missing from this table (a new order needs its handler named here and in its module doc).
-#[test]
-fn every_world_order_has_exactly_one_handler() {
-    const HANDLERS: &[(&str, &str)] = &[
-        ("RegionTravelRequested", "logic::world::travel::handle_travel_requests"),
-        ("LocalTeleportRequested", "logic::world::travel::handle_local_teleports"),
-        ("RegionUnlockRequested", "logic::world::unlocks::handle_unlock_requests (dev)"),
-        ("SiteRepairRequested", "logic::energy::sites::handle_site_requests"),
-        ("SitePowerOnRequested", "logic::energy::sites::handle_site_requests"),
-        ("SiteRefuelRequested", "logic::energy::sites::handle_site_requests"),
-        ("GatherRequested", "logic::chemistry::gather::handle_gather_requests"),
-        ("RefineRequested", "logic::chemistry::refine::handle_refine_requests"),
-        ("SaveGameRequested", "logic::save::requests::handle_save_requests"),
-        ("LoadGameRequested", "logic::save::requests::handle_load_requests"),
-        // The settings order predates the naming rule (`ChangeSetting`, not `...Requested`).
-        ("ChangeSetting", "logic::settings::change::handle_change_setting"),
-    ];
-    let mut app = App::new();
-    app.add_plugins(crate::events::EventsPlugin);
-    let catalog = app.world().resource::<EventCatalog>();
-    let mut orders: Vec<&str> = catalog
-        .entries
-        .iter()
-        .filter(|entry| {
-            let world_order = matches!(entry.area, "world" | "energy" | "chemistry" | "save") && entry.name.ends_with("Requested");
-            world_order || (entry.area == "settings" && entry.name == "ChangeSetting")
-        })
-        .inspect(|entry| assert_eq!(entry.kind, EventKind::Message))
-        .map(|entry| entry.name)
-        .collect();
-    orders.sort_unstable();
-    let mut listed: Vec<&str> = HANDLERS.iter().map(|(order, _)| *order).collect();
-    listed.sort_unstable();
-    assert_eq!(orders, listed);
-    let mut names: Vec<&str> = catalog.entries.iter().map(|entry| entry.name).collect();
-    names.sort_unstable();
-    let before = names.len();
-    names.dedup();
-    assert_eq!(names.len(), before, "every event name is registered once");
-}

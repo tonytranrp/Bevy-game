@@ -60,6 +60,7 @@ pub fn lod_ranges(distances: [f32; LOD_COUNT - 1], margin: f32) -> [VisibilityRa
 
 /// Which LOD is fully visible at `distance` (ignoring crossfades): the first level whose
 /// hand-over distance is beyond it.
+#[cfg_attr(not(test), expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"))]
 pub fn lod_for_distance(distances: [f32; LOD_COUNT - 1], distance: f32) -> u8 {
     let level = distances.iter().position(|&d| distance < d).unwrap_or(LOD_COUNT - 1);
     // LOD_COUNT is 4, so the level always fits.

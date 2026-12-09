@@ -3,13 +3,13 @@
 //! (how the player is put on the ground, `logic/world/placement.rs`).
 //!
 //! Needed before any asset is loaded (travel rules check it), so it is embedded like the loading plan.
-//! Invalid file -> [`DataError<RegionCatalog>`](super::embedded::DataError) and no catalog: travel is
+//! Invalid file -> [`DataError<RegionCatalog>`](crate::sdk::assets::embedded::DataError) and no catalog: travel is
 //! refused and the region loading stage blocks with the error (the safe fallback is "no regions").
 
 use bevy::prelude::*;
 use serde::Deserialize;
 
-use super::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use super::ids::{RegionId, SiteId, TeleportPointId};
 use super::validate::{WorldDataError, validate_catalog};
 

@@ -44,7 +44,7 @@ pub fn device_kind(binding: &Binding) -> DeviceKind {
 }
 
 /// Bindings of every rebindable action, by stable action id (`gameplay.jump`, `menu.back`, ...).
-/// Saved as RON (final pass: the `input_bindings` settings section, contract C5).
+/// Saved in the settings file as the `input_bindings` section (`settings.rs`, contract C5).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, bevy::prelude::Resource)]
 pub struct BindingProfile {
     /// Schema version ([`PROFILE_VERSION`]).

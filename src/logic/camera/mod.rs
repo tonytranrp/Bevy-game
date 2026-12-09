@@ -17,7 +17,6 @@ pub mod mode_rules;
 pub mod orders;
 pub mod report;
 pub mod travel;
-#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2 stub: zone lookup unit-tested now, used when zone presets land"))]
 pub mod zones;
 
 #[cfg(test)]

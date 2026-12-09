@@ -21,25 +21,14 @@ pub mod shake;
 pub mod smoothing;
 pub mod terrain;
 
-/// The Phase 2 stub modifiers (files stay in this folder; grouped so one lint expectation covers
-/// exactly them).
-#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2 stub modifiers: pure maths unit-tested now, wired in Phase 2"))]
-mod stubs {
-    #[path = "../framing.rs"]
-    pub mod framing;
-    #[path = "../look_ahead.rs"]
-    pub mod look_ahead;
-    #[path = "../obstruction.rs"]
-    pub mod obstruction;
-    #[path = "../self_fade.rs"]
-    pub mod self_fade;
-    #[path = "../volume.rs"]
-    pub mod volume;
-    #[path = "../wind.rs"]
-    pub mod wind;
-}
-
-pub use stubs::{obstruction, self_fade};
+// Phase 2/3 stubs: pure maths unit-tested now, wired when their feature lands (unused items
+// carry an item-level `expect(dead_code)`).
+mod framing;
+mod look_ahead;
+pub mod obstruction;
+pub mod self_fade;
+mod volume;
+mod wind;
 
 use bevy::prelude::*;
 

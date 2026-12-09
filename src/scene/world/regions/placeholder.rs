@@ -56,7 +56,7 @@ pub fn placeholder_heightmap(manifest: &RegionManifest, tuning: PlaceholderGroun
     let points = content_points(manifest);
     let spacing = manifest.size_m / u32_to_f32(tuning.samples.saturating_sub(1).max(1));
     let half = manifest.size_m * 0.5;
-    let mut heights = Vec::with_capacity(layout.grid().len());
+    let mut heights = Vec::with_capacity(layout.grid().sample_count());
     // Row = +Z, column = +X, centred (the terrain-local layout of `Heightmap`).
     for row in 0..tuning.samples {
         for col in 0..tuning.samples {

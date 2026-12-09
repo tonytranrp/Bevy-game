@@ -1,5 +1,5 @@
-//! The handlers of the camera orders: exactly one system per `...Requested` (listed in
-//! `tests.rs::every_camera_order_has_exactly_one_handler`). Orders for features that do not exist yet
+//! The handlers of the camera orders: exactly one system per `...Requested` (checked on the built game by
+//! `scene/order_handlers_tests.rs`). Orders for features that do not exist yet
 //! are refused with `CameraRequestRefused { reason }`.
 
 use bevy::prelude::*;

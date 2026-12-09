@@ -14,7 +14,7 @@ use crate::sdk::animation::config::CharacterTuning;
 use crate::sdk::animation::locomotion::{LocomotionInput, LocomotionState};
 use crate::sdk::physics::CharacterMotion;
 use crate::sdk::schedule::{GameSet, GameState};
-use crate::sdk::world::embedded::install;
+use crate::sdk::assets::embedded::install;
 
 /// The Sentinel's blend state (on the player).
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq)]

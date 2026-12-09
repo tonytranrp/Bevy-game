@@ -1,7 +1,7 @@
 //! User settings: change one setting; the file is loaded at startup and written (debounced) after changes.
 //!
 //! Orders (one handler each):
-//! - `ChangeSetting` -> `logic::settings::change::handle_change_setting`. `key` is `<section>.<field>` of a
+//! - `ChangeSettingRequested` -> `logic::settings::change::handle_change_setting`. `key` is `<section>.<field>` of a
 //!   registered settings section (`camera.fov_deg`, `accessibility.reduced_motion`, `graphics.profile`, ...),
 //!   `value` a RON literal of the field's type (`72.0`, `true`, `Low`, `Some(Smaa)`). Out-of-range values are
 //!   refused, not clamped.
@@ -17,7 +17,7 @@ pub use crate::sdk::settings::registry::FieldError;
 
 /// Order: change one setting.
 #[derive(Message, Debug, Clone)]
-pub struct ChangeSetting {
+pub struct ChangeSettingRequested {
     pub key: String,
     pub value: String,
 }
@@ -26,7 +26,7 @@ pub struct ChangeSetting {
 #[derive(Message, Debug, Clone, Copy)]
 pub struct SettingsChanged;
 
-/// Why a `ChangeSetting` was refused.
+/// Why a `ChangeSettingRequested` was refused.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SettingRefusal {
     /// The key is not `<section>.<field>`.
@@ -48,7 +48,7 @@ impl std::fmt::Display for SettingRefusal {
     }
 }
 
-/// Fact: a `ChangeSetting` was refused; nothing changed.
+/// Fact: a `ChangeSettingRequested` was refused; nothing changed.
 #[derive(Message, Debug, Clone, PartialEq, Eq)]
 pub struct SettingRefused {
     pub key: String,

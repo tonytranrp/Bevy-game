@@ -19,6 +19,7 @@ pub struct InspectState {
     pub distance_m: f32,
 }
 
+#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
 impl InspectState {
     pub fn new(object: Vec3, distance_m: f32) -> Self {
         Self { object, object_rotation: Quat::IDENTITY, distance_m }

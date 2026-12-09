@@ -20,6 +20,7 @@ pub struct TraversalState {
     pub override_s: f32,
 }
 
+#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
 impl TraversalState {
     pub fn new(orbit: OrbitState) -> Self {
         Self { orbit, wall_normal: None, override_s: 0.0 }

@@ -8,8 +8,7 @@
 //!   front end, loading plan). Install with [`install_config`].
 //! - [`EmbeddedData`]: the world-data flavour (a `version` field, a list of `WorldDataError`s,
 //!   [`DataError<T>`] as the error resource). Every `EmbeddedData` is an `EmbeddedConfig`;
-//!   install with [`install`]. `sdk/world/embedded.rs` re-exports this module (shim until the
-//!   infra final pass).
+//!   install with [`install`].
 //!
 //! [`parse_ron`] is the shared first step (text -> typed value, error as text).
 

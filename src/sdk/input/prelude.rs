@@ -6,8 +6,7 @@
 //! components (`Action<A>`, `ActionEvents`) and the relationships between contexts, actions and
 //! bindings (to read live bindings for prompts). This module re-exports exactly what that code
 //! uses (the compiler rejects unused re-exports), plus the game's own contexts and actions, so the
-//! crate stays swappable behind `sdk/input`. The final pass adds `Action`, `ActionEvents` and
-//! `Actions` when it converts `logic/player/input.rs`.
+//! crate stays swappable behind `sdk/input`.
 //! Keys, buttons and modifiers stay private to `sdk/input` (`bindings.rs`).
 
 /// `On<Start<A>>`: the action was pressed / began (once per press with a `Press` condition).
@@ -19,14 +18,21 @@ pub use bevy_enhanced_input::prelude::Start;
 /// physical input; label it with [`binding_label`]).
 pub use bevy_enhanced_input::prelude::{ActionOf, Binding, Bindings};
 
+/// Action state read by the gameplay bridge (`logic/player/input.rs`): a context entity holds
+/// `Actions<C>` (its action entities); each has `Action<A>` (the typed value) and `ActionEvents`
+/// (this frame's start / fire / complete flags).
+pub use bevy_enhanced_input::prelude::{Action, ActionEvents, Actions};
+
 /// Test vocabulary: `BindingOf` (binding -> action), `ContextActivity<C>` (is a context on),
 /// `TriggerState` (to build action events by hand).
 #[cfg(test)]
 pub use bevy_enhanced_input::prelude::{BindingOf, ContextActivity, TriggerState};
 
+#[cfg(feature = "dev")]
+pub use super::actions::DevFreeCam;
 pub use super::actions::{
-    Continue, GameplayInput, HubBack, HubConfirm, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip, MenuBack, Pause,
-    TitleInput,
+    Aim, Continue, Crouch, GameplayInput, HubBack, HubConfirm, Jump, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip,
+    Look, MenuBack, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput, Zoom,
 };
 #[cfg(test)]
 pub use super::actions::MenuInput;

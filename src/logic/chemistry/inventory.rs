@@ -157,7 +157,7 @@ impl Inventory {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sdk::world::embedded::EmbeddedData;
+    use crate::sdk::assets::embedded::EmbeddedData;
 
     fn item(id: &str) -> ItemId {
         ItemId::new(id).expect("id")

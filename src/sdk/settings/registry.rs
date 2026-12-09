@@ -7,7 +7,7 @@
 //! app.register_settings_section_with::<GraphicsSection>(apply_graphics); // apply from a higher layer
 //! ```
 //!
-//! The file (`persist.rs`) and the `ChangeSetting` order (`logic/settings`) then work for every section without
+//! The file (`persist.rs`) and the `ChangeSettingRequested` order (`logic/settings`) then work for every section without
 //! knowing its type: they go through the type-erased [`SectionEntry`] functions.
 
 #[cfg(test)]
@@ -60,7 +60,7 @@ macro_rules! settings_fields {
 
 /// One persisted group of settings (see the module doc).
 pub trait SettingsSection: 'static {
-    /// Stable key in the file and in `ChangeSetting` (`<key>.<field>`). Never rename one that shipped.
+    /// Stable key in the file and in `ChangeSettingRequested` (`<key>.<field>`). Never rename one that shipped.
     const KEY: &'static str;
     /// Version of [`Self::Data`]'s shape.
     const VERSION: u32;

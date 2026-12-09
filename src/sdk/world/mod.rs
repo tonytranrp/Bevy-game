@@ -8,7 +8,6 @@
 //! - `manifest.rs`: `assets/Regions/<Region>/region.ron` (loaded as an asset by the region loading stage).
 //! - `config/`: `world_clock.ron`, `weather.ron`, `energy_sites.ron`, `recipes.ron` (embedded).
 //! - `validate.rs`: every rule, as a typed error list; file-existence checks kept separate.
-//! - `embedded.rs`: the embedded-file pattern (resource, or error resource + fallback).
 //! - `scope.rs`: `RegionScoped` and its despawn system.
 //! - `ground.rs`: `RegionGround`, the marker on a region's walkable ground root.
 //! - `random.rs`: counter-based draws on `bevy_prng::WyRand`.
@@ -19,7 +18,6 @@ pub mod catalog;
 pub mod config;
 #[cfg(feature = "dev")]
 pub mod dev_check;
-pub mod embedded;
 pub mod ground;
 pub mod ids;
 pub mod kinds;
@@ -30,6 +28,8 @@ pub mod scope;
 pub mod validate;
 
 use bevy::prelude::*;
+
+use crate::sdk::assets::embedded;
 
 pub use catalog::{RegionCatalog, RegionEntry, UnlockRequirement};
 pub use ground::RegionGround;

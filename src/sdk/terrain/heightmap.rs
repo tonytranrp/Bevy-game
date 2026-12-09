@@ -71,11 +71,12 @@ pub struct Heightmap {
     heights: Arc<[f32]>,
 }
 
+#[expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay")]
 impl Heightmap {
     /// Wraps heights (row-major, row = +Z, metres); checks layout, count and finiteness.
     pub fn new(layout: HeightmapLayout, heights: Vec<f32>) -> Result<Self, HeightmapError> {
         layout.validate()?;
-        let expected = layout.grid().len();
+        let expected = layout.grid().sample_count();
         if heights.len() != expected {
             return Err(HeightmapError::Length { expected, found: heights.len() });
         }
@@ -89,7 +90,7 @@ impl Heightmap {
     /// 65535 = `height_max_m`.
     pub fn from_r16(layout: HeightmapLayout, bytes: &[u8]) -> Result<Self, HeightmapError> {
         layout.validate()?;
-        let expected = layout.grid().len();
+        let expected = layout.grid().sample_count();
         if bytes.len() != expected * 2 {
             return Err(HeightmapError::Length { expected: expected * 2, found: bytes.len() });
         }

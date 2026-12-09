@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::kinds::DayPhase;
 use crate::sdk::world::validate::WorldDataError;
 

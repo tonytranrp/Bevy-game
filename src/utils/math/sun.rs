@@ -7,8 +7,6 @@
 //! Axes: +Y up, north = -Z, east = +X (so south = +Z, west = -X). Azimuth is measured from
 //! north towards east, in degrees (0 = north, 90 = east, 180 = south, 270 = west).
 
-#![allow(dead_code, reason = "toolkit API: the sky uses part of it today, the world clock and tools the rest")]
-
 use bevy::math::{Quat, Vec3};
 
 /// Unit vector from the scene towards a body at `elevation_deg` above the horizon and
@@ -20,6 +18,7 @@ pub fn direction_to_body(elevation_deg: f32, azimuth_deg: f32) -> Vec3 {
 }
 
 /// Elevation (degrees above the horizon) of a direction towards a body. Zero vector -> 0.
+#[cfg(test)]
 pub fn elevation_of(direction: Vec3) -> f32 {
     let Some(direction) = direction.try_normalize() else {
         return 0.0;
@@ -29,6 +28,7 @@ pub fn elevation_of(direction: Vec3) -> f32 {
 
 /// Azimuth (degrees in `0..360`, from north towards east) of a direction towards a body.
 /// Straight up/down and the zero vector give 0.
+#[cfg(test)]
 pub fn azimuth_of(direction: Vec3) -> f32 {
     if direction.x.abs() < 1e-6 && direction.z.abs() < 1e-6 {
         return 0.0;

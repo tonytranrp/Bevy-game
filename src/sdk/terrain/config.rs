@@ -101,7 +101,7 @@ pub enum TerrainTuningError {
 /// Present (next to the fallback tuning) when the embedded file is invalid.
 #[derive(Resource, Debug, Clone)]
 pub struct TerrainTuningErrorResource(
-    pub TerrainTuningError,
+    #[expect(dead_code, reason = "read by the debug inspector and tests; the error is also logged")] pub TerrainTuningError,
 );
 
 fn bad(what: impl Into<String>) -> TerrainTuningError {
@@ -121,6 +121,7 @@ impl TerrainTuning {
     }
 
     /// The text compiled into the binary.
+    #[cfg(test)]
     pub fn embedded_text() -> &'static str {
         TUNING_RON
     }

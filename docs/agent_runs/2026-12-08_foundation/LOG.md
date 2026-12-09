@@ -305,3 +305,27 @@ for the game (that needs a release build on the target PC, after the merge, with
 - Flaky `sdk::assets::stages::tests::retry_reloads_failed_dependency`: 4 isolated runs after the failure all passed.
 - REPORT.md: the harness does not let a sub-agent write report files, so the report is my final reply to COORD
   (COORD may save it as `docs/agent_runs/2026-12-08_foundation/REPORT.md`).
+
+## Final pass (whole tree, after the merge at 470e572)
+
+- Item 4 `6d6eb16`: `logic/player/input.rs` reads `Action` / `ActionEvents` / `Actions` and the gameplay actions from
+  `sdk::input::prelude`; the last `bevy_enhanced_input` allowance outside `src/sdk` is gone.
+- Item 5 `0ca39a7`: `sdk/world/embedded.rs` shim removed; every import names `sdk::assets::embedded`.
+- Item 7 `e872918`: the flaky `retry_reloads_failed_dependency` was the Bevy file watcher (on with `--features dev`)
+  reloading `tex.jpg` on its own thread while the test wrote it, racing the retry. The retry tests' `AssetPlugin` now
+  sets `watch_for_changes_override: Some(false)`. 20/20 isolated dev runs + 2 full dev suites passed.
+- Item 6 `44af543`: settings section `input_bindings` (`sdk/input/settings.rs`): rebinds only, validated on load
+  (bad id / binding / conflict -> warn + `SettingsFileProblem`, defaults stay), apply rebinds live actions.
+- Item 3 `19d16b9`: `src/scene/order_handlers_tests.rs` builds the whole game headless and checks, from each system's
+  access to `Messages<T>`, that every `...Requested` has exactly one reader (planned: `DealDamageRequested`; dev-only:
+  `RegionUnlockRequested`). The settings order handler is now a normal reader + an exclusive apply step.
+- Item 2 `634b866`: deleted `SpawnPlayerRequested`, `OpenMenu`, `CloseMenu`, `Interacted`, `FocusGained`, `FocusLost`;
+  renamed `ChangeSetting` -> `ChangeSettingRequested`; wired `InputDeviceChanged` (`sdk/input/devices`). Architecture
+  rule 7 is now "every event is used or planned"; the old text "order has a reader" rule is gone.
+- Item 1 `7aced20`: no blanket suppressions left (allow-list removed); dead code deleted, made test-only, moved to its
+  only user (`tools/terrain_bake/src/bake_noise.rs`) or given an item-level `expect(dead_code, reason)`.
+- Gates on `7aced20`: clippy `--all-targets -D warnings` default + dev exit 0; `cargo test` 530 + architecture 56;
+  `cargo test --features dev` 538 + 56; tools clippy clean, tests 0 / 5 / 31.
+- Smoke run (game lock, dev build, auto env vars, TestRegion, 120 s): Boot -> MainMenu -> LoadingGame -> InGame,
+  "the rigged Sentinel is bound", 0 ERROR, 0 panics, 4 known WARN (VerdantValley files not made yet); the
+  `input_bindings` section is read at start (`rebound:{}`).

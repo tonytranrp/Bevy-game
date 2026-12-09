@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use serde::Deserialize;
 
 use super::chemistry::{ChemistryConfig, ItemAmount};
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::ids::ItemId;
 use crate::sdk::world::kinds::EnergySiteKind;
 use crate::sdk::world::validate::{WorldDataError, check_non_negative, check_positive, check_unique, check_unit};

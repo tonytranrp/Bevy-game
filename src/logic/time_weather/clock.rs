@@ -13,7 +13,7 @@ use crate::events::messages::world::{DayPhaseChanged, NewDayStarted};
 use crate::sdk::world::DayPhase;
 use crate::sdk::world::config::WorldClockConfig;
 use crate::sdk::world::config::clock::DAYS_PER_YEAR;
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::utils::math::cast::{f64_to_u64_saturating, u64_to_f64};
 
 /// The world time.

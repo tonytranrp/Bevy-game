@@ -25,7 +25,7 @@ use crate::events::messages::player::PlayerDespawned;
 use crate::sdk::camera::CameraSet;
 use crate::sdk::physics::ControllerTuning;
 use crate::sdk::schedule::{GameSet, GameState};
-use crate::sdk::world::embedded::install;
+use crate::sdk::assets::embedded::install;
 
 pub use components::Player;
 pub use query::PlayerQuery;

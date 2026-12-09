@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::validate::{WorldDataError, check_non_negative, check_positive, check_unit};
 
 const LIGHTING_RON: &str = include_str!("../../../../assets/config/lighting.ron");

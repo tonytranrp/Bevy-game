@@ -1,12 +1,12 @@
 //! `assets/config/controller.ron`: the character controller's tuning (physics rate, body capsule, walk,
 //! jump, crouch, settle hold). Embedded at compile time and validated through the shared embedded-data
-//! helper (`sdk::world::embedded`, contract C4): an invalid file logs every error, inserts
+//! helper (`sdk::assets::embedded`, contract C4): an invalid file logs every error, inserts
 //! `DataError<ControllerTuning>` and the built-in [`ControllerTuning::fallback`] (same values as the file).
 
 use bevy::prelude::*;
 use serde::Deserialize;
 
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::validate::WorldDataError;
 
 /// The text compiled into the binary.

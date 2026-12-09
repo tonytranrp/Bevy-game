@@ -14,7 +14,7 @@ use bevy::prelude::*;
 
 use super::config::{CAMERA_RON_PATH, CameraTuning};
 #[cfg(feature = "dev")]
-use crate::sdk::world::embedded::DataError;
+use crate::sdk::assets::embedded::DataError;
 use crate::sdk::world::validate::DataErrors;
 
 /// What one poll found.

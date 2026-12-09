@@ -133,7 +133,8 @@ mod tests {
 
     use super::*;
     use crate::sdk::terrain::build::TerrainData;
-    use crate::sdk::terrain::{HeightmapLayout, TerrainRoot};
+    use crate::sdk::terrain::HeightmapLayout;
+    use crate::sdk::terrain::desc::TerrainRoot;
     use crate::sdk::terrain::Heightmap;
     use crate::logic::world::test_support::{drain, enter_region, send, test_region, world_app};
     use crate::sdk::schedule::AppState;

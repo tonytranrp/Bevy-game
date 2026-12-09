@@ -22,6 +22,7 @@ pub mod heightfield;
 #[path = "../../../src/utils/math/noise.rs"]
 pub mod noise;
 
+pub mod bake_noise;
 pub mod generate;
 pub mod pipeline;
 
@@ -141,7 +142,7 @@ impl HeightGrid {
     /// Builds a grid; checks the layout and the number of heights.
     pub fn new(layout: HeightmapLayout, heights: Vec<f32>) -> Result<Self, BakeError> {
         layout.validate()?;
-        if heights.len() != layout.spec().len() {
+        if heights.len() != layout.spec().sample_count() {
             return Err(BakeError::Layout(format!(
                 "{} heights for {} x {} samples",
                 heights.len(),
@@ -173,7 +174,7 @@ impl HeightGrid {
     pub fn normals(&self) -> Vec<[f32; 3]> {
         let spec = self.layout.spec();
         let spacing = spec.spacing();
-        let mut normals = Vec::with_capacity(spec.len());
+        let mut normals = Vec::with_capacity(spec.sample_count());
         for row in 0..spec.samples {
             for col in 0..spec.samples {
                 normals.push(heightfield::normal_at_sample(&self.heights, spec.samples, spacing, col, row));
@@ -239,7 +240,7 @@ pub fn encode_normals(normals: &[[f32; 3]]) -> Vec<u8> {
 pub fn encode_slopes(normals: &[[f32; 3]]) -> Vec<u8> {
     normals
         .iter()
-        .map(|&n| (heightfield::slope_degrees(n) / 90.0 * 255.0).round().clamp(0.0, 255.0) as u8)
+        .map(|&n| (bake_noise::slope_degrees(n) / 90.0 * 255.0).round().clamp(0.0, 255.0) as u8)
         .collect()
 }
 

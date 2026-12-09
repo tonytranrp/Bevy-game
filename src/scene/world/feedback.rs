@@ -155,7 +155,7 @@ mod tests {
     use crate::events::messages::world::{LocalTeleportRefusal, TravelRefusal};
     use crate::logic::world::test_support::{id, test_region};
     use crate::sdk::world::SiteState;
-    use crate::sdk::world::embedded::EmbeddedData;
+    use crate::sdk::assets::embedded::EmbeddedData;
 
     #[test]
     fn every_reason_reads_as_a_short_sentence() {

@@ -6,6 +6,7 @@
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::{Binding, BindingOf, Bindings};
 
+use super::bindings::button_actions;
 use super::rebind::BindingProfile;
 
 /// Stable id of an action entity, e.g. `gameplay.jump` (profile key, save key).
@@ -52,6 +53,20 @@ pub(crate) fn apply_profile_to_new_actions(
         let wanted = profile.bindings(id.0);
         if wanted != defaults.0.bindings(id.0) {
             replace_bindings(&mut commands, entity, current, &wanted);
+        }
+    }
+}
+
+/// Every live rebindable action gets the profile's bindings (after the profile was replaced, e.g. loaded
+/// from the settings file). Axis actions and `AnyKey` are not in the profile and stay as spawned.
+pub(crate) fn apply_profile_to_all_actions(
+    mut commands: Commands,
+    profile: Res<BindingProfile>,
+    actions: Query<(Entity, &InputActionId, Option<&Bindings>)>,
+) {
+    for (entity, id, current) in &actions {
+        if button_actions().iter().any(|action| action.id == id.0) {
+            replace_bindings(&mut commands, entity, current, &profile.bindings(id.0));
         }
     }
 }

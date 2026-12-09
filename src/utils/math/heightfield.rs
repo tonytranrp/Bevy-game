@@ -13,14 +13,14 @@
 //!   `(c, r+1) (c+1, r+1) (c+1, r)`. This is Parry's default heightfield split, so the
 //!   render mesh, the collider and [`triangulated`] describe one surface.
 
-#![allow(dead_code, reason = "toolkit shared with tools/terrain_bake; some helpers are only used there or by tests")]
-
 // Declared here (not in `utils/math/mod.rs`) so `tools/terrain_bake`, which includes this file
 // with `#[path]`, compiles the same helpers; `utils/math/mod.rs` re-exports it.
 #[path = "cast.rs"]
 pub mod cast;
 
-use cast::{f32_to_i64_saturating, f32_to_u32_saturating, u32_to_f32, usize_to_f32};
+#[cfg(test)]
+use cast::f32_to_u32_saturating;
+use cast::{f32_to_i64_saturating, u32_to_f32, usize_to_f32};
 
 /// A square height grid: `samples` per side over `size_m` metres.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -38,21 +38,18 @@ impl GridSpec {
     }
 
     /// Cells per side (`samples - 1`).
+    #[cfg(test)]
     pub fn cells(self) -> u32 {
         self.samples.saturating_sub(1)
     }
 
     /// Number of heights in the grid.
-    pub fn len(self) -> usize {
+    pub fn sample_count(self) -> usize {
         self.samples as usize * self.samples as usize
     }
 
-    /// True for a grid with no samples.
-    pub fn is_empty(self) -> bool {
-        self.samples == 0
-    }
-
     /// Index of sample `(col, row)` (no bounds check beyond the arithmetic).
+    #[cfg(test)]
     pub fn index(self, col: u32, row: u32) -> usize {
         row as usize * self.samples as usize + col as usize
     }
@@ -74,6 +71,7 @@ pub fn sample_clamped(heights: &[f32], samples: u32, col: i64, row: i64) -> f32 
 /// Bilinear height at continuous sample coordinates (`x_s` along columns, `z_s` along
 /// rows), clamped to the grid. Smooth, but between samples it differs from the
 /// triangulated surface (use [`triangulated`] to match meshes and colliders).
+#[cfg(test)]
 pub fn bilinear(heights: &[f32], samples: u32, x_s: f32, z_s: f32) -> f32 {
     let x0 = x_s.floor();
     let z0 = z_s.floor();
@@ -125,6 +123,7 @@ pub fn triangulated(heights: &[f32], samples: u32, x_s: f32, z_s: f32) -> f32 {
 
 /// Unit normal of the triangle that contains continuous sample coordinates `(x_s, z_s)`
 /// (the flat facet normal of the triangulated surface). `spacing` is metres per sample.
+#[cfg(test)]
 pub fn facet_normal(heights: &[f32], samples: u32, spacing: f32, x_s: f32, z_s: f32) -> [f32; 3] {
     if samples < 2 {
         return [0.0, 1.0, 0.0];
@@ -163,6 +162,7 @@ pub fn normal_at_sample(heights: &[f32], samples: u32, spacing: f32, col: u32, r
 }
 
 /// Slope angle in degrees (0 = flat) of a unit normal.
+#[cfg(test)]
 pub fn slope_degrees(normal: [f32; 3]) -> f32 {
     normal[1].clamp(-1.0, 1.0).acos().to_degrees()
 }
@@ -223,6 +223,7 @@ impl ChunkLayout {
     }
 
     /// Flat index of chunk `(cx, cz)` (row-major, `cz` = row).
+    #[cfg(test)]
     pub fn chunk_index(self, cx: u32, cz: u32) -> Option<u32> {
         let n = self.chunks_per_side();
         (cx < n && cz < n).then_some(cz * n + cx)
@@ -241,6 +242,7 @@ impl ChunkLayout {
 
     /// Chunk containing continuous sample coordinates (clamped to the grid; the far edge
     /// belongs to the last chunk).
+    #[cfg(test)]
     pub fn chunk_at(self, x_s: f32, z_s: f32) -> (u32, u32) {
         let n = self.chunks_per_side();
         let to_chunk = |s: f32| f32_to_u32_saturating((s.max(0.0) / u32_to_f32(self.chunk_cells)).floor()).min(n - 1);
@@ -263,6 +265,7 @@ pub fn lod_stride(chunk_cells: u32, vertices_per_side: u32) -> Option<u32> {
 }
 
 /// Vertices per side of a chunk sampled every `stride` samples.
+#[cfg(test)]
 pub fn lod_vertices(chunk_cells: u32, stride: u32) -> u32 {
     chunk_cells / stride.max(1) + 1
 }
@@ -321,7 +324,7 @@ mod tests {
         let spec = GridSpec { samples: 1537, size_m: 1536.0 };
         assert_exact(spec.spacing(), 1.0);
         assert_eq!(spec.cells(), 1536);
-        assert_eq!(spec.len(), 1537 * 1537);
+        assert_eq!(spec.sample_count(), 1537 * 1537);
         assert_eq!(spec.index(3, 2), 2 * 1537 + 3);
     }
 
