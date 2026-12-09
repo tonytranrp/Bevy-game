@@ -10,10 +10,17 @@ use bevy_rapier3d::prelude::{CollisionGroups, Group};
 pub const CAMERA_BLOCKER: Group = Group::GROUP_1;
 /// The camera's own probe shape (only used in scene queries).
 pub const CAMERA_PROBE: Group = Group::GROUP_2;
+/// Character bodies (the player's capsule). Not a camera blocker: the boom passes through the Sentinel.
+pub const PLAYER_BODY: Group = Group::GROUP_3;
 
 /// Groups of the camera sweep: a probe that only looks for camera blockers.
 pub fn camera_probe_groups() -> CollisionGroups {
     CollisionGroups::new(CAMERA_PROBE, CAMERA_BLOCKER)
+}
+
+/// Groups of a character body: member of [`PLAYER_BODY`], collides with everything except the camera probe.
+pub fn player_body_groups() -> CollisionGroups {
+    CollisionGroups::new(PLAYER_BODY, Group::ALL.difference(CAMERA_PROBE))
 }
 
 #[cfg(test)]
@@ -26,5 +33,16 @@ mod tests {
         let probe = camera_probe_groups();
         assert_eq!(probe.filters, CAMERA_BLOCKER);
         assert!(probe.memberships.contains(CAMERA_PROBE));
+    }
+
+    #[test]
+    fn the_camera_probe_never_sees_a_character_body() {
+        let (probe, body) = (camera_probe_groups(), player_body_groups());
+        assert!((PLAYER_BODY & (CAMERA_BLOCKER | CAMERA_PROBE)).is_empty());
+        // Rapier: interaction needs both memberships to be in the other's filter.
+        let interacts = probe.memberships.intersects(body.filters) && body.memberships.intersects(probe.filters);
+        assert!(!interacts);
+        // The body still collides with the default (all-groups) world colliders.
+        assert!(body.filters.intersects(Group::ALL) && body.filters.contains(CAMERA_BLOCKER));
     }
 }

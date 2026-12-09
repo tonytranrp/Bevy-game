@@ -13,8 +13,10 @@ use crate::events::messages::player::MovementMode;
     LookIntent,
     CameraIntent,
     WantsSprint,
+    WantsJump,
+    WantsCrouch,
     CurrentMovementMode,
-    MovementSettings,
+    ReportedMotion,
     MoveBasis,
     PlayerVelocity,
     PlayerView,
@@ -77,18 +79,34 @@ pub struct WantsSprint(pub bool);
 #[derive(Component, Debug, Default, Clone, Copy, Deref)]
 pub struct CurrentMovementMode(pub MovementMode);
 
-#[derive(Component, Debug, Clone, Copy)]
-pub struct MovementSettings {
-    /// Metres per second.
-    pub walk_speed: f32,
-    /// Metres per second.
-    pub sprint_speed: f32,
+/// The jump button: held now, and pressed since the last read (the press edge, kept until the movement
+/// rule hands it to the controller, so a tap shorter than a physics step still jumps).
+#[derive(Component, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct WantsJump {
+    pub held: bool,
+    pub pressed: bool,
 }
 
-impl Default for MovementSettings {
-    fn default() -> Self {
-        Self { walk_speed: 4.0, sprint_speed: 7.5 }
-    }
+/// The crouch button is held.
+#[derive(Component, Debug, Default, Clone, Copy, PartialEq, Eq, Deref, DerefMut)]
+pub struct WantsCrouch(pub bool);
+
+/// The player's physics body (a separate entity: `sdk::physics::controller`). The player entity is what is
+/// shown and followed (feet + yaw); the body is simulated in fixed steps and the player follows it.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlayerBody(pub Entity);
+
+/// How far below the body's centre the shown feet are (smoothed toward the controller's ground distance).
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct BodyFollow {
+    pub feet_offset_m: f32,
+}
+
+/// The controller's jump and landing counts already reported as `PlayerJumped` / `PlayerLanded`.
+#[derive(Component, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct ReportedMotion {
+    pub jumps: u32,
+    pub landings: u32,
 }
 
 /// Useful positions and directions, updated every frame after the camera (third person: the eye is

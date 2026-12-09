@@ -6,6 +6,7 @@ pub mod cloth;
 pub mod game;
 pub mod menu;
 pub mod region;
+pub mod sentinel_rig;
 pub mod ui;
 pub mod visor;
 

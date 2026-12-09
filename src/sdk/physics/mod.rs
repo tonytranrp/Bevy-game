@@ -1,31 +1,64 @@
-//! Physics wrapper (`bevy_rapier3d` 0.37). Phase 1 is minimal, only what the camera needs:
+//! Physics wrapper (`bevy_rapier3d` 0.37 + `bevy-tnua` 0.33 / `bevy-tnua-rapier3d` 0.19):
 //!
-//! - [`PhysicsPlugin`]: `RapierPhysicsPlugin` in its default schedule (`PostUpdate`, variable step).
-//!   Nothing simulates yet (no rigid bodies); the colliders that exist (the terrain heightfield on the
-//!   terrain root, static props later) are scene-query geometry. The query pipeline the camera reads is
-//!   the one updated by last frame's `PhysicsSet::StepSimulation`; static geometry does not move.
-//! - [`groups`]: collision groups, incl. [`groups::CAMERA_BLOCKER`].
+//! - [`PhysicsPlugin`]: Rapier in `FixedUpdate` with a fixed timestep (`controller.ron` `physics.hz`,
+//!   `TimestepMode::Fixed` matching `Time<Fixed>`), gravity from the same file, and the Tnua controller
+//!   plugins in the same schedule (Tnua must share Rapier's timestep). The camera's scene queries read the
+//!   query pipeline of the last fixed step; static geometry does not move.
+//! - [`groups`]: collision groups, incl. [`groups::CAMERA_BLOCKER`] and [`groups::PLAYER_BODY`].
+//! - [`config`]: [`ControllerTuning`] (`assets/config/controller.ron`).
+//! - [`controller`]: the character controller (Tnua scheme, body bundle, commands, motion, placement).
 //! - [`CameraProbe`]: the sphere sweep of the camera boom.
-//!
-//! Planned: `controller.rs` (bevy-tnua character controller), fixed-step scheduling.
 
+pub mod config;
+pub mod controller;
 pub mod groups;
+#[cfg(test)]
+mod controller_tests;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy_rapier3d::parry::shape::Ball;
-use bevy_rapier3d::prelude::{NoUserData, QueryFilter, RapierPhysicsPlugin, ReadRapierContext, ShapeCastOptions};
+use bevy_rapier3d::prelude::{
+    NoUserData, QueryFilter, RapierConfiguration, RapierPhysicsPlugin, ReadRapierContext, ShapeCastOptions, TimestepMode,
+};
+use bevy_tnua::prelude::TnuaControllerPlugin;
+use bevy_tnua_rapier3d::prelude::TnuaRapier3dPlugin;
 
+pub use config::ControllerTuning;
+pub use controller::{BodyTrack, CharacterBodies, CharacterCommand, CharacterControlConfig, CharacterMotion, CharacterScheme};
 pub use groups::camera_probe_groups;
 
-/// Adds Rapier (once).
+use crate::sdk::world::embedded::install;
+
+/// Adds Rapier, Tnua and the character controller (once).
 pub struct PhysicsPlugin;
 
 impl Plugin for PhysicsPlugin {
     fn build(&self, app: &mut App) {
-        if !app.is_plugin_added::<RapierPhysicsPlugin<NoUserData>>() {
-            app.add_plugins(RapierPhysicsPlugin::<NoUserData>::default());
+        if app.is_plugin_added::<RapierPhysicsPlugin<NoUserData>>() {
+            return;
         }
+        install::<ControllerTuning>(app);
+        let tuning = app.world().get_resource::<ControllerTuning>().cloned().unwrap_or_else(ControllerTuning::fallback);
+        app.insert_resource(Time::<Fixed>::from_hz(f64::from(tuning.physics.hz)))
+            .insert_resource(TimestepMode::Fixed { dt: tuning.fixed_dt(), substeps: usize::try_from(tuning.physics.substeps).unwrap_or(1) })
+            .add_plugins(RapierPhysicsPlugin::<NoUserData>::default().in_fixed_schedule())
+            .add_plugins((TnuaControllerPlugin::<CharacterScheme>::new(FixedUpdate), TnuaRapier3dPlugin::new(FixedUpdate)))
+            .add_plugins(controller::plugin)
+            .add_systems(Startup, apply_gravity);
+        let Some(mut configs) = app.world_mut().get_resource_mut::<Assets<controller::CharacterSchemeConfig>>() else {
+            error!("physics: Tnua's configuration assets are missing (AssetPlugin?); characters get no controller");
+            return;
+        };
+        let config = configs.add(controller::scheme_config(&tuning));
+        app.insert_resource(CharacterControlConfig(config));
+    }
+}
+
+/// Startup: gravity from the tuning on every Rapier context.
+fn apply_gravity(tuning: Res<ControllerTuning>, mut contexts: Query<&mut RapierConfiguration>) {
+    for mut configuration in &mut contexts {
+        configuration.gravity = Vec3::NEG_Y * tuning.physics.gravity_mps2;
     }
 }
 
