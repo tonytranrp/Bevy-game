@@ -132,7 +132,7 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `SiteId`, `ItemId`, `RecipeId`, `NodeKindId`, `NodeId`, `StationId`, ...; 1-64 of `a-z 0-9 _ -`, first a
   letter; save identities, never rename), `kinds.rs` enums, `RegionScoped` (despawned when the region is left),
   `random.rs` (counter-based draws on `bevy_prng::WyRand`), `validate.rs` (typed error lists; file-existence
-  checks separate). Embedded + validated configs (error resource `DataError<T>` + fallback, `embedded.rs`):
+  checks separate). Embedded + validated configs (error resource `DataError<T>` + fallback, `sdk/assets/embedded.rs`):
   `assets/config/regions.ron` (catalog: regions, manifest path, unlock `Always | SitePowered | RegionUnlocked`,
   entry point, start region, `arrival` = ground clearance + ground wait), `world_clock.ron` (+ moon cycle),
   `weather.ron` (+ `sky`: weather -> fog/dimming maps), `energy_sites.ron`, `recipes.ron`,

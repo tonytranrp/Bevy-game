@@ -25,7 +25,7 @@ pub use camera::CameraSettings;
 pub use policy::SettingsPolicy;
 pub use registry::{RegisterSettingsSection, SettingsRegistry};
 
-use crate::sdk::world::embedded;
+use crate::sdk::assets::embedded;
 
 /// Inserts the default settings resources and registers the `camera` and `accessibility` sections. Named so
 /// it does not clash with Bevy's `SettingsPlugin`. `CameraSettings` is inserted by `sdk/camera` (its defaults

@@ -11,7 +11,7 @@
 use bevy::prelude::*;
 
 use crate::sdk::assets::tracking::TrackedAssets;
-use crate::sdk::world::embedded::DataError;
+use crate::sdk::assets::embedded::DataError;
 use crate::sdk::world::{RegionCatalog, RegionId, RegionLoadTarget, RegionManifest};
 
 /// The loaded manifest of the region being entered. Inserted when the manifest stage completes; the
@@ -74,7 +74,7 @@ mod tests {
     use bevy::time::{TimePlugin, TimeUpdateStrategy};
 
     use super::*;
-    use crate::sdk::world::embedded::EmbeddedData;
+    use crate::sdk::assets::embedded::EmbeddedData;
     use crate::sdk::world::validate::DataErrors;
 
     fn app_with(catalog: Option<RegionCatalog>, target: Option<&str>) -> App {

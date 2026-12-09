@@ -4,7 +4,7 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::validate::WorldDataError;
 
 const SAVE_RON: &str = include_str!("../../../assets/config/save.ron");

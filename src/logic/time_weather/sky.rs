@@ -122,7 +122,7 @@ mod tests {
 
     use super::*;
     use crate::logic::world::test_support::{enter_region, test_region, world_app};
-    use crate::sdk::world::embedded::EmbeddedData;
+    use crate::sdk::assets::embedded::EmbeddedData;
     use crate::utils::testing::assert_exact_eq;
 
     const DEG_TOLERANCE: f32 = 0.05;

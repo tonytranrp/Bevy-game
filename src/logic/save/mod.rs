@@ -27,7 +27,7 @@ pub use requests::SaveJobs;
 
 use crate::sdk::save::storage::SaveRoot;
 use crate::sdk::schedule::{GameSet, GameState, WorldSet};
-use crate::sdk::world::embedded;
+use crate::sdk::assets::embedded;
 
 /// Saving and loading.
 pub struct SavePlugin;

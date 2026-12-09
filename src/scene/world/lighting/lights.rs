@@ -7,7 +7,7 @@ use crate::logic::world::RegionArrivalSet;
 use crate::scene::world::levels::test_level::no_region;
 use crate::sdk::schedule::AppState;
 use crate::sdk::world::config::FallbackSceneConfig;
-use crate::sdk::world::embedded;
+use crate::sdk::assets::embedded;
 
 pub fn plugin(app: &mut App) {
     embedded::install::<FallbackSceneConfig>(app);

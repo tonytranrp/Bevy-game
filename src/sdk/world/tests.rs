@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use super::catalog::{RegionCatalog, UnlockRequirement};
 use super::config::{ChemistryConfig, EnergyConfig};
-use super::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use super::ids::{NodeKindId, RegionId, SiteId, StationKindId, TeleportPointId, ZoneId};
 use super::kinds::WeatherKind;
 use super::manifest::RegionManifest;

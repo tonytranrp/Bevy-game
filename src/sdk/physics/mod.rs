@@ -28,7 +28,7 @@ pub use config::ControllerTuning;
 pub use controller::{BodyTrack, CharacterBodies, CharacterCommand, CharacterControlConfig, CharacterMotion, CharacterScheme};
 pub use groups::camera_probe_groups;
 
-use crate::sdk::world::embedded::install;
+use crate::sdk::assets::embedded::install;
 
 /// Adds Rapier, Tnua and the character controller (once).
 pub struct PhysicsPlugin;

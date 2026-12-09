@@ -25,7 +25,7 @@ use crate::sdk::assets::plan::{
 };
 use crate::sdk::schedule::{AppState, SchedulePlugin};
 use crate::sdk::settings::AccessibilitySettings;
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::{RegionCatalog, RegionLoadTarget};
 use bevy::prelude::*;
 

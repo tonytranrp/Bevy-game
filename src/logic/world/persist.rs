@@ -18,7 +18,7 @@ use crate::sdk::save::dto::world::{
     ClockV1, DepletedNodeV1, ItemStackV1, RefineJobV1, RegionPointsV1, RegionVisitV1, SiteV1, WeatherV1, WorldSaveV1,
 };
 use crate::sdk::world::config::{ChemistryConfig, WorldClockConfig};
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::utils::math::cast::f64_to_f32;
 
 use super::current::{CurrentRegion, PendingRegion, ResumeRegion};

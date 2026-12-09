@@ -1,12 +1,12 @@
 //! `assets/config/character.ron`: the Sentinel's animation tuning (clip names, cycle key ranges, strides
 //! and contact phases measured from the clips, blend speeds, pose key ranges). Embedded at compile time and
-//! validated through the shared embedded-data helper (`sdk::world::embedded`, contract C4): an invalid file
+//! validated through the shared embedded-data helper (`sdk::assets::embedded`, contract C4): an invalid file
 //! logs every error, inserts `DataError<CharacterTuning>` and the built-in [`CharacterTuning::fallback`].
 
 use bevy::prelude::*;
 use serde::Deserialize;
 
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::validate::WorldDataError;
 
 /// The text compiled into the binary.

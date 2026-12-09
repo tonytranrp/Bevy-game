@@ -1,6 +1,6 @@
 //! [`CameraTuning`]: every camera number, from `assets/config/camera.ron`, embedded at compile time.
 //!
-//! Parsed and validated while the app is built (the `sdk/world/embedded.rs` pattern): a valid file is
+//! Parsed and validated while the app is built (the shared loader, `sdk/assets/embedded.rs`): a valid file is
 //! inserted as [`CameraTuning`]; an invalid one logs every error, inserts `DataError<CameraTuning>` and
 //! [`CameraTuning::fallback`] (never a panic). Dev builds reload the file from disk when it changes
 //! (`sdk/camera/dev_reload.rs`). The rules live in `validate.rs`.
@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use super::render::{AntiAliasing, RenderProfile, RenderProfileKind};
 use crate::sdk::animation::timeline::Ease;
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::validate::WorldDataError;
 
 /// The file compiled into the binary.

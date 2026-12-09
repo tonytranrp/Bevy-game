@@ -24,7 +24,7 @@ use crate::sdk::input::CursorLock;
 use crate::sdk::save::dto::world::{decode, encode};
 use crate::sdk::schedule::AppState;
 use crate::sdk::settings::AccessibilitySettings;
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::{
     EnergySiteKind, ItemId, RegionCatalog, RegionEntry, RegionId, RegionLoadTarget, RegionScoped, SiteId, SiteState, UnlockRequirement,
 };

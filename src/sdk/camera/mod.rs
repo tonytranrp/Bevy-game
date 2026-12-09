@@ -41,7 +41,7 @@ use bevy::prelude::*;
 
 use crate::sdk::schedule::{GameSet, GameState};
 use crate::sdk::settings::CameraSettings;
-use crate::sdk::world::embedded::install;
+use crate::sdk::assets::embedded::install;
 
 pub use brain::{BlendSpec, CameraBrain, VirtualCamera};
 pub use config::CameraTuning;

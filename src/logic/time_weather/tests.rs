@@ -11,7 +11,7 @@ use crate::logic::world::test_support::{drain, enter_region, test_region, world_
 use crate::sdk::input::CursorLock;
 use crate::sdk::schedule::GameState;
 use crate::sdk::world::config::{WeatherConfig, WorldClockConfig};
-use crate::sdk::world::embedded::EmbeddedData;
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::manifest::WeatherOdds;
 use crate::sdk::world::{DayPhase, RegionId, WeatherKind};
 use crate::utils::math::cast::f64_to_f32;
