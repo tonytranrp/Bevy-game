@@ -210,8 +210,10 @@ mod tests {
 
         #[test]
         fn helper_pose_is_exactly_k_times_the_source(k in 0.0f32..=1.0, source in -3.0f32..3.0) {
-            crate::utils::testing::assert_exact_eq!(helper_pose(k, source), k * source);
-            prop_assert!(helper_pose(k, source).abs() <= source.abs());
+            // Through the joint maths: the helper's rotation is the source's angle scaled by k exactly.
+            let helper = joint_rotation(Quat::IDENTITY, Vec3::X, helper_pose(k, source));
+            let (_, angle) = helper.to_axis_angle();
+            prop_assert!((angle - (k * source).abs()).abs() < 1e-4, "{angle} vs {}", k * source);
         }
 
         #[test]

@@ -46,7 +46,11 @@ impl Plugin for PhysicsPlugin {
             .add_plugins((TnuaControllerPlugin::<CharacterScheme>::new(FixedUpdate), TnuaRapier3dPlugin::new(FixedUpdate)))
             .add_plugins(controller::plugin)
             .add_systems(Startup, apply_gravity);
-        let config = app.world_mut().resource_mut::<Assets<controller::CharacterSchemeConfig>>().add(controller::scheme_config(&tuning));
+        let Some(mut configs) = app.world_mut().get_resource_mut::<Assets<controller::CharacterSchemeConfig>>() else {
+            error!("physics: Tnua's configuration assets are missing (AssetPlugin?); characters get no controller");
+            return;
+        };
+        let config = configs.add(controller::scheme_config(&tuning));
         app.insert_resource(CharacterControlConfig(config));
     }
 }

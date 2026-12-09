@@ -2,14 +2,16 @@
 //! Rapier, wrapped so gameplay only sees our own components:
 //!
 //! - [`CharacterCommand`] (input, written by gameplay in `Update`): wanted planar velocity, jump held /
-//!   pressed (latched until the next fixed step consumes it), crouch.
+//!   pressed (a press is fed to Tnua for `jump.input_buffer_s` or until a jump starts, so a tap in the air
+//!   just before touching down still jumps), crouch.
 //! - [`CharacterMotion`] (output, after every fixed step): grounded, crouching, velocity, ground proximity,
 //!   counters of jumps and landings (so frames that run zero or several fixed steps lose nothing).
 //! - [`BodyTrack`]: the body's last two fixed-step positions, for interpolating what is shown.
 //! - [`CharacterBodies`]: placing a body (teleport + full reset).
 //!
 //! Frame order: everything runs in `FixedUpdate` (Rapier's `PhysicsSet` and Tnua's sets are there too):
-//! settle hold and feeding in `TnuaUserControlsSystems`, Tnua sensors -> logic -> motors, then Rapier
+//! [`CharacterSet::Prepare`] (settle hold, body `GlobalTransform` refresh) before Tnua's sensors, then the
+//! sensors, [`CharacterSet::Feed`] (in `TnuaUserControlsSystems`), Tnua logic -> motors, Rapier
 //! `SyncBackend -> StepSimulation -> Writeback`, then [`CharacterSet::Track`].
 //!
 //! The body: a dynamic rigid body with all rotations locked (the body never turns; the player entity's
@@ -44,7 +46,10 @@ pub enum CharacterScheme {
 /// Controller sets in `FixedUpdate`.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum CharacterSet {
-    /// Settle hold and command feeding (inside `TnuaUserControlsSystems`).
+    /// Before Tnua's sensors: the settle hold and the bodies' `GlobalTransform` (Rapier's writeback only
+    /// writes `Transform`; a second fixed step in one frame would otherwise sense from the old position).
+    Prepare,
+    /// Command feeding (inside `TnuaUserControlsSystems`).
     Feed,
     /// After Rapier's writeback: positions and motion state.
     Track,
@@ -61,10 +66,12 @@ pub struct CharacterCommand {
     pub velocity: Vec3,
     /// The jump button is held.
     pub jump_held: bool,
-    /// A jump press not consumed yet (set by gameplay on the press, cleared by the first fixed step).
+    /// A new jump press (set by gameplay; the fixed step turns it into [`Self::jump_buffer_s`]).
     pub jump_pressed: bool,
     /// The crouch button is held.
     pub crouch: bool,
+    /// Seconds a press is still fed as a jump (controller-owned: gameplay leaves it alone).
+    pub jump_buffer_s: f32,
 }
 
 /// What the controller did (updated after every fixed step).
@@ -188,7 +195,18 @@ pub fn character_body(tuning: &ControllerTuning, config: &CharacterControlConfig
     )
 }
 
-/// `FixedUpdate`, `CharacterSet::Feed`: the hold of bodies whose ground may not exist yet.
+/// `FixedUpdate`, `CharacterSet::Prepare`: `GlobalTransform` of the (root) bodies from their `Transform`, so
+/// Tnua's tracker and ground sensor see the last step's position also on the second step of a frame.
+pub fn refresh_body_globals(mut bodies: Query<(&Transform, &mut GlobalTransform), (With<CharacterBody>, Without<ChildOf>)>) {
+    for (transform, mut global) in &mut bodies {
+        let fresh = GlobalTransform::from(*transform);
+        if *global != fresh {
+            *global = fresh;
+        }
+    }
+}
+
+/// `FixedUpdate`, `CharacterSet::Prepare`: the hold of bodies whose ground may not exist yet.
 pub fn settle_bodies(
     time: Res<Time>,
     tuning: Res<ControllerTuning>,
@@ -217,20 +235,31 @@ pub fn settle_bodies(
     }
 }
 
-/// `FixedUpdate`, `CharacterSet::Feed` (inside `TnuaUserControlsSystems`): commands -> Tnua.
-pub fn feed_controllers(mut bodies: Query<(&mut CharacterCommand, &mut TnuaController<CharacterScheme>), With<CharacterBody>>) {
-    for (mut command, mut controller) in &mut bodies {
+/// `FixedUpdate`, `CharacterSet::Feed` (inside `TnuaUserControlsSystems`): commands -> Tnua. A held body gets
+/// no actions (a press during the hold must not fire when it ends) and its presses are dropped.
+pub fn feed_controllers(
+    time: Res<Time>,
+    tuning: Res<ControllerTuning>,
+    mut bodies: Query<(&mut CharacterCommand, &CharacterMotion, &mut TnuaController<CharacterScheme>), With<CharacterBody>>,
+) {
+    for (mut command, motion, mut controller) in &mut bodies {
         controller.initiate_action_feeding();
-        let velocity = if command.velocity.is_finite() { command.velocity.with_y(0.0) } else { Vec3::ZERO };
+        let velocity = if command.velocity.is_finite() && !motion.held { command.velocity.with_y(0.0) } else { Vec3::ZERO };
         controller.basis = TnuaBuiltinWalk { desired_motion: velocity, desired_forward: None };
-        if command.jump_held || command.jump_pressed {
-            controller.action(CharacterScheme::Jump(TnuaBuiltinJump::default()));
-        }
-        if command.crouch {
-            controller.action(CharacterScheme::Crouch(TnuaBuiltinCrouch));
-        }
         if command.jump_pressed {
             command.jump_pressed = false;
+            command.jump_buffer_s = tuning.jump.input_buffer_s;
+        }
+        if motion.held {
+            command.jump_buffer_s = 0.0;
+            continue;
+        }
+        if command.jump_held || command.jump_buffer_s > 0.0 {
+            controller.action(CharacterScheme::Jump(TnuaBuiltinJump::default()));
+        }
+        command.jump_buffer_s = (command.jump_buffer_s - time.delta_secs()).max(0.0);
+        if command.crouch {
+            controller.action(CharacterScheme::Crouch(TnuaBuiltinCrouch));
         }
     }
 }
@@ -238,9 +267,12 @@ pub fn feed_controllers(mut bodies: Query<(&mut CharacterCommand, &mut TnuaContr
 /// `FixedUpdate`, `CharacterSet::Track` (after Rapier's writeback): positions and motion state.
 pub fn track_bodies(
     tuning: Res<ControllerTuning>,
-    mut bodies: Query<(&Transform, &Velocity, &TnuaController<CharacterScheme>, &mut BodyTrack, &mut CharacterMotion), With<CharacterBody>>,
+    mut bodies: Query<
+        (&Transform, &Velocity, &TnuaController<CharacterScheme>, &mut BodyTrack, &mut CharacterMotion, &mut CharacterCommand),
+        With<CharacterBody>,
+    >,
 ) {
-    for (transform, velocity, controller, mut track, mut motion) in &mut bodies {
+    for (transform, velocity, controller, mut track, mut motion, mut command) in &mut bodies {
         track.previous = track.current;
         track.current = transform.translation;
         // Held, or Tnua has not pulled its configuration yet: nothing to report.
@@ -250,6 +282,7 @@ pub fn track_bodies(
         let grounded = !airborne;
         if controller.action_flow_status().just_starting() == Some(CharacterSchemeActionDiscriminant::Jump) {
             motion.jumps += 1;
+            command.jump_buffer_s = 0.0;
         }
         if airborne {
             motion.airborne = true;
@@ -319,8 +352,10 @@ impl CharacterBodies<'_, '_> {
 
 /// Schedules the controller (Tnua plugins and Rapier are added by `PhysicsPlugin`).
 pub fn plugin(app: &mut App) {
-    app.configure_sets(FixedUpdate, CharacterSet::Feed.in_set(TnuaUserControlsSystems))
+    app.configure_sets(FixedUpdate, CharacterSet::Prepare.before(TnuaPipelineSystems::Sensors))
+        .configure_sets(FixedUpdate, CharacterSet::Feed.in_set(TnuaUserControlsSystems))
         .configure_sets(FixedUpdate, CharacterSet::Track.after(PhysicsSet::Writeback))
-        .add_systems(FixedUpdate, (settle_bodies, feed_controllers).chain().in_set(CharacterSet::Feed))
+        .add_systems(FixedUpdate, (refresh_body_globals, settle_bodies).chain().in_set(CharacterSet::Prepare))
+        .add_systems(FixedUpdate, feed_controllers.in_set(CharacterSet::Feed))
         .add_systems(FixedUpdate, track_bodies.in_set(CharacterSet::Track));
 }

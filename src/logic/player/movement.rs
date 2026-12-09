@@ -87,6 +87,7 @@ pub(super) fn drive_movement(
                 jump_held: jump.held && !basis.locked,
                 jump_pressed: command.jump_pressed || (jump.pressed && !basis.locked),
                 crouch: crouch.0 && !basis.locked,
+                ..*command
             };
             if *command != next {
                 *command = next;
@@ -107,7 +108,8 @@ pub(super) fn drive_movement(
     }
 }
 
-/// Sends one `PlayerJumped` per new jump and one `PlayerLanded` per new landing.
+/// Sends one `PlayerJumped` per new jump and one `PlayerLanded` per new landing. Several landings within one
+/// frame (only possible below a few fps) all carry the last landing's impact speed.
 fn report_counts(player: Entity, motion: &CharacterMotion, reported: &mut ReportedMotion, facts: &mut MovementFacts) {
     for _ in reported.jumps..motion.jumps {
         facts.jumped.write(PlayerJumped { player });

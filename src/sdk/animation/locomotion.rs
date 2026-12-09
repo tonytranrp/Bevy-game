@@ -151,7 +151,8 @@ impl LocomotionState {
         let crouch_step = dt / tuning.blend.crouch_time_s;
         self.crouch = if self.crouch < crouch_target { (self.crouch + crouch_step).min(crouch_target) } else { (self.crouch - crouch_step).max(crouch_target) };
 
-        if let Some(impact) = input.landed.filter(|impact| impact.is_finite() && *impact >= poses.land_min_speed_mps) {
+        let shown = input.landed.filter(|impact| impact.is_finite() && *impact >= poses.land_min_speed_mps);
+        if let Some(impact) = shown {
             let intensity = ramp(impact, (poses.land_min_speed_mps, poses.land_full_speed_mps)).max(poses.land_min_weight);
             self.landing = Some(Landing { elapsed_s: 0.0, intensity });
         } else if let Some(landing) = self.landing.as_mut() {

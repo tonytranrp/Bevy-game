@@ -8,7 +8,9 @@
 //! (`body.feet_follow_half_life_s`). The yaw stays the player's own (written by the facing rule).
 //!
 //! Placement runs in `PostUpdate` before transform propagation, so an order sent anywhere in `Update` (also
-//! the frame the player spawns: its commands are applied by then) shows the same frame.
+//! the frame the player spawns: its commands are applied by then) is handled the same frame. The camera has
+//! already solved that frame in `Update`, so the view catches up one frame later (travel cuts the camera
+//! anyway: `logic/camera/travel.rs`).
 
 use bevy::prelude::*;
 

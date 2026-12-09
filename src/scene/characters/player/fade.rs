@@ -15,14 +15,15 @@ use super::spawn::FallbackBody;
 use crate::logic::player::Player;
 use crate::scene::camera::fade::FadeAlpha;
 use crate::sdk::animation::config::CharacterTuning;
-use crate::sdk::schedule::GameSet;
 
 /// The self fade's last decision (on the player).
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SelfFaded(pub bool);
 
+/// `PostUpdate`: after every `Update` system (so this frame's `FadeAlpha`, written by the camera's fade pass
+/// through commands, is seen), before visibility propagation.
 pub(super) fn plugin(app: &mut App) {
-    app.add_systems(Update, apply_self_fade.in_set(GameSet::Presentation).after(crate::sdk::camera::CameraSet::Blend));
+    app.add_systems(PostUpdate, apply_self_fade.before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate));
 }
 
 /// Pure: hidden after this frame, from the fade alpha and whether it is hidden now (hysteresis).
@@ -43,10 +44,10 @@ fn apply_self_fade(
     for (player, alpha, faded) in &players {
         let hidden_now = faded.is_some_and(|faded| faded.0);
         let hidden = hidden_after(alpha.0, hidden_now, &tuning);
-        if faded.is_some() && hidden == hidden_now {
-            continue;
+        if faded.is_none() || hidden != hidden_now {
+            commands.entity(player).insert(SelfFaded(hidden));
         }
-        commands.entity(player).insert(SelfFaded(hidden));
+        // Applied every frame (no-op when unchanged): a model bound while faded gets the state at once.
         let shown = if hidden { Visibility::Hidden } else { Visibility::Inherited };
         let mut has_model = false;
         for (model, mut visibility) in &mut models {

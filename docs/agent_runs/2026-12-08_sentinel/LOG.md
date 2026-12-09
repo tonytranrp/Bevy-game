@@ -75,3 +75,75 @@
   Arms: L3/R3_Pose_Relaxed masked to their arm. Footsteps: two event-only clips (duration 1 = one loop) at the cycle
   rate, only the step source's unpaused (Bevy fires events of every unpaused clip regardless of weight).
 - Self fade: hide with hysteresis (no dither material yet; reasons in fade.rs).
+
+## Gates and fixes (13:30-15:30)
+
+- First compile: 1 error (lifetime in `BodyPart::of`) + unused imports. First test run: 350 passed, 26 failed:
+  B0001 query conflict (placement handler's player `&mut Transform` vs `CharacterBodies`' body `&mut Transform`:
+  fixed with `Without<CharacterBody>`), `Quat::angle_between` precision (~3e-4 rad from acos near 1: new
+  `rotation_angle` = 2 atan2(|v|,|w|) for tests), crouch ramp overshoot bug (moved below its target), right leg link
+  table differs from the left (test now checks every JSON entry), jump apex +17 % with Tnua's takeoff / peak extra
+  gravities at 60 Hz (exposed both in controller.ron, set 0: apex within 5 %), message draining in the logic test
+  (messages live two updates), and my new loading stage stalled B's headless flow test (collection without the
+  registered types now reports no handles: the stage completes, the player keeps the capsule).
+- Gates on 47c2f96: clippy -D warnings clean (default + dev), cargo test 376 passed, --features dev 379 passed.
+- Disk fell to 7.3 GB free during the dev build: BLOCKED posted, target/debug/incremental (19 GB) deleted per BOARD.
+
+## Runtime run 1 (15:02, dev build of 47c2f96, game lock held ~1 min)
+
+- Env: SENTINEL_AUTO_CONTINUE_SECS=1 SENTINEL_AUTO_READY_SECS=1 SENTINEL_TERRAIN_TEST=1 SENTINEL_PLAYER_AT=-210,120,
+  autowalk script, 8 screenshots, exit after 29 s.
+- Stage sentinel_rig: 9.03 s (3 items). "the rigged Sentinel is bound". Placement on the terrain at y 46.56.
+- Frame time (dev build, TestRegion terrain + sky, Sentinel): 28-43 ms (23-35 fps); GPU top-level sum ~10-12 ms
+  (shadow pass 4.1-5.5 ms, main opaque 1.5-2.5 ms).
+- Screenshot 0 (idle): the Sentinel stands on the terrain, seen from behind, arms relaxed down (no T-pose), soles
+  on the ground, no exploded parts.
+- Bug found: the autowalk script ran unordered with the input bridge, which overwrote the intents (no walking, no
+  crouch, a jump press every frame -> many short hops: 11 PlayerJumped). Fixed: script runs after GameSet::Input.
+
+## Independent review (subagent, diff f1d4de2...47c2f96)
+
+Fixed: (1) settle hold moved before Tnua's sensors (stale tracker data on release); (2) no actions fed while held (a
+press during the hold fired on release); (3) bodies' GlobalTransform refreshed before Tnua's sensors (second fixed
+step in a frame sensed from the old position); (4) tests with 2 and 0.5 steps per frame; (5) jump buffer for taps
+(a press is fed for input_buffer_s or until a jump starts); (7) self fade moved to PostUpdate (sees this frame's
+FadeAlpha) and applied every frame (a model bound while faded); (10) logic test uses sdk::physics::wall_collider;
+(11) no panicking resource_mut in PhysicsPlugin; (12) stronger helper property test, footstep events fired in an app
+test, landing count pinned. Answered without code change: (6) placement in PostUpdate is needed for the spawn-frame
+order; the view catches up one frame later (camera cut on travel) - documented; (8) several landings in one frame
+share the last impact speed - documented; (9) checked: a sub-threshold landing already advances the running landing.
+- Test fixes after the review changes: the uneven-frame jump test checked the feet against the float height (the
+  landing dip compresses the spring by ~0.11 m): now checks the capsule bottom against the ground; the tap test
+  overwrote the controller-owned jump buffer: now leaves the command alone. testdev: 381 passed.
+
+## Runtime run 2 (16:4x, dev build with the review fixes, lock held ~1 min)
+
+- Script idle 5 / right 3 / sprint 3 / jump 1.5 / idle 2.5 / crouch 2.5 / crouchwalk 2 / left 3 / idle 2; state log
+  every 0.5 s. Observed: Idle -> Walk (run clip weight 1.00, rate 1.95 cycles/s at 4 m/s) -> Sprint (rate 3.66 = 3.05x
+  authored) -> exactly one PlayerJumped, Air, exactly one PlayerLanded (impact 7.72 m/s, land weight 0.60) -> Idle ->
+  Crouch (crouch weight 1.00) -> crouch walk (crouch 0.65, walk 0.21, run 0.14) -> Walk -> Idle.
+- Screenshots (looked at each): shot_0 idle 4.5 s: Sentinel stands, arms relaxed, no T-pose (terrain chunks still
+  streaming in: flat backdrop, not ours). shot_1 walking 45 deg right: run pose, body turned toward the walk
+  direction (yaw -45). shot_3 sprint: stance foot on its shadow, swing leg back. shot_4 rising: knees tucked, body
+  well above its shadow. shot_5 falling: legs straighter (tuck 0.3), shadow offset. shot_7 crouch: deep crouch,
+  feet on the ground at the shadow. No exploded parts seen in any shot.
+
+## Perf runs (same spot, idle, 24 s each, back to back; NOTE: other agents' cargo builds ran during both)
+
+| Body | frame ms (avg / best, last 8 logs) | GPU top-level sum ms (avg / min / max) | shadow pass | main opaque | early prepass |
+|---|---|---|---|---|---|
+| Sentinel | 72.4 / 59.4 | 15.39 / 13.63 / 17.33 | 6.18 | 2.98 | 1.35 |
+| Capsule | 52.2 / 30.8 | 7.88 / 5.82 / 10.23 | 1.71 | 1.85 | n/a |
+
+CPU frame times are dominated by machine load (concurrent rustc), so only the GPU difference is meaningful: the
+Sentinel costs about +7.5 ms GPU, mostly the shadow cascades (+4.5 ms) and the opaque + prepass passes; the 06_tech_plan
+budget for "structures + props + characters" is 2.5 ms. Run 1 (less load) showed 28-43 ms frames with the Sentinel.
+
+## Final gates (on the review-fix commit)
+
+- `cargo clippy --all-targets -- -D warnings`: clean. `cargo clippy --all-targets --features dev -- -D warnings`: clean.
+- `cargo test`: 378 passed, 0 failed. `cargo test --features dev`: 381 passed, 0 failed.
+- Golden (`cargo test rig_maths_reproduce -- --nocapture`): "144 samples; main joints off-axis max 0.0000 deg, helpers
+  0.0001 deg, link at keyframes 0.0001 deg, baked link between keyframes up to 5.00 deg (Leg_Cycle_Run t=0.5208
+  Knee_Link_Upper.L)". The fixture samples 4 midpoints per clip; the README's 10.25 deg worst case lies elsewhere.
+- REPORT.md: the subagent harness refused to write a report file; the report is the final reply to COORD.

@@ -18,7 +18,8 @@ use super::spawn::{FallbackBody, SentinelInstance};
 use crate::events::messages::player::PlacePlayerRequested;
 use crate::logic::player::Player;
 use crate::logic::player::components::{MoveIntent, WantsCrouch, WantsJump, WantsSprint};
-use crate::sdk::schedule::{AppState, GameState};
+use crate::logic::character::animation::CharacterAnimation;
+use crate::sdk::schedule::{AppState, GameSet, GameState};
 use crate::sdk::terrain::TerrainQuery;
 
 /// One scripted action.
@@ -110,10 +111,11 @@ pub(super) fn plugin(app: &mut App) {
         return;
     }
     info!("dev player run: {run:?}");
-    app.insert_resource(run).add_systems(
-        Update,
-        (place_on_terrain, autowalk, capture).run_if(in_state(AppState::InGame)).run_if(in_state(GameState::Playing)),
-    );
+    let playing = in_state(AppState::InGame).and_then(in_state(GameState::Playing));
+    // The script overrides the intents the input bridge wrote this frame (after `GameSet::Input`), before the rules.
+    app.insert_resource(run)
+        .add_systems(Update, autowalk.after(GameSet::Input).before(GameSet::Logic).run_if(playing.clone()))
+        .add_systems(Update, (place_on_terrain, capture, log_animation).run_if(playing));
     app.add_systems(Update, capsule_only.run_if(in_state(AppState::InGame)));
 }
 
@@ -167,6 +169,23 @@ fn capture(mut commands: Commands, time: Res<Time>, mut run: ResMut<DevRun>, mut
     if run.exit_after.is_some_and(|after| elapsed >= after) {
         info!("dev player run: exit after {elapsed:.2} s");
         exit.write(AppExit::Success);
+    }
+}
+
+/// Every half second: the blend state (weights, phase, crouch, air) for the run log.
+fn log_animation(time: Res<Time>, mut since: Local<f32>, players: Query<(&Transform, &CharacterAnimation), With<Player>>) {
+    *since += time.delta_secs();
+    if *since < 0.5 {
+        return;
+    }
+    *since = 0.0;
+    for (transform, animation) in &players {
+        let s = &animation.state;
+        let w = &s.weights;
+        info!(
+            "dev player run: feet {:.2} | idle {:.2} walk {:.2} run {:.2} air {:.2} land {:.2} crouch {:.2} | phase {:.2} rate {:.2} tuck {:.2}",
+            transform.translation, w.idle, w.walk, w.run, w.air, w.land, w.crouch, s.phase, s.phase_rate, s.air_tuck
+        );
     }
 }
 

@@ -20,9 +20,14 @@ fn tuning() -> ControllerTuning {
 }
 
 fn app() -> App {
+    app_with_frame(1.0)
+}
+
+/// `frame_steps` fixed steps' worth of time per update (2 = two steps per frame, 0.5 = a step every other one).
+fn app_with_frame(frame_steps: f64) -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, TransformPlugin, AssetPlugin::default()))
-        .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
+        .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(frame_steps / 60.0)))
         .add_plugins(PhysicsPlugin);
     app.finish();
     app.cleanup();
@@ -83,7 +88,8 @@ fn standing_on_flat_ground_settles_and_does_not_drift() {
     let end = feet(&app, body);
     assert!((end - start).length() < 1e-3, "no drift over 5 s: {start} -> {end}");
     let m = motion(&app, body);
-    assert!(m.grounded && !m.held && m.landings <= 1, "{m:?}");
+    assert!(m.grounded && !m.held, "{m:?}");
+    assert_eq!(m.landings, 0, "spawned at the float height: no landing");
 }
 
 #[test]
@@ -188,13 +194,66 @@ fn a_held_jump_reaches_the_configured_height_and_lands_once() {
     assert_eq!(motion(&app, body).jumps, 1);
 }
 
+/// Frames running two fixed steps or none: one jump and one landing are counted, the apex is unchanged,
+/// and the body never sinks into the ground.
+#[test]
+fn jump_and_landing_counts_survive_uneven_frames() {
+    let t = tuning();
+    for (frame_steps, frames) in [(2.0, 150), (0.5, 600)] {
+        let mut app = app_with_frame(frame_steps);
+        ground(&mut app);
+        let body = spawn_body(&mut app, Vec3::ZERO);
+        for _ in 0..frames / 4 {
+            app.update();
+        }
+        let standing = centre(&app, body).y;
+        command(&mut app, body, CharacterCommand { jump_held: true, jump_pressed: true, ..default() });
+        let mut apex = standing;
+        for _ in 0..frames {
+            app.update();
+            let c = centre(&app, body).y;
+            apex = apex.max(c);
+            // The landing dip compresses the spring; the capsule bottom must never enter the ground.
+            let bottom = c - (t.body.float_height_m() - t.body.step_height_m);
+            assert!(bottom > -0.02, "{frame_steps} steps/frame: capsule bottom at {bottom}");
+        }
+        let m = motion(&app, body);
+        assert_eq!((m.jumps, m.landings), (1, 1), "{frame_steps} steps/frame: {m:?}");
+        assert!(((apex - standing) - t.jump.height_m).abs() <= 0.05 * t.jump.height_m, "{frame_steps} steps/frame: apex {}", apex - standing);
+    }
+}
+
+#[test]
+fn a_tap_shortly_before_touching_down_still_jumps_and_a_press_while_held_does_not() {
+    let mut app = app();
+    ground(&mut app);
+    let body = spawn_body(&mut app, Vec3::new(0.0, 4.0, 0.0));
+    // Held (ground found) is released on the first step; it falls 4 m (about 0.5 s with the free-fall gravity).
+    steps(&mut app, 0.4);
+    assert!(!motion(&app, body).grounded, "still in the air for the tap");
+    // One-frame tap while still in the air, about 0.1 s before landing.
+    // The press is consumed by the next fixed step (the controller keeps feeding it for the buffer time).
+    command(&mut app, body, CharacterCommand { jump_pressed: true, ..default() });
+    steps(&mut app, 2.0);
+    assert_eq!(motion(&app, body).jumps, 1, "the buffered tap jumped after landing");
+
+    // A press during the settle hold is dropped.
+    let mut held_app = self::app();
+    let held = spawn_body(&mut held_app, Vec3::new(0.0, 3.0, 0.0));
+    command(&mut held_app, held, CharacterCommand { jump_pressed: true, jump_held: false, ..default() });
+    steps(&mut held_app, 0.5);
+    ground(&mut held_app);
+    steps(&mut held_app, 2.5);
+    assert_eq!(motion(&held_app, held).jumps, 0, "no jump from a press made while held");
+}
+
 #[test]
 fn placement_teleports_and_zeroes_everything() {
     let mut app = app();
     ground(&mut app);
     let body = spawn_body(&mut app, Vec3::ZERO);
     steps(&mut app, 1.0);
-    command(&mut app, body, CharacterCommand { velocity: Vec3::X * 7.0, jump_held: true, jump_pressed: true, crouch: false });
+    command(&mut app, body, CharacterCommand { velocity: Vec3::X * 7.0, jump_held: true, jump_pressed: true, ..default() });
     steps(&mut app, 0.3);
     assert!(motion(&app, body).velocity.length() > 1.0);
     let target = Vec3::new(10.0, 0.0, -5.0);

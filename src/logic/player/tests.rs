@@ -9,7 +9,6 @@ use bevy::ecs::message::MessageCursor;
 use bevy::prelude::*;
 use bevy::state::app::StatesPlugin;
 use bevy::time::{TimePlugin, TimeUpdateStrategy};
-use bevy_rapier3d::prelude::Collider;
 
 use super::PlayerPlugin;
 use super::components::{BodyFollow, MoveIntent, Player, PlayerBody, WantsJump};
@@ -25,7 +24,7 @@ fn app() -> App {
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .add_plugins((SchedulePlugin, EventsPlugin, PhysicsPlugin, PlayerPlugin));
     app.world_mut().resource_mut::<NextState<AppState>>().set(AppState::InGame);
-    app.world_mut().spawn((Collider::cuboid(60.0, 0.5, 60.0), Transform::from_xyz(0.0, -0.5, 0.0)));
+    app.world_mut().spawn((crate::sdk::physics::wall_collider(Vec3::new(60.0, 0.5, 60.0)), Transform::from_xyz(0.0, -0.5, 0.0)));
     app.update();
     app
 }

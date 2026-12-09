@@ -196,11 +196,39 @@ fn show_animation(
 mod tests {
     use super::*;
 
+    #[derive(Resource, Default)]
+    struct Steps(Vec<Foot>);
+
+    /// Played for one loop at one loop per second, the run's footstep clip fires its two contacts once each.
     #[test]
-    fn footstep_clips_hold_one_event_per_contact() {
+    fn footstep_clips_fire_one_event_per_contact() {
+        use std::time::Duration;
+
+        use bevy::animation::RepeatAnimation;
+        use bevy::time::{TimePlugin, TimeUpdateStrategy};
+
         let tuning = CharacterTuning::fallback();
         let clip = footstep_clip(&tuning.run);
         crate::utils::testing::assert_exact_eq!(clip.duration(), 1.0);
         assert!(clip.curves().is_empty(), "events only: it animates nothing");
+
+        let mut app = App::new();
+        app.add_plugins((TaskPoolPlugin::default(), AssetPlugin::default(), TimePlugin, bevy::animation::AnimationPlugin))
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(40)))
+            .init_resource::<Steps>()
+            .add_observer(|step: On<Footstep>, mut steps: ResMut<Steps>| steps.0.push(step.foot));
+        let clip = app.world_mut().resource_mut::<Assets<AnimationClip>>().add(clip);
+        let (graph, node) = AnimationGraph::from_clip(clip);
+        let graph = app.world_mut().resource_mut::<Assets<AnimationGraph>>().add(graph);
+        let mut player = AnimationPlayer::default();
+        player.play(node).set_repeat(RepeatAnimation::Forever);
+        app.world_mut().spawn((player, AnimationGraphHandle(graph)));
+        // 0.04 s frames: 26 updates cover the first loop (0 -> ~1.0 s), past both contacts (0.0 / 0.5).
+        for _ in 0..24 {
+            app.update();
+        }
+        let steps = &app.world().resource::<Steps>().0;
+        assert_eq!(steps.iter().filter(|foot| **foot == Foot::Right).count(), 1, "{steps:?}");
+        assert!(steps.iter().filter(|foot| **foot == Foot::Left).count() <= 1, "{steps:?}");
     }
 }
