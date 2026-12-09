@@ -11,11 +11,13 @@ pub mod cursor;
 pub mod devices;
 pub mod prelude;
 pub mod rebind;
+pub mod settings;
 
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
 
 use crate::sdk::schedule::{AppState, GameState, HubIntro};
+use crate::sdk::settings::RegisterSettingsSection;
 
 // Contexts registered below; other layers import actions and contexts from `prelude`.
 use actions::{GameplayInput, HubInput, LoadingInput, MenuInput, TitleInput};
@@ -28,9 +30,10 @@ pub struct InputPlugin;
 
 impl Plugin for InputPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((EnhancedInputPlugin, cursor::CursorPlugin))
-            // The active bindings (defaults until the final pass loads the saved profile, contract C5).
+        app.add_plugins((EnhancedInputPlugin, cursor::CursorPlugin, devices::plugin))
+            // The active bindings: the defaults, then the saved rebinds (settings section `input_bindings`).
             .init_resource::<BindingProfile>()
+            .register_settings_section::<settings::InputBindingsSection>()
             // Before the actions are evaluated, so a new context never acts on its defaults for a frame.
             .add_systems(PreUpdate, apply::apply_profile_to_new_actions.before(EnhancedInputSystems::Prepare))
             .add_input_context::<GameplayInput>()

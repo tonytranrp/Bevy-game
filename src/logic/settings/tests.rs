@@ -1,5 +1,5 @@
 //! Headless tests of settings persistence: section round trips, the startup load (missing, damaged, unknown
-//! and newer sections), the debounced crash-safe writer with manual time, and the `ChangeSetting` order. Files
+//! and newer sections), the debounced crash-safe writer with manual time, and the `ChangeSettingRequested` order. Files
 //! live in temporary folders only.
 
 use std::path::Path;
@@ -12,7 +12,7 @@ use bevy::time::TimeUpdateStrategy;
 
 use crate::events::EventsPlugin;
 use crate::events::messages::camera::CameraProfileRequested;
-use crate::events::messages::settings::{ChangeSetting, SettingRefusal, SettingRefused, SettingsChanged, SettingsFileProblem};
+use crate::events::messages::settings::{ChangeSettingRequested, SettingRefusal, SettingRefused, SettingsChanged, SettingsFileProblem};
 use crate::logic::world::test_support::{drain, send};
 use crate::sdk::camera::CameraPlugin;
 use crate::sdk::camera::modes::ShoulderSide;
@@ -127,7 +127,7 @@ fn a_damaged_file_gives_defaults_and_is_kept_aside() {
     // Nothing is written until the player changes something; then a fresh file appears.
     settle(&mut app);
     assert!(!file(dir.path()).exists());
-    send(&mut app, ChangeSetting { key: "accessibility.reduced_motion".to_owned(), value: "true".to_owned() });
+    send(&mut app, ChangeSettingRequested { key: "accessibility.reduced_motion".to_owned(), value: "true".to_owned() });
     settle(&mut app);
     let text = std::fs::read_to_string(file(dir.path())).expect("fresh file");
     assert!(parse_file(&text).is_ok() && text.contains("reduced_motion:true"), "{text}");
@@ -152,7 +152,7 @@ fn unknown_and_newer_sections_survive_a_save_and_bad_sections_fall_back() {
     let reported = drain(&app, &mut problems);
     assert_eq!(reported.iter().map(|problem| problem.section.as_deref()).collect::<Vec<_>>(), vec![Some("camera")]);
 
-    send(&mut app, ChangeSetting { key: "camera.fov_deg".to_owned(), value: "70.0".to_owned() });
+    send(&mut app, ChangeSettingRequested { key: "camera.fov_deg".to_owned(), value: "70.0".to_owned() });
     settle(&mut app);
     let text = std::fs::read_to_string(file(dir.path())).expect("file");
     let parsed = parse_file(&text).expect("valid file");
@@ -174,7 +174,7 @@ fn writes_are_debounced_with_manual_time() {
 
     // A slider drag: three changes 0.1 s apart, then quiet.
     for fov in ["61.0", "62.0", "63.0"] {
-        send(&mut app, ChangeSetting { key: "camera.fov_deg".to_owned(), value: fov.to_owned() });
+        send(&mut app, ChangeSettingRequested { key: "camera.fov_deg".to_owned(), value: fov.to_owned() });
         app.update();
     }
     assert!(!file(dir.path()).exists(), "still inside the debounce ({debounce} s)");
@@ -193,7 +193,7 @@ fn change_setting_validates_and_applies() {
     let mut profiles = MessageCursor::<CameraProfileRequested>::default();
     app.update();
     let change = |app: &mut App, key: &str, value: &str| {
-        send(app, ChangeSetting { key: key.to_owned(), value: value.to_owned() });
+        send(app, ChangeSettingRequested { key: key.to_owned(), value: value.to_owned() });
         app.update();
     };
     change(&mut app, "camera.fov_deg", "72.0");
@@ -231,7 +231,7 @@ fn a_change_right_before_quitting_is_written_on_exit() {
     let dir = tempfile::tempdir().expect("temp dir");
     let mut app = settings_app(dir.path());
     app.update();
-    send(&mut app, ChangeSetting { key: "camera.fov_deg".to_owned(), value: "71.0".to_owned() });
+    send(&mut app, ChangeSettingRequested { key: "camera.fov_deg".to_owned(), value: "71.0".to_owned() });
     app.world_mut().write_message(AppExit::Success);
     app.update();
     let text = std::fs::read_to_string(file(dir.path())).expect("written on exit");
@@ -243,9 +243,9 @@ fn a_damaged_file_is_restored_from_its_backup() {
     let dir = tempfile::tempdir().expect("temp dir");
     let mut first = settings_app(dir.path());
     first.update();
-    send(&mut first, ChangeSetting { key: "camera.fov_deg".to_owned(), value: "66.0".to_owned() });
+    send(&mut first, ChangeSettingRequested { key: "camera.fov_deg".to_owned(), value: "66.0".to_owned() });
     settle(&mut first);
-    send(&mut first, ChangeSetting { key: "camera.fov_deg".to_owned(), value: "67.0".to_owned() });
+    send(&mut first, ChangeSettingRequested { key: "camera.fov_deg".to_owned(), value: "67.0".to_owned() });
     settle(&mut first);
     assert!(dir.path().join("settings.ron.bak1").exists());
     std::fs::write(file(dir.path()), "(version: 1, sections: {").expect("damage the main file");
@@ -270,9 +270,89 @@ fn a_file_that_cannot_be_read_is_never_replaced() {
     let mut problems = MessageCursor::<SettingsFileProblem>::default();
     app.update();
     assert_eq!(drain(&app, &mut problems).len(), 1);
-    send(&mut app, ChangeSetting { key: "camera.fov_deg".to_owned(), value: "70.0".to_owned() });
+    send(&mut app, ChangeSettingRequested { key: "camera.fov_deg".to_owned(), value: "70.0".to_owned() });
     settle(&mut app);
     assert_exact_eq!(app.world().resource::<CameraSettings>().view.fov_deg, 70.0, "the change applies in memory");
     assert!(file(dir.path()).is_dir(), "nothing was written over it");
     assert!(!dir.path().join("settings.ron.corrupt-1").exists(), "and nothing was moved");
+}
+
+/// The settings stack plus the input stack (bindings, the rebind handler), contexts registered.
+fn bindings_app(folder: &Path) -> App {
+    let mut app = settings_app(folder);
+    app.add_plugins(bevy::input::InputPlugin)
+        .add_plugins((crate::sdk::input::InputPlugin, crate::logic::input::plugin))
+        // The cursor lock reads window focus (no window plugin headless).
+        .add_message::<bevy::window::WindowFocused>();
+    app.finish();
+    app.cleanup();
+    app
+}
+
+/// Live bindings of the action entity `id` (sorted by text, for comparisons).
+fn live_bindings(app: &mut App, id: &str) -> Vec<String> {
+    use crate::sdk::input::InputActionId;
+    use crate::sdk::input::prelude::{Binding, BindingOf};
+    let action = app
+        .world_mut()
+        .query::<(Entity, &InputActionId)>()
+        .iter(app.world())
+        .find(|(_, action_id)| action_id.0 == id)
+        .map(|(entity, _)| entity)
+        .expect("action entity");
+    let mut query = app.world_mut().query::<(&BindingOf, &Binding)>();
+    let mut live: Vec<String> = query.iter(app.world()).filter(|(of, _)| of.0 == action).map(|(_, binding)| format!("{binding:?}")).collect();
+    live.sort();
+    live
+}
+
+fn rebind_jump_to_f_and_save(folder: &Path) -> String {
+    use crate::events::messages::input::RebindRequested;
+    let mut first = bindings_app(folder);
+    first.update();
+    send(&mut first, RebindRequested { action: "gameplay.jump".to_owned(), binding: "key:KeyF".to_owned() });
+    settle(&mut first);
+    std::fs::read_to_string(file(folder)).expect("settings written")
+}
+
+#[test]
+fn a_rebind_is_saved_and_restored_after_a_restart() {
+    use crate::sdk::input::BindingProfile;
+    use crate::sdk::input::bindings::spawn_gameplay_actions;
+    use crate::sdk::input::prelude::GameplayInput;
+    let dir = tempfile::tempdir().expect("temp dir");
+    let text = rebind_jump_to_f_and_save(dir.path());
+    assert!(text.contains("\"input_bindings\"") && text.contains("gameplay.jump") && text.contains("KeyF"), "{text}");
+
+    // Restart: the player's actions exist before the file is loaded, so the load rebinds live entities.
+    let mut second = bindings_app(dir.path());
+    let player = second.world_mut().spawn(GameplayInput).id();
+    spawn_gameplay_actions(&mut second.world_mut().commands(), player);
+    second.world_mut().flush();
+    second.update();
+    second.update();
+    let jump = second.world().resource::<BindingProfile>().bindings("gameplay.jump");
+    assert!(jump.contains(&crate::sdk::input::prelude::Binding::from(KeyCode::KeyF)), "{jump:?}");
+    let live = live_bindings(&mut second, "gameplay.jump");
+    assert!(live.iter().any(|binding| binding.contains("KeyF")), "live entities rebound: {live:?}");
+    assert!(!live.iter().any(|binding| binding.contains("Space")), "the old key binding is gone: {live:?}");
+}
+
+#[test]
+fn bad_bindings_in_the_file_are_refused_and_the_defaults_stay() {
+    use crate::sdk::input::BindingProfile;
+    let dir = tempfile::tempdir().expect("temp dir");
+    let text = rebind_jump_to_f_and_save(dir.path());
+    // An action id this build does not know, then a binding that conflicts (W moves the player).
+    for broken in [text.replace("gameplay.jump", "gameplay.teleport"), text.replace("KeyF", "KeyW")] {
+        assert_ne!(broken, text);
+        std::fs::write(file(dir.path()), &broken).expect("write the edited file");
+        let mut app = bindings_app(dir.path());
+        let mut problems = MessageCursor::<SettingsFileProblem>::default();
+        app.update();
+        let problems = drain(&app, &mut problems);
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert_eq!(problems[0].section.as_deref(), Some("input_bindings"), "{problems:?}");
+        assert_eq!(*app.world().resource::<BindingProfile>(), BindingProfile::default(), "defaults stay");
+    }
 }
