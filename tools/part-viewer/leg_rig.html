@@ -388,9 +388,9 @@ function resetPose() { toPoseMode(); for (const s of SIDES) for (const j of Obje
 
 // ---------- animation playback ----------
 mixer = new THREE.AnimationMixer(gltf.scene);
-const clips = gltf.animations.filter(c => c.name.startsWith('Leg_Cycle_'));
+const clips = gltf.animations.filter(c => c.name.startsWith('Leg_Cycle_') || c.name.startsWith('Loco_'));
 const clipSel = document.getElementById('clipSel');
-for (const c of clips) { const o = document.createElement('option'); o.value = c.name; o.textContent = c.name.replace('Leg_Cycle_', ''); clipSel.append(o); }
+for (const c of clips) { const o = document.createElement('option'); o.value = c.name; o.textContent = c.name.replace('Leg_Cycle_', '').replace('Loco_', 'Loco '); clipSel.append(o); }
 clipSel.value = 'Leg_Cycle_Walk';
 function startClip() {
   mixer.stopAllAction();

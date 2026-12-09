@@ -31,7 +31,8 @@ impl AimState {
     }
 
     /// Pure apart from `self`: one frame.
-    pub fn solve(&mut self, input: &RigInput, tuning: &CameraTuning) -> ModeOutput {
+    /// `base_fov_deg`: the player's explore FOV; aiming narrows it by `aim.fov_scale`.
+    pub fn solve(&mut self, input: &RigInput, tuning: &CameraTuning, base_fov_deg: f32) -> ModeOutput {
         let limits = tuning.orbit.pitch_deg;
         self.yaw = wrap_angle(self.yaw - input.look.x);
         self.pitch = (self.pitch - input.look.y).clamp(limits.min.to_radians(), limits.max.to_radians());
@@ -43,7 +44,7 @@ impl AimState {
             roll: 0.0,
             distance_m: aim.distance_m,
             shoulder_m: aim.shoulder_offset_m,
-            fov_deg: aim.fov_deg,
+            fov_deg: base_fov_deg * aim.fov_scale,
         };
         ModeOutput { frame, smoothed: true, collides: true }
     }
@@ -68,11 +69,11 @@ mod tests {
     fn aim_is_closer_and_narrower_than_orbit() {
         let tuning = CameraTuning::fallback();
         let mut aim = AimState::new(0.0, 0.0);
-        let out = aim.solve(&RigInput::default(), &tuning);
+        let out = aim.solve(&RigInput::default(), &tuning, tuning.fov.default_deg);
         assert!(out.frame.distance_m < tuning.orbit.distance_m.default);
         assert!(out.frame.fov_deg < tuning.fov.default_deg);
         assert!(out.frame.shoulder_m > 0.0, "over the right shoulder");
-        aim.solve(&RigInput { look: Vec2::new(0.0, 50.0), ..default() }, &tuning);
+        aim.solve(&RigInput { look: Vec2::new(0.0, 50.0), ..default() }, &tuning, tuning.fov.default_deg);
         assert!((aim.pitch - tuning.orbit.pitch_deg.min.to_radians()).abs() < 1e-6, "pitch limited");
         aim.take_view(7.0, 9.0, &tuning);
         assert!(

@@ -8,13 +8,19 @@
 //! (air weight half-life, crouch progress rate) or already continuous (the body's speed), and the weights are
 //! functions of them.
 //!
-//! Clip time is driven too (seeks): the cycles share one phase that advances at `speed / stride` (feet do not
-//! slide up to `max_playback` times the authored rate), so walk and run stay in step while they blend, and
-//! every loop runs from its first to its last key (no hold at the start of the loop).
+//! The blend space is `character.ron` `cycles`, ordered by authored speed (slow walk 0.54, walk 1.5, jog 2.46,
+//! run 4.0, sprint 6.5 m/s; `Design/Research/01_human_locomotion.md` s12.2): at most two neighbours carry weight
+//! at any speed, handing over inside each cycle's `hand_over_mps` window (a short cross-fade where the gait
+//! changes, e.g. walk -> jog at 2.1-2.3 m/s).
+//!
+//! Clip time is driven too (seeks): the cycles share one phase that advances at `speed / stride` of the blended
+//! stride (feet do not slide), but never faster than the blended `max_rate` times the authored rate (+25 % walks,
+//! +15 % runs), so walk and run stay in step while they blend, and every loop runs from its first to its last key
+//! (no hold at the start of the loop).
 
 use std::f32::consts::PI;
 
-use super::config::{CharacterTuning, CycleTuning};
+use super::config::{CharacterTuning, CycleTuning, MAX_CYCLES};
 
 /// The body's state, per frame.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -33,19 +39,19 @@ pub struct LocomotionInput {
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct NodeWeights {
     pub idle: f32,
-    pub walk: f32,
-    pub run: f32,
+    /// Per locomotion cycle, in `cycles` order (unused slots 0).
+    pub cycles: [f32; MAX_CYCLES],
     pub air: f32,
     pub land: f32,
     pub crouch: f32,
 }
 
-/// Which cycle's foot contacts count (the heavier of walk and run).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum StepSource {
-    #[default]
-    Walk,
-    Run,
+impl NodeWeights {
+    /// Every weight, summed (1 when normalised).
+    #[cfg(test)]
+    pub fn total(&self) -> f32 {
+        self.idle + self.cycles.iter().sum::<f32>() + self.air + self.land + self.crouch
+    }
 }
 
 /// A landing being shown.
@@ -72,7 +78,8 @@ pub struct LocomotionState {
     pub crouch: f32,
     pub landing: Option<Landing>,
     pub weights: NodeWeights,
-    pub step_source: StepSource,
+    /// The heaviest cycle (its foot contacts fire the footsteps).
+    pub step_source: usize,
 }
 
 /// Pure: 0 at or below `a`, 1 at or above `b`, linear between.
@@ -86,25 +93,51 @@ pub fn ramp(x: f32, (a, b): (f32, f32)) -> f32 {
     }
 }
 
-/// Pure: idle / walk / run weights for a planar speed (sum 1).
-pub fn speed_weights(speed: f32, tuning: &CharacterTuning) -> (f32, f32, f32) {
+/// Pure: the idle weight and one weight per cycle for a planar speed (sum 1; at most two neighbouring cycles).
+pub fn speed_weights(speed: f32, tuning: &CharacterTuning) -> (f32, [f32; MAX_CYCLES]) {
     let moving = ramp(speed, tuning.locomotion.idle_to_walk_mps);
-    let running = ramp(speed, tuning.locomotion.walk_to_run_mps);
-    (1.0 - moving, moving * (1.0 - running), moving * running)
+    let mut cycles = [0.0; MAX_CYCLES];
+    let count = tuning.cycles.len().min(MAX_CYCLES);
+    // The first window the speed has not fully passed decides the pair.
+    let mut index = 0;
+    let mut share = 0.0;
+    while index + 1 < count {
+        let window = tuning.cycles.get(index).map_or((0.0, 0.0), |cycle| cycle.hand_over_mps);
+        let t = ramp(speed, window);
+        if t < 1.0 {
+            share = t;
+            break;
+        }
+        index += 1;
+    }
+    if let Some(weight) = cycles.get_mut(index) {
+        *weight = moving * (1.0 - share);
+    }
+    if let Some(weight) = cycles.get_mut(index + 1) {
+        *weight = moving * share;
+    }
+    (1.0 - moving, cycles)
 }
 
 fn natural_rate(tuning: &CharacterTuning, cycle: &CycleTuning) -> f32 {
     1.0 / tuning.loop_seconds(cycle.first_key, cycle.last_key).max(f32::EPSILON)
 }
 
-/// Pure: cycles per second for a speed with this run share (0 = walk, 1 = run): `speed / stride`, at most
-/// `max_playback` times the blended authored rate.
-pub fn cycle_rate(speed: f32, run_share: f32, tuning: &CharacterTuning) -> f32 {
-    let share = run_share.clamp(0.0, 1.0);
-    let stride = tuning.walk.stride_m + (tuning.run.stride_m - tuning.walk.stride_m) * share;
-    let natural = natural_rate(tuning, &tuning.walk)
-        + (natural_rate(tuning, &tuning.run) - natural_rate(tuning, &tuning.walk)) * share;
-    (speed.max(0.0) / stride).min(natural * tuning.locomotion.max_playback)
+/// Pure: cycles per second for a speed and cycle weights: `speed / blended stride`, at most the blended
+/// `max_rate x authored rate`.
+pub fn cycle_rate(speed: f32, cycles: &[f32; MAX_CYCLES], tuning: &CharacterTuning) -> f32 {
+    let (mut total, mut stride, mut cap) = (0.0, 0.0, 0.0);
+    for (weight, cycle) in cycles.iter().zip(&tuning.cycles) {
+        total += weight;
+        stride += weight * cycle.stride_m;
+        cap += weight * natural_rate(tuning, cycle) * cycle.max_rate;
+    }
+    if total <= f32::EPSILON {
+        // Standing: the first cycle's stride (the phase barely moves).
+        let Some(first) = tuning.cycles.first() else { return 0.0 };
+        return (speed.max(0.0) / first.stride_m).min(natural_rate(tuning, first) * first.max_rate);
+    }
+    (speed.max(0.0) / (stride / total)).min(cap / total)
 }
 
 /// Pure: the landing weight over its duration (0 at both ends, so it never pops) times its intensity.
@@ -168,38 +201,37 @@ impl LocomotionState {
             }
         }
 
-        let (idle, walk, run) = speed_weights(speed, tuning);
-        let run_share = if walk + run > 0.0 { run / (walk + run) } else { 0.0 };
-        self.phase_rate = if airborne { 0.0 } else { cycle_rate(speed, run_share, tuning) };
+        let (idle, cycles) = speed_weights(speed, tuning);
+        self.phase_rate = if airborne { 0.0 } else { cycle_rate(speed, &cycles, tuning) };
         self.phase = (self.phase + self.phase_rate * dt).rem_euclid(1.0);
         self.idle_phase = (self.idle_phase
             + dt / tuning.loop_seconds(tuning.idle.first_key, tuning.idle.last_key).max(f32::EPSILON))
         .rem_euclid(1.0);
-        self.step_source = if run > walk { StepSource::Run } else { StepSource::Walk };
+        self.step_source = cycles.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1)).map_or(0, |(index, _)| index);
 
         let ground = 1.0 - self.air;
         let moving = 1.0 - idle;
         let crouch = self.crouch * (1.0 - tuning.locomotion.crouch_walk_mix * moving);
         // Shares of the ground part: crouch first, the landing within the rest, the cycles the remainder.
         let land = self.landing.map_or(0.0, |landing| landing_weight(landing, poses.land_duration_s));
-        let cycles = ground * (1.0 - crouch) * (1.0 - land);
+        let cycles_share = ground * (1.0 - crouch) * (1.0 - land);
         self.weights = NodeWeights {
-            idle: idle * cycles,
-            walk: walk * cycles,
-            run: run * cycles,
+            idle: idle * cycles_share,
+            cycles: cycles.map(|weight| weight * cycles_share),
             air: self.air,
             land: ground * (1.0 - crouch) * land,
             crouch: ground * crouch,
         };
     }
 
-    /// The clip key (fractional) of the walk, run and idle loops for the current phases.
-    pub fn cycle_keys(&self, tuning: &CharacterTuning) -> (f32, f32, f32) {
-        (
-            key_between((tuning.walk.first_key, tuning.walk.last_key), self.phase),
-            key_between((tuning.run.first_key, tuning.run.last_key), self.phase),
-            key_between((tuning.idle.first_key, tuning.idle.last_key), self.idle_phase),
-        )
+    /// The clip key (fractional) of cycle `index` for the current phase.
+    pub fn cycle_key(&self, tuning: &CharacterTuning, index: usize) -> f32 {
+        tuning.cycles.get(index).map_or(0.0, |cycle| key_between((cycle.first_key, cycle.last_key), self.phase))
+    }
+
+    /// The idle loop's clip key (fractional) for the idle phase.
+    pub fn idle_key(&self, tuning: &CharacterTuning) -> f32 {
+        key_between((tuning.idle.first_key, tuning.idle.last_key), self.idle_phase)
     }
 
     /// How much of the clips' root height offset to cancel: the air share (in the air the body, not the
@@ -229,41 +261,57 @@ mod tests {
     }
 
     #[test]
-    fn speed_blend_hands_over_idle_walk_run() {
+    fn speed_blend_hands_over_along_the_cycles() {
         let t = tuning();
-        assert_eq!(speed_weights(0.0, &t), (1.0, 0.0, 0.0));
-        assert_eq!(speed_weights(1.0, &t), (0.0, 1.0, 0.0));
-        assert_eq!(speed_weights(5.0, &t), (0.0, 0.0, 1.0));
-        let (i, w, r) = speed_weights(1.7, &t);
-        assert!(i.abs() < 1e-6 && (w - 0.5).abs() < 1e-5 && (r - 0.5).abs() < 1e-5);
+        let w = |speed| speed_weights(speed, &t);
+        assert_eq!(w(0.0), (1.0, [0.0; MAX_CYCLES]));
+        let near = |a: [f32; MAX_CYCLES], b: [f32; MAX_CYCLES]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-5);
+        assert!(near(w(0.5).1, [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]), "slow walk {:?}", w(0.5));
+        assert!(near(w(1.0).1, [0.5, 0.5, 0.0, 0.0, 0.0, 0.0]), "slow walk -> walk {:?}", w(1.0));
+        assert!(near(w(1.5).1, [0.0, 1.0, 0.0, 0.0, 0.0, 0.0]), "walk {:?}", w(1.5));
+        assert!(near(w(2.2).1, [0.0, 0.5, 0.5, 0.0, 0.0, 0.0]), "walk -> jog cross-fade {:?}", w(2.2));
+        assert!(near(w(4.0).1, [0.0, 0.0, 0.0, 1.0, 0.0, 0.0]), "run {:?}", w(4.0));
+        assert!(near(w(6.5).1, [0.0, 0.0, 0.0, 0.0, 1.0, 0.0]), "sprint {:?}", w(6.5));
+        assert!(near(w(50.0).1, [0.0, 0.0, 0.0, 0.0, 1.0, 0.0]), "beyond: the last cycle");
     }
 
     #[test]
     fn cycle_rate_matches_the_stride_and_is_capped() {
         let t = tuning();
-        // Run at its authored speed: one cycle per 0.8333 s.
-        let authored = 2.05 / (20.0 / 24.0);
-        assert!((cycle_rate(authored, 1.0, &t) - 1.2).abs() < 1e-4);
-        // Sprint 7.5 m/s: 3.66 cycles/s (3.05x), under the 3.2x cap.
-        assert!((cycle_rate(7.5, 1.0, &t) - 7.5 / 2.05).abs() < 1e-4);
-        // Far beyond: capped at 3.2 x 1.2.
-        assert!((cycle_rate(50.0, 1.0, &t) - 3.84).abs() < 1e-4);
-        crate::utils::testing::assert_exact_eq!(cycle_rate(-1.0, 0.5, &t), 0.0);
+        let at = |speed| cycle_rate(speed, &speed_weights(speed, &t).1, &t);
+        // At the game speeds the new cycles play within 4 % of 1x (strides measured on the skinned soles).
+        for (speed, keys) in [(4.0, 17.0), (6.5, 13.0), (1.5, 23.0)] {
+            let ratio = at(speed) / (24.0 / keys);
+            assert!((ratio - 1.0).abs() < 0.04, "{speed} m/s plays at {ratio}x");
+        }
+        // Far beyond: capped at +15 % of the sprint.
+        assert!((at(50.0) - 24.0 / 13.0 * 1.15).abs() < 1e-3);
+        crate::utils::testing::assert_exact_eq!(cycle_rate(-1.0, &[0.0; MAX_CYCLES], &t), 0.0);
+        // Playback stays within the bands everywhere in the game's range (0.5 .. 6.5 m/s): never more than
+        // the cap, and at the authored speeds exactly 1.
+        let mut speed = 0.5;
+        while speed <= 6.5 {
+            let (_, w) = speed_weights(speed, &t);
+            let natural: f32 = w.iter().zip(&t.cycles).map(|(w, c)| w * super::natural_rate(&t, c)).sum::<f32>()
+                / w.iter().sum::<f32>();
+            assert!(at(speed) / natural <= 1.2501, "{speed} m/s plays at {}x", at(speed) / natural);
+            speed += 0.05;
+        }
     }
 
     #[test]
     fn walking_then_jumping_then_landing() {
         let mut state = LocomotionState::default();
         run_for(&mut state, LocomotionInput { speed: 4.0, grounded: true, ..Default::default() }, 1.0);
-        assert!((state.weights.run - 1.0).abs() < 1e-4 && state.weights.air < 1e-4, "{:?}", state.weights);
-        assert_eq!(state.step_source, StepSource::Run);
+        assert!((state.weights.cycles[3] - 1.0).abs() < 1e-4 && state.weights.air < 1e-4, "{:?}", state.weights);
+        assert_eq!(state.step_source, 3, "the run cycle");
         let phase = state.phase;
         run_for(
             &mut state,
             LocomotionInput { speed: 4.0, grounded: false, vertical_speed: 3.0, ..Default::default() },
             0.5,
         );
-        assert!(state.weights.air > 0.99 && state.weights.run < 0.01, "{:?}", state.weights);
+        assert!(state.weights.air > 0.99 && state.weights.cycles[3] < 0.01, "{:?}", state.weights);
         crate::utils::testing::assert_exact_eq!(state.phase_rate, 0.0, "the cycle freezes in the air");
         crate::utils::testing::assert_exact_eq!(state.phase, phase);
         assert!((state.air_tuck - tuning().poses.air_tuck_rising).abs() < 1e-3);
@@ -291,7 +339,7 @@ mod tests {
         assert!((state.weights.crouch - 1.0).abs() < 1e-6);
         run_for(&mut state, LocomotionInput { speed: 1.6, grounded: true, crouching: true, ..Default::default() }, 0.5);
         assert!(
-            (state.weights.crouch - 0.65).abs() < 1e-4 && state.weights.walk + state.weights.run > 0.3,
+            (state.weights.crouch - 0.65).abs() < 1e-4 && state.weights.cycles.iter().sum::<f32>() > 0.3,
             "crouch walk: {:?}",
             state.weights
         );
@@ -324,8 +372,8 @@ mod tests {
             for (speed, grounded, vertical_speed, crouching, landed) in steps {
                 state.step(&LocomotionInput { speed, grounded, vertical_speed, crouching, landed }, &t, 1.0 / 60.0);
                 let w = state.weights;
-                prop_assert!((w.idle + w.walk + w.run + w.air + w.land + w.crouch - 1.0).abs() < 1e-4, "{w:?}");
-                for value in [w.idle, w.walk, w.run, w.air, w.land, w.crouch] {
+                prop_assert!((w.total() - 1.0).abs() < 1e-4, "{w:?}");
+                for value in [w.idle, w.air, w.land, w.crouch].into_iter().chain(w.cycles) {
                     prop_assert!((0.0..=1.0001).contains(&value), "{w:?}");
                 }
                 prop_assert!((0.0..1.0).contains(&state.phase) && (0.0..1.0).contains(&state.idle_phase));

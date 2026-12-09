@@ -26,6 +26,11 @@ pub struct Look;
 #[action_output(bool)]
 pub struct Sprint;
 
+/// Pressed once: toggles walking (the default gait is a run; a gamepad walks by tilting the stick less).
+#[derive(InputAction)]
+#[action_output(bool)]
+pub struct WalkToggle;
+
 /// Held to jump (the character controller decides take-off and how long a held jump keeps rising).
 #[derive(InputAction)]
 #[action_output(bool)]

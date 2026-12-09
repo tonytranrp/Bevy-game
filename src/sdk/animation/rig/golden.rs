@@ -1,5 +1,5 @@
 //! Rig golden test against the baked clips, without the Git LFS glb: `tests/rig_golden/leg_cycles.ron` holds
-//! samples of every `Leg_Cycle_*` clip (written by `tests/rig_golden/extract.py`, see its doc). It checks
+//! samples of every `Leg_Cycle_*` and `Loco_*` clip (written by `tests/rig_golden/extract.py`, see its doc). It checks
 //! the runtime maths (`maths`, `binding`, `follow`) on the real rule files:
 //!
 //! - every main joint is a single-axis rotation within [`TOLERANCE_DEG`] (the read-back is the whole story);
@@ -38,6 +38,8 @@ struct RestEntry {
     name: String,
     parent: Option<String>,
     rotation: (f32, f32, f32, f32),
+    #[serde(default)]
+    translation: (f32, f32, f32),
 }
 
 #[derive(Debug, Deserialize)]
@@ -71,6 +73,46 @@ fn quat((x, y, z, w): (f32, f32, f32, f32)) -> Quat {
 fn delta((x, y, z): (f32, f32, f32)) -> Quat {
     let w = (1.0 - x * x - y * y - z * z).max(0.0).sqrt();
     Quat::from_xyzw(x, y, z, w).normalize()
+}
+
+/// A rest node of the real rig: name, parent, rest local transform.
+pub(super) type RealNode = (String, Option<String>, Transform);
+
+/// The real rig's rest nodes (the leg chains and the root), parents first.
+pub(super) fn real_rest() -> Vec<RealNode> {
+    fixture()
+        .rest
+        .into_iter()
+        .map(|entry| {
+            let (x, y, z) = entry.translation;
+            let rest = Transform::from_translation(Vec3::new(x, y, z)).with_rotation(quat(entry.rotation));
+            (entry.name, entry.parent, rest)
+        })
+        .collect()
+}
+
+/// Both real leg rule files (left, right).
+pub(super) fn real_legs() -> (super::data::LegRig, super::data::LegRig) {
+    (
+        parse_leg_rig(&read("assets/Rig/leg_left_joints.json")).expect("left"),
+        parse_leg_rig(&read("assets/Rig/leg_right_joints.json")).expect("right"),
+    )
+}
+
+/// One baked sample of a clip: the Root translation and every sampled bone's local rotation
+/// (rest * delta), by name. `index` counts the clip's samples in fixture order.
+pub(super) fn real_sample(clip: &str, index: usize) -> Option<(Vec3, Vec<(String, Quat)>)> {
+    let fixture = fixture();
+    let rest: HashMap<String, Quat> = fixture.rest.iter().map(|e| (e.name.clone(), quat(e.rotation))).collect();
+    let sample = fixture.clips.iter().find(|c| c.name == clip)?.samples.get(index)?;
+    let (x, y, z) = sample.root;
+    let bones = fixture
+        .bones
+        .iter()
+        .zip(&sample.delta)
+        .filter_map(|(bone, d)| Some((bone.clone(), *rest.get(bone)? * delta(*d))))
+        .collect();
+    Some((Vec3::new(x, y, z), bones))
 }
 
 fn angle_deg(a: Quat, b: Quat) -> f32 {
@@ -163,8 +205,8 @@ fn rig_maths_reproduce_the_baked_leg_cycles() {
          link at keyframes {worst_link_key:.4} deg, baked link between keyframes up to {:.2} deg ({})",
         worst_link_between.0, worst_link_between.1
     );
-    assert_eq!(fixture.clips.len(), 9, "every Leg_Cycle_* clip");
-    assert!(checked >= 9 * 12);
+    assert_eq!(fixture.clips.len(), 12, "every Leg_Cycle_* and Loco_* clip");
+    assert!(checked >= 12 * 12);
     assert!(
         worst_link_between.0 >= MIN_BETWEEN_ERROR_DEG,
         "the baked link between keyframes was expected to be several degrees off the live follower, got {}",

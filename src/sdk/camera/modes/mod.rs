@@ -137,10 +137,10 @@ impl CameraMode {
     pub fn solve(&mut self, input: &RigInput, tuning: &CameraTuning, prefs: ViewPrefs) -> ModeOutput {
         match self {
             Self::ThirdPersonOrbit(state) => state.solve(input, &tuning.orbit, prefs),
-            Self::Aim(state) => state.solve(input, tuning),
+            Self::Aim(state) => state.solve(input, tuning, prefs.fov_deg),
             Self::Interaction(state) => free_output(state.solve(input.dt)),
             Self::AuthoredShot(shot) => free_output(shot.pose()),
-            Self::Inspect(state) => state.solve(input, tuning),
+            Self::Inspect(state) => state.solve(input, tuning, prefs.fov_deg),
             Self::Cinematic(playback) => free_output(playback.advance(input.dt)),
             Self::Traversal(state) => state.solve(input, tuning, prefs),
             Self::Framing(state) => state.solve(input, tuning, prefs),

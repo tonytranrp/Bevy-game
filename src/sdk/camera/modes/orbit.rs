@@ -57,6 +57,8 @@ pub struct OrbitState {
     /// Swinging behind the target (Recenter pressed, or auto-recenter).
     pub recentering: bool,
     recenter_spring: AngleSpring,
+    /// Current recenter swing speed (rad/s), ramped by `recenter_max_accel_deg_s2`.
+    recenter_rate: f32,
 }
 
 /// Pure: true if the walk input (camera frame, y = forward) points within `max_deg` of straight ahead.
@@ -76,6 +78,7 @@ impl OrbitState {
             idle_s: 0.0,
             recentering: false,
             recenter_spring: AngleSpring::at(yaw),
+            recenter_rate: 0.0,
         }
     }
 
@@ -104,6 +107,7 @@ impl OrbitState {
         if looking {
             self.idle_s = 0.0;
             self.recentering = false;
+            self.recenter_rate = 0.0;
             self.yaw = wrap_angle(self.yaw - input.look.x);
             self.pitch -= input.look.y;
         } else {
@@ -120,17 +124,25 @@ impl OrbitState {
         if input.recenter || (auto && !self.recentering) {
             self.recentering = true;
             self.recenter_spring = AngleSpring::at(self.yaw);
+            self.recenter_rate = 0.0;
         }
         if self.recentering {
             let behind = input.target_yaw();
             let before = self.yaw;
             let sprung = self.recenter_spring.step(behind, tuning.recenter_half_life_s, dt);
             let max_step = tuning.recenter_max_rate_deg_s.to_radians() * dt;
-            self.yaw = wrap_angle(before + angle_delta(before, sprung).clamp(-max_step, max_step));
+            let step = angle_delta(before, sprung).clamp(-max_step, max_step);
+            // Comfort (02 s3.2): the swing's speed changes by at most the max acceleration, so it eases in from
+            // rest instead of jumping to the rate cap.
+            let wanted_rate = if dt > 0.0 { step / dt } else { 0.0 };
+            let max_change = tuning.recenter_max_accel_deg_s2.to_radians() * dt;
+            self.recenter_rate += (wanted_rate - self.recenter_rate).clamp(-max_change, max_change);
+            self.yaw = wrap_angle(before + self.recenter_rate * dt);
             self.recenter_spring.0.value = self.yaw;
             // Done within the tolerance (auto-recenter starts again next frame while its condition holds).
             if angle_delta(self.yaw, behind).abs() <= tuning.recenter_done_deg.to_radians() {
                 self.recentering = false;
+                self.recenter_rate = 0.0;
             }
         }
 

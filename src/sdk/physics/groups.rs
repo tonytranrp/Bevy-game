@@ -13,6 +13,14 @@ pub const CAMERA_PROBE: Group = Group::GROUP_2;
 /// Character bodies (the player's capsule). Not a camera blocker: the boom passes through the Sentinel.
 pub const PLAYER_BODY: Group = Group::GROUP_3;
 
+/// The feet's ground rays (only used in scene queries).
+pub const GROUND_PROBE: Group = Group::GROUP_4;
+
+/// Groups of the feet's ground rays: everything solid except character bodies (and the camera probe).
+pub fn ground_probe_groups() -> CollisionGroups {
+    CollisionGroups::new(GROUND_PROBE, Group::ALL.difference(PLAYER_BODY).difference(CAMERA_PROBE))
+}
+
 /// Groups of the camera sweep: a probe that only looks for camera blockers.
 pub fn camera_probe_groups() -> CollisionGroups {
     CollisionGroups::new(CAMERA_PROBE, CAMERA_BLOCKER)
@@ -42,6 +50,10 @@ mod tests {
         // Rapier: interaction needs both memberships to be in the other's filter.
         let interacts = probe.memberships.intersects(body.filters) && body.memberships.intersects(probe.filters);
         assert!(!interacts);
+        // The feet's ground rays skip the body too, but see the default world colliders.
+        let ground = ground_probe_groups();
+        assert!(!(ground.memberships.intersects(body.filters) && body.memberships.intersects(ground.filters)));
+        assert!(ground.filters.contains(CAMERA_BLOCKER) && (GROUND_PROBE & (CAMERA_PROBE | PLAYER_BODY)).is_empty());
         // The body still collides with the default (all-groups) world colliders.
         assert!(body.filters.intersects(Group::ALL) && body.filters.contains(CAMERA_BLOCKER));
     }

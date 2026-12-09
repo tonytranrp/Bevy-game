@@ -13,31 +13,46 @@
     model: (sole_height_m: -0.9514, yaw_deg: 180.0),
     clips: (
         idle: "Leg_Cycle_Idle",
-        walk: "Leg_Cycle_Walk",
-        run: "Leg_Cycle_Run",
         // Airborne: the tuck part of the jump-tuck clip; the root's feet-on-ground drop is cancelled.
         air: "Leg_Cycle_JumpTuck",
         land: "Leg_Cycle_Land",
         // Crouch idle: the crouch clip's way down and its held pose (keys 0..8).
         crouch: "Leg_Cycle_Crouch",
-        // No arm locomotion clips exist: the arms hold the relaxed hand poses (masked to the arm bones).
+        // The relaxed hand poses (masked to each arm); the cycles with `arms: true` swing the arms over them.
         left_arm: "L3_Pose_Relaxed",
         right_arm: "R3_Pose_Relaxed",
     ),
-    // Locomotion cycles. stride_m = ground covered per cycle at the authored speed: the planted sole sample's
-    // backward slide, least-squares fitted over the stance keys (Walk 0.535-0.537 m/s over 1.3333 s, Run
-    // 2.44-2.48 m/s over 0.8333 s). contacts = touch-down phases (0..1 over the loop) of each foot.
-    walk: (first_key: 0, last_key: 32, stride_m: 0.715, contacts: [(phase: 0.0625, foot: Left), (phase: 0.5625, foot: Right)]),
-    run: (first_key: 0, last_key: 20, stride_m: 2.05, contacts: [(phase: 0.0, foot: Left), (phase: 0.5, foot: Right)]),
+    // The locomotion blend space, ordered by authored speed (= stride / loop time); at any speed two neighbours
+    // share the weight, handing over inside `hand_over_mps`. Design/Research/01_human_locomotion.md s12.1-12.2 with
+    // the COORD gaits (walk 1.5 / run 4.0 / sprint 6.5 m/s): the old phase-1 cycles stay as the slow walk (0.54 m/s)
+    // and the jog (2.46 m/s); Loco_* are authored by assets/Rig/scripts/author_cycles.py at exactly their game
+    // speed (stance feet slide back at that speed, so they play at 1x there). Playback is capped at +25 % (walks)
+    // / +15 % (runs) of the authored rate (s11); a cross-fade at 2.1-2.3 m/s replaces walk by jog (Fr 0.5).
+    // stride_m and contacts: tests/rig_golden/measure_clips.py on the skinned soles (old cycles: the LOG of
+    // 2026-12-08; Loco_*: 1.463-1.468 / 3.887-3.920 / 6.305-6.310 m/s, 2-3 % under the authored speeds because the
+    // generator plants the foot's bone-space sole points, see docs/agent_runs/2026-12-09_motion/LOG.md).
+    cycles: [
+        (name: "walk_slow", clip: "Leg_Cycle_Walk", first_key: 0, last_key: 32, stride_m: 0.715,
+            contacts: [(phase: 0.0625, foot: Left), (phase: 0.5625, foot: Right)], arms: false, max_rate: 1.25,
+            hand_over_mps: (0.7, 1.3)),
+        (name: "walk", clip: "Loco_Walk", first_key: 0, last_key: 23, stride_m: 1.405,
+            contacts: [(phase: 0.0, foot: Left), (phase: 0.5, foot: Right)], arms: true, max_rate: 1.25,
+            hand_over_mps: (2.1, 2.3)),
+        (name: "jog", clip: "Leg_Cycle_Run", first_key: 0, last_key: 20, stride_m: 2.05,
+            contacts: [(phase: 0.0, foot: Left), (phase: 0.5, foot: Right)], arms: false, max_rate: 1.15,
+            hand_over_mps: (2.6, 3.6)),
+        (name: "run", clip: "Loco_Run", first_key: 0, last_key: 17, stride_m: 2.765,
+            contacts: [(phase: 0.0, foot: Left), (phase: 0.5, foot: Right)], arms: true, max_rate: 1.15,
+            hand_over_mps: (4.4, 6.0)),
+        (name: "sprint", clip: "Loco_Sprint", first_key: 0, last_key: 13, stride_m: 3.417,
+            contacts: [(phase: 0.0, foot: Left), (phase: 0.5, foot: Right)], arms: true, max_rate: 1.15,
+            hand_over_mps: (7.0, 8.0)),
+    ],
     idle: (first_key: 0, last_key: 48),
     locomotion: (
-        // Planar speed (m/s) where idle hands over to walk, and walk to run (linear in between).
-        idle_to_walk_mps: (0.1, 0.6),
-        walk_to_run_mps: (1.2, 2.2),
-        // The cycles play at speed / stride; never faster than this many times their authored rate (above
-        // it the feet slide: the authored strides are short for the game's 4 / 7.5 m/s).
-        max_playback: 3.2,
-        // While crouched and moving, this share of the walk cycle shows through the crouch pose.
+        // Planar speed (m/s) where idle hands over to the first cycle.
+        idle_to_walk_mps: (0.1, 0.4),
+        // While crouched and moving, this share of the cycles shows through the crouch pose.
         crouch_walk_mix: 0.35,
     ),
     poses: (
@@ -63,5 +78,82 @@
         // Air weight half-life and crouch in/out time.
         air_half_life_s: 0.06,
         crouch_time_s: 0.25,
+    ),
+    // Foot IK on uneven ground (src/sdk/animation/rig/foot_ik.rs): a ray down per foot; the feet move by
+    // the ground's height under them relative to the feet plane (the clips' flat ground), the pelvis drops by
+    // the lower foot, the knees bend for the higher one, planted soles turn to the ground's normal.
+    foot_ik: (
+        enabled: true,
+        ray_up_m: 0.6,
+        ray_down_m: 0.8,
+        max_raise_m: 0.45,
+        max_drop_m: 0.45,
+        max_pelvis_drop_m: 0.35,
+        // Animated sole height (m): planted below 0.03, swinging above 0.10. Tilt +/-25 deg and a pelvis
+        // smoothed ~0.1 s: Design/Research/01_human_locomotion.md s11, s12.3.
+        contact_m: (0.03, 0.1),
+        max_tilt_deg: 25.0,
+        foot_half_life_s: 0.04,
+        pelvis_half_life_s: 0.08,
+        passes: 3,
+    ),
+    // Head look-at (src/sdk/animation/gaze.rs, rules in src/logic/character/gaze.rs). Numbers from
+    // Design/Research/02_human_vision_and_camera.md s8.2: visor-only zone +/-12 deg, head 0.8 x the rest,
+    // yaw +/-60, pitch -40 / +35, drop beyond 90 / take below 80 deg, latency ~0.15 s, half-lives 0.06 aim /
+    // 0.1 alert / 0.3 idle, glances every 3-8 s for 0.5-2 s, 10-40 deg; look back at a camera in front <= 2.5 s;
+    // head on a point 4-8 m ahead while walking (6); fades out while sprinting.
+    gaze: (
+        enabled: true,
+        visor_zone_deg: 12.0,
+        head_share: 0.8,
+        yaw_limit_deg: 60.0,
+        pitch_down_deg: 40.0,
+        pitch_up_deg: 35.0,
+        acquire_deg: 80.0,
+        release_deg: 90.0,
+        latency_s: 0.15,
+        aim_half_life_s: 0.06,
+        alert_half_life_s: 0.1,
+        idle_half_life_s: 0.3,
+        poi_range_m: 25.0,
+        poi_cone_deg: 60.0,
+        poi_height_m: 0.8,
+        glance_every_s: (3.0, 8.0),
+        glance_dwell_s: (0.5, 2.0),
+        glance_yaw_deg: (10.0, 40.0),
+        camera_stare_s: 2.5,
+        camera_front_deg: 50.0,
+        follow_aim_deg: 20.0,
+        walk_fixation_m: 6.0,
+        // The visor's height above the soles (Body_Head spans 1.61-1.86 m).
+        eye_height_m: 1.75,
+        sprint_fade_mps: (5.0, 6.5),
+    ),
+    // Whole-body lean and landing dip (src/sdk/animation/secondary.rs): pitch = 0.7 atan(a_forward / g) up to 15 deg,
+    // roll = 0.7 atan(a_side / g) up to 20 deg (Design/Research/01_human_locomotion.md s12.3); a landing dips the
+    // pelvis 12 mm per m/s of impact, at most 8 cm (s10: a heavy body sinks into its knees).
+    secondary: (
+        enabled: true,
+        lean_share: 0.7,
+        max_pitch_deg: 15.0,
+        max_roll_deg: 20.0,
+        lean_half_life_s: 0.12,
+        dip_per_mps: 0.012,
+        max_dip_m: 0.08,
+        dip_half_life_s: 0.12,
+    ),
+    // Footstep dust placeholder (src/scene/characters/player/footsteps.rs): one small burst per contact. Ground
+    // hook: terrain steeper than rock_slope_deg counts as rock (a different dust colour; the splat layer later).
+    footsteps: (
+        dust: true,
+        puffs: 6,
+        radius_m: 0.05,
+        grow: 3.0,
+        life_s: 0.7,
+        rise_mps: 0.3,
+        spread_mps: 0.6,
+        drag_per_s: 2.5,
+        ankle_height_m: 0.13,
+        rock_slope_deg: 35.0,
     ),
 )

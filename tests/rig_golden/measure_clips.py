@@ -29,7 +29,8 @@ FOOT_PARTS = re.compile(r'^(Left|Right)_(06_Foot|07_Heel|Toe_\w+_(01_Base|02_Tip
 SAMPLES_PER_MESH = 220
 CONTACT_MM = 3.0
 CYCLES = ['Leg_Cycle_Walk', 'Leg_Cycle_Run', 'Leg_Cycle_Idle', 'Leg_Cycle_Crouch', 'Leg_Cycle_JumpTuck',
-          'Leg_Cycle_Land', 'Leg_Cycle_HighStep', 'Leg_Cycle_Kneel', 'Leg_Cycle_Sit']
+          'Leg_Cycle_Land', 'Leg_Cycle_HighStep', 'Leg_Cycle_Kneel', 'Leg_Cycle_Sit',
+          'Loco_Walk', 'Loco_Run', 'Loco_Sprint']
 
 
 def main():

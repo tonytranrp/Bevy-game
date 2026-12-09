@@ -65,11 +65,12 @@ impl SpringVec3 {
         Self { x: SpringF32::at(value.x), y: SpringF32::at(value.y), z: SpringF32::at(value.z) }
     }
 
-    pub fn step(&mut self, goal: Vec3, half_life_s: f32, dt: f32) -> Vec3 {
+    /// Moves toward `goal`: x and z with `horizontal_half_life_s`, y with `vertical_half_life_s`.
+    pub fn step(&mut self, goal: Vec3, horizontal_half_life_s: f32, vertical_half_life_s: f32, dt: f32) -> Vec3 {
         Vec3::new(
-            self.x.step(goal.x, half_life_s, dt),
-            self.y.step(goal.y, half_life_s, dt),
-            self.z.step(goal.z, half_life_s, dt),
+            self.x.step(goal.x, horizontal_half_life_s, dt),
+            self.y.step(goal.y, vertical_half_life_s, dt),
+            self.z.step(goal.z, horizontal_half_life_s, dt),
         )
     }
 }
@@ -135,7 +136,7 @@ impl FollowSmoothing {
             return *wanted;
         }
         self.held_pivot = dead_zone_goal(self.held_pivot, wanted.pivot, tuning.dead_zone_m);
-        let pivot = self.pivot.step(self.held_pivot, tuning.position_half_life_s, dt);
+        let pivot = self.pivot.step(self.held_pivot, tuning.position_half_life_s, tuning.vertical_half_life_s, dt);
         let rotation_half_life = if smooth_rotation { tuning.rotation_half_life_s } else { 0.0 };
         let yaw = self.yaw.step(wanted.yaw, rotation_half_life, dt);
         let pitch = self.pitch.step(wanted.pitch, rotation_half_life, dt);
@@ -211,6 +212,7 @@ mod tests {
         let tuning = SmoothingTuning {
             position_half_life_s: 0.1,
             rotation_half_life_s: 0.1,
+            vertical_half_life_s: 0.1,
             distance_half_life_s: 0.1,
             dead_zone_m: 0.0,
         };

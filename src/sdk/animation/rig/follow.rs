@@ -14,14 +14,36 @@ use bevy::transform::TransformSystems;
 use super::binding::{BoundLeg, RigBinding};
 use super::maths::{helper_pose, joint_rotation, read_back};
 
-/// The follower system's set (`PostUpdate`, after `AnimationSystems`, before `TransformSystems::Propagate`).
+/// The live rig's set (`PostUpdate`, after `AnimationSystems`, before `TransformSystems::Propagate`).
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct RigFollowSet;
 
-/// Schedules [`follow_rig`].
+/// The stages inside [`RigFollowSet`], in order.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum RigStage {
+    /// [`cancel_root_height`].
+    RootHeight,
+    /// Whole-body lean and landing dip (`sdk/animation/secondary.rs`).
+    Lean,
+    /// Foot IK and pelvis height (`foot_ik.rs`).
+    FootIk,
+    /// [`follow_rig`]: helpers and the knee link from the final main joints.
+    Followers,
+    /// Head look-at (`sdk/animation/gaze.rs`), on the final body.
+    Gaze,
+}
+
+/// Schedules [`cancel_root_height`] and [`follow_rig`] (and orders the stages).
 pub fn plugin(app: &mut App) {
     app.configure_sets(PostUpdate, RigFollowSet.after(bevy::app::AnimationSystems).before(TransformSystems::Propagate))
-        .add_systems(PostUpdate, follow_rig.in_set(RigFollowSet));
+        .configure_sets(
+            PostUpdate,
+            (RigStage::RootHeight, RigStage::Lean, RigStage::FootIk, RigStage::Followers, RigStage::Gaze)
+                .chain()
+                .in_set(RigFollowSet),
+        )
+        .add_systems(PostUpdate, cancel_root_height.in_set(RigStage::RootHeight))
+        .add_systems(PostUpdate, follow_rig.in_set(RigStage::Followers));
 }
 
 /// The rotations the followers want for one leg, from its main joints' current local rotations:
@@ -46,7 +68,7 @@ pub fn follower_rotations(leg: &BoundLeg, joint_rotation_of: impl Fn(Entity) -> 
     out
 }
 
-/// Writes the helper, link and root transforms of every bound character.
+/// Writes the helper and link transforms of every bound character.
 pub fn follow_rig(bindings: Query<&RigBinding>, mut transforms: Query<&mut Transform>) {
     for binding in &bindings {
         for leg in &binding.legs {
@@ -57,6 +79,12 @@ pub fn follow_rig(bindings: Query<&RigBinding>, mut transforms: Query<&mut Trans
                 }
             }
         }
+    }
+}
+
+/// Cancels part of the clips' root height offset ([`RigBinding::root_rest_blend`]).
+pub fn cancel_root_height(bindings: Query<&RigBinding>, mut transforms: Query<&mut Transform>) {
+    for binding in &bindings {
         let (root, rest) = binding.root;
         let blend = binding.root_rest_blend.clamp(0.0, 1.0);
         if blend > 0.0
@@ -120,8 +148,10 @@ mod tests {
         let table = LinkTable::new(vec![(0.0, 0.0), (90.0, 45.0)]).expect("table");
         let leg = BoundLeg {
             joints: vec![bone(knee)],
+            limits: vec![crate::sdk::animation::rig::data::FULL_RANGE],
             helpers: Vec::new(),
             link: BoundLink { bone: bone(link), knee: 0, table },
+            ik: None,
         };
         app.world_mut().spawn(RigBinding { legs: vec![leg], root: (root, Vec3::ZERO), root_rest_blend: 0.0 });
 
@@ -149,7 +179,7 @@ mod tests {
         let mut world = World::new();
         let root = world.spawn(Transform::from_xyz(0.0, -0.3, 0.0)).id();
         world.spawn(RigBinding { legs: Vec::new(), root: (root, Vec3::new(0.0, 0.1, 0.0)), root_rest_blend: 0.5 });
-        let _ = bevy::ecs::system::RunSystemOnce::run_system_once(&mut world, follow_rig);
+        let _ = bevy::ecs::system::RunSystemOnce::run_system_once(&mut world, cancel_root_height);
         let y = world.get::<Transform>(root).map_or(f32::NAN, |t| t.translation.y);
         assert!((y + 0.1).abs() < 1e-6, "half way from -0.3 to the rest 0.1: {y}");
     }

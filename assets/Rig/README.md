@@ -1,19 +1,22 @@
 # Rig — Sentinel (shoulders, arms, legs)
 
-One Blender work file holds the whole rigged character. Not loaded by the game yet: the game still uses the
-uncut `assets/Body`, `assets/Arms` and `assets/Legs` glTF parts. Older builds (shoulder pitch v1, shoulder ball v2 file,
+One Blender work file holds the whole rigged character. The game loads `export/Sentinel_Rig.glb` (stage `sentinel_rig`)
+for the player's Sentinel; the front end still uses the uncut `assets/Body`, `assets/Arms` and `assets/Legs` glTF parts. Older builds (shoulder pitch v1, shoulder ball v2 file,
 arms v3 file, legs v4 / v5) were removed on 2026-12-07; the tracked ones are still in git history.
 
 | File | What |
 |---|---|
 | `Sentinel_Rig.blend` | Body + shoulders (v2 rig) + both arms (v3) + both skinned legs (v6) in armature `Sentinel_Rig` (Git LFS, compressed). `Body_Torso` / `Body_Head` hang on the `Root` bone, so the whole body follows the root height offsets of the leg cycles. |
-| `export/Sentinel_Rig.glb` | Whole character: 167 meshes, one skin of all 100 bones, 100 actions (arm, shoulder and leg tests, poses, cycles) |
+| `export/Sentinel_Rig.glb` | Whole character: 167 meshes, one skin of all 100 bones, 103 actions (arm, shoulder and leg tests, poses, cycles, the `Loco_*` locomotion cycles); textures and materials de-duplicated after export (9 textures, 5 materials) |
 | `export/Sentinel_Arm_Left.glb`, `export/Sentinel_Arm_Right.glb` | One arm each (rigid bone-parented parts, arm actions) |
 | `export/Sentinel_Leg_Left.glb`, `export/Sentinel_Leg_Right.glb` | One leg each (skinned, max 4 influences, deform bones only) |
 | `shoulder_joint.json` | Shoulder yaw / pitch / tuck / plate rules (schema of the v2 shoulder) |
 | `arm_left_joints.json`, `arm_right_joints.json` | Arm joints (schema `sentinel.arm_joints.v3`) |
 | `leg_left_joints.json`, `leg_right_joints.json` | Leg joints, helper-bone rules, knee-link table, clean ranges (schema `sentinel.leg_joints.v3`) |
 | `_inspection_shoulders/`, `_inspection_arm_left/`, `_inspection_arm_right/`, `_inspection_legs/` | Pictures, videos and the full measurement log of each part |
+| `scripts/author_cycles.py` | Authors `Loco_Walk` / `Loco_Run` / `Loco_Sprint` in the blend (headless Blender; see "Locomotion cycles") |
+| `scripts/export_rig.py`, `scripts/dedupe_glb.py` | Exports `export/Sentinel_Rig.glb` with the settings of every earlier export, then de-duplicates its textures / materials (JSON chunk only) |
+| `scripts/render_cycles.py` | Workbench contact frames of cycles from the GAME camera distance (side and back three-quarter) |
 
 Interactive check: `tools/part-viewer/leg_rig.html` (served by the `part-viewer` launch config) poses the legs live
 on `export/Sentinel_Rig.glb` with sliders, draggable joints, foot IK and cycle playback; `__selfTest()` in its console
@@ -283,3 +286,29 @@ stretch ≤ 0.30, volume ≥ 0.85, 0 visible flips.
 - JSON reloaded and validated against the scene: 0 mismatches on both sides.
 - Meshy: not used (0 credits). The two gaps that remain (rear link window, right pouch crossing) are between moving rigid parts.
   A cover would have to compress ~70 % or sit inside the same crossing.
+
+## Locomotion cycles (2026-12-09): Loco_Walk / Loco_Run / Loco_Sprint
+
+Authored headless by `scripts/author_cycles.py` (Blender 5.3: `blender -b Sentinel_Rig.blend --python
+scripts/author_cycles.py -- --save`), then exported with `scripts/export_rig.py` + `scripts/dedupe_glb.py`, then
+`tests/rig_golden/extract.py` and `measure_clips.py`. Numbers from `Design/Research/01_human_locomotion.md`.
+
+| Clip | Game speed | Keys (24 fps) | Cycle | Cadence | Stride (measured) | Duty | Bob | Trunk lean | Arms |
+|---|---|---|---|---|---|---|---|---|---|
+| `Loco_Walk` | 1.5 m/s | 23 | 0.958 s | 125 spm | 1.405 m | 0.58 | 60 mm | 2 deg | shoulder +-17, elbow 15-49 |
+| `Loco_Run` | 4.0 m/s | 17 | 0.708 s | 169 spm | 2.765 m | 0.33 | 64 mm | 8 deg | shoulder 6+-30, elbow 90+-12 |
+| `Loco_Sprint` | 6.5 m/s | 13 | 0.542 s | 222 spm | 3.417 m | 0.24 | 47 mm | 10 deg | shoulder 8+-42, elbow 88+-12 |
+
+- Stance feet are planted and slide back under the body at the clip speed (measured on the skinned soles: walk
+  1.463-1.468, run 3.887-3.920, sprint 6.305-6.310 m/s; 2-3 % under the design speed because the generator plants
+  bone-space points of the foot / heel parts), roll onto the toes about the toe base joints (claws stay flat) in late
+  stance; swing from the research joint curves; ballistic flight; Root carries the pelvis height and the trunk lean.
+- Contacts: left at phase 0, right at 0.5 (by construction). Lowest skinned sole point: -14 mm (walk), -10 mm
+  (run), -15 mm (sprint) in the toe roll; the in-game foot IK lifts planted feet onto the ground anyway.
+- Duty factors are below the research's heavy values (run 0.40-0.42, sprint 0.28-0.30): with a 0.80 m hip-ankle
+  leg the longer stance cannot be reached (IK error > 100 mm), see the motion LOG of 2026-12-09.
+- Every bone is keyed every frame (driven helper / link / tuck / plate bones with their evaluated values); hands keep
+  the relaxed pose. Knee flexion reaches 90 deg (run) and 115 deg (sprint) in swing, past the 74-79 deg where the
+  rocker link meets the calf from the GAME camera (see "Knee" above).
+- Contact sheets: `scripts/render_cycles.py` (not kept in the repo).
+

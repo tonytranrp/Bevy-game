@@ -139,7 +139,8 @@ fn the_orbit_follows_the_player_from_behind() {
         app.update();
     }
     let player_z = app.world().get::<Transform>(rig.player).expect("player").translation.z;
-    assert!(player_z < -2.0, "the player walked north: {player_z}");
+    // One second of the shaped start (0 -> 4 m/s at 3.6 m/s^2): about 1.8 m.
+    assert!(player_z < -1.2, "the player walked north: {player_z}");
     let followed = camera_transform(&app, &rig);
     assert!(
         (followed.translation.z - player_z) > 1.0,
@@ -159,7 +160,8 @@ fn look_turns_the_camera_not_the_body() {
         app.update();
     }
     let after = camera_transform(&app, &rig);
-    assert!(after.rotation.angle_between(before.rotation) > 0.3, "the camera turned");
+    // 200 px at 0.0015 rad/px (camera.ron look.sensitivity_x) = 0.3 rad.
+    assert!(after.rotation.angle_between(before.rotation) > 0.25, "the camera turned");
     let body = app.world().get::<Transform>(rig.player).expect("player");
     assert!(body.rotation.angle_between(Quat::IDENTITY) < 1e-4, "standing still, the body keeps its heading");
 }

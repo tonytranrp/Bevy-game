@@ -8,6 +8,7 @@
 //! - [`config`]: [`ControllerTuning`] (`assets/config/controller.ron`).
 //! - [`controller`]: the character controller (Tnua scheme, body bundle, commands, motion, placement).
 //! - [`CameraProbe`]: the sphere sweep of the camera boom.
+//! - [`GroundProbe`]: rays straight down for the feet (foot IK), skipping character bodies.
 
 pub mod config;
 pub mod controller;
@@ -29,7 +30,7 @@ pub use config::ControllerTuning;
 pub use controller::{
     BodyTrack, CharacterBodies, CharacterCommand, CharacterControlConfig, CharacterMotion, CharacterScheme,
 };
-pub use groups::camera_probe_groups;
+pub use groups::{camera_probe_groups, ground_probe_groups};
 
 use crate::sdk::assets::embedded::install;
 
@@ -98,6 +99,37 @@ impl CameraProbe<'_, '_> {
         let options = ShapeCastOptions::with_max_time_of_impact(length);
         let (_, hit) = context.cast_shape(start, Quat::IDENTITY, delta / length, &ball, options, filter)?;
         Some(hit.time_of_impact.clamp(0.0, length))
+    }
+}
+
+/// A ground point under a ray.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GroundHit {
+    pub point: Vec3,
+    /// Unit, pointing up (`Vec3::Y` when the hit's normal is unusable, e.g. a ray starting inside).
+    pub normal: Vec3,
+}
+
+/// Ground rays for the feet.
+#[derive(SystemParam)]
+pub struct GroundProbe<'w, 's> {
+    rapier: ReadRapierContext<'w, 's>,
+}
+
+impl GroundProbe<'_, '_> {
+    /// The first solid, non-sensor collider straight down from `origin` within `length_m`, character bodies
+    /// skipped ([`groups::PLAYER_BODY`]). `None` if nothing is hit, no physics world exists or the input is
+    /// degenerate.
+    pub fn down(&self, origin: Vec3, length_m: f32) -> Option<GroundHit> {
+        if !(origin.is_finite() && length_m.is_finite() && length_m > 0.0) {
+            return None;
+        }
+        let context = self.rapier.single().ok()?;
+        let filter = QueryFilter::default().exclude_sensors().groups(ground_probe_groups());
+        let (_, hit) = context.cast_ray_and_get_normal(origin, Vec3::NEG_Y, length_m, true, filter)?;
+        let normal =
+            hit.normal.try_normalize().filter(|normal| normal.y > 0.0 && hit.time_of_impact > 0.0).unwrap_or(Vec3::Y);
+        hit.point.is_finite().then_some(GroundHit { point: hit.point, normal })
     }
 }
 
@@ -200,6 +232,45 @@ mod tests {
         }
         let hit = app.world().resource::<Probes>().0.first().copied().flatten().expect("ground hit");
         assert!((hit - (8.0 - 0.3)).abs() < 0.02, "{hit}");
+    }
+
+    #[derive(Resource, Default)]
+    struct Grounds(Vec<Option<GroundHit>>);
+
+    #[test]
+    fn ground_rays_find_slopes_and_skip_character_bodies() {
+        let mut app = physics_app(Vec::new());
+        app.init_resource::<Grounds>().add_systems(Update, |probe: GroundProbe, mut out: ResMut<Grounds>| {
+            out.0 = vec![
+                probe.down(Vec3::new(0.0, 5.0, 0.0), 10.0),
+                probe.down(Vec3::new(30.0, 5.0, 0.0), 10.0),
+                probe.down(Vec3::new(0.0, 5.0, 0.0), 1.0),
+                probe.down(Vec3::NAN, 10.0),
+            ];
+        });
+        // A 25 degree ramp through the origin (top face), and a character body standing on plain ground.
+        let slope = 25f32.to_radians();
+        app.world_mut().spawn((
+            Collider::cuboid(10.0, 0.5, 10.0),
+            Transform::from_rotation(Quat::from_rotation_x(slope)).with_translation(Vec3::NEG_Y * 0.5 / slope.cos()),
+        ));
+        app.world_mut().spawn((Collider::cuboid(10.0, 0.5, 10.0), Transform::from_xyz(30.0, -0.5, 0.0)));
+        app.world_mut().spawn((
+            Collider::ball(0.5),
+            crate::sdk::physics::groups::player_body_groups(),
+            Transform::from_xyz(30.0, 1.0, 0.0),
+        ));
+        for _ in 0..3 {
+            app.update();
+        }
+        let hits = &app.world().resource::<Grounds>().0;
+        let ramp = hits.first().copied().flatten().expect("the ramp");
+        assert!(ramp.point.y.abs() < 0.01, "{}", ramp.point);
+        assert!((ramp.normal.angle_between(Vec3::Y) - slope).abs() < 1e-3, "{}", ramp.normal);
+        let flat = hits.get(1).copied().flatten().expect("ground under the body");
+        assert!(flat.point.y.abs() < 0.01, "the body above it is skipped: {}", flat.point);
+        assert_eq!(hits.get(2).copied().flatten(), None, "too short");
+        assert_eq!(hits.get(3).copied().flatten(), None, "degenerate");
     }
 
     #[test]

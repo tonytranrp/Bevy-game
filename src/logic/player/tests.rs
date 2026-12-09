@@ -158,11 +158,12 @@ fn walking_jumping_and_landing_through_the_controller() {
     let mut landed = MessageCursor::<PlayerLanded>::default();
     run(&mut app, 1.0);
     let _ = drain(&app, &mut landed);
-    // Walk north (camera yaw 0) for a second at 4 m/s.
+    // Run north (camera yaw 0) for a second: the shaped start (0 -> 4 m/s at 3.6 m/s^2, controller.ron
+    // shaping) covers about 0.5 x 3.6 x 1^2 = 1.8 m.
     app.world_mut().get_mut::<MoveIntent>(player).expect("intent").0 = Vec2::Y;
     run(&mut app, 1.0);
     let z = feet(&app, player).translation.z;
-    assert!((-4.2..-3.3).contains(&z), "walked about 4 m north: {z}");
+    assert!((-2.3..-1.3).contains(&z), "ran about 1.8 m north: {z}");
     // Jump while walking: one jump, one landing, the air mode in between.
     // Messages live two updates: collect them every frame.
     let (mut jumps, mut landings, mut changes) = (Vec::new(), Vec::new(), Vec::new());
@@ -179,6 +180,6 @@ fn walking_jumping_and_landing_through_the_controller() {
     assert_eq!(jumps.len(), 1);
     assert_eq!(landings.len(), 1, "{landings:?}");
     assert!(landings[0].impact_speed > 1.0);
-    assert!(changes.contains(&MovementMode::Walk) && changes.contains(&MovementMode::Air), "{changes:?}");
-    assert_eq!(changes.last(), Some(&MovementMode::Walk), "back to walking: {changes:?}");
+    assert!(changes.contains(&MovementMode::Run) && changes.contains(&MovementMode::Air), "{changes:?}");
+    assert_eq!(changes.last(), Some(&MovementMode::Run), "back to running: {changes:?}");
 }

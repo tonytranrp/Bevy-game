@@ -22,7 +22,7 @@
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy_rapier3d::prelude::{
-    Collider, ColliderMassProperties, ExternalForce, Friction, GravityScale, LockedAxes, PhysicsSet, QueryFilter,
+    Ccd, Collider, ColliderMassProperties, ExternalForce, Friction, GravityScale, LockedAxes, PhysicsSet, QueryFilter,
     ReadRapierContext, RigidBody, Velocity,
 };
 use bevy_tnua::builtins::{TnuaBuiltinCrouch, TnuaBuiltinCrouchConfig, TnuaBuiltinJumpConfig, TnuaBuiltinWalkConfig};
@@ -185,6 +185,8 @@ pub fn character_body(tuning: &ControllerTuning, config: &CharacterControlConfig
             Transform::from_translation(centre),
             Velocity::zero(),
             GravityScale(1.0),
+            // Continuous collision detection: fast falls never step through thin ground.
+            Ccd::enabled(),
         ),
         (
             TnuaController::<CharacterScheme>::default(),
@@ -244,6 +246,22 @@ pub fn settle_bodies(
             *velocity = Velocity::zero();
             gravity.0 = 0.0;
             motion.held = true;
+        }
+    }
+}
+
+/// Pure: a velocity with its downward part capped at `max_fall_mps`.
+pub fn capped_fall(velocity: Vec3, max_fall_mps: f32) -> Vec3 {
+    if velocity.y < -max_fall_mps { velocity.with_y(-max_fall_mps) } else { velocity }
+}
+
+/// `FixedUpdate`, `CharacterSet::Prepare` and `CharacterSet::Track`: no body falls faster than
+/// `physics.max_fall_speed_mps` (before the step, and again after it so what is reported respects it).
+pub fn cap_fall_speed(tuning: Res<ControllerTuning>, mut bodies: Query<&mut Velocity, With<CharacterBody>>) {
+    for mut velocity in &mut bodies {
+        let capped = capped_fall(velocity.linear, tuning.physics.max_fall_speed_mps);
+        if capped != velocity.linear {
+            velocity.linear = capped;
         }
     }
 }
@@ -384,7 +402,10 @@ pub fn plugin(app: &mut App) {
     app.configure_sets(FixedUpdate, CharacterSet::Prepare.before(TnuaPipelineSystems::Sensors))
         .configure_sets(FixedUpdate, CharacterSet::Feed.in_set(TnuaUserControlsSystems))
         .configure_sets(FixedUpdate, CharacterSet::Track.after(PhysicsSet::Writeback))
-        .add_systems(FixedUpdate, (refresh_body_globals, settle_bodies).chain().in_set(CharacterSet::Prepare))
+        .add_systems(
+            FixedUpdate,
+            (refresh_body_globals, settle_bodies, cap_fall_speed).chain().in_set(CharacterSet::Prepare),
+        )
         .add_systems(FixedUpdate, feed_controllers.in_set(CharacterSet::Feed))
-        .add_systems(FixedUpdate, track_bodies.in_set(CharacterSet::Track));
+        .add_systems(FixedUpdate, (cap_fall_speed, track_bodies).chain().in_set(CharacterSet::Track));
 }

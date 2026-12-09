@@ -21,6 +21,9 @@ pub struct PhysicsTuning {
     pub substeps: u32,
     /// Downward gravity (m/s^2).
     pub gravity_mps2: f32,
+    /// Character bodies never fall faster than this (m/s); with continuous collision detection on the body
+    /// this keeps long falls from tunnelling through thin ground.
+    pub max_fall_speed_mps: f32,
 }
 
 /// The body capsule. Feet are at the player's origin.
@@ -53,8 +56,13 @@ impl BodyTuning {
 /// Ground movement.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
 pub struct WalkTuning {
+    /// The true walk (walk toggle, or the stick tilted less than `walk_stick_tilt`).
     pub walk_speed_mps: f32,
+    /// The default gait at full stick / any key.
+    pub run_speed_mps: f32,
     pub sprint_speed_mps: f32,
+    /// Stick tilt (0..1) below which the player walks (speed scales with the tilt up to the walk speed).
+    pub walk_stick_tilt: f32,
     pub crouch_speed_mps: f32,
     pub acceleration_mps2: f32,
     pub air_acceleration_mps2: f32,
@@ -64,6 +72,35 @@ pub struct WalkTuning {
     pub cling_distance_m: f32,
     pub coyote_time_s: f32,
     pub free_fall_extra_gravity_mps2: f32,
+}
+
+/// How fast the commanded ground velocity may change (m/s^2): speeding up toward each gait's speed, slowing
+/// down from each gait, and turning (the acceleration across the velocity). Applied by the movement rule on
+/// top of the controller (whose own `walk.acceleration_mps2` stays high so it tracks the command).
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[expect(
+    clippy::struct_field_names,
+    reason = "every field is an acceleration; the unit suffix is the project's naming rule"
+)]
+pub struct ShapingTuning {
+    pub walk_accel_mps2: f32,
+    pub run_accel_mps2: f32,
+    pub sprint_accel_mps2: f32,
+    pub walk_decel_mps2: f32,
+    pub run_decel_mps2: f32,
+    pub sprint_decel_mps2: f32,
+    pub turn_accel_mps2: f32,
+}
+
+/// Speed on slopes (uphill only): full speed up to `full_deg`, then linear down to `slow_factor` at `slow_deg`,
+/// `scramble_factor` up to the controller's `max_slope_deg`; no sprinting uphill above `no_sprint_deg`.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct SlopeTuning {
+    pub full_deg: f32,
+    pub slow_deg: f32,
+    pub slow_factor: f32,
+    pub scramble_factor: f32,
+    pub no_sprint_deg: f32,
 }
 
 /// Jumping.
@@ -99,6 +136,8 @@ pub struct ControllerTuning {
     pub physics: PhysicsTuning,
     pub body: BodyTuning,
     pub walk: WalkTuning,
+    pub shaping: ShapingTuning,
+    pub slope: SlopeTuning,
     pub jump: JumpTuning,
     pub crouch: CrouchTuning,
     pub settle: SettleTuning,
@@ -109,7 +148,7 @@ impl ControllerTuning {
     pub fn fallback() -> Self {
         Self {
             version: 1,
-            physics: PhysicsTuning { hz: 60.0, substeps: 1, gravity_mps2: 9.81 },
+            physics: PhysicsTuning { hz: 60.0, substeps: 1, gravity_mps2: 9.81, max_fall_speed_mps: 25.0 },
             body: BodyTuning {
                 radius_m: 0.4,
                 height_m: 1.8,
@@ -119,8 +158,10 @@ impl ControllerTuning {
                 feet_follow_half_life_s: 0.04,
             },
             walk: WalkTuning {
-                walk_speed_mps: 4.0,
-                sprint_speed_mps: 7.5,
+                walk_speed_mps: 1.5,
+                run_speed_mps: 4.0,
+                sprint_speed_mps: 6.5,
+                walk_stick_tilt: 0.5,
                 crouch_speed_mps: 1.6,
                 acceleration_mps2: 40.0,
                 air_acceleration_mps2: 10.0,
@@ -130,6 +171,22 @@ impl ControllerTuning {
                 cling_distance_m: 0.4,
                 coyote_time_s: 0.15,
                 free_fall_extra_gravity_mps2: 20.0,
+            },
+            shaping: ShapingTuning {
+                walk_accel_mps2: 2.5,
+                run_accel_mps2: 3.6,
+                sprint_accel_mps2: 2.0,
+                walk_decel_mps2: 3.0,
+                run_decel_mps2: 5.5,
+                sprint_decel_mps2: 5.0,
+                turn_accel_mps2: 6.0,
+            },
+            slope: SlopeTuning {
+                full_deg: 25.0,
+                slow_deg: 38.0,
+                slow_factor: 0.6,
+                scramble_factor: 0.4,
+                no_sprint_deg: 30.0,
             },
             jump: JumpTuning {
                 height_m: 1.1,
@@ -186,6 +243,7 @@ impl EmbeddedData for ControllerTuning {
             bad(&mut errors, "physics.substeps: 1..=16");
         }
         positive(&mut errors, "physics.gravity_mps2", phys.gravity_mps2);
+        positive(&mut errors, "physics.max_fall_speed_mps", phys.max_fall_speed_mps);
         for (what, value) in [
             ("body.radius_m", body.radius_m),
             ("body.height_m", body.height_m),
@@ -202,7 +260,15 @@ impl EmbeddedData for ControllerTuning {
         }
         for (what, value) in [
             ("walk.walk_speed_mps", walk.walk_speed_mps),
+            ("walk.run_speed_mps", walk.run_speed_mps),
             ("walk.sprint_speed_mps", walk.sprint_speed_mps),
+            ("shaping.walk_accel_mps2", self.shaping.walk_accel_mps2),
+            ("shaping.run_accel_mps2", self.shaping.run_accel_mps2),
+            ("shaping.sprint_accel_mps2", self.shaping.sprint_accel_mps2),
+            ("shaping.walk_decel_mps2", self.shaping.walk_decel_mps2),
+            ("shaping.run_decel_mps2", self.shaping.run_decel_mps2),
+            ("shaping.sprint_decel_mps2", self.shaping.sprint_decel_mps2),
+            ("shaping.turn_accel_mps2", self.shaping.turn_accel_mps2),
             ("walk.crouch_speed_mps", walk.crouch_speed_mps),
             ("walk.acceleration_mps2", walk.acceleration_mps2),
             ("walk.spring_strength", walk.spring_strength),
@@ -224,8 +290,18 @@ impl EmbeddedData for ControllerTuning {
         ] {
             non_negative(&mut errors, what, value);
         }
-        if walk.sprint_speed_mps < walk.walk_speed_mps {
-            bad(&mut errors, "walk.sprint_speed_mps: at least walk_speed_mps");
+        if !(walk.walk_speed_mps <= walk.run_speed_mps && walk.run_speed_mps <= walk.sprint_speed_mps) {
+            bad(&mut errors, "walk: walk_speed_mps <= run_speed_mps <= sprint_speed_mps");
+        }
+        let slope = &self.slope;
+        if !(0.0 <= slope.full_deg && slope.full_deg < slope.slow_deg && slope.slow_deg <= walk.max_slope_deg) {
+            bad(&mut errors, "slope: 0 <= full_deg < slow_deg <= walk.max_slope_deg");
+        }
+        if !((0.0..=1.0).contains(&slope.slow_factor) && (0.0..=1.0).contains(&slope.scramble_factor)) {
+            bad(&mut errors, "slope: factors in 0..=1");
+        }
+        if !(walk.walk_stick_tilt > 0.0 && walk.walk_stick_tilt < 1.0) {
+            bad(&mut errors, "walk.walk_stick_tilt: in (0, 1)");
         }
         if !(walk.max_slope_deg > 0.0 && walk.max_slope_deg < 90.0) {
             bad(&mut errors, "walk.max_slope_deg: in (0, 90)");
@@ -279,7 +355,7 @@ mod tests {
             "height_m - step_height_m",
             "max_slope_deg",
             "spring_dampening",
-            "sprint_speed_mps",
+            "walk_speed_mps <= run_speed_mps",
             "crouch.sink_m",
         ] {
             assert!(errors.iter().any(|e| e.contains(expected)), "{expected} not in {errors:?}");
