@@ -10,6 +10,7 @@ pub mod input;
 pub mod loading;
 pub mod lobby;
 pub mod player;
+pub mod save;
 pub mod settings;
 pub mod ui;
 pub mod world;

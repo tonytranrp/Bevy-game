@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 67cd421c4cb7c12843091d34adaa13f9089d9a2943212e2f78d09778eb1250cd # shrinks to payload = [98, 22, 98, 25, 57, 78, 17, 100, 97, 202, 96, 79, 150, 9, 87, 37, 120, 17, 8, 179, 38, 234, 69, 27, 39, 48, 56, 151, 14, 20, 88, 200, 96, 64, 90, 2, 29, 102, 64, 196, 99, 67, 237, 15, 157, 84, 96, 207, 22, 192, 0], at = Index(10589797523796224076), flip = 32

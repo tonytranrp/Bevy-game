@@ -1,5 +1,6 @@
 //! Versioned save data types, one file per area:
 //! - `world.rs`: `WorldSaveV1` (regions, unlocks, sites, clock, weather, inventory, nodes, refining jobs).
+//! - `game.rs`: `GameSaveV1` (one slot: the world and the player's spot), its file codec and migrations.
 
-#[expect(dead_code, reason = "used by the planned save system and logic/world/persist.rs; round-trip tested")]
+pub mod game;
 pub mod world;

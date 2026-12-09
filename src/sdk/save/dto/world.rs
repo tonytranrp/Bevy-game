@@ -1,9 +1,9 @@
 //! `WorldSaveV1`: the persistent state of the open world, as a versioned DTO with stable ids only (never
 //! `Entity`, never enum discriminants: enums serialize by variant name).
 //!
-//! File shape: `(version: 1, world: ( ... ))`. [`decode`] reads the version first, decodes that version's
-//! DTO, migrates it one version at a time to the current one (only V1 exists) and validates it
-//! ([`validate`]); a future version fails safely. Conversion to and from the live resources is in
+//! Stored inside a game save (`game.rs`, the envelope carries the versions). The standalone world file
+//! `(version: 1, world: ( ... ))` (`encode` / `decode`, test builds) reads the version first, decodes that
+//! version's DTO and validates it ([`validate`]); a future version fails safely. Conversion to and from the live resources is in
 //! `logic/world/persist.rs` (the live types belong to `logic`).
 
 use std::collections::HashSet;
@@ -116,6 +116,7 @@ pub struct RefineJobV1 {
 }
 
 /// The file: the version first, then that version's payload.
+#[cfg(test)]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 struct WorldSaveFileV1 {
     version: u32,
@@ -123,6 +124,7 @@ struct WorldSaveFileV1 {
 }
 
 /// Only the version, read before the payload.
+#[cfg(test)]
 #[derive(Debug, Deserialize)]
 struct SaveHeader {
     version: u32,
@@ -133,9 +135,11 @@ struct SaveHeader {
 pub enum SaveError {
     /// The text is not a world save of the declared version.
     #[error("cannot parse world save: {0}")]
+    #[cfg_attr(not(test), expect(dead_code, reason = "only the standalone world file (tests) is parsed here; game saves go through sdk/save/dto/game.rs"))]
     Parse(String),
     /// Written by a newer build (or garbage): never guessed at.
     #[error("world save version {0} is not supported (newest: {WORLD_SAVE_VERSION})")]
+    #[cfg_attr(not(test), expect(dead_code, reason = "only the standalone world file (tests) is versioned here; game saves use the envelope"))]
     UnsupportedVersion(u32),
     /// The same id appears twice in a list that must be unique.
     #[error("duplicate {what} {id:?} in world save")]
@@ -145,13 +149,15 @@ pub enum SaveError {
     BadNumber(String),
 }
 
-/// Encodes the current version as RON.
+/// Encodes the current version as RON (the standalone world file: tests and tools; the game writes `GameSaveV1`).
+#[cfg(test)]
 pub fn encode(save: &WorldSaveV1) -> Result<String, SaveError> {
     let file = WorldSaveFileV1 { version: WORLD_SAVE_VERSION, world: save.clone() };
     ron::ser::to_string_pretty(&file, ron::ser::PrettyConfig::default()).map_err(|error| SaveError::Parse(error.to_string()))
 }
 
-/// Decodes any supported version, migrates it to the current one and validates it.
+/// Decodes any supported version, migrates it to the current one and validates it (standalone world file).
+#[cfg(test)]
 pub fn decode(text: &str) -> Result<WorldSaveV1, SaveError> {
     let header: SaveHeader = ron::from_str(text).map_err(|error| SaveError::Parse(error.to_string()))?;
     let current = match header.version {

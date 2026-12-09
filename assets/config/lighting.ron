@@ -1,0 +1,22 @@
+// Fallback level and its light (scene/world/levels/test_level.rs, scene/world/lighting/lights.rs): shown only
+// when the game is entered WITHOUT a region; regions are lit by their sky. Embedded at compile time.
+// Schema: src/sdk/world/config/lighting.rs. Invalid file -> error logged, built-in fallback used.
+// Colours sRGB 0..1, distances metres, light intensity lumens.
+(
+    version: 1,
+    fallback_light: (
+        color: (0.992, 0.643, 0.686),   // rose
+        intensity_lm: 1000000.0,
+        range_m: 20.0,
+        position: (-2.0, 4.0, -0.75),
+        shadows: true,
+    ),
+    fallback_level: (
+        floor_half_size_m: 10.0,
+        color: (1.0, 1.0, 1.0),
+        boxes: [
+            (size_m: (2.0, 0.5, 1.0), position: (0.0, 0.25, -3.0)),
+            (size_m: (2.0, 0.5, 1.0), position: (0.75, 1.75, 0.0)),
+        ],
+    ),
+)

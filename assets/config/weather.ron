@@ -36,4 +36,11 @@
         thresholds_mps: [3.5, 8.0, 14.0, 20.0],
         hysteresis_mps: 0.5,
     ),
+    // How the blended weather drives the sky (logic/time_weather/sky.rs). All maps are linear. TUNING.
+    sky: (
+        haze_from_cloud: 0.45,   // FogBlend.haze = cloud_cover * this + rain * haze_from_rain (clamped 0..1)
+        haze_from_rain: 0.6,
+        fog_from_density: 1.0,   // FogBlend.fog = fog_density * this (clamped 0..1)
+        cloud_dimming: 0.7,      // sun and moon light x (1 - cloud_cover * this)
+    ),
 )

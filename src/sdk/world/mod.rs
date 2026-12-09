@@ -10,6 +10,7 @@
 //! - `validate.rs`: every rule, as a typed error list; file-existence checks kept separate.
 //! - `embedded.rs`: the embedded-file pattern (resource, or error resource + fallback).
 //! - `scope.rs`: `RegionScoped` and its despawn system.
+//! - `ground.rs`: `RegionGround`, the marker on a region's walkable ground root.
 //! - `random.rs`: counter-based draws on `bevy_prng::WyRand`.
 //! - `load_target.rs`: which region the region loading stage loads.
 //! - `dev_check.rs` (`dev` feature): validates the world data on disk at startup and logs problems.
@@ -19,6 +20,7 @@ pub mod config;
 #[cfg(feature = "dev")]
 pub mod dev_check;
 pub mod embedded;
+pub mod ground;
 pub mod ids;
 pub mod kinds;
 pub mod load_target;
@@ -30,6 +32,7 @@ pub mod validate;
 use bevy::prelude::*;
 
 pub use catalog::{RegionCatalog, RegionEntry, UnlockRequirement};
+pub use ground::RegionGround;
 pub use ids::{ItemId, NodeId, NodeKindId, RecipeId, RegionId, SiteId, StationId, StationKindId, TeleportPointId};
 pub use kinds::{DayPhase, EnergySiteKind, SiteState, WeatherKind};
 pub use load_target::RegionLoadTarget;

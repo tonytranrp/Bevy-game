@@ -1,5 +1,5 @@
 //! World clock tuning, from `assets/config/world_clock.ron` (embedded): day length, the time a new game
-//! starts at, the day-phase thresholds and the calendar day for the sun path. Rules live in
+//! starts at, the day-phase thresholds, the calendar day for the sun path and the moon's cycle. Rules live in
 //! `logic/time_weather/clock.rs`. Fallback: a 40-minute day starting at noon.
 
 use bevy::prelude::*;
@@ -27,6 +27,18 @@ pub struct WorldClockConfig {
     pub start_day_of_year: u32,
     /// Where each phase begins (day fractions, strictly increasing: dawn < day < dusk < night).
     pub phases: PhaseThresholds,
+    /// The moon's cycle.
+    pub moon: MoonTuning,
+}
+
+/// The moon's cycle (`logic/time_weather/sky.rs`): its age is `(days since the new game + start_age_days)`
+/// modulo `synodic_days`; age 0 = new moon (rises with the sun), half a cycle = full moon (opposite the sun).
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct MoonTuning {
+    /// Days from one new moon to the next (> 0; the real month is 29.53).
+    pub synodic_days: f64,
+    /// The moon's age on day 0 (days, `0..synodic_days`).
+    pub start_age_days: f64,
 }
 
 /// Day fractions at which the phases begin. Night runs from `night` over midnight to `dawn`.
@@ -82,6 +94,12 @@ impl EmbeddedData for WorldClockConfig {
         if self.start_day_of_year >= DAYS_PER_YEAR {
             errors.push(WorldDataError::BadNumber { what: "start_day_of_year".to_owned() });
         }
+        if !(self.moon.synodic_days.is_finite() && self.moon.synodic_days > 0.0) {
+            errors.push(WorldDataError::BadNumber { what: "moon.synodic_days".to_owned() });
+        }
+        if !(self.moon.start_age_days.is_finite() && (0.0..self.moon.synodic_days).contains(&self.moon.start_age_days)) {
+            errors.push(WorldDataError::BadNumber { what: "moon.start_age_days (0..synodic_days)".to_owned() });
+        }
         let starts = self.phases.starts();
         let increasing = starts.array_windows().all(|[(earlier, _), (later, _)]| earlier < later);
         let in_day = starts.iter().all(|(start, _)| (0.0..1.0).contains(start));
@@ -98,6 +116,7 @@ impl EmbeddedData for WorldClockConfig {
             start_fraction: 0.5,
             start_day_of_year: 172,
             phases: PhaseThresholds { dawn: 0.22, day: 0.29, dusk: 0.72, night: 0.8 },
+            moon: MoonTuning { synodic_days: 29.53, start_age_days: 10.0 },
         })
     }
 }
@@ -136,6 +155,12 @@ mod tests {
         let mut order = good.clone();
         order.phases.day = order.phases.dusk;
         assert!(!order.validate().is_empty());
+        let mut moon = good.clone();
+        moon.moon.synodic_days = 0.0;
+        assert!(!moon.validate().is_empty());
+        let mut age = good.clone();
+        age.moon.start_age_days = age.moon.synodic_days;
+        assert!(!age.validate().is_empty());
         let mut nan = good.clone();
         nan.phases.night = f64::NAN;
         assert!(!nan.validate().is_empty());

@@ -1,6 +1,6 @@
 //! Weather and wind tuning, from `assets/config/weather.ron` (embedded): per weather kind how long it
 //! lasts, how fast the world blends into it and what it looks like (targets); wetness rates; wind noise
-//! and the speed thresholds that are reported. Odds per region are in each region manifest. Rules live in
+//! and the speed thresholds that are reported; how the blended weather drives the sky (fog, sun dimming). Odds per region are in each region manifest. Rules live in
 //! `logic/time_weather`. Fallback: every kind lasts 10-20 min with neutral targets.
 
 use bevy::prelude::*;
@@ -23,6 +23,23 @@ pub struct WeatherConfig {
     pub kinds: Vec<WeatherTuning>,
     pub wetness: WetnessTuning,
     pub wind: WindTuning,
+    pub sky: WeatherSkyTuning,
+}
+
+/// How the blended weather drives the sky (`logic/time_weather/sky.rs`): `FogBlend.haze =
+/// cloud_cover * haze_from_cloud + rain * haze_from_rain`, `FogBlend.fog = fog_density * fog_from_density`
+/// (each clamped to 0..=1), sun and moon light scaled by `1 - cloud_cover * cloud_dimming`. Every map is
+/// linear, so a weather blend moves the sky monotonically.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct WeatherSkyTuning {
+    /// Haze per unit of cloud cover (>= 0).
+    pub haze_from_cloud: f32,
+    /// Haze per unit of rain (>= 0).
+    pub haze_from_rain: f32,
+    /// Fog per unit of fog density (>= 0).
+    pub fog_from_density: f32,
+    /// Light lost at full cloud cover (0..=1).
+    pub cloud_dimming: f32,
 }
 
 /// One weather kind.
@@ -133,6 +150,10 @@ impl EmbeddedData for WeatherConfig {
         check_non_negative(&mut errors, "wind.direction_wander_deg", wind.direction_wander_deg);
         check_positive(&mut errors, "wind.direction_period_secs", wind.direction_period_secs);
         check_non_negative(&mut errors, "wind.hysteresis_mps", wind.hysteresis_mps);
+        check_non_negative(&mut errors, "sky.haze_from_cloud", self.sky.haze_from_cloud);
+        check_non_negative(&mut errors, "sky.haze_from_rain", self.sky.haze_from_rain);
+        check_non_negative(&mut errors, "sky.fog_from_density", self.sky.fog_from_density);
+        check_unit(&mut errors, "sky.cloud_dimming", self.sky.cloud_dimming);
         let thresholds_ok = wind.thresholds_mps.first().is_some_and(|&first| first > wind.hysteresis_mps)
             && wind.thresholds_mps.iter().all(|speed| speed.is_finite() && *speed > 0.0)
             && wind.thresholds_mps.array_windows().all(|[lower, upper]| upper - lower > 2.0 * wind.hysteresis_mps);
@@ -170,6 +191,7 @@ impl EmbeddedData for WeatherConfig {
                 thresholds_mps: vec![10.0],
                 hysteresis_mps: 0.5,
             },
+            sky: WeatherSkyTuning { haze_from_cloud: 0.5, haze_from_rain: 0.5, fog_from_density: 1.0, cloud_dimming: 0.5 },
         })
     }
 }
@@ -208,6 +230,10 @@ mod tests {
         let mut thresholds = good.clone();
         thresholds.wind.thresholds_mps = vec![8.0, 5.0];
         assert!(!thresholds.validate().is_empty());
+        let mut sky = good.clone();
+        sky.sky.cloud_dimming = 1.5;
+        sky.sky.haze_from_rain = -0.1;
+        assert_eq!(sky.validate().len(), 2);
         let mut close = good.clone();
         close.wind.hysteresis_mps = 100.0;
         assert!(!close.validate().is_empty());

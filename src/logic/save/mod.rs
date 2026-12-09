@@ -1,0 +1,62 @@
+//! Save games: the save / load orders, their file jobs on the IO task pool, autosaves, and the conversion
+//! between the live game and `GameSaveV1`.
+//!
+//! - `requests.rs`: the `SaveGameRequested` / `LoadGameRequested` handlers, capture, write, read, apply.
+//! - `game.rs`: `capture_game` / `apply_game` (world via `logic/world/persist.rs`, the player's spot).
+//! - `autosave.rs`: interval and region-arrival autosaves.
+//! - policy: `assets/config/save.ron` (`sdk::save::SavePolicy`).
+//! - `dev.rs` (`dev` feature): `SENTINEL_AUTO_SAVE_SLOT`, `SENTINEL_AUTO_LOAD_SLOT` for runtime checks.
+//!
+//! Storage and format: `sdk/save` (envelope, checksum, atomic writes, backups, migrations, `SaveRoot`).
+//! Systems run in `GameSet::Logic` after the world rules, in every state (an order always gets an answer).
+
+pub mod autosave;
+#[cfg(feature = "dev")]
+mod dev;
+pub mod game;
+pub mod requests;
+
+#[cfg(test)]
+mod tests;
+
+use bevy::app::OnAppExitSystems;
+use bevy::prelude::*;
+
+pub use crate::sdk::save::SavePolicy;
+pub use requests::SaveJobs;
+
+use crate::sdk::save::storage::SaveRoot;
+use crate::sdk::schedule::{GameSet, GameState, WorldSet};
+use crate::sdk::world::embedded;
+
+/// Saving and loading.
+pub struct SavePlugin;
+
+impl Plugin for SavePlugin {
+    fn build(&self, app: &mut App) {
+        embedded::install::<SavePolicy>(app);
+        app.init_resource::<SaveRoot>()
+            .init_resource::<SaveJobs>()
+            .init_resource::<autosave::AutosaveClock>()
+            .init_resource::<autosave::AutosaveGate>()
+            .add_systems(
+                Update,
+                (
+                    autosave::autosave_on_entry,
+                    autosave::autosave_on_interval.run_if(in_state(GameState::Playing)),
+                    requests::handle_load_requests,
+                    requests::start_loads,
+                    requests::handle_save_requests,
+                    requests::start_saves,
+                    requests::poll_saves,
+                    requests::finish_loads,
+                )
+                    .chain()
+                    .in_set(GameSet::Logic)
+                    .after(WorldSet::Travel),
+            );
+        app.add_systems(Last, requests::finish_saves_on_exit.in_set(OnAppExitSystems));
+        #[cfg(feature = "dev")]
+        app.add_plugins(dev::plugin);
+    }
+}

@@ -43,6 +43,21 @@ pub enum TravelRefusal {
     PointLocked,
 }
 
+impl std::fmt::Display for TravelRefusal {
+    /// Short player-facing text (sentence case, no trailing period).
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::CatalogUnavailable => "the region list could not be read",
+            Self::NotInRegion => "travel is not possible right now",
+            Self::SameRegion => "you are already in this region",
+            Self::UnknownRegion => "there is no such region",
+            Self::RegionLocked => "this region is still locked",
+            Self::UnknownPoint => "there is no such teleport point",
+            Self::PointLocked => "this teleport point is still locked",
+        })
+    }
+}
+
 /// Fact: a travel order was refused; nothing changed.
 #[derive(Message, Debug, Clone)]
 pub struct RegionTravelRefused {
@@ -107,6 +122,17 @@ pub enum LocalTeleportRefusal {
     UnknownPoint,
     /// The point is not unlocked yet.
     PointLocked,
+}
+
+impl std::fmt::Display for LocalTeleportRefusal {
+    /// Short player-facing text (sentence case, no trailing period).
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::NotInRegion => "you are not in a region",
+            Self::UnknownPoint => "there is no such teleport point here",
+            Self::PointLocked => "this teleport point is still locked",
+        })
+    }
 }
 
 /// Fact: a local teleport order was refused.

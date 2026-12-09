@@ -3,6 +3,9 @@
 //!
 //! Every crossing of a phase threshold sends `DayPhaseChanged` and every midnight `NewDayStarted`, exactly
 //! once and in time order, even when one frame spans several crossings or days ([`WorldClock::advance`]).
+//!
+//! [`ClockRate`] multiplies the game time the clock (and with it the weather, respawns and jobs) advances by:
+//! 1 in normal play; dev builds set it from `SENTINEL_TIME_SCALE` to watch days pass quickly.
 
 use bevy::prelude::*;
 
@@ -26,6 +29,16 @@ pub struct WorldClock {
     pub delta_secs: f64,
     /// The current part of the day.
     pub phase: DayPhase,
+}
+
+/// Game-time multiplier of the world clock (see the module doc). Non-finite or negative values count as 0.
+#[derive(Resource, Debug, Clone, Copy, PartialEq)]
+pub struct ClockRate(pub f64);
+
+impl Default for ClockRate {
+    fn default() -> Self {
+        Self(1.0)
+    }
 }
 
 /// One crossing during an advance, in time order.
@@ -110,12 +123,14 @@ impl FromWorld for WorldClock {
 /// `WorldSet::Clock`, in `AppState::InGame`: advances by the virtual (pausable) time and reports crossings.
 pub(super) fn tick_clock(
     time: Res<Time<Virtual>>,
+    rate: Res<ClockRate>,
     config: Res<WorldClockConfig>,
     mut clock: ResMut<WorldClock>,
     mut phases: MessageWriter<DayPhaseChanged>,
     mut days: MessageWriter<NewDayStarted>,
 ) {
-    let secs = time.delta_secs_f64();
+    let scale = if rate.0.is_finite() { rate.0.max(0.0) } else { 0.0 };
+    let secs = time.delta_secs_f64() * scale;
     if secs <= 0.0 {
         if clock.delta_secs != 0.0 {
             clock.delta_secs = 0.0;

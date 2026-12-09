@@ -187,16 +187,22 @@ Bevy game/
 │   │   ├── animation/         timeline.rs (eased keyframe tracks), channel.rs (driver fields as AnimatableProperty)
 │   │   ├── audio/             cues.rs (sound cue STUB); (planned) bevy_seedling mixer
 │   │   ├── render/            warmup/ (pipeline warm-up probe, off by default), vfx.rs (particle STUB); (planned) materials/, post/
-│   │   ├── save/              (planned) dto/, storage/
-│   │   └── settings/          accessibility.rs (reduced motion); (planned) graphics, controls
+│   │   ├── save/              dto/ (WorldSaveV1, GameSaveV1), storage/ (envelope + FNV-1a checksum, atomic writes,
+│   │   │                      backups, migrations, SaveRoot/SettingsRoot), policy.rs (save.ron)
+│   │   └── settings/          accessibility.rs, camera.rs, registry.rs (settings sections), sections.rs (camera,
+│   │                          accessibility, graphics), persist.rs (settings.ron file), policy.rs
 │   ├── events/                EventsPlugin + EventCatalog + register_messages!
-│   │   ├── messages/          app, loading, frontend, lobby, input, player, combat, world, ui, settings
+│   │   ├── messages/          app, loading, frontend, lobby, input, player, combat, world, ui, settings, save
 │   │   └── triggers/          damage, interaction, animation, frontend (clip keyframes)
 │   ├── logic/                 LogicPlugin
 │   │   ├── state/             app_state.rs (hub -> loading -> game -> hub), pause.rs (pause / resume / quit)
 │   │   ├── loading/           stage runner: run, stages, policy, requests (retry / skip), progress, input
 │   │   ├── frontend/          title input (any key), lobby intro (cinematic start/finish, watchdog), dev automation
 │   │   ├── lobby/             ready flags per seat, start countdown
+│   │   ├── world/             regions, travel, unlocks, persist, placement (PlacePlayerRequested), grounding
+│   │   ├── time_weather/      world clock, sun, weather, wind, sky (clock + weather -> SunState / FogBlend)
+│   │   ├── save/              save / load orders, IO jobs, autosave
+│   │   ├── settings/          settings file load (startup), debounced writes, ChangeSetting
 │   │   ├── player/            components, input (actions -> intents), look, movement, fov, view, query (PlayerQuery)
 │   │   ├── character/         (planned) rig/, animation/, cape
 │   │   ├── combat/            (planned) weapons/
@@ -204,7 +210,8 @@ Bevy game/
 │   │   └── rules/             (planned)
 │   └── scene/                 ScenePlugin
 │       ├── world/             frontend/ (front-end camera, lights, background stub), levels/ (hub.rs pedestal,
-│       │                      test_level.rs), lighting/lights.rs, props/
+│       │                      test_level.rs no-region fallback), lighting/lights.rs, props/, regions/ (ground +
+│       │                      placeholder ground, sky, placeholder visuals, pad sensor), feedback.rs (toasts)
 │       ├── characters/        player/ (spawn.rs, view_model.rs), sentinel/ (frontend.rs shared character + visor,
 │       │                      assembly.rs boot build-up)
 │       ├── ui/                frontend/ (shared elements, spots, hand-off clips), hud/ (crosshair, controls hint, status),

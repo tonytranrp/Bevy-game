@@ -1,12 +1,13 @@
 //! Conversion between the live world resources and the `WorldSaveV1` DTO (`sdk/save/dto/world.rs`).
 //!
 //! - [`capture`]: reads the resources of `logic::world`, `logic::time_weather`, `logic::energy` and
-//!   `logic::chemistry` (stable ids only, sorted, times relative to the world clock).
+//!   `logic::chemistry` (stable ids only, sorted, times relative to the world clock). The saved region is the
+//!   current one, else the travel destination (`PendingRegion`), else the resume point.
 //! - [`restore`]: replaces those resources from a decoded save. Call it outside a region (menu): the next
 //!   "Entering the world" arrives where the save was (`ResumeRegion`) and keeps the saved weather.
 //!   Unknown items are dropped, counts capped at their stack limit, job reservations rebuilt.
 //!
-//! The save system (storage, slots, UI) is not built yet; these are its world part, tested by round trips.
+//! The game save (`logic/save/game.rs`) wraps these with the player's spot; storage is `sdk/save/storage`.
 
 use bevy::prelude::*;
 
@@ -20,14 +21,20 @@ use crate::sdk::world::config::{ChemistryConfig, WorldClockConfig};
 use crate::sdk::world::embedded::EmbeddedData;
 use crate::utils::math::cast::f64_to_f32;
 
-use super::current::{CurrentRegion, ResumeRegion};
+use super::current::{CurrentRegion, PendingRegion, ResumeRegion};
 use super::unlocks::UnlockState;
 
 /// The world part of a save, from the live resources (missing resources count as a new game's).
 pub fn capture(world: &World) -> WorldSaveV1 {
+    // In a region: that one; travelling: the destination; in the menu: where the next entry goes.
     let current = world
         .get_resource::<CurrentRegion>()
         .and_then(|current| current.visit().map(|visit| RegionVisitV1 { region: visit.region.clone(), point: visit.point.clone() }))
+        .or_else(|| {
+            world
+                .get_resource::<PendingRegion>()
+                .map(|pending| RegionVisitV1 { region: pending.region.clone(), point: pending.point.clone() })
+        })
         .or_else(|| {
             world
                 .get_resource::<ResumeRegion>()
