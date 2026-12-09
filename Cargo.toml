@@ -13,7 +13,7 @@ default-members = ["."]
 # Never add glam / nalgebra / parry3d / rapier3d directly: use bevy::math and
 # bevy_rapier3d::{parry, rapier} so the versions cannot drift.
 [dependencies]
-# Engine. "audio" is off because bevy_seedling owns audio.
+# Engine. "audio" is off: game audio is planned on bevy_seedling (re-add it when sdk/audio is built).
 # "jpeg": the character parts' base-colour textures are .jpg.
 bevy = { version = "0.20.1", default-features = false, features = ["3d", "ui", "bevy_settings", "jpeg"] }
 
@@ -23,8 +23,7 @@ bevy_rapier3d = { version = "0.37.0", default-features = false, features = ["dim
 bevy-tnua = "0.33.2"
 bevy-tnua-rapier3d = "0.19.2"
 
-# Math helpers -> src/utils/math (glam comes from bevy::math)
-bevy_rand = { version = "0.16.0", features = ["wyrand"] }
+# Seeded randomness -> src/sdk/world/random.rs; noise -> src/utils/math/noise.rs (glam comes from bevy::math)
 bevy_prng = { version = "0.16.0", features = ["wyrand"] }
 rand = "0.10.4"
 fastnoise-lite = "1.1.1"
@@ -39,31 +38,22 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 ron = "0.12.3"
 
-# Audio -> src/sdk/audio
-bevy_seedling = { version = "0.9.0", features = ["hrtf"] }
+# Planned, not dependencies until their system is built (removed 2026-12-08, unused):
+# audio bevy_seedling 0.9 (sdk/audio), particles bevy_hanabi 0.20 (sdk/render/vfx.rs),
+# outlines bevy_mod_outline 0.14, navigation vleue_navigator 0.17. Re-check Bevy support first.
 
-# Rendering extras -> src/sdk/render
-bevy_hanabi = { version = "0.20.0", default-features = false, features = ["3d"] }
-bevy_mod_outline = "0.14.0"
-
-# Navigation (for AI later) -> src/sdk/navigation
-vleue_navigator = { version = "0.17.0", default-features = false }
-
-# Saves and small utilities -> src/sdk/save, any layer
+# Saves and errors -> src/sdk/save, src/sdk (thiserror)
 dirs = "7.0.0"
-tempfile = "3.27.0"
 thiserror = "2.0.21"
-smallvec = "1.16.6"
-bitflags = "2.13.2"
 
-# Dev-only tooling (enabled by the "dev" feature) -> src/utils/debug
+# Dev-only tooling (enabled by the "dev" feature): the camera tuning panel (sdk/camera/dev_panel.rs)
+# and its atomic save to RON (sdk/camera/dev_reload.rs).
 bevy_egui = { version = "0.43.1", optional = true }
-bevy-inspector-egui = { version = "0.38.0", optional = true }
-bevy_mod_debugdump = { version = "0.17.0", optional = true }
+tempfile = { version = "3.27.0", optional = true }
 
 [dev-dependencies]
-criterion = "0.8.2"
 proptest = "1.12.0"
+tempfile = "3.27.0"
 
 [features]
 default = []
@@ -72,8 +62,7 @@ dev = [
     "bevy/dev",
     "bevy_rapier3d/debug-render-3d",
     "dep:bevy_egui",
-    "dep:bevy-inspector-egui",
-    "dep:bevy_mod_debugdump",
+    "dep:tempfile",
 ]
 # cargo run --release --features profiling  (Tracy GUI v0.15.0)
 profiling = ["bevy/trace_tracy"]

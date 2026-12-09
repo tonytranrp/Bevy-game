@@ -1,11 +1,13 @@
 //! Terrain tuning from `assets/config/terrain.ron`, embedded at compile time.
 //!
-//! Parsed and validated while the app is built (like the front-end tuning). A valid file is
-//! inserted as [`TerrainTuning`]; an invalid one logs an error, inserts [`TerrainTuningError`]
-//! and [`TerrainTuning::fallback`], never a panic.
+//! Parsed and validated while the app is built by the shared loader (`sdk::assets::embedded`).
+//! A valid file is inserted as [`TerrainTuning`]; an invalid one logs an error, inserts
+//! [`TerrainTuningErrorResource`] and [`TerrainTuning::fallback`], never a panic.
 
 use bevy::prelude::*;
 use serde::Deserialize;
+
+use crate::sdk::assets::embedded::{EmbeddedConfig, install_config, parse_ron};
 
 use crate::utils::math::heightfield::lod_stride;
 
@@ -113,7 +115,7 @@ fn finite_positive(value: f32) -> bool {
 impl TerrainTuning {
     /// Parses and validates a tuning file.
     pub fn parse(text: &str) -> Result<Self, TerrainTuningError> {
-        let tuning: Self = ron::from_str(text).map_err(|error| TerrainTuningError::Parse(error.to_string()))?;
+        let tuning: Self = parse_ron(text).map_err(TerrainTuningError::Parse)?;
         tuning.validate()?;
         Ok(tuning)
     }
@@ -252,21 +254,45 @@ pub fn validate_layers(layers: &[LayerTuning]) -> Result<(), TerrainTuningError>
 
 /// Inserts [`TerrainTuning`] (valid file or fallback) and, on error, [`TerrainTuningErrorResource`].
 pub fn plugin(app: &mut App) {
-    match TerrainTuning::parse(TerrainTuning::embedded_text()) {
-        Ok(tuning) => {
-            app.insert_resource(tuning);
-        }
-        Err(error) => {
-            error!("terrain tuning is invalid, using the fallback: {error}");
-            app.insert_resource(TerrainTuningErrorResource(error));
-            app.insert_resource(TerrainTuning::fallback());
-        }
+    install_config::<TerrainTuning>(app);
+}
+
+impl EmbeddedConfig for TerrainTuning {
+    const CONFIG_NAME: &'static str = "terrain tuning";
+    type Error = TerrainTuningError;
+    type ErrorResource = TerrainTuningErrorResource;
+
+    fn config_text() -> &'static str {
+        TUNING_RON
+    }
+
+    fn parse_config(text: &str) -> Result<Self, TerrainTuningError> {
+        Self::parse(text)
+    }
+
+    fn config_fallback() -> Option<Self> {
+        Some(Self::fallback())
+    }
+
+    fn error_resource(error: TerrainTuningError) -> TerrainTuningErrorResource {
+        TerrainTuningErrorResource(error)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sdk::assets::embedded::testing::{assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid};
+
+    #[test]
+    fn shared_loader_installs_the_file_or_error_and_fallback() {
+        assert_eq!(assert_embedded_is_valid::<TerrainTuning>().version, 1);
+        let message = assert_broken_text_installs_error_and_fallback::<TerrainTuning>();
+        assert!(message.starts_with("cannot parse terrain tuning"), "{message}");
+        let mut app = App::new();
+        crate::sdk::assets::embedded::install_config_from_text::<TerrainTuning>(&mut app, "(");
+        assert_eq!(app.world().get_resource::<TerrainTuning>(), Some(&TerrainTuning::fallback()), "the fallback is the built-in one");
+    }
 
     fn embedded() -> TerrainTuning {
         TerrainTuning::parse(TerrainTuning::embedded_text()).expect("embedded terrain.ron is valid")

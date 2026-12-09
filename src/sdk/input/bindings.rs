@@ -1,14 +1,23 @@
-//! Default bindings. Bindings are entities, so they can be rebound and saved later.
+//! Default bindings. Bindings are entities (`BindingOf` an action), so they can be rebound at
+//! runtime (`rebind.rs`, `apply.rs`) and saved.
+//!
+//! Button actions (one physical button per binding) are defined once, in the [`ButtonAction`]
+//! table ([`button_actions`]): stable id, label, context, required flag and default bindings. The
+//! spawn functions, the default `BindingProfile` and the on-screen prompts all read that table,
+//! so they cannot drift. Axis actions (move, look, zoom) carry per-binding modifiers and the title
+//! moment's `AnyKey` is special: both are spawned here directly and are not rebindable yet.
 
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
 
+use super::apply::InputActionId;
 #[cfg(feature = "dev")]
-use crate::sdk::input::actions::DevFreeCam;
-use crate::sdk::input::actions::{
-    Aim, Continue, Crouch, GameplayInput, HubBack, HubConfirm, HubInput, LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip,
-    Jump, Look, MenuBack, MenuInput, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput, Zoom,
+use super::actions::DevFreeCam;
+use super::actions::{
+    Aim, Continue, Crouch, GameplayInput, HubBack, HubConfirm, HubInput, Jump, LoadingBack, LoadingConfirm, LoadingInput,
+    LoadingSkip, Look, MenuBack, MenuInput, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput, Zoom,
 };
+use super::rebind::BindingProfile;
 use crate::sdk::schedule::GameState;
 
 /// Gamepad look speed, chosen so a full stick deflection turns about as fast
@@ -19,43 +28,111 @@ const WHEEL_ZOOM_SCALE: f32 = 1.0;
 /// Camera zoom steps per second while a zoom key is held.
 const KEY_ZOOM_STEPS_PER_S: f32 = 5.0;
 
-// Gameplay action names (entity `Name`s and on-screen prompt labels) and their default
-// keyboard keys. `spawn_gameplay_actions` and `default_gameplay_prompts` both read
-// these, so the prompts shown before the player exists cannot drift from the bindings.
-const MOVE: &str = "Move";
-const LOOK: &str = "Look";
-const SPRINT: &str = "Sprint";
-const JUMP: &str = "Jump";
-const CROUCH: &str = "Crouch";
-const ZOOM: &str = "Zoom";
-const PAUSE: &str = "Pause";
-const RECENTER: &str = "Recenter";
-const SHOULDER: &str = "Shoulder";
-const AIM: &str = "Aim";
+/// A keyboard key without modifiers.
+const fn key(key: KeyCode) -> Binding {
+    Binding::Keyboard { key, mod_keys: ModKeys::empty() }
+}
+
+/// A mouse button without modifiers.
+const fn mouse(button: MouseButton) -> Binding {
+    Binding::MouseButton { button, mod_keys: ModKeys::empty() }
+}
+
+/// A gamepad button.
+const fn pad(button: GamepadButton) -> Binding {
+    Binding::GamepadButton(button)
+}
+
+/// One rebindable button action: its stable id (profile and save key), the label shown in
+/// prompts (also the action entity's `Name`), its input context and default bindings.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ButtonAction {
+    /// Stable id, `<context>.<action>` (e.g. `gameplay.jump`). Never rename: saved profiles use it.
+    pub id: &'static str,
+    /// Prompt label and entity name, e.g. "Jump".
+    pub label: &'static str,
+    /// Input context name; two actions of one context may not share an input.
+    pub context: &'static str,
+    /// A required action must keep at least one binding.
+    pub required: bool,
+    /// Default bindings, keyboard / mouse first.
+    pub defaults: &'static [Binding],
+}
+
+const fn button(id: &'static str, label: &'static str, context: &'static str, defaults: &'static [Binding]) -> ButtonAction {
+    ButtonAction { id, label, context, required: true, defaults }
+}
+
+pub const SPRINT: ButtonAction = button("gameplay.sprint", "Sprint", "gameplay", &[key(KeyCode::ShiftLeft), pad(GamepadButton::LeftThumb)]);
+pub const JUMP: ButtonAction = button("gameplay.jump", "Jump", "gameplay", &[key(KeyCode::Space), pad(GamepadButton::South)]);
+pub const CROUCH: ButtonAction = button("gameplay.crouch", "Crouch", "gameplay", &[key(KeyCode::ControlLeft), pad(GamepadButton::East)]);
+pub const RECENTER: ButtonAction =
+    button("gameplay.recenter", "Recenter", "gameplay", &[key(KeyCode::KeyC), mouse(MouseButton::Middle), pad(GamepadButton::RightThumb)]);
+pub const SHOULDER: ButtonAction = button("gameplay.shoulder", "Shoulder", "gameplay", &[key(KeyCode::KeyV), pad(GamepadButton::DPadRight)]);
+pub const AIM: ButtonAction = button("gameplay.aim", "Aim", "gameplay", &[mouse(MouseButton::Right), pad(GamepadButton::LeftTrigger2)]);
+pub const PAUSE: ButtonAction = button("gameplay.pause", "Pause", "gameplay", &[key(KeyCode::Escape), pad(GamepadButton::Start)]);
+/// `--features dev`: the free camera toggle (not required).
 #[cfg(feature = "dev")]
-const FREE_CAM: &str = "Free camera";
+pub const FREE_CAM: ButtonAction =
+    ButtonAction { id: "gameplay.free_camera", label: "Free camera", context: "gameplay", required: false, defaults: &[key(KeyCode::F4)] };
+pub const MENU_BACK: ButtonAction =
+    button("menu.back", "Back", "menu", &[key(KeyCode::Escape), pad(GamepadButton::Start), pad(GamepadButton::East)]);
+pub const HUB_READY: ButtonAction =
+    button("hub.ready", "Ready", "hub", &[key(KeyCode::Enter), key(KeyCode::Space), pad(GamepadButton::South)]);
+pub const HUB_CANCEL: ButtonAction = button("hub.cancel", "Cancel", "hub", &[key(KeyCode::Escape), pad(GamepadButton::East)]);
+pub const LOADING_RETRY: ButtonAction = button("loading.retry", "Retry", "loading", &[key(KeyCode::Enter), pad(GamepadButton::South)]);
+pub const LOADING_SKIP: ButtonAction = button("loading.skip", "Skip", "loading", &[key(KeyCode::KeyS), pad(GamepadButton::West)]);
+pub const LOADING_QUIT: ButtonAction = button("loading.quit", "Quit", "loading", &[key(KeyCode::Escape), pad(GamepadButton::East)]);
+
+/// Every rebindable button action.
+const BUTTON_ACTIONS: &[ButtonAction] = &[
+    SPRINT,
+    JUMP,
+    CROUCH,
+    RECENTER,
+    SHOULDER,
+    AIM,
+    PAUSE,
+    #[cfg(feature = "dev")]
+    FREE_CAM,
+    MENU_BACK,
+    HUB_READY,
+    HUB_CANCEL,
+    LOADING_RETRY,
+    LOADING_SKIP,
+    LOADING_QUIT,
+];
+
+/// Every rebindable button action (the dev free camera only with `--features dev`).
+pub fn button_actions() -> &'static [ButtonAction] {
+    BUTTON_ACTIONS
+}
+
+/// Ids of actions that exist only with `--features dev` (a saved profile may name them in any build).
+pub const DEV_ONLY_ACTION_IDS: [&str; 1] = ["gameplay.free_camera"];
+
+/// Inputs held by the non-rebindable actions of `context`, as `(input, action id)`: a button action
+/// of that context may not take them (e.g. W moves, so Jump cannot be W).
+pub fn reserved_inputs(context: &str) -> Vec<(Binding, &'static str)> {
+    match context {
+        "gameplay" => MOVE_KEYS
+            .into_iter()
+            .map(|key| (Binding::from(key), MOVE.0))
+            .chain([ZOOM_IN_KEY, ZOOM_OUT_KEY].into_iter().map(|key| (Binding::from(key), ZOOM.0)))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+// Axis actions: ids and labels (spawned directly: their bindings carry modifiers).
+const MOVE: (&str, &str) = ("gameplay.move", "Move");
+const LOOK: (&str, &str) = ("gameplay.look", "Look");
+const ZOOM: (&str, &str) = ("gameplay.zoom", "Zoom");
+const TITLE_CONTINUE: (&str, &str) = ("title.continue", "Continue");
 /// Movement keys in prompt order: forward, left, back, right.
 const MOVE_KEYS: [KeyCode; 4] = [KeyCode::KeyW, KeyCode::KeyA, KeyCode::KeyS, KeyCode::KeyD];
-const SPRINT_KEY: KeyCode = KeyCode::ShiftLeft;
-const JUMP_KEY: KeyCode = KeyCode::Space;
-const CROUCH_KEY: KeyCode = KeyCode::ControlLeft;
 const ZOOM_IN_KEY: KeyCode = KeyCode::ArrowUp;
 const ZOOM_OUT_KEY: KeyCode = KeyCode::ArrowDown;
-const PAUSE_KEY: KeyCode = KeyCode::Escape;
-const RECENTER_KEY: KeyCode = KeyCode::KeyC;
-const RECENTER_MOUSE: MouseButton = MouseButton::Middle;
-const SHOULDER_KEY: KeyCode = KeyCode::KeyV;
-const AIM_MOUSE: MouseButton = MouseButton::Right;
-#[cfg(feature = "dev")]
-const FREE_CAM_KEY: KeyCode = KeyCode::F4;
-
-// Loading error panel actions (shared by `spawn_loading_actions` and `loading_prompts`).
-const RETRY: &str = "Retry";
-const SKIP: &str = "Skip";
-const QUIT: &str = "Quit";
-const RETRY_KEY: KeyCode = KeyCode::Enter;
-const SKIP_KEY: KeyCode = KeyCode::KeyS;
-const QUIT_KEY: KeyCode = KeyCode::Escape;
 
 /// Components that make an entity the gameplay input context. Put this on the player.
 pub fn gameplay_context() -> impl Bundle {
@@ -66,19 +143,21 @@ pub fn gameplay_context() -> impl Bundle {
     )
 }
 
-/// Spawns the gameplay actions and their default bindings on `context`.
+/// Spawns the gameplay actions and their default bindings on `context`. When the active
+/// `BindingProfile` differs from the defaults, `apply.rs` swaps the bindings in on the next frame.
 pub fn spawn_gameplay_actions(commands: &mut Commands, context: Entity) {
-    let movement = spawn_action::<GameplayInput, Move>(commands, context, MOVE, ());
+    let movement = spawn_plain::<GameplayInput, Move>(commands, context, MOVE);
     // WASD as a 2D axis (same layout as the `cardinal` preset).
+    // Spawned in prompt order (W A S D), so the live HUD hint reads like the loading prompts.
     let [forward, left, back, right] = MOVE_KEYS;
-    bind(commands, movement, Binding::from(right));
-    bind(commands, movement, (Binding::from(left), Negate::all()));
     bind(commands, movement, (Binding::from(forward), SwizzleAxis::YXZ));
+    bind(commands, movement, (Binding::from(left), Negate::all()));
     bind(commands, movement, (Binding::from(back), Negate::all(), SwizzleAxis::YXZ));
+    bind(commands, movement, Binding::from(right));
     bind(commands, movement, (Binding::from(GamepadAxis::LeftStickX), DeadZone::default()));
     bind(commands, movement, (Binding::from(GamepadAxis::LeftStickY), DeadZone::default(), SwizzleAxis::YXZ));
 
-    let look = spawn_action::<GameplayInput, Look>(commands, context, LOOK, ());
+    let look = spawn_plain::<GameplayInput, Look>(commands, context, LOOK);
     bind(commands, look, Binding::mouse_motion());
     bind(commands, look, (
         Binding::from(GamepadAxis::RightStickX),
@@ -96,71 +175,39 @@ pub fn spawn_gameplay_actions(commands: &mut Commands, context: Entity) {
         Scale::splat(STICK_LOOK_SCALE),
     ));
 
-    let sprint = spawn_action::<GameplayInput, Sprint>(commands, context, SPRINT, ());
-    bind(commands, sprint, Binding::from(SPRINT_KEY));
-    bind(commands, sprint, Binding::from(GamepadButton::LeftThumb));
+    spawn_button::<GameplayInput, Sprint>(commands, context, &SPRINT, ());
+    spawn_button::<GameplayInput, Jump>(commands, context, &JUMP, ());
+    spawn_button::<GameplayInput, Crouch>(commands, context, &CROUCH, ());
 
-    let jump = spawn_action::<GameplayInput, Jump>(commands, context, JUMP, ());
-    bind(commands, jump, Binding::from(JUMP_KEY));
-    bind(commands, jump, Binding::from(GamepadButton::South));
-
-    let crouch = spawn_action::<GameplayInput, Crouch>(commands, context, CROUCH, ());
-    bind(commands, crouch, Binding::from(CROUCH_KEY));
-    bind(commands, crouch, Binding::from(GamepadButton::East));
-
-    let zoom = spawn_action::<GameplayInput, Zoom>(commands, context, ZOOM, ());
+    let zoom = spawn_plain::<GameplayInput, Zoom>(commands, context, ZOOM);
     bind(commands, zoom, (Binding::from(ZOOM_IN_KEY), DeltaScale::default(), Scale::splat(KEY_ZOOM_STEPS_PER_S)));
     bind(commands, zoom, (Binding::from(ZOOM_OUT_KEY), Negate::all(), DeltaScale::default(), Scale::splat(KEY_ZOOM_STEPS_PER_S)));
     bind(commands, zoom, (Binding::mouse_wheel(), SwizzleAxis::YXZ, Scale::splat(WHEEL_ZOOM_SCALE)));
 
-    let recenter = spawn_action::<GameplayInput, Recenter>(commands, context, RECENTER, Press::default());
-    bind(commands, recenter, Binding::from(RECENTER_KEY));
-    bind(commands, recenter, Binding::from(RECENTER_MOUSE));
-    bind(commands, recenter, Binding::from(GamepadButton::RightThumb));
-
-    let shoulder = spawn_action::<GameplayInput, SwitchShoulder>(commands, context, SHOULDER, Press::default());
-    bind(commands, shoulder, Binding::from(SHOULDER_KEY));
-    bind(commands, shoulder, Binding::from(GamepadButton::DPadRight));
-
-    let aim = spawn_action::<GameplayInput, Aim>(commands, context, AIM, ());
-    bind(commands, aim, Binding::from(AIM_MOUSE));
-    bind(commands, aim, Binding::from(GamepadButton::LeftTrigger2));
-
+    spawn_button::<GameplayInput, Recenter>(commands, context, &RECENTER, Press::default());
+    spawn_button::<GameplayInput, SwitchShoulder>(commands, context, &SHOULDER, Press::default());
+    spawn_button::<GameplayInput, Aim>(commands, context, &AIM, ());
     #[cfg(feature = "dev")]
-    {
-        let free = spawn_action::<GameplayInput, DevFreeCam>(commands, context, FREE_CAM, Press::default());
-        bind(commands, free, Binding::from(FREE_CAM_KEY));
-    }
-
-    let pause = spawn_action::<GameplayInput, Pause>(commands, context, PAUSE, Press::default());
-    bind(commands, pause, Binding::from(PAUSE_KEY));
-    bind(commands, pause, Binding::from(GamepadButton::Start));
+    spawn_button::<GameplayInput, DevFreeCam>(commands, context, &FREE_CAM, Press::default());
+    spawn_button::<GameplayInput, Pause>(commands, context, &PAUSE, Press::default());
 }
 
 /// Spawns the menu actions and their default bindings on `context`.
 pub fn spawn_menu_actions(commands: &mut Commands, context: Entity) {
-    let back = spawn_action::<MenuInput, MenuBack>(commands, context, "Back", Press::default());
-    bind(commands, back, Binding::from(KeyCode::Escape));
-    bind(commands, back, Binding::from(GamepadButton::Start));
-    bind(commands, back, Binding::from(GamepadButton::East));
+    spawn_button::<MenuInput, MenuBack>(commands, context, &MENU_BACK, Press::default());
 }
 
 /// Spawns the hub actions and their default bindings on `context`.
 pub fn spawn_hub_actions(commands: &mut Commands, context: Entity) {
-    let confirm = spawn_action::<HubInput, HubConfirm>(commands, context, "Ready", Press::default());
-    bind(commands, confirm, Binding::from(KeyCode::Enter));
-    bind(commands, confirm, Binding::from(KeyCode::Space));
-    bind(commands, confirm, Binding::from(GamepadButton::South));
-
-    let back = spawn_action::<HubInput, HubBack>(commands, context, "Cancel", Press::default());
-    bind(commands, back, Binding::from(KeyCode::Escape));
-    bind(commands, back, Binding::from(GamepadButton::East));
+    spawn_button::<HubInput, HubConfirm>(commands, context, &HUB_READY, Press::default());
+    spawn_button::<HubInput, HubBack>(commands, context, &HUB_CANCEL, Press::default());
 }
 
 /// Spawns the title moment action on `context` (a `TitleInput` entity): any key, mouse button
 /// or gamepad button continues (`Binding::AnyKey`, pressed once).
 pub fn spawn_title_actions(commands: &mut Commands, context: Entity) {
-    let continue_action = spawn_action::<TitleInput, Continue>(commands, context, "Continue", Press::default());
+    let continue_action = spawn_plain::<TitleInput, Continue>(commands, context, TITLE_CONTINUE);
+    commands.entity(continue_action).insert(Press::default());
     bind(commands, continue_action, Binding::AnyKey);
 }
 
@@ -168,76 +215,70 @@ pub fn spawn_title_actions(commands: &mut Commands, context: Entity) {
 /// (a `LoadingInput` entity): Enter / pad South = retry, S / pad West = skip,
 /// Esc / pad East = quit.
 pub fn spawn_loading_actions(commands: &mut Commands, context: Entity) {
-    let retry = spawn_action::<LoadingInput, LoadingConfirm>(commands, context, RETRY, Press::default());
-    bind(commands, retry, Binding::from(RETRY_KEY));
-    bind(commands, retry, Binding::from(GamepadButton::South));
-
-    let skip = spawn_action::<LoadingInput, LoadingSkip>(commands, context, SKIP, Press::default());
-    bind(commands, skip, Binding::from(SKIP_KEY));
-    bind(commands, skip, Binding::from(GamepadButton::West));
-
-    let back = spawn_action::<LoadingInput, LoadingBack>(commands, context, QUIT, Press::default());
-    bind(commands, back, Binding::from(QUIT_KEY));
-    bind(commands, back, Binding::from(GamepadButton::East));
+    spawn_button::<LoadingInput, LoadingConfirm>(commands, context, &LOADING_RETRY, Press::default());
+    spawn_button::<LoadingInput, LoadingSkip>(commands, context, &LOADING_SKIP, Press::default());
+    spawn_button::<LoadingInput, LoadingBack>(commands, context, &LOADING_QUIT, Press::default());
 }
 
-/// Keyboard prompts of the loading error panel as `(action, key)`, in the order
-/// Retry, Skip, Quit, e.g. `("Retry", "Enter")`. Same constants as
-/// `spawn_loading_actions`, so the hint cannot drift from the bindings.
-pub fn loading_prompts() -> Vec<(&'static str, String)> {
-    [(RETRY, RETRY_KEY), (SKIP, SKIP_KEY), (QUIT, QUIT_KEY)]
+/// Keyboard / mouse labels of `bindings`, space-separated ("" when there is none).
+fn keyboard_mouse_labels(bindings: &[Binding]) -> String {
+    bindings
+        .iter()
+        .filter(|binding| matches!(binding, Binding::Keyboard { .. } | Binding::MouseButton { .. } | Binding::MouseMotion { .. } | Binding::MouseWheel { .. }))
+        .map(binding_label)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Keyboard prompts of the loading error panel from `profile`, as `(action, keys)` in the order
+/// Retry, Skip, Quit, e.g. `("Retry", "Enter")`.
+pub fn loading_prompts_for(profile: &BindingProfile) -> Vec<(&'static str, String)> {
+    [LOADING_RETRY, LOADING_SKIP, LOADING_QUIT]
         .into_iter()
-        .map(|(action, key)| (action, binding_label(&Binding::from(key))))
+        .map(|action| (action.label, keyboard_mouse_labels(&profile.bindings(action.id))))
         .collect()
 }
 
-/// Keyboard/mouse prompts of the default gameplay bindings, in display order, as
-/// `(action, keys)`, e.g. `("Move", "W A S D")`. For screens shown before the player
-/// (and its binding entities) exists, such as "Entering the world".
-/// Built from the same constants as `spawn_gameplay_actions`; a unit test checks
-/// every shown key is really bound. After rebinding exists, read saved bindings instead.
-pub fn default_gameplay_prompts() -> Vec<(&'static str, String)> {
-    gameplay_prompt_bindings()
-        .into_iter()
-        .map(|(action, bindings)| {
-            let keys: Vec<String> = bindings.iter().map(binding_label).collect();
-            (action, keys.join(" "))
-        })
-        .collect()
-}
-
-/// The keyboard/mouse bindings each gameplay prompt shows.
-fn gameplay_prompt_bindings() -> Vec<(&'static str, Vec<Binding>)> {
-    let prompts = vec![
-        (MOVE, MOVE_KEYS.into_iter().map(Binding::from).collect()),
-        (LOOK, vec![Binding::mouse_motion()]),
-        (SPRINT, vec![Binding::from(SPRINT_KEY)]),
-        (JUMP, vec![Binding::from(JUMP_KEY)]),
-        (CROUCH, vec![Binding::from(CROUCH_KEY)]),
-        (ZOOM, vec![Binding::mouse_wheel()]),
-        (RECENTER, vec![Binding::from(RECENTER_KEY), Binding::from(RECENTER_MOUSE)]),
-        (SHOULDER, vec![Binding::from(SHOULDER_KEY)]),
-        (AIM, vec![Binding::from(AIM_MOUSE)]),
-        (PAUSE, vec![Binding::from(PAUSE_KEY)]),
+/// Keyboard / mouse prompts of the gameplay actions from `profile`, in display order, as
+/// `(action, keys)`, e.g. `("Move", "W A S D")`. For screens shown before the player (and its
+/// binding entities) exists, such as "Entering the world". Actions without a keyboard / mouse
+/// binding are left out.
+pub fn gameplay_prompts(profile: &BindingProfile) -> Vec<(&'static str, String)> {
+    let buttons = |action: &ButtonAction| (action.label, keyboard_mouse_labels(&profile.bindings(action.id)));
+    let move_keys: Vec<Binding> = MOVE_KEYS.into_iter().map(Binding::from).collect();
+    let mut prompts = vec![
+        (MOVE.1, keyboard_mouse_labels(&move_keys)),
+        (LOOK.1, keyboard_mouse_labels(&[Binding::mouse_motion()])),
+        buttons(&SPRINT),
+        buttons(&JUMP),
+        buttons(&CROUCH),
+        (ZOOM.1, keyboard_mouse_labels(&[Binding::mouse_wheel()])),
+        buttons(&RECENTER),
+        buttons(&SHOULDER),
+        buttons(&AIM),
+        buttons(&PAUSE),
     ];
     #[cfg(feature = "dev")]
-    let prompts = {
-        let mut prompts = prompts;
-        prompts.push((FREE_CAM, vec![Binding::from(FREE_CAM_KEY)]));
-        prompts
-    };
+    prompts.push(buttons(&FREE_CAM));
+    prompts.retain(|(_, keys)| !keys.is_empty());
     prompts
 }
 
-fn spawn_action<C: Component, A: InputAction>(
-    commands: &mut Commands,
-    context: Entity,
-    name: &'static str,
-    extra: impl Bundle,
-) -> Entity {
-    commands
-        .spawn((ActionOf::<C>::new(context), Action::<A>::new(), Name::new(name), extra))
-        .id()
+/// An action entity on `context` with its id and label and no bindings (axis actions and the
+/// title moment bind their inputs with modifiers or `AnyKey` afterwards).
+fn spawn_plain<C: Component, A: InputAction>(commands: &mut Commands, context: Entity, (id, label): (&'static str, &'static str)) -> Entity {
+    commands.spawn((ActionOf::<C>::new(context), Action::<A>::new(), Name::new(label), InputActionId(id))).id()
+}
+
+/// A button action entity on `context` with its default bindings.
+fn spawn_button<C: Component, A: InputAction>(commands: &mut Commands, context: Entity, action: &ButtonAction, extra: impl Bundle) -> Entity {
+    let entity = commands
+        .spawn((ActionOf::<C>::new(context), Action::<A>::new(), Name::new(action.label), InputActionId(action.id), extra))
+        .id();
+    for binding in action.defaults {
+        bind(commands, entity, *binding);
+    }
+    entity
 }
 
 fn bind(commands: &mut Commands, action: Entity, binding: impl Bundle) {
@@ -285,51 +326,80 @@ mod tests {
 
     use super::*;
 
-    fn is_keyboard_or_mouse(binding: &Binding) -> bool {
-        matches!(
-            binding,
-            Binding::Keyboard { .. } | Binding::MouseButton { .. } | Binding::MouseMotion { .. } | Binding::MouseWheel { .. }
-        )
+    /// Spawns `spawn` on a fresh context entity and returns `(action label, id, bindings)` per action.
+    fn spawned(spawn: fn(&mut Commands, Entity), context: impl Bundle) -> Vec<(String, &'static str, Vec<Binding>)> {
+        let mut world = World::new();
+        let context = world.spawn(context).id();
+        let mut queue = CommandQueue::default();
+        let mut commands = Commands::new(&mut queue, &world);
+        spawn(&mut commands, context);
+        queue.apply(&mut world);
+        let mut actions = world.query::<(Entity, &Name, &InputActionId)>();
+        let mut bindings = world.query::<(&BindingOf, &Binding)>();
+        let mut out = Vec::new();
+        for (entity, name, id) in actions.iter(&world) {
+            let bound: Vec<Binding> =
+                bindings.iter(&world).filter(|(of, _)| of.0 == entity).map(|(_, binding)| *binding).collect();
+            out.push((name.as_str().to_owned(), id.0, bound));
+        }
+        out
+    }
+
+    fn all_spawned() -> Vec<(String, &'static str, Vec<Binding>)> {
+        let mut all = spawned(spawn_gameplay_actions, GameplayInput);
+        all.extend(spawned(spawn_menu_actions, MenuInput));
+        all.extend(spawned(spawn_hub_actions, HubInput));
+        all.extend(spawned(spawn_loading_actions, LoadingInput));
+        all.extend(spawned(spawn_title_actions, TitleInput));
+        all
+    }
+
+    #[test]
+    fn default_profile_equals_the_spawned_bindings() {
+        let profile = BindingProfile::default();
+        let spawned = all_spawned();
+        for action in button_actions() {
+            let matching: Vec<_> = spawned.iter().filter(|(_, id, _)| *id == action.id).collect();
+            assert_eq!(matching.len(), 1, "{} is spawned exactly once", action.id);
+            assert_eq!(matching[0].0, action.label, "entity name is the label");
+            assert_eq!(matching[0].2, profile.bindings(action.id), "{}: spawned = default profile", action.id);
+        }
+        let ids: HashSet<&str> = spawned.iter().map(|(_, id, _)| *id).collect();
+        assert_eq!(ids.len(), spawned.len(), "action ids are unique");
+        for id in &ids {
+            let (context, name) = id.split_once('.').expect("<context>.<action>");
+            assert!(!context.is_empty() && !name.is_empty() && id.chars().all(|c| c.is_ascii_lowercase() || c == '.' || c == '_'), "{id}");
+        }
     }
 
     #[test]
     fn default_gameplay_prompts_match_spawned_bindings() {
-        let mut world = World::new();
-        let context = world.spawn(GameplayInput).id();
-        let mut queue = CommandQueue::default();
-        let mut commands = Commands::new(&mut queue, &world);
-        spawn_gameplay_actions(&mut commands, context);
-        queue.apply(&mut world);
-
-        // Keyboard/mouse labels per action name, from the spawned binding entities.
-        let mut spawned: HashMap<String, HashSet<String>> = HashMap::new();
-        let mut bindings = world.query::<(&BindingOf, &Binding)>();
-        for (binding_of, binding) in bindings.iter(&world) {
-            if !is_keyboard_or_mouse(binding) {
-                continue;
-            }
-            let action = world.get::<Name>(binding_of.0).expect("action entity has a Name");
-            spawned.entry(action.as_str().to_owned()).or_default().insert(binding_label(binding));
-        }
-
-        let prompted: HashSet<&str> = gameplay_prompt_bindings().iter().map(|(action, _)| *action).collect();
-        let bound: HashSet<&str> = spawned.keys().map(String::as_str).collect();
-        assert_eq!(prompted, bound, "every keyboard/mouse action has exactly one prompt");
-
-        for (action, shown) in gameplay_prompt_bindings() {
-            let labels = &spawned[action];
-            for binding in &shown {
-                assert!(labels.contains(&binding_label(binding)), "{action}: {binding:?} is shown but not bound");
+        // Keyboard/mouse labels per action label, from the spawned binding entities.
+        let mut bound: HashMap<String, HashSet<String>> = HashMap::new();
+        for (label, _, bindings) in spawned(spawn_gameplay_actions, GameplayInput) {
+            for binding in bindings {
+                bound.entry(label.clone()).or_default().insert(binding_label(&binding));
             }
         }
-
-        let prompts = default_gameplay_prompts();
+        let prompts = gameplay_prompts(&BindingProfile::default());
+        for (action, keys) in &prompts {
+            let labels = bound.get(*action).unwrap_or_else(|| panic!("{action} is prompted but not spawned"));
+            // Every shown label is one of the action's bound inputs (labels may hold spaces:
+            // "Left Shift", "Mouse Middle"), and together they make up the whole prompt.
+            let mut rest = keys.clone();
+            for label in labels.iter().filter(|label| keys.contains(label.as_str())) {
+                rest = rest.replacen(label.as_str(), "", 1);
+            }
+            assert!(rest.trim().is_empty(), "{action}: {keys:?} shows {rest:?}, which is not bound");
+        }
         assert_eq!(prompts.first(), Some(&("Move", "W A S D".to_owned())));
         assert!(prompts.contains(&("Sprint", "Left Shift".to_owned())));
+        assert!(prompts.contains(&("Jump", "Space".to_owned())));
         assert!(prompts.contains(&("Pause", "Esc".to_owned())));
         assert!(prompts.contains(&("Aim", "Mouse Right".to_owned())));
         assert!(prompts.contains(&("Recenter", "C Mouse Middle".to_owned())));
         assert!(prompts.contains(&("Shoulder", "V".to_owned())));
+        assert!(prompts.contains(&("Zoom", "Wheel".to_owned())));
         assert!(
             prompts.iter().all(|(action, keys)| !keys.is_empty() && (action.chars().chain(keys.chars())).all(|c| c.is_ascii_graphic() || c == ' ')),
             "prompts are non-empty printable ASCII: {prompts:?}"
@@ -337,47 +407,33 @@ mod tests {
     }
 
     #[test]
-    fn title_action_takes_any_key() {
-        let mut world = World::new();
-        let context = world.spawn(TitleInput).id();
-        let mut queue = CommandQueue::default();
-        let mut commands = Commands::new(&mut queue, &world);
-        spawn_title_actions(&mut commands, context);
-        queue.apply(&mut world);
+    fn prompts_follow_a_rebound_profile() {
+        use crate::sdk::input::rebind::{DeviceKind, RebindChange};
+        let profile = BindingProfile::default()
+            .rebind("gameplay.jump", RebindChange::Bind(key(KeyCode::KeyF)))
+            .and_then(|p| p.rebind("loading.retry", RebindChange::Bind(key(KeyCode::KeyR))))
+            .and_then(|p| p.rebind("gameplay.crouch", RebindChange::Clear(DeviceKind::KeyboardMouse)))
+            .expect("valid rebinds");
+        let prompts = gameplay_prompts(&profile);
+        assert!(prompts.contains(&("Jump", "F".to_owned())));
+        assert!(!prompts.iter().any(|(action, _)| *action == "Crouch"), "no keyboard binding: no prompt");
+        assert_eq!(loading_prompts_for(&profile).first(), Some(&("Retry", "R".to_owned())));
+    }
 
-        let mut bindings = world.query::<(&BindingOf, &Binding)>();
-        let bound: Vec<(String, Binding)> = bindings
-            .iter(&world)
-            .map(|(binding_of, binding)| {
-                let action = world.get::<Name>(binding_of.0).expect("action entity has a Name");
-                (action.as_str().to_owned(), *binding)
-            })
-            .collect();
-        assert_eq!(bound, [("Continue".to_owned(), Binding::AnyKey)]);
+    #[test]
+    fn title_action_takes_any_key() {
+        let spawned = spawned(spawn_title_actions, TitleInput);
+        assert_eq!(spawned, [("Continue".to_owned(), "title.continue", vec![Binding::AnyKey])]);
     }
 
     #[test]
     fn loading_prompts_match_spawned_bindings() {
-        let mut world = World::new();
-        let context = world.spawn(LoadingInput).id();
-        let mut queue = CommandQueue::default();
-        let mut commands = Commands::new(&mut queue, &world);
-        spawn_loading_actions(&mut commands, context);
-        queue.apply(&mut world);
-
-        let mut bound: HashSet<(String, String)> = HashSet::new();
-        let mut bindings = world.query::<(&BindingOf, &Binding)>();
-        for (binding_of, binding) in bindings.iter(&world) {
-            let action = world.get::<Name>(binding_of.0).expect("action entity has a Name");
-            bound.insert((action.as_str().to_owned(), binding_label(binding)));
-        }
-        let prompts = loading_prompts();
-        assert_eq!(
-            prompts,
-            [("Retry", "Enter".to_owned()), ("Skip", "S".to_owned()), ("Quit", "Esc".to_owned())]
-        );
+        let prompts = loading_prompts_for(&BindingProfile::default());
+        assert_eq!(prompts, [("Retry", "Enter".to_owned()), ("Skip", "S".to_owned()), ("Quit", "Esc".to_owned())]);
+        let spawned = spawned(spawn_loading_actions, LoadingInput);
         for (action, key) in prompts {
-            assert!(bound.contains(&(action.to_owned(), key.clone())), "{action}: {key} is shown but not bound");
+            let (_, _, bindings) = spawned.iter().find(|(label, _, _)| label == action).expect("spawned");
+            assert!(bindings.iter().any(|binding| binding_label(binding) == key), "{action}: {key} is shown but not bound");
         }
     }
 }

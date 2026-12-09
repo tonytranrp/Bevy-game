@@ -6,6 +6,8 @@
 pub mod sets;
 pub mod states;
 pub mod task_pools;
+#[cfg(test)]
+mod tests;
 
 use bevy::prelude::*;
 

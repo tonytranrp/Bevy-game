@@ -1,0 +1,7 @@
+// Lobby tuning (sdk/assets/lobby_tuning.rs, `LobbyTuning`; rules in logic/lobby). Embedded at compile
+// time and validated; an invalid file logs an error and the built-in fallback (3 s) is used.
+(
+    version: 1,
+    // Whole seconds from "everyone ready" to the game loading (1..=30).
+    countdown_seconds: 3,
+)

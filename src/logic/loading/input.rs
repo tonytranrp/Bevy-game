@@ -2,13 +2,13 @@
 //! only while a stage is blocked, and its actions turn into retry / skip / quit orders.
 
 use bevy::prelude::*;
-use bevy_enhanced_input::prelude::*;
 
 use crate::events::messages::{
     app::QuitRequested,
     loading::{LoadingRetryRequested, LoadingSkipRequested},
 };
-use crate::sdk::input::{LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip, spawn_loading_actions};
+use crate::sdk::input::prelude::{LoadingBack, LoadingConfirm, LoadingInput, LoadingSkip, Start};
+use crate::sdk::input::spawn_loading_actions;
 use crate::sdk::schedule::GameSet;
 
 use super::LoadingSystems;

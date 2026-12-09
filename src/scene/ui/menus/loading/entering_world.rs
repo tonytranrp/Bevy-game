@@ -4,14 +4,15 @@
 
 use bevy::prelude::*;
 
-use crate::events::messages::ui::{MenuClosed, MenuId, MenuOpened};
+use crate::events::messages::ui::{MenuId, MenuOpened};
+use crate::scene::ui::menus::report_closed;
 use crate::logic::loading::ascii_only;
 use crate::scene::ui::theme::{
     CHIP, CHIP_TEXT, CREAM_BRIGHT, FOREST, FOREST_DEEP, FOREST_TOP, KEYCAP, KEYCAP_TEXT, LEAF_LIGHT, PANEL,
     PANEL_BORDER, PANEL_SHADOW,
 };
 use crate::scene::ui::widgets::display_text::{default_font, display_text};
-use crate::sdk::input::default_gameplay_prompts;
+use crate::sdk::input::{BindingProfile, gameplay_prompts};
 use crate::sdk::schedule::AppState;
 
 use super::progress_bar::{LoadingText, progress_track};
@@ -49,11 +50,16 @@ const SHOWN_IN: [AppState; 2] = [AppState::LoadingGame, AppState::LoadingRegion]
 pub(super) fn plugin(app: &mut App) {
     for state in SHOWN_IN {
         app.add_systems(OnEnter(state), open_entering_world)
-            .add_systems(OnExit(state), report_closed);
+            .add_systems(OnExit(state), report_closed(MenuId::Loading));
     }
 }
 
-fn open_entering_world(mut commands: Commands, state: Res<State<AppState>>, mut opened: MessageWriter<MenuOpened>) {
+fn open_entering_world(
+    mut commands: Commands,
+    state: Res<State<AppState>>,
+    profile: Res<BindingProfile>,
+    mut opened: MessageWriter<MenuOpened>,
+) {
     let scoped = DespawnOnExit(*state.get());
 
     commands.spawn((
@@ -113,7 +119,7 @@ fn open_entering_world(mut commands: Commands, state: Res<State<AppState>>, mut 
             ChildOf(card),
         ))
         .id();
-    for (action, keys) in default_gameplay_prompts() {
+    for (action, keys) in gameplay_prompts(&profile) {
         commands.spawn((key_chip(action, &keys), ChildOf(chips)));
     }
 
@@ -171,9 +177,6 @@ fn key_chip(action: &'static str, keys: &str) -> impl Bundle {
     )
 }
 
-fn report_closed(mut closed: MessageWriter<MenuClosed>) {
-    closed.write(MenuClosed { menu: MenuId::Loading });
-}
 
 #[cfg(test)]
 mod tests {

@@ -5,9 +5,12 @@
 //! -> `CountdownTick`... -> `MatchStarting` + `PlayRequested`.
 //! Any un-ready during the countdown -> `CountdownCancelled`.
 //! Requests are only handled once the hub's intro is over (`HubIntro::Ready`).
+//! The countdown length is tuning: `assets/config/lobby.ron` (`sdk::assets::lobby_tuning`).
+
+#[cfg(test)]
+mod tests;
 
 use bevy::prelude::*;
-use bevy_enhanced_input::prelude::*;
 
 use crate::events::messages::{
     app::PlayRequested,
@@ -16,24 +19,13 @@ use crate::events::messages::{
         LobbySlot, MatchStarting, ReadyChanged, ReadyToggleRequested,
     },
 };
-use crate::sdk::input::{HubBack, HubConfirm};
+use crate::sdk::assets::lobby_tuning::LobbyTuning;
+use crate::sdk::input::prelude::{HubBack, HubConfirm, Start};
 use crate::sdk::schedule::{AppState, GameSet, HubIntro};
 use crate::utils::math::cast::{f32_to_u32_saturating, u32_to_f32};
 
 /// The local player's seat.
 pub const LOCAL_SLOT: LobbySlot = LobbySlot(0);
-
-/// Tunables for the lobby.
-#[derive(Resource, Debug, Clone, Copy)]
-pub struct LobbySettings {
-    pub countdown_seconds: u32,
-}
-
-impl Default for LobbySettings {
-    fn default() -> Self {
-        Self { countdown_seconds: 3 }
-    }
-}
 
 /// Lobby state, only present while in the hub.
 #[derive(Resource, Debug, Default)]
@@ -41,6 +33,9 @@ pub struct Lobby {
     /// Ready flag per seat (index = `LobbySlot.0`).
     pub ready: Vec<bool>,
     pub countdown: Option<Countdown>,
+    /// The countdown finished and `PlayRequested` was sent: the lobby is closed for ready changes
+    /// until the next hub visit (it never starts a second match while the game loads).
+    pub started: bool,
 }
 
 #[derive(Debug)]
@@ -69,8 +64,7 @@ pub struct LobbyPlugin;
 impl Plugin for LobbyPlugin {
     fn build(&self, app: &mut App) {
         let in_hub = in_state(HubIntro::Ready);
-        app.init_resource::<LobbySettings>()
-            .add_systems(OnEnter(AppState::MainMenu), open_lobby)
+        app.add_systems(OnEnter(AppState::MainMenu), open_lobby)
             .add_systems(OnExit(AppState::MainMenu), close_lobby)
             .add_observer(confirm_to_toggle)
             .add_observer(back_to_cancel)
@@ -86,7 +80,7 @@ impl Plugin for LobbyPlugin {
 
 fn open_lobby(mut commands: Commands) {
     // One local seat for now; network seats would be added here.
-    commands.insert_resource(Lobby { ready: vec![false], countdown: None });
+    commands.insert_resource(Lobby { ready: vec![false], countdown: None, started: false });
 }
 
 fn close_lobby(mut commands: Commands) {
@@ -106,7 +100,7 @@ fn handle_ready_requests(
     mut toggles: MessageReader<ReadyToggleRequested>,
     mut cancels: MessageReader<CancelReadyRequested>,
     mut lobby: ResMut<Lobby>,
-    settings: Res<LobbySettings>,
+    tuning: Option<Res<LobbyTuning>>,
     mut changed: MessageWriter<ReadyChanged>,
     mut all_ready: MessageWriter<AllPlayersReady>,
     mut started: MessageWriter<CountdownStarted>,
@@ -114,6 +108,10 @@ fn handle_ready_requests(
 ) {
     let mut updates: Vec<(LobbySlot, bool)> = toggles.read().map(|t| (t.slot, !lobby.is_ready(t.slot))).collect();
     updates.extend(cancels.read().map(|c| (c.slot, false)));
+    if lobby.started {
+        // The match is starting: ready changes no longer count (and no second countdown starts).
+        return;
+    }
 
     for (slot, ready) in updates {
         let Some(seat) = lobby.ready.get_mut(usize::from(slot.0)) else {
@@ -128,7 +126,7 @@ fn handle_ready_requests(
 
     match (lobby.all_ready(), lobby.countdown.is_some()) {
         (true, false) => {
-            let seconds = settings.countdown_seconds;
+            let seconds = tuning.map_or_else(|| LobbyTuning::fallback().countdown_seconds, |tuning| tuning.countdown_seconds);
             lobby.countdown = Some(Countdown {
                 timer: Timer::from_seconds(u32_to_f32(seconds), TimerMode::Once),
                 last_whole_second: seconds,
@@ -162,6 +160,7 @@ fn tick_countdown(
     }
     if countdown.timer.is_finished() {
         lobby.countdown = None;
+        lobby.started = true;
         starting.write(MatchStarting);
         play.write(PlayRequested);
     }

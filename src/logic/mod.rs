@@ -6,6 +6,7 @@ pub mod chemistry;
 pub mod combat;
 pub mod energy;
 pub mod frontend;
+pub mod input;
 pub mod interaction;
 pub mod loading;
 pub mod lobby;
@@ -29,6 +30,7 @@ impl Plugin for LogicPlugin {
             player::PlayerPlugin,
             loading::LoadingPlugin,
             frontend::plugin,
+            input::plugin,
         ))
         .add_plugins((
             world::WorldRulesPlugin,

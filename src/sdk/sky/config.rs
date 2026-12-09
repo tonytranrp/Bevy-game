@@ -1,12 +1,14 @@
 //! Sky tuning from `assets/config/sky.ron`, embedded at compile time.
 //!
-//! Parsed and validated while the app is built. A valid file is inserted as [`SkyTuning`];
-//! an invalid one logs an error, inserts [`SkyTuningError`] and [`SkyTuning::fallback`],
-//! never a panic. [`SkyTuning::validate`] also guarantees that the cascade builder's
+//! Parsed and validated while the app is built by the shared loader (`sdk::assets::embedded`).
+//! A valid file is inserted as [`SkyTuning`]; an invalid one logs an error, inserts
+//! [`SkyTuningError`] and [`SkyTuning::fallback`], never a panic. [`SkyTuning::validate`] also guarantees that the cascade builder's
 //! assertions cannot fire.
 
 use bevy::prelude::*;
 use serde::Deserialize;
+
+use crate::sdk::assets::embedded::{EmbeddedConfig, install_config, parse_ron};
 
 const TUNING_RON: &str = include_str!("../../../assets/config/sky.ron");
 
@@ -147,7 +149,7 @@ fn unit_color(color: [f32; 3]) -> bool {
 impl SkyTuning {
     /// Parses and validates a tuning file.
     pub fn parse(text: &str) -> Result<Self, SkyTuningErrorKind> {
-        let tuning: Self = ron::from_str(text).map_err(|error| SkyTuningErrorKind::Parse(error.to_string()))?;
+        let tuning: Self = parse_ron(text).map_err(SkyTuningErrorKind::Parse)?;
         tuning.validate()?;
         Ok(tuning)
     }
@@ -325,23 +327,47 @@ impl FogTuning {
     }
 }
 
+impl EmbeddedConfig for SkyTuning {
+    const CONFIG_NAME: &'static str = "sky tuning";
+    type Error = SkyTuningErrorKind;
+    type ErrorResource = SkyTuningError;
+
+    fn config_text() -> &'static str {
+        TUNING_RON
+    }
+
+    fn parse_config(text: &str) -> Result<Self, SkyTuningErrorKind> {
+        Self::parse(text)
+    }
+
+    fn config_fallback() -> Option<Self> {
+        Some(Self::fallback())
+    }
+
+    fn error_resource(error: SkyTuningErrorKind) -> SkyTuningError {
+        SkyTuningError(error)
+    }
+}
+
 /// Inserts [`SkyTuning`] (valid file or fallback) and, on error, [`SkyTuningError`].
 pub fn plugin(app: &mut App) {
-    match SkyTuning::parse(SkyTuning::embedded_text()) {
-        Ok(tuning) => {
-            app.insert_resource(tuning);
-        }
-        Err(error) => {
-            error!("sky tuning is invalid, using the fallback: {error}");
-            app.insert_resource(SkyTuningError(error));
-            app.insert_resource(SkyTuning::fallback());
-        }
-    }
+    install_config::<SkyTuning>(app);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sdk::assets::embedded::testing::{assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid};
+
+    #[test]
+    fn shared_loader_installs_the_file_or_error_and_fallback() {
+        assert_eq!(assert_embedded_is_valid::<SkyTuning>().version, 1);
+        let message = assert_broken_text_installs_error_and_fallback::<SkyTuning>();
+        assert!(message.starts_with("cannot parse sky tuning"), "{message}");
+        let mut app = App::new();
+        crate::sdk::assets::embedded::install_config_from_text::<SkyTuning>(&mut app, "(");
+        assert_eq!(app.world().get_resource::<SkyTuning>(), Some(&SkyTuning::fallback()), "the fallback is the built-in one");
+    }
 
     fn embedded() -> SkyTuning {
         SkyTuning::parse(SkyTuning::embedded_text()).expect("embedded sky.ron is valid")

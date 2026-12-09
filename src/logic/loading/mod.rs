@@ -12,6 +12,8 @@ mod progress;
 mod requests;
 mod run;
 mod stages;
+#[cfg(test)]
+mod tests;
 
 use bevy::prelude::*;
 

@@ -3,10 +3,10 @@
 //! `ContinueRequested` order (handled by `logic/loading`).
 
 use bevy::prelude::*;
-use bevy_enhanced_input::prelude::*;
 
 use crate::events::messages::frontend::{ContinueRequested, TitleMomentStarted};
-use crate::sdk::input::{Continue, TitleInput, spawn_title_actions};
+use crate::sdk::input::prelude::{Continue, Start, TitleInput};
+use crate::sdk::input::spawn_title_actions;
 use crate::sdk::schedule::GameSet;
 
 pub(super) fn plugin(app: &mut App) {

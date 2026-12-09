@@ -3,6 +3,8 @@
 
 mod app_state;
 mod pause;
+#[cfg(test)]
+mod tests;
 
 use bevy::prelude::*;
 

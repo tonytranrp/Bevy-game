@@ -8,7 +8,8 @@
 
 use bevy::prelude::*;
 
-use crate::events::messages::ui::{MenuClosed, MenuId, MenuOpened};
+use crate::events::messages::ui::{MenuId, MenuOpened};
+use crate::scene::ui::menus::report_closed;
 use crate::scene::ui::frontend::{RetireAfterHandoff, Spot, fade_group, hero_slot};
 use crate::scene::ui::theme::{CREAM, LEAF_LIGHT, SAGE};
 use crate::scene::ui::widgets::display_text::{default_font, display_text};
@@ -41,7 +42,7 @@ const PROMPT_PX: f32 = 20.0;
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(OnEnter(AppState::Boot), open_boot_screen)
-        .add_systems(OnExit(AppState::Boot), report_closed);
+        .add_systems(OnExit(AppState::Boot), report_closed(MenuId::Loading));
 }
 
 fn open_boot_screen(mut commands: Commands, mut opened: MessageWriter<MenuOpened>) {
@@ -174,9 +175,6 @@ fn checklist() -> impl Bundle {
     )
 }
 
-fn report_closed(mut closed: MessageWriter<MenuClosed>) {
-    closed.write(MenuClosed { menu: MenuId::Loading });
-}
 
 #[cfg(test)]
 mod tests {

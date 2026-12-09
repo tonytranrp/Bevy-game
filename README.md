@@ -85,7 +85,7 @@ are incremental and fast.
 | Command | What it does |
 |---|---|
 | `cargo run` | Play the demo |
-| `cargo run --features dev` | Adds the debug inspector, physics debug drawing and a console log of every game event |
+| `cargo run --features dev` | Adds the camera tuning panel, physics debug drawing and a console log of every game event |
 | `cargo run --release --features profiling` | Profiling with Tracy (GUI v0.15.0) |
 | `cargo clippy` / `cargo build` | Must pass before every commit |
 | `cargo run -p mesh_lod` | Offline mesh tool (stub; for triangle trimming later) |
@@ -165,6 +165,8 @@ Losing window focus (Alt-Tab) pauses automatically.
 ```
 Bevy game/
 ├── Cargo.toml                 dependencies (all verified for Bevy 0.20.1) + workspace
+├── .github/workflows/ci.yml   clippy + tests (default and dev), tools; checks out without Git LFS
+├── tests/architecture.rs      architecture guard (layers, crates, lint suppressions, folders, file size, orders)
 ├── rust-toolchain.toml        rustc 1.97.1
 ├── CLAUDE.md                  rules for AI assistants working in this repo
 ├── src/
@@ -173,19 +175,22 @@ Bevy game/
 │   │   ├── math/              (planned) curves, springs, rng, noise
 │   │   ├── ecs/               (planned) ECS helpers
 │   │   ├── debug/             (planned) gizmos, inspector
-│   │   └── diagnostics/       (planned) metrics, frame stats
+│   │   ├── diagnostics/       stats.rs (percentiles), budget.rs (PASS / FAIL / N/A verdicts) for the perf harness
+│   │   └── testing.rs         test helpers (assert_exact_eq!, Git LFS pointer detection)
 │   ├── sdk/                   SdkPlugin
 │   │   ├── schedule/          sets.rs (GameSet: Input -> Logic -> Presentation), states.rs (AppState, GameState,
 │   │   │                      HubIntro, FrontEnd)
-│   │   ├── assets/            plan.rs (loading plan), frontend/ (frontend.ron schema + validation),
+│   │   ├── assets/            embedded.rs (the one embedded-config loader), plan.rs + plan_validate.rs (loading plan),
+│   │   │                      ui_tuning.rs, lobby_tuning.rs, perf_budget.rs, frontend/ (frontend.ron schema + validation),
 │   │   │                      tracking.rs (asset counts), stages.rs (stage operations),
 │   │   │                      handles/ (ui, character + CharacterParts, cloth, menu, game, visor mask), loaders/ (parts_manifest, cloth_spec)
-│   │   ├── input/             actions.rs, bindings.rs (gameplay, menu, hub, loading), cursor.rs (mouse lock), devices/
+│   │   ├── input/             actions.rs, bindings.rs (gameplay, menu, hub, loading), cursor.rs (mouse lock), devices/,
+│   │   │                      prelude.rs (input vocabulary for other layers), rebind.rs + apply.rs (BindingProfile)
 │   │   ├── camera/            layers.rs (render layers), rigs/first_person.rs (world + view-model cameras)
 │   │   ├── physics/           (planned) bevy_rapier3d, bevy-tnua
 │   │   ├── cloth/             (planned) Rapier soft-body cape: solver/, colliders/
 │   │   ├── animation/         timeline.rs (eased keyframe tracks), channel.rs (driver fields as AnimatableProperty)
-│   │   ├── audio/             cues.rs (sound cue STUB); (planned) bevy_seedling mixer
+│   │   ├── audio/             cues.rs (sound cue STUB); (planned, not a dependency yet) bevy_seedling mixer
 │   │   ├── render/            warmup/ (pipeline warm-up probe, off by default), vfx.rs (particle STUB); (planned) materials/, post/
 │   │   ├── save/              dto/ (WorldSaveV1, GameSaveV1), storage/ (envelope + FNV-1a checksum, atomic writes,
 │   │   │                      backups, migrations, SaveRoot/SettingsRoot), policy.rs (save.ron)
@@ -198,7 +203,8 @@ Bevy game/
 │   │   ├── state/             app_state.rs (hub -> loading -> game -> hub), pause.rs (pause / resume / quit)
 │   │   ├── loading/           stage runner: run, stages, policy, requests (retry / skip), progress, input
 │   │   ├── frontend/          title input (any key), lobby intro (cinematic start/finish, watchdog), dev automation
-│   │   ├── lobby/             ready flags per seat, start countdown
+│   │   ├── lobby/             ready flags per seat, start countdown (lobby.ron)
+│   │   ├── input/             the RebindRequested handler
 │   │   ├── world/             regions, travel, unlocks, persist, placement (PlacePlayerRequested), grounding
 │   │   ├── time_weather/      world clock, sun, weather, wind, sky (clock + weather -> SunState / FogBlend)
 │   │   ├── save/              save / load orders, IO jobs, autosave
@@ -216,7 +222,8 @@ Bevy game/
 │       │                      assembly.rs boot build-up)
 │       ├── ui/                frontend/ (shared elements, spots, hand-off clips), hud/ (crosshair, controls hint, status),
 │       │                      menus/ (hub, pause, loading/: boot, entering_world, progress_bar, checklist, error_panel,
-│       │                      veil), theme.rs, widgets/ (button, display_text, fade)
+│       │                      veil), notifications/ (toast stack), theme.rs, widgets/ (button, display_text, fade)
+│       ├── diagnostics/       (dev) perf harness: SENTINEL_PERF_RUN=1
 │       ├── vfx/               particle burst handler (STUB effect)
 │       └── audio/             sound cue handler (STUB sound)
 ├── assets/                    the character, split into parts (see below), config/loading_plan.ron + frontend.ron
@@ -226,7 +233,7 @@ Bevy game/
 │   └── Cape/                  hood, static mantle, Cloth/ (simulation-ready cape + cloth_spec.json)
 ├── tools/
 │   ├── part-viewer/           browser viewer: index.html (all parts), cape.html (cape motion replay)
-│   ├── mesh_lod/              offline mesh tool crate (meshopt + gltf), not part of the game
+│   ├── mesh_lod/              offline mesh tool crate, NOT IMPLEMENTED (stub), not part of the game
 │   └── visor_mask/            offline generator of the visor glow mask (see its README), not part of the game
 └── .claude/
     ├── skills/                Bevy 0.20 coding guides used by Claude Code
@@ -266,12 +273,12 @@ is generated and not committed.
 | Character controller | `bevy-tnua` 0.33 + `bevy-tnua-rapier3d` | `sdk/physics` |
 | Input | `bevy_enhanced_input` 0.27 | `sdk/input` |
 | Assets / data files | `bevy_asset_loader` 0.28, `bevy_common_assets` 0.18, `serde`, `ron` | `sdk/assets` |
-| Audio | `bevy_seedling` 0.9 (Bevy's own audio is off) | `sdk/audio` |
-| Particles, outlines | `bevy_hanabi` 0.20, `bevy_mod_outline` 0.14 | `sdk/render` |
-| Random, noise | `bevy_rand` + `bevy_prng`, `fastnoise-lite` | `utils/math` |
-| Saves | `serde` + `ron`, `dirs`, `tempfile` | `sdk/save` |
-| Debug (dev only) | `bevy-inspector-egui`, `bevy_egui`, `bevy_mod_debugdump` | `utils/debug` |
-| Mesh tools (offline) | `meshopt`, `gltf` | `tools/mesh_lod` |
+| Audio | planned: `bevy_seedling` (not a dependency yet; Bevy's own audio is off) | `sdk/audio` (stub) |
+| Particles, outlines | planned: `bevy_hanabi`, `bevy_mod_outline` (not dependencies yet) | `sdk/render` (stub) |
+| Random, noise | `bevy_prng` + `rand`, `fastnoise-lite` | `sdk/world`, `utils/math` |
+| Saves | `serde` + `ron`, `dirs` | `sdk/save` |
+| Debug (dev only) | `bevy_egui` (camera panel), `tempfile` | `sdk/camera` |
+| Mesh tools (offline) | planned: `meshopt`, `gltf` | `tools/mesh_lod` (stub) |
 
 Math comes from Bevy itself (`bevy::math`). Libraries are only used inside `sdk/` (pure math helpers in `utils/`).
 

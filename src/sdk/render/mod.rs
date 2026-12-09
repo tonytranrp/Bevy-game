@@ -1,5 +1,5 @@
-//! Rendering extras: warmup/ (pipeline warm-up probe for loading screens), vfx.rs (`bevy_hanabi`
-//! facade, STUB), later materials/ and post/ (outline).
+//! Rendering extras: warmup/ (pipeline warm-up probe for loading screens), vfx.rs (particle facade,
+//! log-only STUB, planned on `bevy_hanabi`), later materials/ and post/ (outline).
 
 pub mod materials;
 pub mod post;

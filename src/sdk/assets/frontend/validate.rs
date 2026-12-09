@@ -63,7 +63,7 @@ pub enum FrontEndError {
 impl FrontEndTuning {
     /// Parses and validates a tuning file.
     pub fn parse(text: &str) -> Result<Self, FrontEndError> {
-        let tuning: Self = ron::from_str(text).map_err(|error| FrontEndError::Parse(error.to_string()))?;
+        let tuning: Self = crate::sdk::assets::embedded::parse_ron(text).map_err(FrontEndError::Parse)?;
         tuning.validate()?;
         Ok(tuning)
     }

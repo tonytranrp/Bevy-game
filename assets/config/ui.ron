@@ -1,0 +1,37 @@
+// UI tuning (sdk/assets/ui_tuning.rs, `UiTuning`; used by scene/ui). Embedded at compile time and validated;
+// an invalid file logs an error and the built-in fallback is used.
+(
+    version: 1,
+    // Text sizes (px) of screens that do not get theirs from the loading plan.
+    text: (
+        pause_title: 56.0,
+        pause_button: 22.0,
+        pause_hint: 14.0,
+        hud_hint: 14.0,
+        hud_status: 14.0,
+    ),
+    // On-screen notifications ("toasts", ShowNotification).
+    notifications: (
+        // Visible at once (newest on top); the rest wait in a queue.
+        max_visible: 3,
+        // Waiting notifications kept; when full, `overflow` decides: DropOldest or DropNewest.
+        queue_capacity: 8,
+        overflow: DropOldest,
+        // A notification's `seconds` is clamped to this range.
+        min_seconds: 1.5,
+        max_seconds: 10.0,
+        fade_in_secs: 0.2,
+        fade_out_secs: 0.4,
+        font_px: 16.0,
+        width_px: 380.0,
+        // Inside each toast: horizontal / vertical padding, outline width, corner radius.
+        padding_x_px: 14.0,
+        padding_y_px: 10.0,
+        border_px: 1.0,
+        radius_px: 8.0,
+        gap_px: 8.0,
+        // Distance of the stack from the top-right corner.
+        top_px: 24.0,
+        right_px: 24.0,
+    ),
+)

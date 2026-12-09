@@ -1,4 +1,6 @@
-//! Audio wrapper (`bevy_seedling`): cues.rs (one-shot cues, STUB); later mixer.rs, channels.rs.
+//! Audio wrapper, PLANNED on `bevy_seedling` (not a dependency yet: add it to `Cargo.toml` when audio is
+//! built; Bevy's own `audio` feature stays off). Today: cues.rs (one-shot cues, log-only STUB);
+//! later mixer.rs, channels.rs.
 //!
 //! Planned loading stage `audio_banks` (disabled in `assets/config/loading_plan.ron`):
 //! add an `AudioBanks` asset collection in `sdk/assets/handles/`, a

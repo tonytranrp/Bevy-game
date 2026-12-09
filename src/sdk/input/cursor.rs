@@ -59,3 +59,80 @@ fn relock_on_click(
         set_locked(&mut cursor, true);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use bevy::window::WindowFocused;
+
+    use super::*;
+
+    /// The cursor plugin with a fake primary window (no windowing backend).
+    fn app() -> (App, Entity) {
+        let mut app = App::new();
+        app.add_message::<WindowFocused>().init_resource::<ButtonInput<MouseButton>>().add_plugins(CursorPlugin);
+        let window = app.world_mut().spawn((PrimaryWindow, CursorOptions::default())).id();
+        app.update();
+        (app, window)
+    }
+
+    fn locked(app: &App, window: Entity) -> bool {
+        let cursor = app.world().get::<CursorOptions>(window).expect("cursor options");
+        assert_eq!(cursor.visible, cursor.grab_mode == CursorGrabMode::None, "hidden exactly when locked");
+        cursor.grab_mode == CursorGrabMode::Locked
+    }
+
+    fn want(app: &mut App, wanted: bool) {
+        app.world_mut().resource_mut::<CursorLock>().wanted = wanted;
+        app.update();
+    }
+
+    fn focus(app: &mut App, window: Entity, focused: bool) {
+        app.world_mut().resource_mut::<Messages<WindowFocused>>().write(WindowFocused { window, focused });
+        app.update();
+    }
+
+    fn click(app: &mut App, button: MouseButton) {
+        app.world_mut().resource_mut::<ButtonInput<MouseButton>>().press(button);
+        app.update();
+        let mut input = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
+        input.release(button);
+        input.clear();
+    }
+
+    #[test]
+    fn wanted_lock_is_applied_and_released() {
+        let (mut app, window) = app();
+        assert!(!locked(&app, window), "free by default");
+        want(&mut app, true);
+        assert!(locked(&app, window));
+        want(&mut app, false);
+        assert!(!locked(&app, window));
+    }
+
+    #[test]
+    fn focus_loss_releases_and_focus_gain_does_not_relock() {
+        let (mut app, window) = app();
+        want(&mut app, true);
+        focus(&mut app, window, false);
+        assert!(!locked(&app, window), "released on focus loss");
+        focus(&mut app, window, true);
+        assert!(!locked(&app, window), "never trapped just because focus returned");
+        app.update();
+        assert!(!locked(&app, window));
+    }
+
+    #[test]
+    fn only_a_left_click_relocks_and_only_when_wanted() {
+        let (mut app, window) = app();
+        want(&mut app, true);
+        focus(&mut app, window, false);
+        click(&mut app, MouseButton::Right);
+        assert!(!locked(&app, window), "a right click does not re-lock");
+        click(&mut app, MouseButton::Left);
+        assert!(locked(&app, window), "a left click re-locks");
+
+        want(&mut app, false);
+        click(&mut app, MouseButton::Left);
+        assert!(!locked(&app, window), "a click in a menu (lock not wanted) keeps the mouse free");
+    }
+}

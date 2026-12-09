@@ -74,7 +74,7 @@ fn test_app(reduced_motion: bool) -> App {
         .add_message::<WindowFocused>()
         .init_resource::<CursorLock>()
         .insert_resource(AccessibilitySettings { reduced_motion })
-        .insert_resource(FrontEndTuning::parse(crate::sdk::assets::frontend::embedded_text()).expect("valid tuning"))
+        .insert_resource(FrontEndTuning::parse(<FrontEndTuning as crate::sdk::assets::embedded::EmbeddedConfig>::config_text()).expect("valid tuning"))
         .insert_resource(plan())
         .add_plugins((LoadingPlugin, StatePlugin, super::plugin));
     app

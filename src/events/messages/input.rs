@@ -2,11 +2,28 @@
 
 use bevy::prelude::*;
 
-/// Order: change one action's binding (from the controls menu).
+use crate::sdk::input::rebind::RebindRefusal;
+
+/// Order: change one action's binding (from the controls menu). One handler: `logic/input`.
+/// Answered by `BindingsChanged` or `RebindRefused`.
 #[derive(Message, Debug, Clone)]
 pub struct RebindRequested {
+    /// Stable action id, e.g. `gameplay.jump` (see `sdk::input::bindings::button_actions`).
     pub action: String,
+    /// `key:<KeyCode>`, `mouse:<MouseButton>`, `pad:<GamepadButton>` (replaces the action's bindings of
+    /// that device kind), or `clear:keyboard_mouse` / `clear:gamepad`. Grammar: `sdk::input::rebind`.
     pub binding: String,
+}
+
+/// Fact: a `RebindRequested` was refused; nothing changed.
+#[derive(Message, Debug, Clone)]
+pub struct RebindRefused {
+    /// The requested action id (as sent).
+    pub action: String,
+    /// The requested binding text (as sent).
+    pub binding: String,
+    /// Why (unknown action, not rebindable, bad binding text, conflict, last binding).
+    pub reason: RebindRefusal,
 }
 
 /// Fact: the mouse was locked (gameplay) or released (menus).
