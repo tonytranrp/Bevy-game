@@ -207,3 +207,14 @@ approximation, documented).
 - `cargo test --features dev`: 379 passed, 0 failed (17:37).
 (At f1d4de2 the tree had 319 `#[test]` functions; now 379: 60 new, one dev-only test removed with the fixed
 time-of-day arc it tested.)
+
+## 17:49 B7 re-check on a dev build of efbb2f4 (game lock per run)
+
+- `settings_run1`: `SENTINEL_CHANGE_SETTING=camera.fov_deg=72.0 SENTINEL_TIME_SCALE=60 SENTINEL_AUTO_SAVE_SLOT=1
+  SENTINEL_AUTO_SAVE_SECS=4 SENTINEL_AUTO_EXIT_SECS=6`, data `target/b7/persist2`. "setting camera.fov_deg = 72.0",
+  "settings saved" 1.2 s later (debounce), slot 1 saved. Folder after the run: `settings.ron` + `saves/slot_1.sav`
+  only: no slot 0, so the first arrival of the fresh session did not autosave (review item 1 fixed).
+- `settings_run2`: `SENTINEL_AUTO_LOAD_SLOT=1`. "settings loaded from ...settings.ron: [accessibility, camera,
+  graphics]", camera fov_deg 72.0 at start (persisted across the restart); "game loaded from slot 1", clock
+  0.4334 / weather / sites restored, `PlacePlayerRequested` at the saved spot snapped to the ground; the arrival
+  after the load autosaved slot 0 (allowed: the session loaded a save).
