@@ -10,10 +10,10 @@
 //! Many events are planned ahead and not sent yet; they are registered now so
 //! the catalog is complete and the names are stable.
 
-#[expect(dead_code, reason = "planned events: registered now, sent by later features")]
 pub mod messages;
-#[expect(dead_code, reason = "planned events: registered now, sent by later features")]
 pub mod triggers;
+
+use std::any::TypeId;
 
 use bevy::prelude::*;
 
@@ -29,6 +29,9 @@ pub struct EventInfo {
     pub area: &'static str,
     pub name: &'static str,
     pub kind: EventKind,
+    /// `TypeId` of the `Messages<T>` resource (queued messages only): lets a test find which systems
+    /// read it in the built app (`scene/order_handlers_tests.rs`).
+    pub messages: Option<TypeId>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,9 +43,9 @@ pub enum EventKind {
 }
 
 impl EventCatalog {
-    fn add(&mut self, area: &'static str, full_name: &'static str, kind: EventKind) {
+    fn add(&mut self, area: &'static str, full_name: &'static str, kind: EventKind, messages: Option<TypeId>) {
         let name = full_name.rsplit("::").next().unwrap_or(full_name);
-        self.entries.push(EventInfo { area, name, kind });
+        self.entries.push(EventInfo { area, name, kind, messages });
     }
 }
 
@@ -54,9 +57,9 @@ macro_rules! register_messages {
             $app.add_message::<$ty>();
             $app.world_mut()
                 .resource_mut::<EventCatalog>()
-                .add($area, ::std::any::type_name::<$ty>(), EventKind::Message);
+                .add($area, ::std::any::type_name::<$ty>(), EventKind::Message, Some(TypeId::of::<Messages<$ty>>()));
             #[cfg(feature = "dev")]
-            $app.add_systems(Last, log_messages::<$ty>);
+            $app.add_systems(Last, log_messages::<$ty>.in_set(MessageLogSystems));
         )*
     }};
 }
@@ -67,10 +70,15 @@ macro_rules! register_triggers {
         $(
             $app.world_mut()
                 .resource_mut::<EventCatalog>()
-                .add($area, ::std::any::type_name::<$ty>(), EventKind::Trigger);
+                .add($area, ::std::any::type_name::<$ty>(), EventKind::Trigger, None);
         )*
     }};
 }
+
+/// The dev message loggers (they read every message; not handlers).
+#[cfg(feature = "dev")]
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct MessageLogSystems;
 
 #[cfg(feature = "dev")]
 fn log_messages<M: Message + std::fmt::Debug>(mut reader: MessageReader<M>) {
@@ -87,7 +95,7 @@ impl Plugin for EventsPlugin {
             app as a, camera as cam, chemistry as ch, combat as c, energy as e, frontend as f, input as i, loading as ld, lobby as l,
             player as p, save as sv, settings as s, ui as u, world as w,
         };
-        use triggers::{animation as anim, damage as dmg, frontend as ft, interaction as inter, world as tw};
+        use triggers::{animation as anim, damage as dmg, frontend as ft, world as tw};
 
         app.init_resource::<EventCatalog>();
 
@@ -113,7 +121,7 @@ impl Plugin for EventsPlugin {
             i::RebindRequested, i::CursorLockChanged, i::InputDeviceChanged, i::BindingsChanged, i::RebindRefused,
         ]);
         register_messages!(app, "player", [
-            p::SpawnPlayerRequested, p::PlacePlayerRequested, p::PlayerPlaced,
+            p::PlacePlayerRequested, p::PlayerPlaced,
             p::PlayerSpawned, p::PlayerDespawned, p::MovementModeChanged,
             p::PlayerJumped, p::PlayerLanded,
         ]);
@@ -140,18 +148,17 @@ impl Plugin for EventsPlugin {
             ch::RefineRequested, ch::RefineRefused, ch::RefineStarted, ch::RefineCompleted, ch::InventoryChanged,
         ]);
         register_messages!(app, "ui", [
-            u::ShowNotification, u::OpenMenu, u::CloseMenu,
+            u::ShowNotification,
             u::MenuOpened, u::MenuClosed, u::HudVisibilityChanged,
         ]);
         register_messages!(app, "settings", [
-            s::ChangeSetting, s::SettingsChanged, s::SettingRefused, s::SettingsFileProblem, s::SettingsSaveFailed,
+            s::ChangeSettingRequested, s::SettingsChanged, s::SettingRefused, s::SettingsFileProblem, s::SettingsSaveFailed,
         ]);
         register_messages!(app, "save", [
             sv::SaveGameRequested, sv::LoadGameRequested, sv::GameSaved, sv::GameLoaded, sv::SaveRefused, sv::LoadRefused,
         ]);
 
         register_triggers!(app, "combat", [dmg::Damage]);
-        register_triggers!(app, "interaction", [inter::Interacted, inter::FocusGained, inter::FocusLost]);
         register_triggers!(app, "animation", [anim::Footstep]);
         register_triggers!(app, "frontend", [ft::FrontEndKeyframe]);
         register_triggers!(app, "world", [tw::TeleportPadEntered, tw::ResourceNodeDepleted, tw::ResourceNodeRespawned]);

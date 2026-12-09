@@ -15,7 +15,7 @@ use super::CameraRulesPlugin;
 use super::mode_rules::priority;
 use crate::events::messages::camera::*;
 use crate::events::messages::world::LocalTeleportCompleted;
-use crate::events::{EventCatalog, EventKind, EventsPlugin};
+use crate::events::EventsPlugin;
 use crate::logic::player::components::{CameraIntent, LookIntent, MoveIntent};
 use crate::logic::player::{Player, PlayerPlugin};
 use crate::sdk::camera::modes::fixed::FixedShot;
@@ -417,44 +417,3 @@ fn a_real_wall_pulls_the_camera_in_and_reports_obstruction() {
     assert_eq!(facts.first().map(|f| f.obstructed), Some(true), "{facts:?}");
 }
 
-#[test]
-fn every_camera_order_has_exactly_one_handler() {
-    const HANDLERS: &[(&str, &str)] = &[
-        ("CameraModeRequested", "logic::camera::orders::handle_mode_requests"),
-        ("CameraCutRequested", "logic::camera::orders::handle_cut_requests"),
-        ("CameraShakeRequested", "logic::camera::orders::handle_shake_requests"),
-        ("CameraImpulseRequested", "logic::camera::orders::handle_impulse_requests"),
-        ("CameraInteractionRequested", "logic::camera::orders::handle_interaction_requests"),
-        ("CinematicRequested", "logic::camera::orders::handle_cinematic_requests"),
-        ("CameraPresetRequested", "logic::camera::orders::handle_preset_requests"),
-        ("CameraProfileRequested", "logic::camera::orders::handle_profile_requests"),
-        ("PhotoModeRequested", "logic::camera::orders::handle_photo_requests"),
-    ];
-    let mut app = App::new();
-    app.add_plugins(EventsPlugin);
-    let catalog = app.world().resource::<EventCatalog>();
-    let mut orders: Vec<&str> = catalog
-        .entries
-        .iter()
-        .filter(|entry| entry.area == "camera" && entry.name.ends_with("Requested"))
-        .inspect(|entry| assert_eq!(entry.kind, EventKind::Message))
-        .map(|entry| entry.name)
-        .collect();
-    orders.sort_unstable();
-    let mut listed: Vec<&str> = HANDLERS.iter().map(|(order, _)| *order).collect();
-    listed.sort_unstable();
-    assert_eq!(orders, listed);
-    // The handler systems are each scheduled once (names need Bevy's `debug` feature, on with `dev`).
-    #[cfg(feature = "dev")]
-    {
-        let mut app = camera_app();
-        app.update();
-        let schedule = app.get_schedule(Update).expect("Update");
-        let names: Vec<String> = schedule.systems().expect("initialised").map(|(_, system)| system.name().to_string()).collect();
-        for (order, handler) in HANDLERS {
-            let function = handler.rsplit("::").next().unwrap_or(handler);
-            let count = names.iter().filter(|name| name.ends_with(function)).count();
-            assert_eq!(count, 1, "{order}: {handler} scheduled {count} times");
-        }
-    }
-}

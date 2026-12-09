@@ -9,6 +9,9 @@ pub mod ui;
 pub mod vfx;
 pub mod world;
 
+#[cfg(test)]
+mod order_handlers_tests;
+
 use bevy::prelude::*;
 
 pub struct ScenePlugin;

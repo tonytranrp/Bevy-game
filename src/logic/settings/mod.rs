@@ -2,7 +2,7 @@
 //!
 //! - `load.rs`: the file is read once at startup, before the boot screen (`LoadSettings` schedule).
 //! - `watch.rs`: debounced crash-safe writes (`SettingsChanged`), a final write on exit.
-//! - `change.rs`: the `ChangeSetting` order (`<section>.<field>` = RON literal).
+//! - `change.rs`: the `ChangeSettingRequested` order (`<section>.<field>` = RON literal).
 //! - `dev.rs` (`dev` feature): `SENTINEL_CHANGE_SETTING=<key>=<value>` and a settings log for runtime checks.
 //! - here: the `graphics` section is registered with an apply that goes through `CameraProfileRequested` (the
 //!   camera's own order), so the camera code is not touched.
@@ -49,10 +49,11 @@ impl Plugin for SettingsPersistencePlugin {
     fn build(&self, app: &mut App) {
         app.register_settings_section_with::<GraphicsSection>(apply_graphics)
             .init_resource::<SettingsRoot>()
-            .init_resource::<SettingsWriter>();
+            .init_resource::<SettingsWriter>()
+            .init_resource::<change::PendingSettingChanges>();
         load::schedule_first(app);
         app.add_systems(load::LoadSettings, load::load_settings)
-            .add_systems(Update, (change::handle_change_setting, watch::watch_settings, watch::poll_settings_write).chain().in_set(GameSet::Logic))
+            .add_systems(Update, (change::handle_change_setting, change::apply_setting_changes, watch::watch_settings, watch::poll_settings_write).chain().in_set(GameSet::Logic))
             .add_systems(Last, watch::flush_on_exit.in_set(OnAppExitSystems));
         #[cfg(feature = "dev")]
         app.add_plugins(dev::plugin);
