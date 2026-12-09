@@ -9,7 +9,7 @@ use bevy::prelude::*;
 
 use crate::events::messages::chemistry::{GatherRefused, RefineRefused};
 use crate::events::messages::energy::SiteRequestRefused;
-use crate::events::messages::save::{GameLoaded, GameSaved, LoadRefused, SaveRefused};
+use crate::events::messages::save::{GameLoaded, GameSaved, LoadRefused, NewGameRefused, NewGameStarted, SaveRefused};
 use crate::events::messages::settings::{SettingRefused, SettingsFileProblem, SettingsSaveFailed};
 use crate::events::messages::ui::ShowNotification;
 use crate::events::messages::world::{LocalTeleportRefused, RegionTravelRefused};
@@ -70,6 +70,16 @@ pub fn load_refused_text(refused: &LoadRefused) -> String {
     format!("Cannot load slot {}: {}", refused.slot, refused.reason)
 }
 
+/// Pure: the toast for a started new game.
+pub fn new_game_text() -> String {
+    "New game: your saves stay where they are".to_owned()
+}
+
+/// Pure: the toast for a refused new game.
+pub fn new_game_refused_text(refused: &NewGameRefused) -> String {
+    format!("Cannot start a new game: {}", refused.reason)
+}
+
 /// Pure: the toast for a refused setting.
 pub fn setting_refused_text(refused: &SettingRefused) -> String {
     format!("Cannot change {}: {}", refused.key, refused.reason)
@@ -95,6 +105,8 @@ pub(super) struct Persistence<'w, 's> {
     save_refused: MessageReader<'w, 's, SaveRefused>,
     loaded: MessageReader<'w, 's, GameLoaded>,
     load_refused: MessageReader<'w, 's, LoadRefused>,
+    new_game: MessageReader<'w, 's, NewGameStarted>,
+    new_game_refused: MessageReader<'w, 's, NewGameRefused>,
     setting_refused: MessageReader<'w, 's, SettingRefused>,
     settings_problem: MessageReader<'w, 's, SettingsFileProblem>,
     settings_failed: MessageReader<'w, 's, SettingsSaveFailed>,
@@ -111,6 +123,8 @@ pub(super) fn notify_persistence(
     texts.extend(facts.save_refused.read().map(save_refused_text));
     texts.extend(facts.loaded.read().map(loaded_text));
     texts.extend(facts.load_refused.read().map(load_refused_text));
+    texts.extend(facts.new_game.read().map(|_| new_game_text()));
+    texts.extend(facts.new_game_refused.read().map(new_game_refused_text));
     texts.extend(facts.setting_refused.read().map(setting_refused_text));
     texts.extend(facts.settings_problem.read().map(settings_problem_text));
     texts.extend(facts.settings_failed.read().map(settings_save_failed_text));
@@ -212,6 +226,11 @@ mod tests {
             load_refused_text(&LoadRefused { slot: 3, reason: SaveRefusal::Storage(StorageError::NotFound) }),
             "Cannot load slot 3: there is no save there"
         );
+        assert_eq!(
+            new_game_refused_text(&NewGameRefused { reason: SaveRefusal::NotNow }),
+            "Cannot start a new game: not possible right now"
+        );
+        assert!(new_game_text().starts_with("New game"));
         assert_eq!(
             save_refused_text(&SaveRefused { slot: 9, reason: SaveRefusal::UnknownSlot }),
             "Cannot save slot 9: there is no such slot"

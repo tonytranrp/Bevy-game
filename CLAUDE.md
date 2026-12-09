@@ -48,7 +48,7 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `SitePowerOnRequested`, `SiteRefuelRequested`; facts incl. `SitePoweredOn`, `SiteOutputChanged` on bands),
   `messages/chemistry.rs` (orders `GatherRequested`, `RefineRequested`; facts incl. `InventoryChanged`),
   `triggers/world.rs` (`TeleportPadEntered`, `ResourceNodeDepleted`, `ResourceNodeRespawned`),
-  `messages/save.rs` (orders `SaveGameRequested`, `AutosaveRequested`, `LoadGameRequested`; facts `GameSaved`, `GameLoaded`,
+  `messages/save.rs` (orders `SaveGameRequested`, `AutosaveRequested`, `LoadGameRequested`, `NewGameRequested`; facts `GameSaved`, `GameLoaded`, `NewGameStarted`, `NewGameRefused`,
   `SaveRefused`, `LoadRefused`), `messages/settings.rs` (order `ChangeSettingRequested`; facts `SettingsChanged`,
   `SettingRefused`, `SettingsFileProblem`, `SettingsSaveFailed`). Every refused order sends a `...Refused` fact
   with a reason (`Display` = short player text; `scene/world/feedback.rs` turns them into `ShowNotification`
@@ -202,7 +202,9 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   empty one, else `SaveRefused { NoFreeSlot }`; the write re-checks the owner (`OtherGame`). A new game never
   overwrites or rotates away another game's save. "Play = continue": the first menu visit of a session loads the
   newest save (`SlotDirectory` scan at startup) and Play waits for that load; dev builds only with
-  `SENTINEL_CONTINUE=1`. No hub "New game / Continue" choice yet (UI follow-up).
+  `SENTINEL_CONTINUE=1`. The hub shows "Continue: slot <n>" + NEW GAME (`NewGameRequested`, menu only ->
+  fresh game id, `persist::reset_new_game`, start region; facts `NewGameStarted` / `NewGameRefused`); an explicit
+  new game whose autosave finds every slot taken reuses the oldest save's slot.
 - Settings sections (contract C5, `sdk/settings/registry.rs`): implement `SettingsSection` (`KEY`, `VERSION`,
   `Data: Serialize + DeserializeOwned`, `capture`, `validate` (clamp or `Err` -> defaults), `apply`, `set_field`
   via `settings_fields!`, optional `migrate`) and register it with `app.register_settings_section::<S>()`, or

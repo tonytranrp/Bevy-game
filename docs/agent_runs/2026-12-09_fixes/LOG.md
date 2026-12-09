@@ -141,3 +141,16 @@ Cargo: `CARGO_TARGET_DIR=<main checkout>/target`, `CARGO_BUILD_JOBS=6`.
   C6 F1 F5 (this commit, with these notes).
 - Failing-first: not run against the base commit (COORD: too expensive); each commit body says which test fails
   without the fix and why.
+
+## 2026-12-09T17:50 next: New game / Continue in the hub (COORD approved, hub.rs CLAIMed)
+- Order `NewGameRequested` (menu only, not while a load runs; else `NewGameRefused { NotNow }`), handler
+  `logic/save/new_game.rs`: `persist::reset_new_game` (restore of an empty WorldSaveV1: clock at the configured
+  start, weather seed from weather.ron) + no ArrivalOverride + fresh AutosaveGate + fresh SaveSession with
+  `explicit_new_game` -> fact `NewGameStarted`. Toasts in feedback.rs.
+- Autosave rule: an explicit new game with no free / own slot reuses the slot with the OLDEST save (COORD F1
+  decision); that one write is unguarded (the guard would refuse a foreign slot), later ones are guarded again.
+- Hub: a line "Continue: slot <n>" / "New game" under the status + a NEW GAME button (lobby button, same fade
+  group) shown only while a save is continued (`SaveSession.continued_from`, set by a successful load).
+- Test: new_game_after_continue_starts_over_and_reuses_the_oldest_slot (continue newest slot 0 -> NEW GAME ->
+  empty world, no resume point -> autosave goes to the oldest slot 2, slot 0 untouched -> refused in game).
+- Note: input_bindings per-action salvage (COORD's "first" item) is already in 2f75317.

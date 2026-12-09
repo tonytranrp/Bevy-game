@@ -1,19 +1,21 @@
 //! Which game this session plays and who owns each slot, so a save is never lost silently (review F1).
 //!
 //! - [`SaveSession`]: the current game's [`GameId`] (a fresh one at launch = a new game; a load adopts the
-//!   save's id) and the slot its autosaves go to once chosen.
+//!   save's id; `new_game.rs` makes a fresh one on the player's "New game"), the slot its autosaves go to once
+//!   chosen, the slot it continued from (shown in the hub) and whether the player chose a new game explicitly.
 //! - [`SlotDirectory`]: who owns each slot ([`SlotOwner`]), scanned once on the IO task pool at startup and kept
 //!   up to date by this session's own writes (a refused autosave rescans).
 //! - [`autosave_slot`]: the autosave rule: the configured autosave slot when it is empty or holds this game, else
 //!   the lowest slot of this game, else the lowest empty slot, else none (refused with `NoFreeSlot`). An autosave
 //!   therefore never overwrites, and never rotates into its backups, another game's save. The write task checks
-//!   the slot's owner again right before writing (the folder may have changed since the scan).
+//!   the slot's owner again right before writing (the folder may have changed since the scan). One exception, the
+//!   player's own choice: after an explicit "New game" with every slot taken, the slot with the oldest save is
+//!   reused (the takeover write is unguarded once; that slot is this game's from then on).
 //! - [`continue_latest_save`]: "Play = continue": on the first visit of the main menu in a session that has not
 //!   played or loaded yet, the newest save (by file time) is loaded, so Play continues it; without any save Play
 //!   starts a new game. Dev builds (`--features dev`) skip this unless `SENTINEL_CONTINUE=1`, so automated runs
-//!   always start at the start region. UI follow-up: a hub "Continue / New game" choice (a new game would only
-//!   need a fresh `GameId` and the world reset); until then a new game happens when no save exists or the
-//!   newest one cannot be loaded.
+//!   always start at the start region. The hub shows "Continue: slot <n>" and a NEW GAME button
+//!   (`NewGameRequested`, `new_game.rs`).
 
 use bevy::prelude::*;
 use bevy::tasks::futures::check_ready;
@@ -35,11 +37,21 @@ pub struct SaveSession {
     pub autosave_slot: Option<u32>,
     /// The first menu visit still has to decide whether to continue the newest save.
     pub continue_pending: bool,
+    /// The slot the current game was loaded from (`None`: a new game).
+    pub continued_from: Option<u32>,
+    /// The player chose "New game" (may reuse the oldest slot when every slot is taken, see the module doc).
+    pub explicit_new_game: bool,
 }
 
 impl Default for SaveSession {
     fn default() -> Self {
-        Self { game_id: GameId::fresh(), autosave_slot: None, continue_pending: true }
+        Self {
+            game_id: GameId::fresh(),
+            autosave_slot: None,
+            continue_pending: true,
+            continued_from: None,
+            explicit_new_game: false,
+        }
     }
 }
 
@@ -97,7 +109,8 @@ fn slot_index(slot: u32) -> usize {
 }
 
 /// The autosave rule of the module doc (`None`: every slot holds another game, or one cannot be judged).
-pub fn autosave_slot(owners: &[SlotOwner], game: GameId, preferred: u32) -> Option<u32> {
+/// `takeover`: an explicit new game may take the slot with the oldest save when nothing else is free.
+pub fn autosave_slot(owners: &[SlotOwner], game: GameId, preferred: u32, takeover: bool) -> Option<u32> {
     let mine = |owner: &SlotOwner| matches!(owner, SlotOwner::Game { game_id, .. } if *game_id == game);
     let slots = || (0u32..).zip(owners);
     let preferred_ok = owners.get(slot_index(preferred)).is_some_and(|owner| mine(owner) || *owner == SlotOwner::Empty);
@@ -107,6 +120,19 @@ pub fn autosave_slot(owners: &[SlotOwner], game: GameId, preferred: u32) -> Opti
     slots()
         .find(|(_, owner)| mine(owner))
         .or_else(|| slots().find(|(_, owner)| **owner == SlotOwner::Empty))
+        .map(|(slot, _)| slot)
+        .or_else(|| takeover.then(|| oldest_save(owners)).flatten())
+}
+
+/// The slot holding the oldest save (a save without a file time counts as oldest; the lowest slot on a tie).
+fn oldest_save(owners: &[SlotOwner]) -> Option<u32> {
+    (0u32..)
+        .zip(owners)
+        .filter_map(|(slot, owner)| match owner {
+            SlotOwner::Game { saved_at, .. } => Some((slot, *saved_at)),
+            SlotOwner::Empty | SlotOwner::Unknown(_) => None,
+        })
+        .min_by_key(|(_, saved_at)| *saved_at)
         .map(|(slot, _)| slot)
 }
 
@@ -179,12 +205,16 @@ mod tests {
         let other = || game(5, 10);
         let unknown = || SlotOwner::Unknown(crate::sdk::save::storage::StorageError::NotFound);
         let me = GameId(9);
-        assert_eq!(autosave_slot(&[SlotOwner::Empty, SlotOwner::Empty], me, 0), Some(0), "the configured slot");
-        assert_eq!(autosave_slot(&[game(9, 1), SlotOwner::Empty], me, 0), Some(0), "its own slot");
-        assert_eq!(autosave_slot(&[other(), SlotOwner::Empty, game(9, 1)], me, 0), Some(2), "a slot of this game");
-        assert_eq!(autosave_slot(&[other(), unknown(), SlotOwner::Empty], me, 0), Some(2), "the first empty slot");
-        assert_eq!(autosave_slot(&[other(), unknown(), other()], me, 0), None, "never another game's slot");
-        assert_eq!(autosave_slot(&[], me, 0), None);
+        assert_eq!(autosave_slot(&[SlotOwner::Empty, SlotOwner::Empty], me, 0, false), Some(0), "the configured slot");
+        assert_eq!(autosave_slot(&[game(9, 1), SlotOwner::Empty], me, 0, false), Some(0), "its own slot");
+        assert_eq!(autosave_slot(&[other(), SlotOwner::Empty, game(9, 1)], me, 0, false), Some(2), "this game's slot");
+        assert_eq!(autosave_slot(&[other(), unknown(), SlotOwner::Empty], me, 0, false), Some(2), "the first empty");
+        assert_eq!(autosave_slot(&[other(), unknown(), other()], me, 0, false), None, "never another game's slot");
+        assert_eq!(autosave_slot(&[], me, 0, false), None);
+        // An explicit new game takes the oldest save when everything is taken, never an unknown file.
+        assert_eq!(autosave_slot(&[game(5, 30), unknown(), game(6, 10), game(7, 20)], me, 0, true), Some(2));
+        assert_eq!(autosave_slot(&[game(5, 30), SlotOwner::Empty], me, 0, true), Some(1), "free slots first");
+        assert_eq!(autosave_slot(&[unknown()], me, 0, true), None);
     }
 
     #[test]

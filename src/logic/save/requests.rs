@@ -171,16 +171,22 @@ pub(super) fn handle_save_requests(
     }
     let game = session.game_id;
     let slot_count = usize::try_from(policy.slots).unwrap_or(usize::MAX);
+    let takeover = session.explicit_new_game;
     let slot = session.autosave_slot.or_else(|| {
-        let slot = directory
-            .owners()
-            .filter(|_| !directory.is_scanning())
-            .and_then(|owners| autosave_slot(owners.get(..slot_count).unwrap_or(owners), game, policy.autosave_slot));
+        let slot = directory.owners().filter(|_| !directory.is_scanning()).and_then(|owners| {
+            autosave_slot(owners.get(..slot_count).unwrap_or(owners), game, policy.autosave_slot, takeover)
+        });
         session.autosave_slot = slot;
         slot
     });
     if let Some(slot) = slot {
-        accept(slot, Some(game), &mut jobs);
+        // The one unguarded autosave: an explicit new game taking the oldest save's slot (`slots.rs`).
+        let foreign = directory
+            .owners()
+            .and_then(|owners| owners.get(usize::try_from(slot).unwrap_or(usize::MAX)))
+            .is_some_and(|owner| matches!(owner, SlotOwner::Game { game_id, .. } if *game_id != game));
+        let guard = if foreign && takeover { None } else { Some(game) };
+        accept(slot, guard, &mut jobs);
     } else {
         let reason = if directory.owners().is_none() || directory.is_scanning() || state != Some(AppState::InGame) {
             SaveRefusal::NotNow
@@ -370,6 +376,10 @@ pub(super) fn finish_loads(world: &mut World) {
     match outcome {
         Ok((save, from_backup)) => {
             apply_game(world, &save);
+            if let Some(mut session) = world.get_resource_mut::<SaveSession>() {
+                session.continued_from = Some(slot);
+                session.explicit_new_game = false;
+            }
             if let Some(k) = from_backup {
                 warn!("slot {slot} was damaged or missing: loaded its backup {k}");
             } else {

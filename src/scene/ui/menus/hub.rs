@@ -3,6 +3,9 @@
 //! The title, subtitle and version are the shared front-end elements: this layout only places
 //! their spots. The lobby-only UI (buttons, status, key hints) is one fade group that rises in at
 //! the end of the intro cinematic; its buttons stay disabled until `HubIntro::Ready`.
+//!
+//! Saves: Play continues the newest save (`logic/save/slots.rs`); a line under the status says which
+//! ("Continue: slot <n>" or "New game") and, while a save is continued, NEW GAME sends `NewGameRequested`.
 
 use bevy::{
     prelude::*,
@@ -13,9 +16,11 @@ use bevy::{
 use crate::events::messages::{
     app::QuitRequested,
     lobby::ReadyToggleRequested,
+    save::NewGameRequested,
     ui::{MenuId, MenuOpened},
 };
 use crate::logic::lobby::{LOCAL_SLOT, Lobby};
+use crate::logic::save::slots::SaveSession;
 use crate::scene::ui::frontend::{Spot, fade_group, hero_slot};
 use crate::scene::ui::menus::report_closed;
 use crate::scene::ui::theme::{DISABLED_TEXT, MUTED, SAGE};
@@ -45,6 +50,14 @@ struct ReadyButton;
 #[derive(Component, Debug)]
 struct LobbyStatus;
 
+/// The "Continue: slot <n>" / "New game" line.
+#[derive(Component, Debug)]
+struct SaveChoice;
+
+/// Shown only while a save is continued.
+#[derive(Component, Debug)]
+struct NewGameButton;
+
 /// A lobby button: disabled until the intro is over.
 #[derive(Component, Debug)]
 struct LobbyButton;
@@ -55,7 +68,11 @@ pub fn plugin(app: &mut App) {
         .add_systems(OnExit(AppState::MainMenu), report_closed(MenuId::Hub))
         .add_systems(
             Update,
-            show_lobby_state.in_set(GameSet::Presentation).run_if(resource_exists_and_changed::<Lobby>),
+            (
+                show_lobby_state.run_if(resource_exists_and_changed::<Lobby>),
+                show_save_choice.run_if(in_state(AppState::MainMenu).and_then(resource_exists::<SaveSession>)),
+            )
+                .in_set(GameSet::Presentation),
         );
 }
 
@@ -95,6 +112,17 @@ fn open_hub(mut commands: Commands, fonts: Res<UiFonts>, mut opened: MessageWrit
                 }),
             ),
             (LobbyStatus, text("Press Ready when you are", STATUS_PX, SAGE), fade_group(Group::LobbyOnly)),
+            (SaveChoice, text("New game", STATUS_PX, MUTED), fade_group(Group::LobbyOnly)),
+            (
+                button("NEW GAME", fonts.display(BUTTON_PX)),
+                NewGameButton,
+                LobbyButton,
+                InteractionDisabled,
+                fade_group(Group::LobbyOnly),
+                observe(|_: On<Activate>, mut new_game: MessageWriter<NewGameRequested>| {
+                    new_game.write(NewGameRequested);
+                }),
+            ),
             (
                 Text::new("SETTINGS SOON"),
                 fonts.display(SOON_PX),
@@ -131,6 +159,29 @@ fn open_hub(mut commands: Commands, fonts: Res<UiFonts>, mut opened: MessageWrit
 fn enable_lobby_buttons(mut commands: Commands, buttons: Query<Entity, With<LobbyButton>>) {
     for button in &buttons {
         commands.entity(button).remove::<InteractionDisabled>();
+    }
+}
+
+/// Which game Play starts: the continued save's slot, or a new game (NEW GAME only while a save is continued).
+fn show_save_choice(
+    session: Res<SaveSession>,
+    choice: Query<Entity, With<SaveChoice>>,
+    mut texts: Query<&mut Text>,
+    mut buttons: Query<&mut Node, With<NewGameButton>>,
+) {
+    let line = session.continued_from.map_or_else(|| "New game".to_owned(), |slot| format!("Continue: slot {slot}"));
+    for entity in &choice {
+        if let Ok(mut text) = texts.get_mut(entity)
+            && text.0 != line
+        {
+            text.0.clone_from(&line);
+        }
+    }
+    let display = if session.continued_from.is_some() { Display::Flex } else { Display::None };
+    for mut node in &mut buttons {
+        if node.display != display {
+            node.display = display;
+        }
     }
 }
 

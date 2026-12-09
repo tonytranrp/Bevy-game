@@ -4,6 +4,7 @@
 //! - `requests.rs`: the `SaveGameRequested` / `LoadGameRequested` handlers, capture, write, read, apply.
 //! - `game.rs`: `capture_game` / `apply_game` (world via `logic/world/persist.rs`, the player's spot).
 //! - `autosave.rs`: interval and region-arrival autosaves.
+//! - `new_game.rs`: the `NewGameRequested` order (the hub's NEW GAME button).
 //! - `slots.rs`: the session's game id, who owns each slot, the autosave slot rule, "Play = continue".
 //! - policy: `assets/config/save.ron` (`sdk::save::SavePolicy`).
 //! - `dev.rs` (`dev` feature): `SENTINEL_AUTO_SAVE_SLOT`, `SENTINEL_AUTO_LOAD_SLOT` for runtime checks.
@@ -15,6 +16,7 @@ pub mod autosave;
 #[cfg(feature = "dev")]
 mod dev;
 pub mod game;
+pub mod new_game;
 pub mod requests;
 pub mod slots;
 
@@ -51,6 +53,7 @@ impl Plugin for SavePlugin {
                     slots::continue_latest_save.run_if(in_state(AppState::MainMenu)),
                     autosave::autosave_on_entry,
                     autosave::autosave_on_interval.run_if(in_state(GameState::Playing)),
+                    new_game::handle_new_game_requests,
                     requests::handle_load_requests,
                     requests::start_loads,
                     requests::handle_save_requests,

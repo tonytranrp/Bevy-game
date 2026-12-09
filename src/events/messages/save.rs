@@ -3,7 +3,8 @@
 //! Orders (one handler each):
 //! - `SaveGameRequested` -> `logic::save::requests::handle_save_requests`;
 //! - `AutosaveRequested` -> `logic::save::requests::handle_save_requests`;
-//! - `LoadGameRequested` -> `logic::save::requests::handle_load_requests`.
+//! - `LoadGameRequested` -> `logic::save::requests::handle_load_requests`;
+//! - `NewGameRequested` -> `logic::save::new_game::handle_new_game_requests`.
 //!
 //! Every save carries the id of the game it belongs to. An autosave only writes a slot that is empty or holds
 //! the same game, so starting a new game never overwrites (or rotates away) another game's save; a manual
@@ -35,6 +36,21 @@ pub struct AutosaveRequested;
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LoadGameRequested {
     pub slot: u32,
+}
+
+/// Order: start a new game instead of continuing the loaded one (main menu only): a fresh game, the world of a
+/// new game, the next "Entering the world" at the start region. -> `NewGameStarted` or `NewGameRefused`.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct NewGameRequested;
+
+/// Fact: a new game was started (the world is a new game's; the previous game's saves are untouched).
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct NewGameStarted;
+
+/// Fact: a new game order was refused (not in the main menu, or a load is running); nothing changed.
+#[derive(Message, Debug, Clone, PartialEq, Eq)]
+pub struct NewGameRefused {
+    pub reason: SaveRefusal,
 }
 
 /// Why a save or load order was refused.
