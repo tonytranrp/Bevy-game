@@ -48,7 +48,7 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `SitePowerOnRequested`, `SiteRefuelRequested`; facts incl. `SitePoweredOn`, `SiteOutputChanged` on bands),
   `messages/chemistry.rs` (orders `GatherRequested`, `RefineRequested`; facts incl. `InventoryChanged`),
   `triggers/world.rs` (`TeleportPadEntered`, `ResourceNodeDepleted`, `ResourceNodeRespawned`),
-  `messages/save.rs` (orders `SaveGameRequested`, `LoadGameRequested`; facts `GameSaved`, `GameLoaded`,
+  `messages/save.rs` (orders `SaveGameRequested`, `AutosaveRequested`, `LoadGameRequested`; facts `GameSaved`, `GameLoaded`,
   `SaveRefused`, `LoadRefused`), `messages/settings.rs` (order `ChangeSettingRequested`; facts `SettingsChanged`,
   `SettingRefused`, `SettingsFileProblem`, `SettingsSaveFailed`). Every refused order sends a `...Refused` fact
   with a reason (`Display` = short player text; `scene/world/feedback.rs` turns them into `ShowNotification`
@@ -190,14 +190,19 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 - Paths (`paths.rs`): `SaveRoot` = `dirs::data_local_dir()/Sentinel/saves/slot_<n>.sav`, `SettingsRoot` =
   `dirs::config_dir()/Sentinel/settings.ron`; injectable resources (tests use temp folders); dev
   `SENTINEL_DATA_DIR=<folder>` moves both (use a scratch folder under `target/`).
-- Game saves (`logic/save`): `SaveGameRequested { slot }` (in `InGame`, also paused) -> exclusive capture
-  (`GameSaveV1` = `WorldSaveV1` + player spot) -> write on `IoTaskPool` -> `GameSaved` after the commit;
+- Game saves (`logic/save`): `SaveGameRequested { slot }` (in `InGame`, also paused) -> exclusive capture in the
+  request's frame (`GameSaveV2` = `GameId` + `WorldSaveV1` + player spot; v1 files migrate, their id derived from
+  the text) -> write on `IoTaskPool` (a busy slot keeps the newest captured bytes) -> `GameSaved` after the commit;
   `LoadGameRequested` -> read/verify/migrate on `IoTaskPool` -> catalog check -> restore -> in game the saved region
   is re-entered (`PendingRegion` + `LoadingRegion`) and the player goes to the saved spot (`ArrivalOverride`);
   in the menu the next "Entering the world" goes there. One slot is never read and written at once. Saves still
   running at `AppExit` are finished synchronously (`OnAppExitSystems`). Autosaves (`save.ron`): interval of game
-  time while playing, and after each region arrival except the first arrival of a session that did not load a
-  save (launching a new game never overwrites the last session's autosave at once).
+  time while playing + each region arrival (not the first of a new game) send `AutosaveRequested`; the slot
+  (`logic/save/slots.rs`) is the autosave slot if empty or this game's, else a slot of this game, else the first
+  empty one, else `SaveRefused { NoFreeSlot }`; the write re-checks the owner (`OtherGame`). A new game never
+  overwrites or rotates away another game's save. "Play = continue": the first menu visit of a session loads the
+  newest save (`SlotDirectory` scan at startup) and Play waits for that load; dev builds only with
+  `SENTINEL_CONTINUE=1`. No hub "New game / Continue" choice yet (UI follow-up).
 - Settings sections (contract C5, `sdk/settings/registry.rs`): implement `SettingsSection` (`KEY`, `VERSION`,
   `Data: Serialize + DeserializeOwned`, `capture`, `validate` (clamp or `Err` -> defaults), `apply`, `set_field`
   via `settings_fields!`, optional `migrate`) and register it with `app.register_settings_section::<S>()`, or

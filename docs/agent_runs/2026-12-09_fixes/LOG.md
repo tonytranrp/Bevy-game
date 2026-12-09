@@ -1,0 +1,143 @@
+# Agent F (fixes) log, phase 2
+
+Times are UTC. Work list: `docs/agent_runs/2026-12-09_phase2/review_phase1.md` (main checkout board).
+Cargo: `CARGO_TARGET_DIR=<main checkout>/target`, `CARGO_BUILD_JOBS=6`.
+
+## 2026-12-09T09:00 start
+- Worktree `Bevy game-worktrees/fixes`, branch `phase2/fixes` at 65f4d9f. Board read; RUN-START + CLAIM posted.
+- Re-verified against the code (before writing tests):
+  - F1 confirmed: only `logic/save/dev.rs` sends `LoadGameRequested`; `AutosaveGate` only skips the first arrival.
+  - F2 confirmed: `load_file` drops `Rejected` sections; the composed defaults differ from the baseline -> write.
+  - F3 confirmed: `poll_settings_write` sets `baseline = text` on `Err`; `flush_on_exit` compares with it.
+  - F4 confirmed: `retry_failed_items` skips `ItemStatus::Loading`; a stall has only `Loading` items.
+  - F5 confirmed: `start_saves` captures at write start, in any state.
+  - F6 confirmed: `restore` builds `WeatherState::new_game` (calm `blend_from`) and `blend_started_secs = elapsed`.
+  - F7 confirmed: `validate` only checks finite/>= 0; `advance_to` has no iteration bound; `day + k` unchecked.
+  - F8 confirmed: `rotate_backups` renames every `.bak<k>` up without a validity check.
+  - F9 confirmed: `.bak.tmp` copied with `fs::copy`, never synced; no folder sync after the rotation.
+  - F10 confirmed: rule 3 only flags `dead_code` attributes on `mod` items.
+
+## 2026-12-09T09:30-10:40 design decisions (all findings coded before the first build: the shared machine is
+## loaded by P and M full rebuilds, a test build of `bevy_game` took ~25 min, so edits were batched)
+- F10: rule 3 flags any `allow(..)` (also via `cfg_attr`) and `expect(dead_code` on `mod` items; outer
+  `expect(other_lint)` on a mod stays allowed (same as the inner rule). Item-level `allow` is clippy's
+  `allow_attributes` (warn) business, not rule 3.
+- F8: rotation shifts only the run of valid backups in front of the first gap (missing or damaged backup);
+  a damaged backup is set aside as `.corrupt-<n>` (consistent with the main-file policy: never destroy).
+  Chosen over "compact all valid backups" (needs mixed up/down renames; more crash windows).
+- F9: `sync_file` (write-open + `sync_all`) on `.bak.tmp` before any rename; `sync_folder_of` after the commit
+  and after the rotation. Probe (scratch rustc program on this Windows 11 box): read-only `sync_all` = access
+  denied; write-open file OK; folder handle with FILE_FLAG_BACKUP_SEMANTICS + write access -> FlushFileBuffers OK.
+  Std only (`std::os::windows::fs::OpenOptionsExt::custom_flags`), no new crate. Folder sync stays best effort.
+- F3: `SettingsWriter.failed` (text, retries, retry_at); baseline is NOT moved on failure; retry after
+  `retry_secs * 2^k` (new `settings.ron` fields retry_secs 2.0, max_retries 5); a new change starts over;
+  exit flush compares against the old baseline so it always tries once more.
+- F2: `RejectedSections` (sdk/settings/persist.rs): stored section + live text at load; written back verbatim
+  by `compose_keeping` while the live section equals the load-time live text; the first player change of that
+  section drops it (live values win from then on). Toast text changed to "defaults for now (the file keeps
+  them)". The per-action salvage of input bindings (drop only conflicting actions) is left as a follow-up.
+- F5: capture at acceptance: `handle_save_requests` stays a normal reader (the order-handler test cannot see
+  exclusive readers); `start_saves` (exclusive, chained right after, same frame, same state) captures and stores
+  the bytes; a busy slot keeps the newest bytes; the exit flush writes stored bytes, never captures.
+  Consequence: a save requested in the same frame as a load of that slot now writes the pre-load state (the
+  state it was asked for); test `one_slot_is_never_read_and_written_at_once` updated accordingly.
+- F6: restore sets `blend_from` and the live `WeatherBlend` to the saved kind's targets (save does not hold a
+  blend in progress; no schema change).
+- F7: `validate` bounds: elapsed <= 1e12 s, day <= 1e9, |weather end - elapsed| <= 1e7 s. Defence in depth:
+  `advance_to` stops after 10 000 ends (counts ends, not changes: same-kind rolls do not grow `changes`), then
+  draws once from `now` (end = +inf if f64 can no longer move it); clock day sums saturate; day_of_year reduces
+  mod 365 before adding.
+- F4: `retry_failed_items` -> `retry_unfinished_items`: reloads every item not `Loaded` (failed or still
+  loading). `AssetServer::reload` = `load_internal(force = true)` on the existing handle (bevy_asset 0.20.1
+  server/mod.rs:776-825): a new load task even while the hung one is pending. Test: a loader whose first call
+  awaits `std::future::pending()`.
+- F1 (COORD decision applied):
+  - Data: `GameSaveV2 { game_id: GameId, world, player }`, payload version 2; migration 1 -> 2 derives the id
+    from the v1 payload text (FNV-1a, stable across reads, distinct per save). `GameId::fresh()` = std
+    `RandomState` hasher + time (no crate).
+  - `SaveSession { game_id, autosave_slot, continue_pending }`; a load adopts the save's id.
+  - `SlotDirectory`: startup scan on IoTaskPool (`inspect_slot` = read_first_valid semantics: a slot whose main
+    file is damaged but whose backup loads belongs to the backup's game). Damaged-only = Empty, unreadable or
+    newer = never touched.
+  - New order `AutosaveRequested` (handled by `handle_save_requests`, the one save handler). Rule: configured slot
+    if empty/same game, else lowest slot of this game, else lowest empty, else `SaveRefused { NoFreeSlot }`.
+    Cached per game. The write task re-checks the owner right before writing (`SaveRefusal::OtherGame`, then
+    rescan). Manual saves (`SaveGameRequested`) write the chosen slot (a future save menu must confirm).
+  - "Play = continue": `continue_latest_save` on the first MainMenu visit of a session that did not play/load:
+    loads the newest slot (file mtime). Play waits while a load runs (`handle_flow_requests` + `SaveJobs::is_loading`).
+    The hub has no free spot for a Continue / New game choice without a redesign -> UI follow-up.
+  - Dev builds: continue only with `SENTINEL_CONTINUE=1` (agents P/M run automated captures; their runs must
+    keep starting at the start region). Release/profiling builds always continue -> HEADS-UP to P.
+  - No explicit "new game over the oldest slot" path: with every slot owned by other games, autosaves are
+    refused (never overwritten). Needs the UI confirm (follow-up).
+
+## 2026-12-09T09:45 build trouble
+- The first `cargo test --no-run` ran 40+ min wall for ~4 min CPU: 16 GB RAM, ~1.2 GB free, P and M each
+  building `--features dev` deps in parallel -> swapping. Killed my stale build (sources had changed under it),
+  posted a HEADS-UP. From now on one cargo at a time from F.
+- Failing-first evidence: the tests could not be run one by one against the old code at this build speed, so
+  the base commit 65f4d9f was exported (`git archive`) to the scratchpad and old-API variants of the new tests
+  (F1 via arrival autosaves, F2, F3, F4, F5, F6, F7, F8, F10; F9 has no behavioural test that can fail) were
+  appended there (`scratchpad/oldtests/apply.py`). One build of that tree shows which fail on the old code.
+
+## Own review (added while waiting for builds)
+- R1 crash-at-every-step: test-only crash points in `write_atomic` (`Step::{TmpWritten, Staged, Committed,
+  Rotated(k), Done}`, a thread-local panics there, `catch_unwind` in the test): the slot always loads (old before
+  the commit, new after), a backup loads when the main is damaged afterwards, the next writes clean up.
+  Finding R1a: a `.bak.tmp` left by a crash survives a following write whose main file is damaged (no staging);
+  harmless (never read, replaced by the next staging), documented in the test.
+- R2 fuzz: envelope (arbitrary bytes, header-shaped garbage, cut files), game payloads (arbitrary text in a valid
+  envelope, one-character edits of a real save with the checksum fixed), settings `parse_file` (arbitrary text),
+  compose -> parse round trip, rejected-section ride-along property.
+- R3 hand-edited settings with comments / trailing commas parse (RON); comments are lost only when the game
+  rewrites the file after a change (no rewrite when nothing changed: the baseline is the parsed file).
+- R4 unicode + >300-char paths on Windows: write, rotate, read (std switches to verbatim paths itself).
+- R5 read-only slot file: Windows refuses the replace -> `Io`, nothing changes; Unix may replace; never half.
+
+## 2026-12-09T10:30 memory
+- Commit charge reached ~0.5 GB free; bash forks failed. My base-commit (old tests) build had two bevy_game rustc
+  at 7.8 + 6.8 GB private. Killed it and my queued fix build; restarted the fix build as
+  `cargo test --bins --no-run` with CARGO_BUILD_JOBS=2 (one bevy_game rustc). The failing-first run of the old
+  code is postponed to a quieter moment (same lean flags).
+
+## 2026-12-09T11:05 first results (fix state)
+- Lean unit-test build 10:10-10:51 (paging). Running the test exe directly needs `CARGO_MANIFEST_DIR` set (Bevy's
+  asset root falls back to the exe folder otherwise): two asset tests "failed" only because of that.
+- Real failures fixed:
+  - R7 (new finding): `fs::copy` carries a read-only flag from the slot file into `.bak.tmp`; with F9's
+    `sync_file` (write-open) the staging failed and left a read-only `.bak.tmp` that blocks every later
+    save (copy over a read-only target is refused on Windows) and would make the backups unreplaceable. Fix:
+    clear the read-only attribute of the staged copy (Windows only), remove it if the sync fails.
+  - test bugs: corrupt-copy names of backups are `.bakN.corrupt-n`; GameSaved facts must be drained each
+    iteration (messages live two frames); the arrival autosave saves the pad spot (test now walks + autosaves);
+    the NoFreeSlot test now fills every slot with game A instead of shrinking `slots` after the scan (also:
+    the autosave rule now only looks at slots < `policy.slots`).
+- clippy fixes: `if let` instead of single-arm match (2), auto-deref, `assert!` instead of if+panic, dropped
+  an unneeded `expect(dead_code)`.
+- `cargo clippy --all-targets -- -D warnings`: clean (11:00, 5 min once memory was free).
+- Shell note: the Bash tool's command rewriting ate one level of backslashes inside heredoc'd Python (`\PC`
+  regexes); code with backslashes is edited with the Edit tool from now on.
+
+## 2026-12-09T16:30 resumed after the session restart; build lock
+- COORD: skip the base-commit failing-first build; each commit body states which test fails without the fix
+  and why. Gated build of the fix state under `locks/build`.
+- Finding R8 (tooling): two checkouts of the same package sharing one CARGO_TARGET_DIR get the SAME artifact
+  names (cargo's metadata hash ignores the path) and dep-info paths are relative, so cargo compares the other
+  checkout's artifact mtime with this checkout's sources and can reuse a stale binary. Seen: the architecture
+  test binary from the scratch export of 65f4d9f ran in my worktree's `cargo test` (test `old_f10_*` "failed").
+  Same risk between the main checkout and any worktree using it as target dir. Mitigation: touch the
+  entry files (`src/main.rs`, `tests/architecture.rs`) before a gated build when someone else built in between.
+
+## 2026-12-09T17:32-17:50 gated build + commits
+- Gates on the full fix state (build lock held 17:32-17:44; `touch src/main.rs tests/architecture.rs` first, R8):
+  fmt check ok; clippy --all-targets -D warnings ok; clippy --all-targets --features dev -D warnings ok;
+  cargo test: 564 unit + 57 architecture ok; cargo test --features dev: 572 unit + 57 architecture ok.
+- Fixed before that: file.rs had 604 lines (> 600) -> tests moved to `sdk/save/storage/file_tests.rs`;
+  `ron::to_string` in `logic/settings/tests.rs` (third party outside sdk) -> `InputBindingsV1::to_ron` (test-only).
+- Split into commits per area with the hunk tool (scratchpad/split: -U0 hunks of the final diff assigned to
+  areas, each state = base + hunks of the areas so far; the last state was verified byte-equal to the gated
+  tree). The intermediate states were fmt-checked, not built (COORD: one gated build; split only if cheap).
+  C1 312d9c2 F10 | C2 d1f1436 F8 F9 R7 | C3 2f75317 F3 F2 (+ salvage) | C4 7c287eb F4 | C5 8b96f46 F6 F7 |
+  C6 F1 F5 (this commit, with these notes).
+- Failing-first: not run against the base commit (COORD: too expensive); each commit body says which test fails
+  without the fix and why.

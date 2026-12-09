@@ -288,6 +288,8 @@ mod tests {
                 SaveRefusal::UnknownSlot,
                 SaveRefusal::NotNow,
                 SaveRefusal::Busy,
+                SaveRefusal::NoFreeSlot,
+                SaveRefusal::OtherGame,
                 SaveRefusal::UnknownRegion(id("gone")),
                 SaveRefusal::Storage(StorageError::NotFound),
             ]
