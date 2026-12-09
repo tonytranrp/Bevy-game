@@ -26,6 +26,9 @@ use super::clock::WorldClock;
 
 /// Duration used for a kind without tuning (cannot happen with a validated file; keeps loops finite).
 const MISSING_TUNING_SECS: f64 = 60.0;
+/// Most weather ends played by one [`WeatherState::advance_to`] (a safety bound, not tuning: a validated save
+/// needs a handful). Beyond it the missed weathers are skipped and the next one starts now.
+pub const MAX_ROLLS_PER_ADVANCE: usize = 10_000;
 
 /// The weather machine.
 #[derive(Resource, Debug, Clone, PartialEq)]
@@ -122,7 +125,9 @@ impl WeatherState {
         }
     }
 
-    /// Plays every weather end up to `now`, in order. Returns each change `(from, to)`.
+    /// Plays every weather end up to `now`, in order. Returns each change `(from, to)`. Bounded: after
+    /// [`MAX_ROLLS_PER_ADVANCE`] ends (only reachable with absurd times) the rest is skipped and one weather is
+    /// drawn from `now`; if `now` is so large that a duration no longer moves it, the weather stays as it is.
     pub fn advance_to(
         &mut self,
         now: f64,
@@ -130,7 +135,24 @@ impl WeatherState {
         config: &WeatherConfig,
     ) -> Vec<(WeatherKind, WeatherKind)> {
         let mut changes = Vec::new();
+        let mut ends_played = 0usize;
         while self.ends_at_secs <= now {
+            ends_played += 1;
+            if ends_played > MAX_ROLLS_PER_ADVANCE {
+                warn!("weather: {} s behind the clock, skipping ahead", now - self.ends_at_secs);
+                let from = self.current;
+                let snapshot = self.blended_at(now, config);
+                let to = self.roll(odds, config, now);
+                if to != from {
+                    self.blend_from = snapshot;
+                    self.blend_started_secs = now;
+                    changes.push((from, to));
+                }
+                if self.ends_at_secs <= now {
+                    self.ends_at_secs = f64::INFINITY;
+                }
+                break;
+            }
             let at = self.ends_at_secs;
             let snapshot = self.blended_at(at, config);
             let from = self.current;

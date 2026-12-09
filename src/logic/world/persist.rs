@@ -4,7 +4,9 @@
 //!   `logic::chemistry` (stable ids only, sorted, times relative to the world clock). The saved region is the
 //!   current one, else the travel destination (`PendingRegion`), else the resume point.
 //! - [`restore`]: replaces those resources from a decoded save. Call it outside a region (menu): the next
-//!   "Entering the world" arrives where the save was (`ResumeRegion`) and keeps the saved weather.
+//!   "Entering the world" arrives where the save was (`ResumeRegion`) and keeps the saved weather, shown at once
+//!   (the blend starts at the saved kind's targets: the save does not keep a blend in progress, so a load during
+//!   a change lands on the new weather instead of easing in from calm skies).
 //!   Unknown items are dropped, counts capped at their stack limit, job reservations rebuilt.
 //!
 //! The game save (`logic/save/game.rs`) wraps these with the player's spot; storage is `sdk/save/storage`.
@@ -18,7 +20,7 @@ use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::save::dto::world::{
     ClockV1, DepletedNodeV1, ItemStackV1, RefineJobV1, RegionPointsV1, RegionVisitV1, SiteV1, WeatherV1, WorldSaveV1,
 };
-use crate::sdk::world::config::{ChemistryConfig, WorldClockConfig};
+use crate::sdk::world::config::{ChemistryConfig, WeatherConfig, WorldClockConfig};
 use crate::utils::math::cast::f64_to_f32;
 
 use super::current::{CurrentRegion, PendingRegion, ResumeRegion};
@@ -174,8 +176,23 @@ pub fn restore(world: &mut World, save: &WorldSaveV1) {
     weather.ends_at_secs = save.weather.ends_at_secs;
     weather.region = save.current.as_ref().map(|visit| visit.region.clone());
     weather.blend_started_secs = save.clock.elapsed_secs;
+    let targets = world
+        .get_resource::<WeatherConfig>()
+        .and_then(|config| config.kind(save.weather.current))
+        .map(|tuning| tuning.targets);
+    if let Some(targets) = targets {
+        weather.blend_from = targets;
+    }
     world.insert_resource(weather);
-    world.insert_resource(WeatherBlend { wetness: save.weather.wetness, ..default() });
+    world.insert_resource(targets.map_or(WeatherBlend { wetness: save.weather.wetness, ..default() }, |targets| {
+        WeatherBlend {
+            cloud_cover: targets.cloud_cover,
+            rain: targets.rain,
+            fog_density: targets.fog_density,
+            wind_mps: targets.wind_mps,
+            wetness: save.weather.wetness,
+        }
+    }));
 
     let mut inventory = Inventory::default();
     for stack in &save.inventory {

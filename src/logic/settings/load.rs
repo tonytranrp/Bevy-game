@@ -23,9 +23,7 @@ use crate::events::messages::settings::SettingsFileProblem;
 use crate::sdk::save::storage::file::{backup_path, set_aside};
 use crate::sdk::save::storage::{SettingsRoot, StorageError};
 use crate::sdk::settings::SettingsPolicy;
-use crate::sdk::settings::persist::{
-    PreservedSections, SettingsFile, capture_sections, compose_file, file_text, load_file, parse_file,
-};
+use crate::sdk::settings::persist::{SettingsFile, file_text, load_file, parse_file};
 
 use super::watch::SettingsWriter;
 
@@ -147,7 +145,6 @@ fn recover(world: &mut World, path: &Path, reason: String, max_bytes: u64, backu
 }
 
 /// The live settings as file text (the defaults when nothing was loaded).
-fn compose_live(world: &World) -> Option<String> {
-    let preserved = world.get_resource::<PreservedSections>().cloned().unwrap_or_default();
-    compose_file(&capture_sections(world), &preserved).ok()
+fn compose_live(world: &mut World) -> Option<String> {
+    super::watch::compose(world)
 }

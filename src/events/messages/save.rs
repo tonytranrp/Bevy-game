@@ -2,7 +2,12 @@
 //!
 //! Orders (one handler each):
 //! - `SaveGameRequested` -> `logic::save::requests::handle_save_requests`;
+//! - `AutosaveRequested` -> `logic::save::requests::handle_save_requests`;
 //! - `LoadGameRequested` -> `logic::save::requests::handle_load_requests`.
+//!
+//! Every save carries the id of the game it belongs to. An autosave only writes a slot that is empty or holds
+//! the same game, so starting a new game never overwrites (or rotates away) another game's save; a manual
+//! save writes the slot the player chose.
 //!
 //! Facts: `GameSaved`, `GameLoaded` (only after the disk commit / the world restore really happened),
 //! `SaveRefused`, `LoadRefused` (with the reason; nothing changed). The file work runs on the IO task pool, so a
@@ -18,6 +23,12 @@ pub use crate::sdk::world::RegionId;
 pub struct SaveGameRequested {
     pub slot: u32,
 }
+
+/// Order: autosave the current game. The slot is chosen by the save rules: the configured autosave slot when it
+/// is empty or already holds this game, else a slot of this game, else the first empty slot; with none of these
+/// the autosave is refused (`SaveRefusal::NoFreeSlot`).
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct AutosaveRequested;
 
 /// Order: load `slot` (in the game: the saved region is re-entered and the player put back; in the menu: the
 /// next "Entering the world" goes there).
@@ -39,6 +50,10 @@ pub enum SaveRefusal {
     UnknownRegion(RegionId),
     /// The storage failed (missing, damaged, newer, disk error, no folder).
     Storage(StorageError),
+    /// Autosave: every slot holds another game's save (nothing was overwritten).
+    NoFreeSlot,
+    /// Autosave: the slot holds another game's save now (it changed on disk; nothing was overwritten).
+    OtherGame,
 }
 
 impl std::fmt::Display for SaveRefusal {
@@ -50,6 +65,8 @@ impl std::fmt::Display for SaveRefusal {
             Self::Busy => f.write_str("another load is still running"),
             Self::UnknownRegion(region) => write!(f, "its region {region} no longer exists"),
             Self::Storage(error) => write!(f, "{error}"),
+            Self::NoFreeSlot => f.write_str("every slot holds another game"),
+            Self::OtherGame => f.write_str("the slot holds another game"),
         }
     }
 }

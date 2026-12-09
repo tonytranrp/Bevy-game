@@ -157,7 +157,7 @@ impl Plugin for EventsPlugin {
             s::ChangeSettingRequested, s::SettingsChanged, s::SettingRefused, s::SettingsFileProblem, s::SettingsSaveFailed,
         ]);
         register_messages!(app, "save", [
-            sv::SaveGameRequested, sv::LoadGameRequested, sv::GameSaved, sv::GameLoaded, sv::SaveRefused, sv::LoadRefused,
+            sv::SaveGameRequested, sv::AutosaveRequested, sv::LoadGameRequested, sv::GameSaved, sv::GameLoaded, sv::SaveRefused, sv::LoadRefused,
         ]);
 
         register_triggers!(app, "combat", [dmg::Damage]);

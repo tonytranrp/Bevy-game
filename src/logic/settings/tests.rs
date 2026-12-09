@@ -13,7 +13,7 @@ use bevy::time::TimeUpdateStrategy;
 use crate::events::EventsPlugin;
 use crate::events::messages::camera::CameraProfileRequested;
 use crate::events::messages::settings::{
-    ChangeSettingRequested, SettingRefusal, SettingRefused, SettingsChanged, SettingsFileProblem,
+    ChangeSettingRequested, SettingRefusal, SettingRefused, SettingsChanged, SettingsFileProblem, SettingsSaveFailed,
 };
 use crate::logic::world::test_support::{drain, send};
 use crate::sdk::camera::CameraPlugin;
@@ -253,6 +253,70 @@ fn a_change_right_before_quitting_is_written_on_exit() {
     assert!(text.contains("fov_deg:71.0"), "{text}");
 }
 
+/// Steps (manual time) until a `SettingsSaveFailed` arrives (bounded; the write runs on the IO task pool).
+fn until_save_fails(app: &mut App) {
+    let mut failed = MessageCursor::<SettingsSaveFailed>::default();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_mins(2);
+    while std::time::Instant::now() < deadline {
+        app.update();
+        if !drain(app, &mut failed).is_empty() {
+            return;
+        }
+        std::thread::yield_now();
+    }
+    panic!("no SettingsSaveFailed within 2 min");
+}
+
+/// F3: a failed write keeps the change pending: it is retried after a back-off, without another change.
+#[test]
+fn a_failed_write_is_retried_later() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let mut app = settings_app(dir.path());
+    app.update();
+    // A folder in place of the file stands in for a file another program holds open: the write fails.
+    std::fs::create_dir_all(file(dir.path())).expect("blocking folder");
+    send(&mut app, ChangeSettingRequested { key: "camera.fov_deg".to_owned(), value: "68.0".to_owned() });
+    until_save_fails(&mut app);
+    std::fs::remove_dir(file(dir.path())).expect("unblock");
+    settle(&mut app);
+    let text = std::fs::read_to_string(file(dir.path())).expect("written by the retry");
+    assert!(text.contains("fov_deg:68.0"), "{text}");
+}
+
+/// F3: a failed write is written by the exit flush, and the retries stop after `max_retries`.
+#[test]
+fn a_failed_write_is_flushed_on_exit_and_retries_are_bounded() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let mut app = settings_app(dir.path());
+    let mut failed = MessageCursor::<SettingsSaveFailed>::default();
+    app.update();
+    std::fs::create_dir_all(file(dir.path())).expect("blocking folder");
+    send(&mut app, ChangeSettingRequested { key: "camera.fov_deg".to_owned(), value: "69.0".to_owned() });
+    // The first write and each retry fail once (manual time drives the back-off)...
+    let policy = app.world().resource::<SettingsPolicy>().clone();
+    let expected = 1 + usize::try_from(policy.max_retries).expect("small");
+    let mut failures = 0;
+    let deadline = std::time::Instant::now() + std::time::Duration::from_mins(2);
+    while failures < expected && std::time::Instant::now() < deadline {
+        app.update();
+        failures += drain(&app, &mut failed).len();
+        std::thread::yield_now();
+    }
+    assert_eq!(failures, expected);
+    // ...then it stops: no write loop on a disk that keeps refusing (an hour of manual time, 10 s frames).
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs(10)));
+    for _ in 0..360 {
+        app.update();
+        assert!(drain(&app, &mut failed).is_empty(), "no retry after max_retries");
+    }
+
+    std::fs::remove_dir(file(dir.path())).expect("unblock");
+    app.world_mut().write_message(AppExit::Success);
+    app.update();
+    let text = std::fs::read_to_string(file(dir.path())).expect("written on exit");
+    assert!(text.contains("fov_deg:69.0"), "{text}");
+}
+
 #[test]
 fn a_damaged_file_is_restored_from_its_backup() {
     let dir = tempfile::tempdir().expect("temp dir");
@@ -371,4 +435,70 @@ fn bad_bindings_in_the_file_are_refused_and_the_defaults_stay() {
         assert_eq!(problems[0].section.as_deref(), Some("input_bindings"), "{problems:?}");
         assert_eq!(*app.world().resource::<BindingProfile>(), BindingProfile::default(), "defaults stay");
     }
+}
+
+/// F2: a section the loader refuses is written back unchanged (never replaced by the defaults) until the player
+/// changes that section.
+#[test]
+fn a_refused_section_is_kept_in_the_file_until_the_player_changes_it() {
+    use crate::events::messages::input::RebindRequested;
+    let dir = tempfile::tempdir().expect("temp dir");
+    let text = rebind_jump_to_f_and_save(dir.path());
+    // A later build where the rebind conflicts (W moves the player): the section is refused at load.
+    let conflicting = text.replace("KeyF", "KeyW");
+    std::fs::write(file(dir.path()), &conflicting).expect("write");
+    let mut app = bindings_app(dir.path());
+    let mut problems = MessageCursor::<SettingsFileProblem>::default();
+    app.update();
+    assert_eq!(drain(&app, &mut problems).len(), 1, "reported once");
+    settle(&mut app);
+    assert_eq!(std::fs::read_to_string(file(dir.path())).ok(), Some(conflicting.clone()), "not rewritten");
+
+    // Another section changes: the file is written, the refused section rides along verbatim.
+    send(&mut app, ChangeSettingRequested { key: "camera.fov_deg".to_owned(), value: "70.0".to_owned() });
+    settle(&mut app);
+    let written = std::fs::read_to_string(file(dir.path())).expect("file");
+    assert!(written.contains("fov_deg:70.0") && written.contains("KeyW"), "{written}");
+    assert!(drain(&app, &mut problems).is_empty(), "no second report");
+
+    // The player rebinds: from now on the live bindings are what is saved.
+    send(&mut app, RebindRequested { action: "gameplay.jump".to_owned(), binding: "key:KeyG".to_owned() });
+    settle(&mut app);
+    let written = std::fs::read_to_string(file(dir.path())).expect("file");
+    assert!(written.contains("KeyG") && !written.contains("KeyW"), "{written}");
+}
+
+/// One rebind that conflicts with this build costs only that action: the other rebinds apply, the stored
+/// section stays in the file as it was (for a build where it fits again), the problem is reported once.
+#[test]
+fn a_conflicting_rebind_costs_only_that_action() {
+    use std::collections::BTreeMap;
+
+    use crate::sdk::input::BindingProfile;
+    use crate::sdk::input::prelude::Binding;
+    use crate::sdk::input::settings::InputBindingsV1;
+
+    let dir = tempfile::tempdir().expect("temp dir");
+    let stored = InputBindingsV1 {
+        rebound: BTreeMap::from([
+            ("gameplay.jump".to_owned(), vec![Binding::from(KeyCode::KeyF)]),
+            ("gameplay.crouch".to_owned(), vec![Binding::from(KeyCode::KeyW)]),
+        ]),
+    };
+    let live = BTreeMap::from([("input_bindings".to_owned(), (1, stored.to_ron()))]);
+    let text = compose_file(&live, &PreservedSections::default()).expect("compose");
+    std::fs::write(file(dir.path()), &text).expect("write");
+
+    let mut app = bindings_app(dir.path());
+    let mut problems = MessageCursor::<SettingsFileProblem>::default();
+    app.update();
+    let reported = drain(&app, &mut problems);
+    assert_eq!(reported.len(), 1, "{reported:?}");
+    assert!(reported[0].reason.contains("gameplay.crouch"), "{reported:?}");
+    let profile = app.world().resource::<BindingProfile>().clone();
+    assert!(profile.bindings("gameplay.jump").contains(&Binding::from(KeyCode::KeyF)), "the good rebind applies");
+    assert_eq!(profile.bindings("gameplay.crouch"), BindingProfile::default().bindings("gameplay.crouch"));
+    settle(&mut app);
+    let on_disk = std::fs::read_to_string(file(dir.path())).expect("file");
+    assert!(on_disk.contains("KeyW") && on_disk.contains("KeyF"), "the stored section is kept: {on_disk}");
 }

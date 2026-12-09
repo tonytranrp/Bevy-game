@@ -3,6 +3,9 @@
 //!
 //! Entering the hub also picks its intro in the same frame: `HubIntro::Cinematic` after a
 //! hand-off screen (Boot, `exit: AwaitContinue`), `HubIntro::Ready` otherwise (return trip).
+//!
+//! Play waits while a save is being loaded (`logic/save`: "Play = continue the newest save" loads it in the
+//! menu), so the world is entered where the save was, never as a new game racing the load.
 
 use bevy::{prelude::*, state::state::StateTransitionEvent};
 
@@ -11,6 +14,7 @@ use crate::events::messages::{
     loading::LeaveLoadingRequested,
 };
 use crate::logic::loading::LoadingSystems;
+use crate::logic::save::SaveJobs;
 use crate::sdk::assets::plan::{LoadingPlan, LoadingScreenId, ScreenExit};
 use crate::sdk::input::CursorLock;
 use crate::sdk::schedule::{AppState, GameSet, HubIntro};
@@ -29,11 +33,17 @@ fn handle_flow_requests(
     mut to_menu: MessageReader<ReturnToMenuRequested>,
     mut leave: MessageReader<LeaveLoadingRequested>,
     loading_plan: Option<Res<LoadingPlan>>,
+    save_jobs: Option<Res<SaveJobs>>,
     state: Res<State<AppState>>,
     mut next: ResMut<NextState<AppState>>,
     mut intro: ResMut<NextState<HubIntro>>,
+    mut play_waiting: Local<bool>,
 ) {
-    let wants_play = play.read().count() > 0;
+    // A Play that arrives while a save loads is kept until the load ends (only in the menu).
+    let asked = play.read().count() > 0 || *play_waiting;
+    let loading_save = save_jobs.is_some_and(|jobs| jobs.is_loading());
+    *play_waiting = asked && loading_save && *state.get() == AppState::MainMenu;
+    let wants_play = asked && !loading_save;
     let wants_menu = to_menu.read().count() > 0;
     // A request from another screen (stale, e.g. sent just before a state change) is ignored.
     let leave_from = leave

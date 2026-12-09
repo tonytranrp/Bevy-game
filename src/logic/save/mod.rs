@@ -1,9 +1,10 @@
 //! Save games: the save / load orders, their file jobs on the IO task pool, autosaves, and the conversion
-//! between the live game and `GameSaveV1`.
+//! between the live game and `GameSaveV2`.
 //!
 //! - `requests.rs`: the `SaveGameRequested` / `LoadGameRequested` handlers, capture, write, read, apply.
 //! - `game.rs`: `capture_game` / `apply_game` (world via `logic/world/persist.rs`, the player's spot).
 //! - `autosave.rs`: interval and region-arrival autosaves.
+//! - `slots.rs`: the session's game id, who owns each slot, the autosave slot rule, "Play = continue".
 //! - policy: `assets/config/save.ron` (`sdk::save::SavePolicy`).
 //! - `dev.rs` (`dev` feature): `SENTINEL_AUTO_SAVE_SLOT`, `SENTINEL_AUTO_LOAD_SLOT` for runtime checks.
 //!
@@ -15,6 +16,7 @@ pub mod autosave;
 mod dev;
 pub mod game;
 pub mod requests;
+pub mod slots;
 
 #[cfg(test)]
 mod tests;
@@ -27,7 +29,7 @@ pub use requests::SaveJobs;
 
 use crate::sdk::assets::embedded;
 use crate::sdk::save::storage::SaveRoot;
-use crate::sdk::schedule::{GameSet, GameState, WorldSet};
+use crate::sdk::schedule::{AppState, GameSet, GameState, WorldSet};
 
 /// Saving and loading.
 pub struct SavePlugin;
@@ -39,9 +41,14 @@ impl Plugin for SavePlugin {
             .init_resource::<SaveJobs>()
             .init_resource::<autosave::AutosaveClock>()
             .init_resource::<autosave::AutosaveGate>()
+            .init_resource::<slots::SaveSession>()
+            .init_resource::<slots::SlotDirectory>()
+            .add_systems(Startup, slots::start_scan)
             .add_systems(
                 Update,
                 (
+                    slots::poll_scan,
+                    slots::continue_latest_save.run_if(in_state(AppState::MainMenu)),
                     autosave::autosave_on_entry,
                     autosave::autosave_on_interval.run_if(in_state(GameState::Playing)),
                     requests::handle_load_requests,

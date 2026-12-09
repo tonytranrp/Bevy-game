@@ -78,7 +78,7 @@ pub fn setting_refused_text(refused: &SettingRefused) -> String {
 /// Pure: the toast for a settings file problem at startup.
 pub fn settings_problem_text(problem: &SettingsFileProblem) -> String {
     match &problem.section {
-        Some(section) => format!("Saved {section} settings were invalid: defaults restored"),
+        Some(section) => format!("Saved {section} settings could not be used: defaults for now (the file keeps them)"),
         None => "Settings file was damaged: defaults restored".to_owned(),
     }
 }
@@ -288,6 +288,8 @@ mod tests {
                 SaveRefusal::UnknownSlot,
                 SaveRefusal::NotNow,
                 SaveRefusal::Busy,
+                SaveRefusal::NoFreeSlot,
+                SaveRefusal::OtherGame,
                 SaveRefusal::UnknownRegion(id("gone")),
                 SaveRefusal::Storage(StorageError::NotFound),
             ]

@@ -6,7 +6,7 @@
 //! 1. Layer imports: `utils <- sdk <- events <- logic <- scene` (a layer imports itself and below).
 //! 2. Third-party game crates (the `[dependencies]` of `Cargo.toml`) only inside `src/sdk/`
 //!    (test code may use the `[dev-dependencies]` anywhere).
-//! 3. No blanket lint suppressions (`#![allow(..)]`, module-level `expect(dead_code)`).
+//! 3. No blanket lint suppressions (`#![allow(..)]`; on a `mod` item: `allow(..)`, `expect(dead_code)`).
 //! 4. Every folder under `src/` has a `mod.rs`.
 //! 5. `src/events/` holds types and registration only, no systems.
 //! 6. Source files stay at or under 600 lines (an inline test module counts; test-only files do not).

@@ -7,6 +7,10 @@
     debounce_secs: 0.5,
     // How often (real seconds) the live settings are compared with the file. TUNING.
     poll_secs: 0.25,
+    // A failed write (disk full, file held open by another program) is retried after retry_secs (real seconds),
+    // then after twice that, ... at most max_retries times (0..=20); the next change or quitting tries again. TUNING.
+    retry_secs: 2.0,
+    max_retries: 5,
     // Older versions kept as settings.ron.bak1 .. bak<backups> (0..=10).
     backups: 1,
     // A settings file larger than this is treated as damaged (bytes, >= 1024).

@@ -159,6 +159,7 @@ impl LoadingStageState {
             show_item_counts: false,
             status: StageStatus::Blocked(failure),
             attempts: 0,
+            stalls: 0,
             fraction: 0.0,
             started_at_secs: None,
             resumed_at_secs: None,
