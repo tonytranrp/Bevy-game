@@ -105,7 +105,13 @@ pub struct TerrainTextures {
 
 /// Pure: the shader constants for `layers` (1..=8, validated by the tuning) and the terrain
 /// placement. Extra layers beyond 8 are ignored.
-pub fn splat_uniform(material: &MaterialTuning, layers: &[LayerTuning], textures: &TerrainTextures, origin: Vec3, size_m: f32) -> TerrainSplatUniform {
+pub fn splat_uniform(
+    material: &MaterialTuning,
+    layers: &[LayerTuning],
+    textures: &TerrainTextures,
+    origin: Vec3,
+    size_m: f32,
+) -> TerrainSplatUniform {
     let mut uniform = TerrainSplatUniform::default();
     let count = layers.len().min(MAX_LAYERS);
     // Zipping with the uniform's slots drops layers beyond MAX_LAYERS.
@@ -143,7 +149,13 @@ pub fn splat_uniform(material: &MaterialTuning, layers: &[LayerTuning], textures
 }
 
 /// The full material for one terrain.
-pub fn terrain_material(material: &MaterialTuning, layers: &[LayerTuning], textures: &TerrainTextures, origin: Vec3, size_m: f32) -> TerrainMaterial {
+pub fn terrain_material(
+    material: &MaterialTuning,
+    layers: &[LayerTuning],
+    textures: &TerrainTextures,
+    origin: Vec3,
+    size_m: f32,
+) -> TerrainMaterial {
     ExtendedMaterial {
         base: StandardMaterial {
             base_color: Color::WHITE,
@@ -173,7 +185,8 @@ mod tests {
     fn uniform_packs_layers_and_flags() {
         let tuning = TerrainTuning::parse(TerrainTuning::embedded_text()).expect("valid");
         let layers = &tuning.material.layers;
-        let plain = splat_uniform(&tuning.material, layers, &TerrainTextures::default(), Vec3::new(1.0, 2.0, 3.0), 1536.0);
+        let plain =
+            splat_uniform(&tuning.material, layers, &TerrainTextures::default(), Vec3::new(1.0, 2.0, 3.0), 1536.0);
         assert_eq!(plain.flags, 0);
         assert_exact_eq!(plain.noise.z, usize_to_f32(layers.len()));
         assert_eq!(plain.terrain, Vec4::new(1.0, 2.0, 3.0, 1536.0));

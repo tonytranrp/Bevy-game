@@ -49,7 +49,8 @@ struct DevSaves {
 
 pub(super) fn plugin(app: &mut App) {
     let dev = DevSaves {
-        save: env_number::<u32>(SAVE_SLOT).map(|slot| (slot, env_number::<f32>(SAVE_SECS).filter(|s| s.is_finite()).unwrap_or(DEFAULT_SAVE_SECS))),
+        save: env_number::<u32>(SAVE_SLOT)
+            .map(|slot| (slot, env_number::<f32>(SAVE_SECS).filter(|s| s.is_finite()).unwrap_or(DEFAULT_SAVE_SECS))),
         load: env_number::<u32>(LOAD_SLOT),
         exit_after: env_number::<f32>(EXIT_SECS).filter(|s| s.is_finite() && *s >= 0.0),
         ..default()
@@ -97,24 +98,47 @@ fn drive_dev_saves(
 
 /// Logs the world summary after each save and load (exclusive: reads the same capture a save writes; its own
 /// cursors, so the facts stay for every other reader).
-fn log_summary(world: &mut World, mut saved_cursor: Local<MessageCursor<GameSaved>>, mut loaded_cursor: Local<MessageCursor<GameLoaded>>) {
-    let saved: Vec<u32> = world.get_resource::<Messages<GameSaved>>().map(|messages| saved_cursor.read(messages).map(|fact| fact.slot).collect()).unwrap_or_default();
-    let loaded: Vec<u32> = world.get_resource::<Messages<GameLoaded>>().map(|messages| loaded_cursor.read(messages).map(|fact| fact.slot).collect()).unwrap_or_default();
+fn log_summary(
+    world: &mut World,
+    mut saved_cursor: Local<MessageCursor<GameSaved>>,
+    mut loaded_cursor: Local<MessageCursor<GameLoaded>>,
+) {
+    let saved: Vec<u32> = world
+        .get_resource::<Messages<GameSaved>>()
+        .map(|messages| saved_cursor.read(messages).map(|fact| fact.slot).collect())
+        .unwrap_or_default();
+    let loaded: Vec<u32> = world
+        .get_resource::<Messages<GameLoaded>>()
+        .map(|messages| loaded_cursor.read(messages).map(|fact| fact.slot).collect())
+        .unwrap_or_default();
     if saved.is_empty() && loaded.is_empty() {
         return;
     }
     let game = capture_game(world);
-    let clock = world.get_resource::<WorldClock>().map(|clock| format!("day {} fraction {:.4}", clock.day, clock.fraction));
-    let weather = world.get_resource::<WeatherState>().map(|state| format!("{:?} seed {} rolls {}", state.current, state.seed, state.rolls));
-    let unlocks = world.get_resource::<UnlockState>().map(|unlocks| format!("regions {:?} points {:?}", unlocks.regions, unlocks.points));
-    let sites = world.get_resource::<SiteLedger>().map(|ledger| format!("{:?}", ledger.0.iter().map(|(id, record)| (id.to_string(), record.state)).collect::<Vec<_>>()));
-    let inventory = world.get_resource::<Inventory>().map(|inventory| format!("{:?}", inventory.stacks().collect::<Vec<_>>()));
+    let clock =
+        world.get_resource::<WorldClock>().map(|clock| format!("day {} fraction {:.4}", clock.day, clock.fraction));
+    let weather = world
+        .get_resource::<WeatherState>()
+        .map(|state| format!("{:?} seed {} rolls {}", state.current, state.seed, state.rolls));
+    let unlocks = world
+        .get_resource::<UnlockState>()
+        .map(|unlocks| format!("regions {:?} points {:?}", unlocks.regions, unlocks.points));
+    let sites = world.get_resource::<SiteLedger>().map(|ledger| {
+        format!("{:?}", ledger.0.iter().map(|(id, record)| (id.to_string(), record.state)).collect::<Vec<_>>())
+    });
+    let inventory =
+        world.get_resource::<Inventory>().map(|inventory| format!("{:?}", inventory.stacks().collect::<Vec<_>>()));
     // After a load the saved spot waits in the arrival override (the region is re-entered first).
-    let arrival = world.get_resource::<ArrivalOverride>().map(|spot| format!("{} at {:?} (arriving)", spot.region, spot.at.translation));
-    let player = arrival.or_else(|| game.player.map(|player| format!("{} at {:?}", player.region, player.at.translation)));
+    let arrival = world
+        .get_resource::<ArrivalOverride>()
+        .map(|spot| format!("{} at {:?} (arriving)", spot.region, spot.at.translation));
+    let player =
+        arrival.or_else(|| game.player.map(|player| format!("{} at {:?}", player.region, player.at.translation)));
     for (what, slots) in [("saved", saved), ("loaded", loaded)] {
         for slot in slots {
-            info!("dev saves: {what} slot {slot}: clock {clock:?} | weather {weather:?} | unlocks {unlocks:?} | sites {sites:?} | inventory {inventory:?} | player {player:?}");
+            info!(
+                "dev saves: {what} slot {slot}: clock {clock:?} | weather {weather:?} | unlocks {unlocks:?} | sites {sites:?} | inventory {inventory:?} | player {player:?}"
+            );
         }
     }
 }

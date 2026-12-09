@@ -13,17 +13,9 @@ pub(super) fn status_line(font_px: f32) -> impl Bundle {
         Name::new("Status line"),
         StatusLine,
         Text::default(),
-        TextFont {
-            font_size: FontSize::Px(font_px),
-            ..default()
-        },
+        TextFont { font_size: FontSize::Px(font_px), ..default() },
         TextColor(Color::srgba(1.0, 1.0, 1.0, 0.8)),
-        Node {
-            position_type: PositionType::Absolute,
-            top: px(12),
-            left: px(12),
-            ..default()
-        },
+        Node { position_type: PositionType::Absolute, top: px(12), left: px(12), ..default() },
     )
 }
 

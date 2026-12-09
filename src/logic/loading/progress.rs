@@ -90,10 +90,7 @@ pub(super) fn update_loading_progress(
     }));
 
     let is_active = |status: StageStatus| {
-        matches!(
-            status,
-            StageStatus::Running | StageStatus::RetryWaiting { .. } | StageStatus::Blocked(_)
-        )
+        matches!(status, StageStatus::Running | StageStatus::RetryWaiting { .. } | StageStatus::Blocked(_))
     };
     let headline = sorted
         .iter()

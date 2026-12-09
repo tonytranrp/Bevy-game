@@ -75,24 +75,14 @@ pub struct PipelineGate {
 impl PipelineGate {
     /// A gate that starts counting now.
     pub fn new(confirm_frames: u32, max_wait_secs: f32, now_secs: f32) -> Self {
-        Self {
-            confirm_frames,
-            max_wait_secs,
-            started_at_secs: now_secs,
-            quiet_samples: 0,
-            last_sample: 0,
-        }
+        Self { confirm_frames, max_wait_secs, started_at_secs: now_secs, quiet_samples: 0, last_sample: 0 }
     }
 
     /// Pure: feed the latest status; only new samples count.
     pub fn observe(&mut self, status: &RenderPipelineStatus, now_secs: f32) -> GateResult {
         if status.samples != self.last_sample {
             self.last_sample = status.samples;
-            self.quiet_samples = if status.waiting == 0 {
-                self.quiet_samples.saturating_add(1)
-            } else {
-                0
-            };
+            self.quiet_samples = if status.waiting == 0 { self.quiet_samples.saturating_add(1) } else { 0 };
         }
         if self.quiet_samples >= self.confirm_frames {
             GateResult::Ready

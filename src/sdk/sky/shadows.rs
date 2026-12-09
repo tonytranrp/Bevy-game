@@ -11,7 +11,11 @@ use super::config::ShadowTuning;
 pub fn cascade_config(tuning: &ShadowTuning) -> CascadeShadowConfig {
     let cascades = tuning.cascades.clamp(1, 4);
     let minimum = if tuning.minimum_distance_m.is_finite() { tuning.minimum_distance_m.max(0.0) } else { 0.0 };
-    let first = if tuning.first_cascade_far_bound_m.is_finite() { tuning.first_cascade_far_bound_m.max(minimum + 0.01) } else { minimum + 10.0 };
+    let first = if tuning.first_cascade_far_bound_m.is_finite() {
+        tuning.first_cascade_far_bound_m.max(minimum + 0.01)
+    } else {
+        minimum + 10.0
+    };
     let maximum = if tuning.maximum_distance_m.is_finite() { tuning.maximum_distance_m.max(first) } else { first };
     let overlap = if tuning.overlap_proportion.is_finite() { tuning.overlap_proportion.clamp(0.0, 0.95) } else { 0.2 };
     CascadeShadowConfigBuilder {

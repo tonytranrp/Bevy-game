@@ -13,8 +13,8 @@ use serde::Deserialize;
 
 use crate::sdk::schedule::AppState;
 
-pub use super::plan_validate::{LoadingPlanError, PlanError};
 use super::embedded::{EmbeddedConfig, install_config, parse_ron};
+pub use super::plan_validate::{LoadingPlanError, PlanError};
 
 const PLAN_RON: &str = include_str!("../../../assets/config/loading_plan.ron");
 

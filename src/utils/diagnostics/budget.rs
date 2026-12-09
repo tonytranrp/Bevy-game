@@ -84,7 +84,9 @@ impl fmt::Display for BudgetLine {
             Verdict::Fail { value } => {
                 write!(f, "FAIL  {} @ {}: {stat} {value:.2} ms > {:.2} ms", self.name, self.spot, self.limit)
             }
-            Verdict::NotMeasured => write!(f, "N/A   {} @ {}: not measured (limit {:.2} ms)", self.name, self.spot, self.limit),
+            Verdict::NotMeasured => {
+                write!(f, "N/A   {} @ {}: not measured (limit {:.2} ms)", self.name, self.spot, self.limit)
+            }
         }
     }
 }
@@ -99,7 +101,8 @@ pub fn sum_matching_spans<'a>(spans: impl IntoIterator<Item = (&'a str, f64)>, p
             continue;
         }
         let lower = path.to_ascii_lowercase();
-        let matches = patterns.is_empty() || patterns.iter().any(|pattern| lower.contains(&pattern.to_ascii_lowercase()));
+        let matches =
+            patterns.is_empty() || patterns.iter().any(|pattern| lower.contains(&pattern.to_ascii_lowercase()));
         if matches {
             total = Some(total.unwrap_or(0.0) + ms);
         }

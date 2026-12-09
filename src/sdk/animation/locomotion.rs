@@ -102,7 +102,8 @@ fn natural_rate(tuning: &CharacterTuning, cycle: &CycleTuning) -> f32 {
 pub fn cycle_rate(speed: f32, run_share: f32, tuning: &CharacterTuning) -> f32 {
     let share = run_share.clamp(0.0, 1.0);
     let stride = tuning.walk.stride_m + (tuning.run.stride_m - tuning.walk.stride_m) * share;
-    let natural = natural_rate(tuning, &tuning.walk) + (natural_rate(tuning, &tuning.run) - natural_rate(tuning, &tuning.walk)) * share;
+    let natural = natural_rate(tuning, &tuning.walk)
+        + (natural_rate(tuning, &tuning.run) - natural_rate(tuning, &tuning.walk)) * share;
     (speed.max(0.0) / stride).min(natural * tuning.locomotion.max_playback)
 }
 
@@ -149,11 +150,16 @@ impl LocomotionState {
         self.air_tuck = approach(self.air_tuck, tuck, tuning.blend.air_half_life_s, dt);
         let crouch_target = if input.crouching && input.grounded { 1.0 } else { 0.0 };
         let crouch_step = dt / tuning.blend.crouch_time_s;
-        self.crouch = if self.crouch < crouch_target { (self.crouch + crouch_step).min(crouch_target) } else { (self.crouch - crouch_step).max(crouch_target) };
+        self.crouch = if self.crouch < crouch_target {
+            (self.crouch + crouch_step).min(crouch_target)
+        } else {
+            (self.crouch - crouch_step).max(crouch_target)
+        };
 
         let shown = input.landed.filter(|impact| impact.is_finite() && *impact >= poses.land_min_speed_mps);
         if let Some(impact) = shown {
-            let intensity = ramp(impact, (poses.land_min_speed_mps, poses.land_full_speed_mps)).max(poses.land_min_weight);
+            let intensity =
+                ramp(impact, (poses.land_min_speed_mps, poses.land_full_speed_mps)).max(poses.land_min_weight);
             self.landing = Some(Landing { elapsed_s: 0.0, intensity });
         } else if let Some(landing) = self.landing.as_mut() {
             landing.elapsed_s += dt;
@@ -166,7 +172,9 @@ impl LocomotionState {
         let run_share = if walk + run > 0.0 { run / (walk + run) } else { 0.0 };
         self.phase_rate = if airborne { 0.0 } else { cycle_rate(speed, run_share, tuning) };
         self.phase = (self.phase + self.phase_rate * dt).rem_euclid(1.0);
-        self.idle_phase = (self.idle_phase + dt / tuning.loop_seconds(tuning.idle.first_key, tuning.idle.last_key).max(f32::EPSILON)).rem_euclid(1.0);
+        self.idle_phase = (self.idle_phase
+            + dt / tuning.loop_seconds(tuning.idle.first_key, tuning.idle.last_key).max(f32::EPSILON))
+        .rem_euclid(1.0);
         self.step_source = if run > walk { StepSource::Run } else { StepSource::Walk };
 
         let ground = 1.0 - self.air;
@@ -250,13 +258,21 @@ mod tests {
         assert!((state.weights.run - 1.0).abs() < 1e-4 && state.weights.air < 1e-4, "{:?}", state.weights);
         assert_eq!(state.step_source, StepSource::Run);
         let phase = state.phase;
-        run_for(&mut state, LocomotionInput { speed: 4.0, grounded: false, vertical_speed: 3.0, ..Default::default() }, 0.5);
+        run_for(
+            &mut state,
+            LocomotionInput { speed: 4.0, grounded: false, vertical_speed: 3.0, ..Default::default() },
+            0.5,
+        );
         assert!(state.weights.air > 0.99 && state.weights.run < 0.01, "{:?}", state.weights);
         crate::utils::testing::assert_exact_eq!(state.phase_rate, 0.0, "the cycle freezes in the air");
         crate::utils::testing::assert_exact_eq!(state.phase, phase);
         assert!((state.air_tuck - tuning().poses.air_tuck_rising).abs() < 1e-3);
         assert!(state.root_rest_blend() > 0.99);
-        state.step(&LocomotionInput { speed: 0.0, grounded: true, landed: Some(9.0), ..Default::default() }, &tuning(), 1.0 / 60.0);
+        state.step(
+            &LocomotionInput { speed: 0.0, grounded: true, landed: Some(9.0), ..Default::default() },
+            &tuning(),
+            1.0 / 60.0,
+        );
         assert!(state.landing.is_some_and(|l| (l.intensity - 1.0).abs() < 1e-6));
         run_for(&mut state, LocomotionInput { speed: 0.0, grounded: true, ..Default::default() }, 0.25);
         assert!(state.weights.land > 0.9, "mid-landing: {:?}", state.weights);
@@ -274,7 +290,11 @@ mod tests {
         run_for(&mut state, LocomotionInput { grounded: true, crouching: true, ..Default::default() }, 0.5);
         assert!((state.weights.crouch - 1.0).abs() < 1e-6);
         run_for(&mut state, LocomotionInput { speed: 1.6, grounded: true, crouching: true, ..Default::default() }, 0.5);
-        assert!((state.weights.crouch - 0.65).abs() < 1e-4 && state.weights.walk + state.weights.run > 0.3, "crouch walk: {:?}", state.weights);
+        assert!(
+            (state.weights.crouch - 0.65).abs() < 1e-4 && state.weights.walk + state.weights.run > 0.3,
+            "crouch walk: {:?}",
+            state.weights
+        );
     }
 
     #[test]
@@ -285,7 +305,11 @@ mod tests {
         assert!((at(0.25) - 28.0).abs() < 1e-4, "half way: the up keys start");
         assert!((at(0.125) - 4.0).abs() < 1e-4);
         crate::utils::testing::assert_exact_eq!(at(0.5), 36.0);
-        crate::utils::testing::assert_exact_eq!(landing_weight(Landing { elapsed_s: 0.0, intensity: 1.0 }, 0.5), 0.0, "no pop at the start");
+        crate::utils::testing::assert_exact_eq!(
+            landing_weight(Landing { elapsed_s: 0.0, intensity: 1.0 }, 0.5),
+            0.0,
+            "no pop at the start"
+        );
     }
 
     proptest! {

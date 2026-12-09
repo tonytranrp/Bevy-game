@@ -89,12 +89,7 @@ fn spawn_assembly_ui(mut commands: Commands, plan: Option<Res<LoadingPlan>>) {
         Name::new("Growth line"),
         GrowthLine,
         fade_group(Group::LoadingOnly),
-        Node {
-            position_type: PositionType::Absolute,
-            width: px(LINE_WIDTH),
-            height: px(LINE_HEIGHT),
-            ..default()
-        },
+        Node { position_type: PositionType::Absolute, width: px(LINE_WIDTH), height: px(LINE_HEIGHT), ..default() },
         BackgroundGradient::from(LinearGradient::to_right(vec![
             LEAF_LIGHT.with_alpha(0.0).into(),
             LEAF_LIGHT.into(),
@@ -187,13 +182,8 @@ fn advance_reveal(
     let target = reveal_target(parts.min_pivot_y, parts.max_pivot_y, parts_fraction(&progress));
     for mut reveal in &mut reveals {
         let current = if reveal.y.is_finite() { reveal.y } else { parts.min_pivot_y };
-        let next = rise_toward(
-            current,
-            target,
-            plan.presentation.reveal_ease_per_sec,
-            time.delta_secs(),
-            a11y.reduced_motion,
-        );
+        let next =
+            rise_toward(current, target, plan.presentation.reveal_ease_per_sec, time.delta_secs(), a11y.reduced_motion);
         reveal.set_if_neq(AssemblyReveal { y: next });
     }
 }

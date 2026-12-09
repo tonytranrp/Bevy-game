@@ -157,10 +157,7 @@ impl HeightGrid {
     pub fn quantize(&self) -> Vec<u16> {
         let (low, high) = (self.layout.height_min_m, self.layout.height_max_m);
         let scale = 65535.0 / (high - low);
-        self.heights
-            .iter()
-            .map(|&h| ((h - low) * scale).round().clamp(0.0, 65535.0) as u16)
-            .collect()
+        self.heights.iter().map(|&h| ((h - low) * scale).round().clamp(0.0, 65535.0) as u16).collect()
     }
 
     /// The grid the game sees after loading the quantised file.
@@ -227,7 +224,10 @@ pub fn encode_r16(values: &[u16]) -> Vec<u8> {
 
 /// Values of a `.r16` file (`None` for an odd byte count).
 pub fn decode_r16(bytes: &[u8]) -> Option<Vec<u16>> {
-    bytes.len().is_multiple_of(2).then(|| bytes.chunks_exact(2).map(|pair| u16::from_le_bytes([pair[0], pair[1]])).collect())
+    bytes
+        .len()
+        .is_multiple_of(2)
+        .then(|| bytes.chunks_exact(2).map(|pair| u16::from_le_bytes([pair[0], pair[1]])).collect())
 }
 
 /// RGB8 encoding of unit normals (`n * 0.5 + 0.5`).
@@ -238,10 +238,7 @@ pub fn encode_normals(normals: &[[f32; 3]]) -> Vec<u8> {
 
 /// L8 encoding of slope angles (`degrees / 90 * 255`).
 pub fn encode_slopes(normals: &[[f32; 3]]) -> Vec<u8> {
-    normals
-        .iter()
-        .map(|&n| (bake_noise::slope_degrees(n) / 90.0 * 255.0).round().clamp(0.0, 255.0) as u8)
-        .collect()
+    normals.iter().map(|&n| (bake_noise::slope_degrees(n) / 90.0 * 255.0).round().clamp(0.0, 255.0) as u8).collect()
 }
 
 /// File names written by [`write_terrain`].
@@ -291,10 +288,8 @@ pub fn write_terrain(dir: &Path, grid: &HeightGrid) -> Result<BakeReport, BakeEr
     files.push(save_png(files::SLOPE, &encode_slopes(&normals), image::ExtendedColorType::L8)?);
     files.push(write(files::BOUNDS, to_ron(&bounds, &dir.join(files::BOUNDS))?.as_bytes())?);
 
-    let (low, high) = loaded
-        .heights
-        .iter()
-        .fold((f32::INFINITY, f32::NEG_INFINITY), |(lo, hi), &h| (lo.min(h), hi.max(h)));
+    let (low, high) =
+        loaded.heights.iter().fold((f32::INFINITY, f32::NEG_INFINITY), |(lo, hi), &h| (lo.min(h), hi.max(h)));
     Ok(BakeReport { samples, height_range_m: (low, high), chunks: bounds.chunks.len() as u32, files })
 }
 
@@ -334,7 +329,8 @@ mod tests {
         assert_eq!(decode_r16(&[1, 2, 3]), None);
         assert_eq!(encode_r16(&[0x1234]), vec![0x34, 0x12], "little-endian");
 
-        let grid = HeightGrid::new(layout(3), vec![-5.0, 0.0, 225.0, 449.99, 450.0, 999.0, 1.0, 2.0, 3.0]).expect("grid");
+        let grid =
+            HeightGrid::new(layout(3), vec![-5.0, 0.0, 225.0, 449.99, 450.0, 999.0, 1.0, 2.0, 3.0]).expect("grid");
         let q = grid.quantize();
         assert_eq!(q[0], 0, "clamped low");
         assert_eq!(q[4], 65535);
@@ -397,7 +393,11 @@ mod tests {
     fn normal_and_slope_encoding() {
         let encoded = encode_normals(&[[0.0, 1.0, 0.0], [-1.0, 0.0, 1.0]]);
         assert_eq!(encoded, vec![128, 255, 128, 0, 128, 255]);
-        let slopes = encode_slopes(&[[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [-std::f32::consts::FRAC_1_SQRT_2, std::f32::consts::FRAC_1_SQRT_2, 0.0]]);
+        let slopes = encode_slopes(&[
+            [0.0, 1.0, 0.0],
+            [0.0, 0.0, 1.0],
+            [-std::f32::consts::FRAC_1_SQRT_2, std::f32::consts::FRAC_1_SQRT_2, 0.0],
+        ]);
         assert_eq!(&slopes[..2], &[0, 255]);
         assert!(slopes[2].abs_diff(128) <= 1, "45 degrees ~ half scale: {}", slopes[2]);
     }

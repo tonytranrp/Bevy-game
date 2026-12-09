@@ -5,7 +5,9 @@ use crate::sdk::schedule::AppState;
 
 #[test]
 fn shared_loader_installs_the_plan_or_only_the_error() {
-    use crate::sdk::assets::embedded::testing::{assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid};
+    use crate::sdk::assets::embedded::testing::{
+        assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid,
+    };
     assert_eq!(assert_embedded_is_valid::<LoadingPlan>().version, 1);
     let message = assert_broken_text_installs_error_and_fallback::<LoadingPlan>();
     assert!(message.starts_with("cannot parse loading plan"), "{message}");
@@ -16,18 +18,11 @@ fn embedded() -> LoadingPlan {
 }
 
 fn boot_mut(plan: &mut LoadingPlan) -> &mut ScreenPlan {
-    plan.screens
-        .iter_mut()
-        .find(|screen| screen.screen == LoadingScreenId::Boot)
-        .expect("boot screen")
+    plan.screens.iter_mut().find(|screen| screen.screen == LoadingScreenId::Boot).expect("boot screen")
 }
 
 fn stage_mut<'a>(plan: &'a mut LoadingPlan, id: &str) -> &'a mut StagePlan {
-    boot_mut(plan)
-        .stages
-        .iter_mut()
-        .find(|stage| stage.id == id)
-        .expect("stage exists")
+    boot_mut(plan).stages.iter_mut().find(|stage| stage.id == id).expect("stage exists")
 }
 
 /// A small plan in RON: `boot_stages` is the inner text of Boot's `stages: [...]`.
@@ -72,7 +67,17 @@ fn embedded_plan_parses_and_validates() {
     let ids: Vec<&str> = boot.stages.iter().map(|stage| stage.id.as_str()).collect();
     assert_eq!(
         ids,
-        ["fonts", "manifests", "armour_parts", "cape_cloth", "visor_glow", "valley_scene", "settings", "audio_banks", "pipelines"]
+        [
+            "fonts",
+            "manifests",
+            "armour_parts",
+            "cape_cloth",
+            "visor_glow",
+            "valley_scene",
+            "settings",
+            "audio_banks",
+            "pipelines"
+        ]
     );
     let parts = &boot.stages[2];
     assert_eq!(parts.kind, StageKind::CharacterParts);
@@ -83,10 +88,7 @@ fn embedded_plan_parses_and_validates() {
     assert!(visor.enabled && !visor.show_in_checklist && visor.failure.skippable, "cosmetic: hidden, skippable");
     let pipelines = &boot.stages[8];
     assert!(!pipelines.enabled);
-    assert_eq!(
-        pipelines.kind,
-        StageKind::PipelineWarmup { confirm_frames: 5, max_wait_secs: 20.0 }
-    );
+    assert_eq!(pipelines.kind, StageKind::PipelineWarmup { confirm_frames: 5, max_wait_secs: 20.0 });
 
     let entering = plan.screen(LoadingScreenId::EnteringWorld).expect("entering");
     assert!((entering.min_display_secs - 0.8).abs() < 1e-6);
@@ -164,17 +166,12 @@ fn exit_policy_parses_and_only_boot_may_wait() {
     assert!(matches!(LoadingPlan::parse(&missing), Err(PlanError::Parse(_))), "exit is required");
 
     let mut waiting_world = embedded();
-    if let Some(screen) = waiting_world
-        .screens
-        .iter_mut()
-        .find(|screen| screen.screen == LoadingScreenId::EnteringWorld)
+    if let Some(screen) =
+        waiting_world.screens.iter_mut().find(|screen| screen.screen == LoadingScreenId::EnteringWorld)
     {
         screen.exit = ScreenExit::AwaitContinue;
     }
-    assert_eq!(
-        waiting_world.validate(),
-        Err(PlanError::UnsupportedExit(LoadingScreenId::EnteringWorld))
-    );
+    assert_eq!(waiting_world.validate(), Err(PlanError::UnsupportedExit(LoadingScreenId::EnteringWorld)));
 }
 
 #[test]
@@ -183,7 +180,11 @@ fn region_screens_load_catalog_then_manifest() {
     let region = plan.screen(LoadingScreenId::EnteringRegion).expect("entering region");
     assert_eq!(region.exit, ScreenExit::Fade);
     let kind_of = |screen: &ScreenPlan, id: &str| {
-        screen.stages.iter().find(|stage| stage.id == id).map(|stage| (stage.kind.clone(), stage.enabled, stage.after.clone()))
+        screen
+            .stages
+            .iter()
+            .find(|stage| stage.id == id)
+            .map(|stage| (stage.kind.clone(), stage.enabled, stage.after.clone()))
     };
     assert_eq!(
         kind_of(region, "catalog"),
@@ -194,7 +195,11 @@ fn region_screens_load_catalog_then_manifest() {
         Some((StageKind::Collections(vec![CollectionKey::RegionManifest]), true, vec!["catalog".to_owned()]))
     );
     for planned in ["terrain", "foliage", "zones"] {
-        assert_eq!(kind_of(region, planned).map(|(_, enabled, _)| enabled), Some(false), "{planned} is a disabled extension point");
+        assert_eq!(
+            kind_of(region, planned).map(|(_, enabled, _)| enabled),
+            Some(false),
+            "{planned} is a disabled extension point"
+        );
     }
     assert!(region.stages.iter().any(|stage| stage.headline.contains(SUBJECT_PLACEHOLDER)));
     assert!(!region.stages.iter().any(|stage| stage.failure.skippable && stage.enabled), "a region cannot load half");
@@ -202,7 +207,9 @@ fn region_screens_load_catalog_then_manifest() {
     // The first entry establishes the start region the same way.
     let world = plan.screen(LoadingScreenId::EnteringWorld).expect("entering world");
     assert!(kind_of(world, "region_catalog").is_some_and(|(_, enabled, _)| enabled));
-    assert!(kind_of(world, "region_manifest").is_some_and(|(_, enabled, after)| enabled && after == ["region_catalog"]));
+    assert!(
+        kind_of(world, "region_manifest").is_some_and(|(_, enabled, after)| enabled && after == ["region_catalog"])
+    );
 
     assert_eq!(LoadingScreenId::EnteringRegion.loading_state(), AppState::LoadingRegion);
     assert_eq!(LoadingScreenId::EnteringRegion.next_state(), AppState::InGame);

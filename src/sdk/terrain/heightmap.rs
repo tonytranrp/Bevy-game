@@ -71,7 +71,10 @@ pub struct Heightmap {
     heights: Arc<[f32]>,
 }
 
-#[expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay")]
+#[expect(
+    dead_code,
+    reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"
+)]
 impl Heightmap {
     /// Wraps heights (row-major, row = +Z, metres); checks layout, count and finiteness.
     pub fn new(layout: HeightmapLayout, heights: Vec<f32>) -> Result<Self, HeightmapError> {
@@ -97,10 +100,8 @@ impl Heightmap {
         let step = (layout.height_max_m - layout.height_min_m) / 65535.0;
         // The length check above leaves no odd byte over.
         let (pairs, _) = bytes.as_chunks::<2>();
-        let heights = pairs
-            .iter()
-            .map(|&pair| layout.height_min_m + f32::from(u16::from_le_bytes(pair)) * step)
-            .collect();
+        let heights =
+            pairs.iter().map(|&pair| layout.height_min_m + f32::from(u16::from_le_bytes(pair)) * step).collect();
         Self::new(layout, heights)
     }
 
@@ -185,7 +186,9 @@ impl Heightmap {
         let (c0, r0) = (f32_to_u32_saturating(s.x.floor()).min(last), f32_to_u32_saturating(s.y.floor()).min(last));
         let (c1, r1) = ((c0 + 1).min(last), (r0 + 1).min(last));
         let (fx, fz) = (s.x - u32_to_f32(c0), s.y - u32_to_f32(r0));
-        let n = |c, r| Vec3::from_array(heightfield::normal_at_sample(&self.heights, self.layout.samples, self.spacing(), c, r));
+        let n = |c, r| {
+            Vec3::from_array(heightfield::normal_at_sample(&self.heights, self.layout.samples, self.spacing(), c, r))
+        };
         let top = n(c0, r0).lerp(n(c1, r0), fx);
         let bottom = n(c0, r1).lerp(n(c1, r1), fx);
         Some(top.lerp(bottom, fz).normalize_or(Vec3::Y))
@@ -208,7 +211,10 @@ mod tests {
 
     #[test]
     fn validation_errors() {
-        assert!(matches!(Heightmap::new(layout(3), vec![0.0; 8]), Err(HeightmapError::Length { expected: 9, found: 8 })));
+        assert!(matches!(
+            Heightmap::new(layout(3), vec![0.0; 8]),
+            Err(HeightmapError::Length { expected: 9, found: 8 })
+        ));
         let mut heights = vec![0.0; 9];
         heights[4] = f32::NAN;
         assert_eq!(Heightmap::new(layout(3), heights).err(), Some(HeightmapError::NonFinite(4)));
@@ -220,7 +226,10 @@ mod tests {
         ] {
             assert!(matches!(bad.validate(), Err(HeightmapError::Layout(_))), "{bad:?}");
         }
-        assert!(matches!(Heightmap::from_r16(layout(3), &[0; 17]), Err(HeightmapError::Length { expected: 18, found: 17 })));
+        assert!(matches!(
+            Heightmap::from_r16(layout(3), &[0; 17]),
+            Err(HeightmapError::Length { expected: 18, found: 17 })
+        ));
     }
 
     #[test]

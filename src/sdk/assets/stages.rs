@@ -208,12 +208,8 @@ fn keep_unfailed_parts(world: &mut World) {
         world.insert_resource(CharacterParts::default());
         return;
     };
-    let kept: Vec<_> = current
-        .parts
-        .iter()
-        .filter(|part| failure_of(&server, part.scene.id().untyped()).is_none())
-        .cloned()
-        .collect();
+    let kept: Vec<_> =
+        current.parts.iter().filter(|part| failure_of(&server, part.scene.id().untyped()).is_none()).cloned().collect();
     if kept.len() != current.parts.len() {
         world.insert_resource(CharacterParts::from_parts(kept));
     }
@@ -273,14 +269,7 @@ mod tests {
     }
 
     fn item_status(world: &World, stage: Entity) -> ItemStatus {
-        world
-            .get::<TrackedAssets>(stage)
-            .expect("tracked")
-            .0
-            .first()
-            .expect("one item")
-            .status
-            .clone()
+        world.get::<TrackedAssets>(stage).expect("tracked").0.first().expect("one item").status.clone()
     }
 
     /// PLAN R1: a glTF whose texture is missing fails (as a dependency failure of the
@@ -341,13 +330,9 @@ mod tests {
     fn retry_reloads_failed_root_and_reports_new_failures() {
         let dir = tempfile::tempdir().expect("temp dir");
         let mut app = App::new();
-        app.add_plugins((
-            TaskPoolPlugin::default(),
-            test_asset_plugin(&dir),
-            TimePlugin,
-        ))
-        .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(100)))
-        .add_plugins((crate::sdk::assets::loaders::plugin, tracking::plugin));
+        app.add_plugins((TaskPoolPlugin::default(), test_asset_plugin(&dir), TimePlugin))
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(100)))
+            .add_plugins((crate::sdk::assets::loaders::plugin, tracking::plugin));
 
         let server = app.world().resource::<AssetServer>().clone();
         let spec: Handle<crate::sdk::assets::loaders::cloth_spec::ClothSpec> = server.load("spec.json");
@@ -367,9 +352,7 @@ mod tests {
             .expect("write spec");
         app.world_mut().commands().queue(retry_failed_items(stage));
         app.world_mut().flush();
-        update_until(&mut app, 100_000, "loaded after retry", |world| {
-            item_status(world, stage) == ItemStatus::Loaded
-        });
+        update_until(&mut app, 100_000, "loaded after retry", |world| item_status(world, stage) == ItemStatus::Loaded);
         let summary = app.world().get::<TrackedSummary>(stage).expect("summary");
         assert_eq!((summary.loaded, summary.failed), (1, 0));
     }
@@ -383,9 +366,7 @@ mod tests {
         let stage = app.world_mut().spawn_empty().id();
 
         // Parts without manifests: a start error, no panic.
-        app.world_mut()
-            .commands()
-            .queue(start_stage(stage, StageKind::CharacterParts, 0.0));
+        app.world_mut().commands().queue(start_stage(stage, StageKind::CharacterParts, 0.0));
         app.world_mut().flush();
         assert!(app.world().get::<StageStartError>(stage).is_some());
         assert!(app.world().get::<TrackedAssets>(stage).is_none());
@@ -419,9 +400,11 @@ mod tests {
 
         // Stub and pipeline stages.
         app.world_mut().commands().queue(start_stage(stage, StageKind::Stub, 0.0));
-        app.world_mut()
-            .commands()
-            .queue(start_stage(stage, StageKind::PipelineWarmup { confirm_frames: 5, max_wait_secs: 20.0 }, 3.0));
+        app.world_mut().commands().queue(start_stage(
+            stage,
+            StageKind::PipelineWarmup { confirm_frames: 5, max_wait_secs: 20.0 },
+            3.0,
+        ));
         app.world_mut().flush();
         assert!(app.world().contains_resource::<RenderPipelineStatus>());
         let gate = app.world().get::<PipelineGate>(stage).expect("gate");

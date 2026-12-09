@@ -10,13 +10,14 @@
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
 
-use super::apply::InputActionId;
 #[cfg(feature = "dev")]
 use super::actions::DevFreeCam;
 use super::actions::{
-    Aim, Continue, Crouch, GameplayInput, HubBack, HubConfirm, HubInput, Jump, LoadingBack, LoadingConfirm, LoadingInput,
-    LoadingSkip, Look, MenuBack, MenuInput, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput, Zoom,
+    Aim, Continue, Crouch, GameplayInput, HubBack, HubConfirm, HubInput, Jump, LoadingBack, LoadingConfirm,
+    LoadingInput, LoadingSkip, Look, MenuBack, MenuInput, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput,
+    Zoom,
 };
+use super::apply::InputActionId;
 use super::rebind::BindingProfile;
 use crate::sdk::schedule::GameState;
 
@@ -59,30 +60,54 @@ pub struct ButtonAction {
     pub defaults: &'static [Binding],
 }
 
-const fn button(id: &'static str, label: &'static str, context: &'static str, defaults: &'static [Binding]) -> ButtonAction {
+const fn button(
+    id: &'static str,
+    label: &'static str,
+    context: &'static str,
+    defaults: &'static [Binding],
+) -> ButtonAction {
     ButtonAction { id, label, context, required: true, defaults }
 }
 
-pub const SPRINT: ButtonAction = button("gameplay.sprint", "Sprint", "gameplay", &[key(KeyCode::ShiftLeft), pad(GamepadButton::LeftThumb)]);
-pub const JUMP: ButtonAction = button("gameplay.jump", "Jump", "gameplay", &[key(KeyCode::Space), pad(GamepadButton::South)]);
-pub const CROUCH: ButtonAction = button("gameplay.crouch", "Crouch", "gameplay", &[key(KeyCode::ControlLeft), pad(GamepadButton::East)]);
-pub const RECENTER: ButtonAction =
-    button("gameplay.recenter", "Recenter", "gameplay", &[key(KeyCode::KeyC), mouse(MouseButton::Middle), pad(GamepadButton::RightThumb)]);
-pub const SHOULDER: ButtonAction = button("gameplay.shoulder", "Shoulder", "gameplay", &[key(KeyCode::KeyV), pad(GamepadButton::DPadRight)]);
-pub const AIM: ButtonAction = button("gameplay.aim", "Aim", "gameplay", &[mouse(MouseButton::Right), pad(GamepadButton::LeftTrigger2)]);
-pub const PAUSE: ButtonAction = button("gameplay.pause", "Pause", "gameplay", &[key(KeyCode::Escape), pad(GamepadButton::Start)]);
+pub const SPRINT: ButtonAction =
+    button("gameplay.sprint", "Sprint", "gameplay", &[key(KeyCode::ShiftLeft), pad(GamepadButton::LeftThumb)]);
+pub const JUMP: ButtonAction =
+    button("gameplay.jump", "Jump", "gameplay", &[key(KeyCode::Space), pad(GamepadButton::South)]);
+pub const CROUCH: ButtonAction =
+    button("gameplay.crouch", "Crouch", "gameplay", &[key(KeyCode::ControlLeft), pad(GamepadButton::East)]);
+pub const RECENTER: ButtonAction = button(
+    "gameplay.recenter",
+    "Recenter",
+    "gameplay",
+    &[key(KeyCode::KeyC), mouse(MouseButton::Middle), pad(GamepadButton::RightThumb)],
+);
+pub const SHOULDER: ButtonAction =
+    button("gameplay.shoulder", "Shoulder", "gameplay", &[key(KeyCode::KeyV), pad(GamepadButton::DPadRight)]);
+pub const AIM: ButtonAction =
+    button("gameplay.aim", "Aim", "gameplay", &[mouse(MouseButton::Right), pad(GamepadButton::LeftTrigger2)]);
+pub const PAUSE: ButtonAction =
+    button("gameplay.pause", "Pause", "gameplay", &[key(KeyCode::Escape), pad(GamepadButton::Start)]);
 /// `--features dev`: the free camera toggle (not required).
 #[cfg(feature = "dev")]
-pub const FREE_CAM: ButtonAction =
-    ButtonAction { id: "gameplay.free_camera", label: "Free camera", context: "gameplay", required: false, defaults: &[key(KeyCode::F4)] };
+pub const FREE_CAM: ButtonAction = ButtonAction {
+    id: "gameplay.free_camera",
+    label: "Free camera",
+    context: "gameplay",
+    required: false,
+    defaults: &[key(KeyCode::F4)],
+};
 pub const MENU_BACK: ButtonAction =
     button("menu.back", "Back", "menu", &[key(KeyCode::Escape), pad(GamepadButton::Start), pad(GamepadButton::East)]);
 pub const HUB_READY: ButtonAction =
     button("hub.ready", "Ready", "hub", &[key(KeyCode::Enter), key(KeyCode::Space), pad(GamepadButton::South)]);
-pub const HUB_CANCEL: ButtonAction = button("hub.cancel", "Cancel", "hub", &[key(KeyCode::Escape), pad(GamepadButton::East)]);
-pub const LOADING_RETRY: ButtonAction = button("loading.retry", "Retry", "loading", &[key(KeyCode::Enter), pad(GamepadButton::South)]);
-pub const LOADING_SKIP: ButtonAction = button("loading.skip", "Skip", "loading", &[key(KeyCode::KeyS), pad(GamepadButton::West)]);
-pub const LOADING_QUIT: ButtonAction = button("loading.quit", "Quit", "loading", &[key(KeyCode::Escape), pad(GamepadButton::East)]);
+pub const HUB_CANCEL: ButtonAction =
+    button("hub.cancel", "Cancel", "hub", &[key(KeyCode::Escape), pad(GamepadButton::East)]);
+pub const LOADING_RETRY: ButtonAction =
+    button("loading.retry", "Retry", "loading", &[key(KeyCode::Enter), pad(GamepadButton::South)]);
+pub const LOADING_SKIP: ButtonAction =
+    button("loading.skip", "Skip", "loading", &[key(KeyCode::KeyS), pad(GamepadButton::West)]);
+pub const LOADING_QUIT: ButtonAction =
+    button("loading.quit", "Quit", "loading", &[key(KeyCode::Escape), pad(GamepadButton::East)]);
 
 /// Every rebindable button action.
 const BUTTON_ACTIONS: &[ButtonAction] = &[
@@ -159,21 +184,29 @@ pub fn spawn_gameplay_actions(commands: &mut Commands, context: Entity) {
 
     let look = spawn_plain::<GameplayInput, Look>(commands, context, LOOK);
     bind(commands, look, Binding::mouse_motion());
-    bind(commands, look, (
-        Binding::from(GamepadAxis::RightStickX),
-        DeadZone::default(),
-        DeltaScale::default(),
-        Scale::splat(STICK_LOOK_SCALE),
-    ));
+    bind(
+        commands,
+        look,
+        (
+            Binding::from(GamepadAxis::RightStickX),
+            DeadZone::default(),
+            DeltaScale::default(),
+            Scale::splat(STICK_LOOK_SCALE),
+        ),
+    );
     // Stick up is +1 but mouse "up" is -y, so negate after moving it to y.
-    bind(commands, look, (
-        Binding::from(GamepadAxis::RightStickY),
-        DeadZone::default(),
-        SwizzleAxis::YXZ,
-        Negate::all(),
-        DeltaScale::default(),
-        Scale::splat(STICK_LOOK_SCALE),
-    ));
+    bind(
+        commands,
+        look,
+        (
+            Binding::from(GamepadAxis::RightStickY),
+            DeadZone::default(),
+            SwizzleAxis::YXZ,
+            Negate::all(),
+            DeltaScale::default(),
+            Scale::splat(STICK_LOOK_SCALE),
+        ),
+    );
 
     spawn_button::<GameplayInput, Sprint>(commands, context, &SPRINT, ());
     spawn_button::<GameplayInput, Jump>(commands, context, &JUMP, ());
@@ -181,7 +214,11 @@ pub fn spawn_gameplay_actions(commands: &mut Commands, context: Entity) {
 
     let zoom = spawn_plain::<GameplayInput, Zoom>(commands, context, ZOOM);
     bind(commands, zoom, (Binding::from(ZOOM_IN_KEY), DeltaScale::default(), Scale::splat(KEY_ZOOM_STEPS_PER_S)));
-    bind(commands, zoom, (Binding::from(ZOOM_OUT_KEY), Negate::all(), DeltaScale::default(), Scale::splat(KEY_ZOOM_STEPS_PER_S)));
+    bind(
+        commands,
+        zoom,
+        (Binding::from(ZOOM_OUT_KEY), Negate::all(), DeltaScale::default(), Scale::splat(KEY_ZOOM_STEPS_PER_S)),
+    );
     bind(commands, zoom, (Binding::mouse_wheel(), SwizzleAxis::YXZ, Scale::splat(WHEEL_ZOOM_SCALE)));
 
     spawn_button::<GameplayInput, Recenter>(commands, context, &RECENTER, Press::default());
@@ -224,7 +261,15 @@ pub fn spawn_loading_actions(commands: &mut Commands, context: Entity) {
 fn keyboard_mouse_labels(bindings: &[Binding]) -> String {
     bindings
         .iter()
-        .filter(|binding| matches!(binding, Binding::Keyboard { .. } | Binding::MouseButton { .. } | Binding::MouseMotion { .. } | Binding::MouseWheel { .. }))
+        .filter(|binding| {
+            matches!(
+                binding,
+                Binding::Keyboard { .. }
+                    | Binding::MouseButton { .. }
+                    | Binding::MouseMotion { .. }
+                    | Binding::MouseWheel { .. }
+            )
+        })
         .map(binding_label)
         .collect::<Vec<_>>()
         .join(" ")
@@ -266,14 +311,29 @@ pub fn gameplay_prompts(profile: &BindingProfile) -> Vec<(&'static str, String)>
 
 /// An action entity on `context` with its id and label and no bindings (axis actions and the
 /// title moment bind their inputs with modifiers or `AnyKey` afterwards).
-fn spawn_plain<C: Component, A: InputAction>(commands: &mut Commands, context: Entity, (id, label): (&'static str, &'static str)) -> Entity {
+fn spawn_plain<C: Component, A: InputAction>(
+    commands: &mut Commands,
+    context: Entity,
+    (id, label): (&'static str, &'static str),
+) -> Entity {
     commands.spawn((ActionOf::<C>::new(context), Action::<A>::new(), Name::new(label), InputActionId(id))).id()
 }
 
 /// A button action entity on `context` with its default bindings.
-fn spawn_button<C: Component, A: InputAction>(commands: &mut Commands, context: Entity, action: &ButtonAction, extra: impl Bundle) -> Entity {
+fn spawn_button<C: Component, A: InputAction>(
+    commands: &mut Commands,
+    context: Entity,
+    action: &ButtonAction,
+    extra: impl Bundle,
+) -> Entity {
     let entity = commands
-        .spawn((ActionOf::<C>::new(context), Action::<A>::new(), Name::new(action.label), InputActionId(action.id), extra))
+        .spawn((
+            ActionOf::<C>::new(context),
+            Action::<A>::new(),
+            Name::new(action.label),
+            InputActionId(action.id),
+            extra,
+        ))
         .id();
     for binding in action.defaults {
         bind(commands, entity, *binding);
@@ -301,10 +361,7 @@ pub fn binding_label(binding: &Binding) -> String {
 
 fn key_label(key: KeyCode) -> String {
     let raw = format!("{key:?}");
-    let label = raw
-        .strip_prefix("Key")
-        .or_else(|| raw.strip_prefix("Digit"))
-        .unwrap_or(&raw);
+    let label = raw.strip_prefix("Key").or_else(|| raw.strip_prefix("Digit")).unwrap_or(&raw);
     match label {
         "ShiftLeft" => "Left Shift".to_owned(),
         "ShiftRight" => "Right Shift".to_owned(),
@@ -368,7 +425,12 @@ mod tests {
         assert_eq!(ids.len(), spawned.len(), "action ids are unique");
         for id in &ids {
             let (context, name) = id.split_once('.').expect("<context>.<action>");
-            assert!(!context.is_empty() && !name.is_empty() && id.chars().all(|c| c.is_ascii_lowercase() || c == '.' || c == '_'), "{id}");
+            assert!(
+                !context.is_empty()
+                    && !name.is_empty()
+                    && id.chars().all(|c| c.is_ascii_lowercase() || c == '.' || c == '_'),
+                "{id}"
+            );
         }
     }
 
@@ -401,7 +463,8 @@ mod tests {
         assert!(prompts.contains(&("Shoulder", "V".to_owned())));
         assert!(prompts.contains(&("Zoom", "Wheel".to_owned())));
         assert!(
-            prompts.iter().all(|(action, keys)| !keys.is_empty() && (action.chars().chain(keys.chars())).all(|c| c.is_ascii_graphic() || c == ' ')),
+            prompts.iter().all(|(action, keys)| !keys.is_empty()
+                && (action.chars().chain(keys.chars())).all(|c| c.is_ascii_graphic() || c == ' ')),
             "prompts are non-empty printable ASCII: {prompts:?}"
         );
     }
@@ -433,7 +496,10 @@ mod tests {
         let spawned = spawned(spawn_loading_actions, LoadingInput);
         for (action, key) in prompts {
             let (_, _, bindings) = spawned.iter().find(|(label, _, _)| label == action).expect("spawned");
-            assert!(bindings.iter().any(|binding| binding_label(binding) == key), "{action}: {key} is shown but not bound");
+            assert!(
+                bindings.iter().any(|binding| binding_label(binding) == key),
+                "{action}: {key} is shown but not bound"
+            );
         }
     }
 }

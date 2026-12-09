@@ -15,7 +15,13 @@ pub struct PlacePlayerRequested {
 
 /// Fact: a player was placed by [`PlacePlayerRequested`].
 #[derive(Message, Debug, Clone, Copy)]
-#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+    )
+)]
 pub struct PlayerPlaced {
     pub player: Entity,
     pub at: Transform,
@@ -23,14 +29,20 @@ pub struct PlayerPlaced {
 
 /// Fact: a player entity now exists.
 #[derive(Message, Debug, Clone, Copy)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct PlayerSpawned {
     pub player: Entity,
 }
 
 /// Fact: a player entity was removed.
 #[derive(Message, Debug, Clone, Copy)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct PlayerDespawned {
     pub player: Entity,
 }
@@ -47,7 +59,10 @@ pub enum MovementMode {
 
 /// Fact: the player started walking, sprinting, stopped, ...
 #[derive(Message, Debug, Clone, Copy)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct MovementModeChanged {
     pub player: Entity,
     pub from: MovementMode,
@@ -56,7 +71,10 @@ pub struct MovementModeChanged {
 
 /// Fact: the player left the ground by jumping.
 #[derive(Message, Debug, Clone, Copy)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct PlayerJumped {
     pub player: Entity,
 }

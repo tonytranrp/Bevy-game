@@ -107,7 +107,8 @@ pub(super) fn prepare_visual_assets(
         station_mesh: meshes.add(Cuboid::new(tx, ty, tz)),
         pad_locked: materials.add(material(&visuals.pad.locked)),
         pad_unlocked: materials.add(material(&visuals.pad.unlocked)),
-        site: [&site.broken, &site.repairing, &site.repaired, &site.powered].map(|finish| materials.add(material(finish))),
+        site: [&site.broken, &site.repairing, &site.repaired, &site.powered]
+            .map(|finish| materials.add(material(finish))),
         node_available: materials.add(material(&visuals.node.available)),
         node_depleted: materials.add(material(&visuals.node.depleted)),
         station: materials.add(material(&visuals.station.finish)),
@@ -115,7 +116,14 @@ pub(super) fn prepare_visual_assets(
 }
 
 /// Gives `parent` one visual child: `mesh` with `material`, lifted by `lift` so it sits on the data position.
-fn add_visual(commands: &mut Commands, parent: Entity, marker: impl Bundle, mesh: &Handle<Mesh>, material: &Handle<StandardMaterial>, lift: f32) {
+fn add_visual(
+    commands: &mut Commands,
+    parent: Entity,
+    marker: impl Bundle,
+    mesh: &Handle<Mesh>,
+    material: &Handle<StandardMaterial>,
+    lift: f32,
+) {
     // The data entity has a Transform; it needs visibility for its child to be drawn.
     commands.entity(parent).insert(Visibility::Inherited);
     commands.spawn((
@@ -129,26 +137,67 @@ fn add_visual(commands: &mut Commands, parent: Entity, marker: impl Bundle, mesh
 }
 
 /// Observer: a pad gets its disc.
-pub(super) fn add_pad_visual(add: On<Add<TeleportPad>>, mut commands: Commands, assets: Option<Res<VisualAssets>>, visuals: Res<RegionVisuals>) {
+pub(super) fn add_pad_visual(
+    add: On<Add<TeleportPad>>,
+    mut commands: Commands,
+    assets: Option<Res<VisualAssets>>,
+    visuals: Res<RegionVisuals>,
+) {
     let Some(assets) = assets else { return };
-    add_visual(&mut commands, add.event().entity, PadVisual, &assets.pad_mesh, assets.pad_material(false), visuals.pad.thickness_m * 0.5);
+    add_visual(
+        &mut commands,
+        add.event().entity,
+        PadVisual,
+        &assets.pad_mesh,
+        assets.pad_material(false),
+        visuals.pad.thickness_m * 0.5,
+    );
 }
 
 /// Observer: a site gets its block (state material set by [`update_site_visuals`]).
-pub(super) fn add_site_visual(add: On<Add<EnergySite>>, mut commands: Commands, assets: Option<Res<VisualAssets>>, visuals: Res<RegionVisuals>) {
+pub(super) fn add_site_visual(
+    add: On<Add<EnergySite>>,
+    mut commands: Commands,
+    assets: Option<Res<VisualAssets>>,
+    visuals: Res<RegionVisuals>,
+) {
     let Some(assets) = assets else { return };
     let lift = visuals.site.size_m[1] * 0.5;
-    add_visual(&mut commands, add.event().entity, SiteVisual, &assets.site_mesh, assets.site_material(SiteState::Broken), lift);
+    add_visual(
+        &mut commands,
+        add.event().entity,
+        SiteVisual,
+        &assets.site_mesh,
+        assets.site_material(SiteState::Broken),
+        lift,
+    );
 }
 
 /// Observer: a node gets its ball.
-pub(super) fn add_node_visual(add: On<Add<ResourceNode>>, mut commands: Commands, assets: Option<Res<VisualAssets>>, visuals: Res<RegionVisuals>) {
+pub(super) fn add_node_visual(
+    add: On<Add<ResourceNode>>,
+    mut commands: Commands,
+    assets: Option<Res<VisualAssets>>,
+    visuals: Res<RegionVisuals>,
+) {
     let Some(assets) = assets else { return };
-    add_visual(&mut commands, add.event().entity, NodeVisual, &assets.node_mesh, assets.node_material(true), visuals.node.radius_m);
+    add_visual(
+        &mut commands,
+        add.event().entity,
+        NodeVisual,
+        &assets.node_mesh,
+        assets.node_material(true),
+        visuals.node.radius_m,
+    );
 }
 
 /// Observer: a station gets its block.
-pub(super) fn add_station_visual(add: On<Add<RefineStation>>, mut commands: Commands, assets: Option<Res<VisualAssets>>, visuals: Res<RegionVisuals>) {
+pub(super) fn add_station_visual(
+    add: On<Add<RefineStation>>,
+    mut commands: Commands,
+    assets: Option<Res<VisualAssets>>,
+    visuals: Res<RegionVisuals>,
+) {
     let Some(assets) = assets else { return };
     let lift = visuals.station.size_m[1] * 0.5;
     add_visual(&mut commands, add.event().entity, StationVisual, &assets.station_mesh, &assets.station, lift);

@@ -14,7 +14,8 @@ const SIZE_PX: f32 = 6.0;
 const COLOR: Color = Color::srgba(1.0, 1.0, 1.0, 0.85);
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(OnEnter(AppState::InGame), spawn_crosshair).add_systems(Update, show_while_aiming.in_set(GameSet::Presentation));
+    app.add_systems(OnEnter(AppState::InGame), spawn_crosshair)
+        .add_systems(Update, show_while_aiming.in_set(GameSet::Presentation));
 }
 
 fn spawn_crosshair(mut commands: Commands) {
@@ -42,7 +43,11 @@ pub fn crosshair_visible(live: Option<CameraModeKind>, playing: bool) -> bool {
     playing && live == Some(CameraModeKind::Aim)
 }
 
-fn show_while_aiming(state: Option<Res<State<GameState>>>, brains: Query<&CameraBrain>, mut crosshairs: Query<&mut Visibility, With<Crosshair>>) {
+fn show_while_aiming(
+    state: Option<Res<State<GameState>>>,
+    brains: Query<&CameraBrain>,
+    mut crosshairs: Query<&mut Visibility, With<Crosshair>>,
+) {
     let playing = state.is_some_and(|state| *state.get() == GameState::Playing);
     let visible = crosshair_visible(brains.iter().next().and_then(|brain| brain.live_kind), playing);
     let wanted = if visible { Visibility::Inherited } else { Visibility::Hidden };

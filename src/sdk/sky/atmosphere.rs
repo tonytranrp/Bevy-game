@@ -19,11 +19,11 @@ use bevy::light::{Atmosphere, AtmosphereEnvironmentMapLight, DirectionalLightSha
 use bevy::pbr::{AtmosphereSettings, DistanceFog};
 use bevy::prelude::*;
 
+use super::SunState;
 use super::config::{ExposureTuning, SkyTuning};
 use super::fog::{FogBlend, fog_settings};
 use super::shadows::cascade_config;
 use super::sun::{moon_bundle, sun_bundle};
-use super::SunState;
 use crate::utils::math::sun::daylight_factor;
 
 /// LUT resolutions of the Earth scattering medium (Bevy's defaults).
@@ -70,7 +70,13 @@ pub fn spawn_sky(
     if let Some(mut mediums) = mediums {
         let atmosphere = Atmosphere::earth(mediums.add(ScatteringMedium::earth(MEDIUM_RESOLUTION, MEDIUM_RESOLUTION)));
         let below = atmosphere.inner_radius;
-        commands.spawn((Name::new("Atmosphere"), SkyAtmosphere, atmosphere, Transform::from_xyz(0.0, -below, 0.0), ChildOf(sky)));
+        commands.spawn((
+            Name::new("Atmosphere"),
+            SkyAtmosphere,
+            atmosphere,
+            Transform::from_xyz(0.0, -below, 0.0),
+            ChildOf(sky),
+        ));
     } else {
         warn!("sky {sky}: no ScatteringMedium assets (renderer missing), spawning lights only");
     }
@@ -84,13 +90,23 @@ pub fn spawn_sky(
 }
 
 /// Observer: opts a camera into the sky.
-pub fn add_sky_camera(add: On<Add<SkyCamera>>, mut commands: Commands, tuning: Res<SkyTuning>, state: Res<SunState>, blend: Res<FogBlend>) {
+pub fn add_sky_camera(
+    add: On<Add<SkyCamera>>,
+    mut commands: Commands,
+    tuning: Res<SkyTuning>,
+    state: Res<SunState>,
+    blend: Res<FogBlend>,
+) {
     let daylight = daylight(&state, &tuning.exposure);
     let atmosphere = &tuning.atmosphere;
     let size = atmosphere.environment_size;
     commands.entity(add.event().entity).insert((
         AtmosphereSettings { aerial_view_lut_max_distance: atmosphere.aerial_view_max_distance_m, ..default() },
-        AtmosphereEnvironmentMapLight { intensity: atmosphere.environment_intensity, size: UVec2::splat(size), ..default() },
+        AtmosphereEnvironmentMapLight {
+            intensity: atmosphere.environment_intensity,
+            size: UVec2::splat(size),
+            ..default()
+        },
         Exposure { ev100: exposure_ev100(&tuning.exposure, daylight) },
         AmbientLight { brightness: ambient_nits(&tuning.exposure, daylight), ..default() },
         fog_settings(&tuning.fog, *blend, daylight),

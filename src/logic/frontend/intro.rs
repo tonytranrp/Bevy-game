@@ -18,12 +18,7 @@ pub struct HandoffWatchdog {
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(OnEnter(HubIntro::Cinematic), start_handoff)
         .add_systems(OnExit(HubIntro::Cinematic), stop_watchdog)
-        .add_systems(
-            Update,
-            finish_handoff
-                .in_set(GameSet::Logic)
-                .run_if(in_state(HubIntro::Cinematic)),
-        );
+        .add_systems(Update, finish_handoff.in_set(GameSet::Logic).run_if(in_state(HubIntro::Cinematic)));
 }
 
 fn start_handoff(mut commands: Commands, time: Res<Time<Real>>, mut started: MessageWriter<HandoffStarted>) {

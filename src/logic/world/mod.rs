@@ -56,7 +56,12 @@ impl Plugin for WorldRulesPlugin {
             .init_resource::<grounding::GroundedRegion>()
             .add_systems(
                 OnExit(AppState::InGame),
-                (current::leave_region, despawn_region_scoped, placement::drop_pending_placement, grounding::forget_grounded_region),
+                (
+                    current::leave_region,
+                    despawn_region_scoped,
+                    placement::drop_pending_placement,
+                    grounding::forget_grounded_region,
+                ),
             )
             .add_observer(unlocks::unlock_on_pad_entered)
             .add_systems(
@@ -67,12 +72,16 @@ impl Plugin for WorldRulesPlugin {
                     travel::handle_local_teleports,
                     travel::handle_travel_requests,
                     placement::queue_arrivals,
-                    (grounding::ground_region_content, placement::send_pending_placement).run_if(in_state(AppState::InGame)),
+                    (grounding::ground_region_content, placement::send_pending_placement)
+                        .run_if(in_state(AppState::InGame)),
                 )
                     .chain()
                     .in_set(WorldSet::Travel),
             );
         #[cfg(feature = "dev")]
-        app.add_systems(Update, unlocks::handle_unlock_requests.before(unlocks::unlock_on_site_powered).in_set(WorldSet::Travel));
+        app.add_systems(
+            Update,
+            unlocks::handle_unlock_requests.before(unlocks::unlock_on_site_powered).in_set(WorldSet::Travel),
+        );
     }
 }

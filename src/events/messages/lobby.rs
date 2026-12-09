@@ -21,7 +21,13 @@ pub struct CancelReadyRequested {
 
 /// Fact: a player became ready or not ready.
 #[derive(Message, Debug, Clone, Copy)]
-#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+    )
+)]
 pub struct ReadyChanged {
     pub slot: LobbySlot,
     pub ready: bool,
@@ -33,14 +39,26 @@ pub struct AllPlayersReady;
 
 /// Fact: the start countdown began.
 #[derive(Message, Debug, Clone, Copy)]
-#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+    )
+)]
 pub struct CountdownStarted {
     pub seconds: u32,
 }
 
 /// Fact: the countdown reached a new whole second.
 #[derive(Message, Debug, Clone, Copy)]
-#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+    )
+)]
 pub struct CountdownTick {
     pub seconds_left: u32,
 }

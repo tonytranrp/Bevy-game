@@ -55,7 +55,8 @@ pub(super) fn follow_bodies(
     for (body, mut transform, mut follow) in &mut players {
         let Ok((track, motion)) = bodies.get(body.0) else { continue };
         let wanted = wanted_feet_offset(motion, tuning.body.float_height_m());
-        follow.feet_offset_m = approach(follow.feet_offset_m, wanted, tuning.body.feet_follow_half_life_s, time.delta_secs());
+        follow.feet_offset_m =
+            approach(follow.feet_offset_m, wanted, tuning.body.feet_follow_half_life_s, time.delta_secs());
         let feet = track.interpolate(fraction) - Vec3::Y * follow.feet_offset_m;
         if transform.translation != feet {
             transform.translation = feet;
@@ -66,7 +67,10 @@ pub(super) fn follow_bodies(
 /// `PostUpdate` (before propagation): the one handler of `PlacePlayerRequested`.
 pub(super) fn handle_place_requests(
     mut orders: MessageReader<PlacePlayerRequested>,
-    mut players: Query<(&mut Transform, Option<&PlayerBody>, Option<&mut BodyFollow>, &mut PlayerVelocity), (With<Player>, Without<CharacterBody>)>,
+    mut players: Query<
+        (&mut Transform, Option<&PlayerBody>, Option<&mut BodyFollow>, &mut PlayerVelocity),
+        (With<Player>, Without<CharacterBody>),
+    >,
     mut bodies: CharacterBodies,
     mut placed: MessageWriter<PlayerPlaced>,
 ) {
@@ -75,7 +79,8 @@ pub(super) fn handle_place_requests(
             warn!("PlacePlayerRequested for {}: not a player, ignored", order.player);
             continue;
         };
-        let at = Transform { translation: order.at.translation, rotation: yaw_only(order.at.rotation), scale: Vec3::ONE };
+        let at =
+            Transform { translation: order.at.translation, rotation: yaw_only(order.at.rotation), scale: Vec3::ONE };
         if !at.translation.is_finite() {
             warn!("PlacePlayerRequested for {}: non-finite position {}, ignored", order.player, at.translation);
             continue;
@@ -83,7 +88,10 @@ pub(super) fn handle_place_requests(
         if let Some(body) = body
             && !bodies.place(body.0, at.translation)
         {
-            warn!("PlacePlayerRequested for {}: its body {} is not a character body; only the player moved", order.player, body.0);
+            warn!(
+                "PlacePlayerRequested for {}: its body {} is not a character body; only the player moved",
+                order.player, body.0
+            );
         }
         if let Some(mut follow) = follow {
             follow.feet_offset_m = bodies.float_height();

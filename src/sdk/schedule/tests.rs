@@ -1,8 +1,8 @@
 //! Tests of the state machine types: the computed `FrontEnd`, the sub-states that only exist
 //! under their parent state, and the set order.
 
-use bevy::state::app::StatesPlugin;
 use bevy::prelude::*;
+use bevy::state::app::StatesPlugin;
 
 use super::{AppState, FrontEnd, GameState, HubIntro, SchedulePlugin};
 
@@ -32,8 +32,13 @@ fn intro(app: &App) -> Option<HubIntro> {
 
 #[test]
 fn front_end_is_boot_or_main_menu() {
-    for state in [AppState::Boot, AppState::MainMenu, AppState::LoadingGame, AppState::InGame, AppState::LoadingRegion] {
-        assert_eq!(FrontEnd::compute(state).is_some(), matches!(state, AppState::Boot | AppState::MainMenu), "{state:?}");
+    for state in [AppState::Boot, AppState::MainMenu, AppState::LoadingGame, AppState::InGame, AppState::LoadingRegion]
+    {
+        assert_eq!(
+            FrontEnd::compute(state).is_some(),
+            matches!(state, AppState::Boot | AppState::MainMenu),
+            "{state:?}"
+        );
     }
     let mut app = app();
     assert!(front_end(&app), "Boot is front end");

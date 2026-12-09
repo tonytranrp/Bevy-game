@@ -39,14 +39,11 @@ mod tree {
     use super::source::{self, SourceFile};
 
     /// Rule 2 exceptions: where a third-party crate may be used outside `src/sdk/`.
-    const CRATE_ALLOWANCES: &[CrateAllowance] = &[
-        CrateAllowance {
-            krate: "fastnoise_lite",
-            path_prefix: "src/utils/",
-            reason: "pure maths crate (noise); utils may use pure maths crates (CLAUDE.md layer table)",
-        },
-    ];
-
+    const CRATE_ALLOWANCES: &[CrateAllowance] = &[CrateAllowance {
+        krate: "fastnoise_lite",
+        path_prefix: "src/utils/",
+        reason: "pure maths crate (noise); utils may use pure maths crates (CLAUDE.md layer table)",
+    }];
 
     /// Rule 5 exception: the dev-feature message logger generic over every message type.
     const EVENTS_ALLOWED: &[(&str, &str)] = &[("src/events/mod.rs", "MessageReader")];
@@ -105,7 +102,12 @@ mod tree {
     fn no_blanket_lint_suppressions() {
         let problems: Vec<String> = rules::blanket_suppressions(&files())
             .iter()
-            .map(|s| format!("{}:{}: blanket suppression on {} (use a per-item #[expect(lint, reason)])", s.file, s.line, s.target))
+            .map(|s| {
+                format!(
+                    "{}:{}: blanket suppression on {} (use a per-item #[expect(lint, reason)])",
+                    s.file, s.line, s.target
+                )
+            })
             .collect();
         fail_if_any("blanket lint suppressions", &problems);
     }

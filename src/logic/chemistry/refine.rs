@@ -14,7 +14,9 @@ use std::collections::BTreeMap;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
-use crate::events::messages::chemistry::{InventoryChanged, RefineCompleted, RefineRefusal, RefineRefused, RefineRequested, RefineStarted};
+use crate::events::messages::chemistry::{
+    InventoryChanged, RefineCompleted, RefineRefusal, RefineRefused, RefineRequested, RefineStarted,
+};
 use crate::events::messages::world::RegionEntered;
 use crate::logic::time_weather::WorldClock;
 use crate::logic::world::CurrentRegion;
@@ -114,12 +116,19 @@ pub(super) fn handle_refine_requests(
         inventory.reserve(&recipe.outputs);
         jobs.0.insert(
             key,
-            RefineJob { recipe: recipe.id.clone(), finishes_at_secs: clock.elapsed_secs + f64::from(recipe.duration_secs) },
+            RefineJob {
+                recipe: recipe.id.clone(),
+                finishes_at_secs: clock.elapsed_secs + f64::from(recipe.duration_secs),
+            },
         );
         for change in &changes {
             out.changed.write(change.message());
         }
-        out.started.write(RefineStarted { station: station.id.clone(), recipe: recipe.id.clone(), secs: recipe.duration_secs });
+        out.started.write(RefineStarted {
+            station: station.id.clone(),
+            recipe: recipe.id.clone(),
+            secs: recipe.duration_secs,
+        });
     }
 }
 

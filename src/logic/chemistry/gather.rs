@@ -10,7 +10,9 @@
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
-use crate::events::messages::chemistry::{GatherRefusal, GatherRefused, GatherRequested, InventoryChanged, ResourceGathered};
+use crate::events::messages::chemistry::{
+    GatherRefusal, GatherRefused, GatherRequested, InventoryChanged, ResourceGathered,
+};
 use crate::events::triggers::world::ResourceNodeDepleted;
 use crate::logic::time_weather::WorldClock;
 use crate::sdk::world::config::ChemistryConfig;

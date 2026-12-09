@@ -22,10 +22,10 @@ use bevy::transform::TransformSystems;
 use bevy::{ecs::lifecycle::Despawn, prelude::*};
 
 use crate::events::messages::player::PlayerDespawned;
+use crate::sdk::assets::embedded::install;
 use crate::sdk::camera::CameraSet;
 use crate::sdk::physics::ControllerTuning;
 use crate::sdk::schedule::{GameSet, GameState};
-use crate::sdk::assets::embedded::install;
 
 pub use components::Player;
 pub use query::PlayerQuery;
@@ -51,8 +51,14 @@ impl Plugin for PlayerPlugin {
         let playing = in_state(GameState::Playing);
         app.add_observer(report_despawn)
             .configure_sets(PostUpdate, PlayerPlacementSet.before(TransformSystems::Propagate))
-            .add_systems(Update, (input::read_gameplay_actions, body::follow_bodies).in_set(GameSet::Input).run_if(playing.clone()))
-            .add_systems(Update, movement::drive_movement.in_set(PlayerMovementSet).in_set(GameSet::Logic).run_if(playing))
+            .add_systems(
+                Update,
+                (input::read_gameplay_actions, body::follow_bodies).in_set(GameSet::Input).run_if(playing.clone()),
+            )
+            .add_systems(
+                Update,
+                movement::drive_movement.in_set(PlayerMovementSet).in_set(GameSet::Logic).run_if(playing),
+            )
             .add_systems(Update, view::update_view.after(CameraSet::Effects).in_set(GameSet::Presentation))
             .add_systems(PostUpdate, body::handle_place_requests.in_set(PlayerPlacementSet));
     }

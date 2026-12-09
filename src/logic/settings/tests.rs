@@ -12,7 +12,9 @@ use bevy::time::TimeUpdateStrategy;
 
 use crate::events::EventsPlugin;
 use crate::events::messages::camera::CameraProfileRequested;
-use crate::events::messages::settings::{ChangeSettingRequested, SettingRefusal, SettingRefused, SettingsChanged, SettingsFileProblem};
+use crate::events::messages::settings::{
+    ChangeSettingRequested, SettingRefusal, SettingRefused, SettingsChanged, SettingsFileProblem,
+};
 use crate::logic::world::test_support::{drain, send};
 use crate::sdk::camera::CameraPlugin;
 use crate::sdk::camera::modes::ShoulderSide;
@@ -21,7 +23,9 @@ use crate::sdk::save::storage::SettingsRoot;
 use crate::sdk::schedule::SchedulePlugin;
 use crate::sdk::settings::persist::{PreservedSections, capture_sections, compose_file, parse_file};
 use crate::sdk::settings::registry::FieldError;
-use crate::sdk::settings::{AccessibilitySettings, CameraSettings, GameSettingsPlugin, SettingsPolicy, SettingsRegistry};
+use crate::sdk::settings::{
+    AccessibilitySettings, CameraSettings, GameSettingsPlugin, SettingsPolicy, SettingsRegistry,
+};
 use crate::utils::testing::assert_exact_eq;
 
 use super::change::split_key;
@@ -57,7 +61,8 @@ fn file(folder: &Path) -> std::path::PathBuf {
 /// IO task pool).
 fn settle(app: &mut App) {
     let policy = app.world().resource::<SettingsPolicy>().clone();
-    let quiet = Duration::from_secs_f32(policy.poll_secs * 2.0 + policy.debounce_secs).as_millis() / FRAME.as_millis() + 2;
+    let quiet =
+        Duration::from_secs_f32(policy.poll_secs * 2.0 + policy.debounce_secs).as_millis() / FRAME.as_millis() + 2;
     for _ in 0..quiet {
         app.update();
     }
@@ -111,7 +116,8 @@ fn the_three_sections_round_trip_through_the_file() {
 #[test]
 fn a_damaged_file_gives_defaults_and_is_kept_aside() {
     let dir = tempfile::tempdir().expect("temp dir");
-    std::fs::write(file(dir.path()), "(version: 1, sections: {\"camera\": (version: 1, data: (fov_deg: ").expect("damaged file");
+    std::fs::write(file(dir.path()), "(version: 1, sections: {\"camera\": (version: 1, data: (fov_deg: ")
+        .expect("damaged file");
     let mut app = settings_app(dir.path());
     let mut problems = MessageCursor::<SettingsFileProblem>::default();
     app.update();
@@ -120,7 +126,10 @@ fn a_damaged_file_gives_defaults_and_is_kept_aside() {
     let reported = drain(&app, &mut problems);
     assert_eq!(reported.len(), 1, "{reported:?}");
     assert_eq!(reported[0].section, None);
-    assert!(reported[0].kept_as.as_deref().is_some_and(|kept| kept.ends_with("settings.ron.corrupt-1")), "{reported:?}");
+    assert!(
+        reported[0].kept_as.as_deref().is_some_and(|kept| kept.ends_with("settings.ron.corrupt-1")),
+        "{reported:?}"
+    );
     assert!(!file(dir.path()).exists(), "the damaged file was moved, not overwritten");
     assert!(dir.path().join("settings.ron.corrupt-1").exists());
 
@@ -207,7 +216,10 @@ fn change_setting_validates_and_applies() {
     assert_eq!(camera.view.shoulder, ShoulderSide::Left);
     assert_eq!(camera.graphics.aa_override, Some(AntiAliasing::Smaa));
     assert!(app.world().resource::<AccessibilitySettings>().reduced_motion);
-    assert_eq!(drain(&app, &mut profiles).iter().map(|order| order.profile).collect::<Vec<_>>(), vec![RenderProfileKind::Ultra]);
+    assert_eq!(
+        drain(&app, &mut profiles).iter().map(|order| order.profile).collect::<Vec<_>>(),
+        vec![RenderProfileKind::Ultra]
+    );
 
     for (key, value, reason) in [
         ("camera.fov_deg", "500.0", SettingRefusal::Field(FieldError::OutOfRange)),
@@ -221,7 +233,10 @@ fn change_setting_validates_and_applies() {
     }
     change(&mut app, "camera.invert_y", "maybe");
     let bad = drain(&app, &mut refused);
-    assert!(matches!(bad.as_slice(), [SettingRefused { reason: SettingRefusal::Field(FieldError::BadValue(_)), .. }]), "{bad:?}");
+    assert!(
+        matches!(bad.as_slice(), [SettingRefused { reason: SettingRefusal::Field(FieldError::BadValue(_)), .. }]),
+        "{bad:?}"
+    );
     assert_exact_eq!(app.world().resource::<CameraSettings>().view.fov_deg, 72.0, "refused changes change nothing");
     assert_eq!(split_key("camera.look.x"), Some(("camera", "look.x")));
 }
@@ -301,7 +316,8 @@ fn live_bindings(app: &mut App, id: &str) -> Vec<String> {
         .map(|(entity, _)| entity)
         .expect("action entity");
     let mut query = app.world_mut().query::<(&BindingOf, &Binding)>();
-    let mut live: Vec<String> = query.iter(app.world()).filter(|(of, _)| of.0 == action).map(|(_, binding)| format!("{binding:?}")).collect();
+    let mut live: Vec<String> =
+        query.iter(app.world()).filter(|(of, _)| of.0 == action).map(|(_, binding)| format!("{binding:?}")).collect();
     live.sort();
     live
 }

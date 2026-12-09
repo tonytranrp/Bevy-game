@@ -86,7 +86,11 @@ pub(super) fn plugin(app: &mut App) {
         .add_systems(Update, (arm_continue, fire_due_steps).chain());
 }
 
-fn arm_continue(time: Res<Time<Real>>, mut started: MessageReader<TitleMomentStarted>, mut automation: ResMut<DevAutomation>) {
+fn arm_continue(
+    time: Res<Time<Real>>,
+    mut started: MessageReader<TitleMomentStarted>,
+    mut automation: ResMut<DevAutomation>,
+) {
     if started.read().count() > 0 {
         automation.continue_press.arm(time.elapsed_secs(), false);
     }

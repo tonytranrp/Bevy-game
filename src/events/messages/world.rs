@@ -60,7 +60,10 @@ impl std::fmt::Display for TravelRefusal {
 
 /// Fact: a travel order was refused; nothing changed.
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct RegionTravelRefused {
     pub region: RegionId,
     pub point: TeleportPointId,
@@ -69,7 +72,13 @@ pub struct RegionTravelRefused {
 
 /// Fact: a region started loading (first entry from the menu, or travel).
 #[derive(Message, Debug, Clone)]
-#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+    )
+)]
 pub struct RegionLoadStarted {
     pub region: RegionId,
     pub point: TeleportPointId,
@@ -78,7 +87,13 @@ pub struct RegionLoadStarted {
 /// Fact: the player arrived in a region at `point`. `at` is the arrival transform; the scene places the
 /// player there (logic does not move the player).
 #[derive(Message, Debug, Clone)]
-#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+    )
+)]
 pub struct RegionEntered {
     pub region: RegionId,
     pub point: TeleportPointId,
@@ -87,14 +102,26 @@ pub struct RegionEntered {
 
 /// Fact: the player left a region (travel or return to the menu); its scoped entities are gone.
 #[derive(Message, Debug, Clone)]
-#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+    )
+)]
 pub struct RegionLeft {
     pub region: RegionId,
 }
 
 /// Fact: a region became available in the teleport device. Sent once per region.
 #[derive(Message, Debug, Clone)]
-#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+    )
+)]
 pub struct RegionUnlocked {
     pub region: RegionId,
 }
@@ -108,7 +135,10 @@ pub struct RegionUnlockRequested {
 
 /// Fact: a teleport point became available. Sent once per point.
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct TeleportPointUnlocked {
     pub region: RegionId,
     pub point: TeleportPointId,
@@ -144,7 +174,10 @@ impl std::fmt::Display for LocalTeleportRefusal {
 
 /// Fact: a local teleport order was refused.
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct LocalTeleportRefused {
     pub point: TeleportPointId,
     pub reason: LocalTeleportRefusal,
@@ -152,7 +185,10 @@ pub struct LocalTeleportRefused {
 
 /// Fact: a local teleport was accepted; the scene moves the player to `at` (logic does not move it).
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct LocalTeleportCompleted {
     pub point: TeleportPointId,
     pub at: Transform,

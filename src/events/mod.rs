@@ -90,6 +90,8 @@ fn log_messages<M: Message + std::fmt::Debug>(mut reader: MessageReader<M>) {
 pub struct EventsPlugin;
 
 impl Plugin for EventsPlugin {
+    // Hand-grouped registration lists (one line per related group) read better than one name per line.
+    #[rustfmt::skip]
     fn build(&self, app: &mut App) {
         use messages::{
             app as a, camera as cam, chemistry as ch, combat as c, energy as e, frontend as f, input as i, loading as ld, lobby as l,

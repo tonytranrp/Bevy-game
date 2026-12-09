@@ -15,12 +15,23 @@ pub struct PhotoState {
     pub fov_deg: f32,
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"
+    )
+)]
 impl PhotoState {
     /// Starts at `pose`, FOV clamped to the photo range.
     pub fn from_pose(pose: &CameraPose, tuning: &CameraTuning) -> Self {
         let (yaw, pitch) = pose.yaw_pitch();
-        Self { position: pose.position, yaw, pitch, fov_deg: pose.fov_deg.clamp(tuning.photo.fov_deg.min, tuning.photo.fov_deg.max) }
+        Self {
+            position: pose.position,
+            yaw,
+            pitch,
+            fov_deg: pose.fov_deg.clamp(tuning.photo.fov_deg.min, tuning.photo.fov_deg.max),
+        }
     }
 
     pub fn frame(&self) -> RigFrame {
@@ -29,7 +40,13 @@ impl PhotoState {
 }
 
 /// Pure: keeps the photo camera within `max_distance_m` of the player.
-#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"
+    )
+)]
 pub fn clamp_to_player(position: Vec3, player: Vec3, max_distance_m: f32) -> Vec3 {
     player + (position - player).clamp_length_max(max_distance_m.max(0.0))
 }

@@ -24,32 +24,20 @@ pub fn deps_resolved(after: &[String], resolved: &HashSet<String>, spawned: &Has
 
 /// `loaded / total`, clamped to 0..=1; 1.0 when `total` is 0 (nothing to wait for).
 pub fn stage_fraction(loaded: u32, total: u32) -> f32 {
-    if total == 0 {
-        1.0
-    } else {
-        (u32_to_f32(loaded) / u32_to_f32(total)).clamp(0.0, 1.0)
-    }
+    if total == 0 { 1.0 } else { (u32_to_f32(loaded) / u32_to_f32(total)).clamp(0.0, 1.0) }
 }
 
 /// Weighted mean of `(weight, fraction)` pairs, clamped to 0..=1.
 /// 0.0 when the weights add up to 0 (nothing to show).
 pub fn weighted_overall(parts: impl IntoIterator<Item = (f32, f32)>) -> f32 {
-    let (sum, weight) = parts
-        .into_iter()
-        .fold((0.0_f32, 0.0_f32), |(sum, total), (w, f)| (sum + w * f, total + w));
-    if weight > 0.0 {
-        (sum / weight).clamp(0.0, 1.0)
-    } else {
-        0.0
-    }
+    let (sum, weight) = parts.into_iter().fold((0.0_f32, 0.0_f32), |(sum, total), (w, f)| (sum + w * f, total + w));
+    if weight > 0.0 { (sum / weight).clamp(0.0, 1.0) } else { 0.0 }
 }
 
 /// What to do after a failure, given the automatic attempts already used.
 pub fn on_failure(attempts: u32, policy: &FailurePolicy, now_secs: f32) -> FailureOutcome {
     if attempts < policy.auto_retries {
-        FailureOutcome::Retry {
-            resume_at_secs: now_secs + policy.retry_delay_secs,
-        }
+        FailureOutcome::Retry { resume_at_secs: now_secs + policy.retry_delay_secs }
     } else {
         FailureOutcome::Block
     }
@@ -64,9 +52,7 @@ pub fn is_stalled(last_change_secs: f32, running_since_secs: f32, now_secs: f32,
 
 /// Text for the default UI font: printable ASCII only, every other character becomes `?`.
 pub fn ascii_only(text: &str) -> String {
-    text.chars()
-        .map(|c| if c.is_ascii_graphic() || c == ' ' { c } else { '?' })
-        .collect()
+    text.chars().map(|c| if c.is_ascii_graphic() || c == ' ' { c } else { '?' }).collect()
 }
 
 #[cfg(test)]
@@ -75,12 +61,7 @@ mod tests {
     use crate::utils::testing::assert_exact_eq;
 
     fn policy(auto_retries: u32) -> FailurePolicy {
-        FailurePolicy {
-            auto_retries,
-            retry_delay_secs: 0.5,
-            stall_timeout_secs: 10.0,
-            skippable: true,
-        }
+        FailurePolicy { auto_retries, retry_delay_secs: 0.5, stall_timeout_secs: 10.0, skippable: true }
     }
 
     fn ids(list: &[&str]) -> HashSet<String> {

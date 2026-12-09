@@ -81,7 +81,14 @@ pub struct RigStep {
 }
 
 /// Pure apart from `state`: the smoothing stage. `snap` resets the springs onto the wanted frame.
-pub fn smooth_frame(output: &ModeOutput, state: &mut RigState, input: &RigInput, tuning: &CameraTuning, prefs: ViewPrefs, snap: bool) -> RigFrame {
+pub fn smooth_frame(
+    output: &ModeOutput,
+    state: &mut RigState,
+    input: &RigInput,
+    tuning: &CameraTuning,
+    prefs: ViewPrefs,
+    snap: bool,
+) -> RigFrame {
     if snap || !output.smoothed {
         state.smoothing.reset(&output.frame);
         return output.frame;
@@ -90,7 +97,15 @@ pub fn smooth_frame(output: &ModeOutput, state: &mut RigState, input: &RigInput,
 }
 
 /// Pure apart from `state`: the collision stage (boom sweep, capsule guard, terrain clamp).
-pub fn collide_frame(frame: &RigFrame, collides: bool, state: &mut RigState, input: &RigInput, tuning: &CameraTuning, world: &WorldProbe, snap: bool) -> RigStep {
+pub fn collide_frame(
+    frame: &RigFrame,
+    collides: bool,
+    state: &mut RigState,
+    input: &RigInput,
+    tuning: &CameraTuning,
+    world: &WorldProbe,
+    snap: bool,
+) -> RigStep {
     let wanted_position = frame.camera_position();
     if !collides {
         return RigStep { pose: frame.compose(), frame: *frame, wanted_position, hit_m: None, pulled_in_m: 0.0 };
@@ -107,7 +122,14 @@ pub fn collide_frame(frame: &RigFrame, collides: bool, state: &mut RigState, inp
     // Terrain, then the target's capsule (horizontal push), then terrain again (only raises): the lens
     // ends above the ground and outside the capsule.
     let mut position = clamp_above_ground(swept, world.ground, c.radius_m, c.terrain_margin_m);
-    position = keep_outside_capsule(position, input.target.translation, c.target_height_m, c.target_radius_m, c.radius_m, frame.rotation() * Vec3::Z);
+    position = keep_outside_capsule(
+        position,
+        input.target.translation,
+        c.target_height_m,
+        c.target_radius_m,
+        c.radius_m,
+        frame.rotation() * Vec3::Z,
+    );
     position = clamp_above_ground(position, world.ground, c.radius_m, c.terrain_margin_m);
     // The near limit or the capsule guard may have moved the lens past what the sweep cleared (a wall
     // right behind the Sentinel): if the way from the pivot is blocked, go over the head instead.
@@ -119,15 +141,27 @@ pub fn collide_frame(frame: &RigFrame, collides: bool, state: &mut RigState, inp
             position = clamp_above_ground(position, world.ground, c.radius_m, c.terrain_margin_m);
         }
     }
-    RigStep { pose: frame.compose_at(position), frame: *frame, wanted_position, hit_m, pulled_in_m: (wanted_m - length_m).max(0.0) }
+    RigStep {
+        pose: frame.compose_at(position),
+        frame: *frame,
+        wanted_position,
+        hit_m,
+        pulled_in_m: (wanted_m - length_m).max(0.0),
+    }
 }
 
 /// Pure: a blended pose kept above the ground and outside the target's capsule (a straight blend between
 /// two good poses can cut through a hill or the Sentinel).
-pub fn guard_pose(pose: CameraPose, feet: Vec3, tuning: &CameraTuning, ground: &dyn Fn(Vec2) -> Option<f32>) -> CameraPose {
+pub fn guard_pose(
+    pose: CameraPose,
+    feet: Vec3,
+    tuning: &CameraTuning,
+    ground: &dyn Fn(Vec2) -> Option<f32>,
+) -> CameraPose {
     let c = &tuning.collision;
     let mut position = clamp_above_ground(pose.position, ground, c.radius_m, c.terrain_margin_m);
-    position = keep_outside_capsule(position, feet, c.target_height_m, c.target_radius_m, c.radius_m, pose.rotation * Vec3::Z);
+    position =
+        keep_outside_capsule(position, feet, c.target_height_m, c.target_radius_m, c.radius_m, pose.rotation * Vec3::Z);
     position = clamp_above_ground(position, ground, c.radius_m, c.terrain_margin_m);
     CameraPose { position, ..pose }
 }
@@ -140,7 +174,15 @@ pub fn over_head(feet: Vec3, tuning: &super::config::CollisionTuning) -> Vec3 {
 /// Pure apart from the mode and rig state: solve + modify + collide for one frame (what the ECS stages
 /// do in three systems; the replay goldens run it).
 #[cfg(test)]
-pub fn run_rig(mode: &mut CameraMode, state: &mut RigState, input: &RigInput, tuning: &CameraTuning, prefs: ViewPrefs, world: &WorldProbe, snap: bool) -> RigStep {
+pub fn run_rig(
+    mode: &mut CameraMode,
+    state: &mut RigState,
+    input: &RigInput,
+    tuning: &CameraTuning,
+    prefs: ViewPrefs,
+    world: &WorldProbe,
+    snap: bool,
+) -> RigStep {
     let output = mode.solve(input, tuning, prefs);
     let frame = smooth_frame(&output, state, input, tuning, prefs, snap);
     collide_frame(&frame, output.collides, state, input, tuning, world, snap)
@@ -167,17 +209,30 @@ mod tests {
         // A wall 2 m behind the pivot (camera looks north, so behind = +Z).
         let sweep = |start: Vec3, end: Vec3, radius: f32| {
             let wall_z = 2.0;
-            (end.z > wall_z - radius && start.z < wall_z).then(|| ((wall_z - radius - start.z) / (end - start).normalize().z).max(0.0))
+            (end.z > wall_z - radius && start.z < wall_z)
+                .then(|| ((wall_z - radius - start.z) / (end - start).normalize().z).max(0.0))
         };
         let world = WorldProbe { ground: &|_| Some(0.0), sweep: &sweep };
         let input = RigInput { dt: 1.0 / 60.0, ..default() };
         let first = run_rig(&mut mode, &mut state, &input, &tuning, prefs(), &world, true);
         assert!(first.hit_m.is_some());
-        assert!(first.pose.position.z < 2.0 - tuning.collision.radius_m + 1e-3, "in front of the wall: {}", first.pose.position);
+        assert!(
+            first.pose.position.z < 2.0 - tuning.collision.radius_m + 1e-3,
+            "in front of the wall: {}",
+            first.pose.position
+        );
         assert!(first.pulled_in_m > 1.0);
         // Without the wall it is at the full boom.
         let mut open = RigState::default();
-        let free = run_rig(&mut mode, &mut open, &input, &tuning, prefs(), &WorldProbe { ground: &|_| Some(0.0), sweep: &|_, _, _| None }, true);
+        let free = run_rig(
+            &mut mode,
+            &mut open,
+            &input,
+            &tuning,
+            prefs(),
+            &WorldProbe { ground: &|_| Some(0.0), sweep: &|_, _, _| None },
+            true,
+        );
         assert!(((free.pose.position - free.frame.pivot).length() - free.frame.distance_m).abs() < 1e-3);
     }
 
@@ -190,12 +245,14 @@ mod tests {
         let sweep = move |start: Vec3, end: Vec3, radius: f32| {
             let d = end - start;
             let length = d.length();
-            (end.z > wall_z - radius && d.z > 1e-6).then(|| ((wall_z - radius - start.z) / (d.z / length)).clamp(0.0, length))
+            (end.z > wall_z - radius && d.z > 1e-6)
+                .then(|| ((wall_z - radius - start.z) / (d.z / length)).clamp(0.0, length))
         };
         let world = WorldProbe { ground: &|_| Some(0.0), sweep: &sweep };
         let mut mode = CameraMode::ThirdPersonOrbit(OrbitState::new(0.0, -0.2, 3.5, ShoulderSide::Centre));
         let mut state = RigState::default();
-        let step = run_rig(&mut mode, &mut state, &RigInput { dt: 1.0 / 60.0, ..default() }, &tuning, prefs(), &world, true);
+        let step =
+            run_rig(&mut mode, &mut state, &RigInput { dt: 1.0 / 60.0, ..default() }, &tuning, prefs(), &world, true);
         let lens = step.pose.position;
         assert!(lens.z < wall_z - c.radius_m + 1e-3, "not in the wall: {lens}");
         assert!((lens - over_head(Vec3::ZERO, c)).length() < 1e-4, "over the head: {lens}");
@@ -221,7 +278,15 @@ mod tests {
         let tuning = CameraTuning::fallback();
         let frame = RigFrame::free(Vec3::new(0.0, -50.0, 0.0), Quat::IDENTITY, 60.0);
         let mut state = RigState::default();
-        let step = collide_frame(&frame, false, &mut state, &RigInput::default(), &tuning, &WorldProbe { ground: &|_| Some(0.0), sweep: &|_, _, _| Some(0.0) }, false);
+        let step = collide_frame(
+            &frame,
+            false,
+            &mut state,
+            &RigInput::default(),
+            &tuning,
+            &WorldProbe { ground: &|_| Some(0.0), sweep: &|_, _, _| Some(0.0) },
+            false,
+        );
         assert!((step.pose.position.y + 50.0).abs() < 1e-6, "the dev camera may fly under ground");
     }
 

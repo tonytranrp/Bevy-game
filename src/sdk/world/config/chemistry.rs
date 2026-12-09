@@ -112,7 +112,11 @@ impl ChemistryConfig {
         amounts
             .iter()
             .filter(|amount| self.item(&amount.item).is_none())
-            .map(|amount| WorldDataError::UnknownRef { what: "item", id: amount.item.to_string(), from: from.to_owned() })
+            .map(|amount| WorldDataError::UnknownRef {
+                what: "item",
+                id: amount.item.to_string(),
+                from: from.to_owned(),
+            })
             .collect()
     }
 }
@@ -181,7 +185,11 @@ impl ChemistryConfig {
         check_ascii(&mut errors, &recipe.display_name, false);
         check_ascii(&mut errors, &recipe.equation, false);
         if self.station_kind(&recipe.station).is_none() {
-            errors.push(WorldDataError::UnknownRef { what: "station kind", id: recipe.station.to_string(), from: from.clone() });
+            errors.push(WorldDataError::UnknownRef {
+                what: "station kind",
+                id: recipe.station.to_string(),
+                from: from.clone(),
+            });
         }
         if recipe.inputs.is_empty() || recipe.outputs.is_empty() {
             errors.push(WorldDataError::Empty { what: "recipe inputs / outputs" });
@@ -199,7 +207,9 @@ impl ChemistryConfig {
         // An output larger than its stack limit could never fit.
         for output in &recipe.outputs {
             if self.item(&output.item).is_some_and(|item| output.amount > item.max_stack) {
-                errors.push(WorldDataError::BadNumber { what: format!("{from} output {} exceeds max_stack", output.item) });
+                errors.push(WorldDataError::BadNumber {
+                    what: format!("{from} output {} exceeds max_stack", output.item),
+                });
             }
         }
         check_positive(&mut errors, &format!("{from} duration_secs"), recipe.duration_secs);
@@ -218,7 +228,16 @@ mod tests {
     #[test]
     fn shipped_recipes_parse_and_validate() {
         let config = shipped();
-        for id in ["electrolysis", "calcination", "clinker", "cement_compound", "charcoal", "silicon", "copper_smelting", "copper_wire"] {
+        for id in [
+            "electrolysis",
+            "calcination",
+            "clinker",
+            "cement_compound",
+            "charcoal",
+            "silicon",
+            "copper_smelting",
+            "copper_wire",
+        ] {
             assert!(config.recipe(&RecipeId::new(id).expect("id")).is_some(), "recipe {id} missing");
         }
         let electrolysis = config.recipe(&RecipeId::new("electrolysis").expect("id")).expect("electrolysis");
@@ -238,7 +257,12 @@ mod tests {
 
         let mut unknown_station = shipped();
         unknown_station.recipes[0].station = StationKindId::new("nowhere").expect("id");
-        assert!(unknown_station.validate().iter().any(|e| matches!(e, WorldDataError::UnknownRef { what: "station kind", .. })));
+        assert!(
+            unknown_station
+                .validate()
+                .iter()
+                .any(|e| matches!(e, WorldDataError::UnknownRef { what: "station kind", .. }))
+        );
 
         let mut zero = shipped();
         zero.node_kinds[0].per_gather = zero.node_kinds[0].capacity + 1;

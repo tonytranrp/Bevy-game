@@ -20,11 +20,7 @@ impl crate::sdk::assets::handles::CollectionHandles for UiFonts {
 impl UiFonts {
     /// `TextFont` in the display font at `px` pixels.
     pub fn display(&self, px: f32) -> TextFont {
-        TextFont {
-            font: self.display_font.clone().into(),
-            font_size: FontSize::Px(px),
-            ..default()
-        }
+        TextFont { font: self.display_font.clone().into(), font_size: FontSize::Px(px), ..default() }
     }
 
     /// Used when the font stage is skipped: Bevy's built-in default font

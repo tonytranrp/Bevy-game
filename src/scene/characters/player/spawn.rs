@@ -40,13 +40,18 @@ pub fn plugin(app: &mut App) {
 
 /// The model's transform under the player: soles at the player's origin, facing the player's forward.
 pub fn model_transform(tuning: &CharacterTuning) -> Transform {
-    Transform::from_xyz(0.0, -tuning.model.sole_height_m, 0.0).with_rotation(Quat::from_rotation_y(tuning.model.yaw_deg.to_radians()))
+    Transform::from_xyz(0.0, -tuning.model.sole_height_m, 0.0)
+        .with_rotation(Quat::from_rotation_y(tuning.model.yaw_deg.to_radians()))
 }
 
 fn spawn_player(
     mut commands: Commands,
     camera: Res<CameraTuning>,
-    (controller, control, character): (Res<ControllerTuning>, Option<Res<CharacterControlConfig>>, Res<CharacterTuning>),
+    (controller, control, character): (
+        Res<ControllerTuning>,
+        Option<Res<CharacterControlConfig>>,
+        Res<CharacterTuning>,
+    ),
     (rig, gltfs): (Option<Res<SentinelRigAssets>>, Res<Assets<Gltf>>),
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
@@ -82,13 +87,24 @@ fn spawn_player(
         .id();
     if let Some(control) = control {
         let body = commands.spawn((character_body(&controller, &control, feet), scoped)).id();
-        commands.entity(player).insert((PlayerBody(body), BodyFollow { feet_offset_m: controller.body.float_height_m() }));
+        commands
+            .entity(player)
+            .insert((PlayerBody(body), BodyFollow { feet_offset_m: controller.body.float_height_m() }));
     } else {
         warn!("player: no character controller configuration (PhysicsPlugin missing); kinematic walk");
     }
-    let scene = rig.as_deref().and_then(|rig| gltfs.get(&rig.gltf)).and_then(|gltf| gltf.default_scene.clone().or_else(|| gltf.scenes.first().cloned()));
+    let scene = rig
+        .as_deref()
+        .and_then(|rig| gltfs.get(&rig.gltf))
+        .and_then(|gltf| gltf.default_scene.clone().or_else(|| gltf.scenes.first().cloned()));
     if let Some(scene) = scene {
-        commands.spawn((Name::new("Sentinel"), SentinelInstance { player }, WorldAssetRoot(scene), model_transform(&character), ChildOf(player)));
+        commands.spawn((
+            Name::new("Sentinel"),
+            SentinelInstance { player },
+            WorldAssetRoot(scene),
+            model_transform(&character),
+            ChildOf(player),
+        ));
     } else {
         info!("player: the rigged Sentinel is not loaded (stage skipped or failed); showing the capsule");
     }

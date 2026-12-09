@@ -92,12 +92,17 @@ pub(super) fn handle_travel_requests(
         match check.check(&request.region, &request.point) {
             Ok(()) => {
                 info!("travel to {} ({}) accepted", request.region, request.point);
-                commands.insert_resource(PendingRegion { region: request.region.clone(), point: request.point.clone() });
+                commands
+                    .insert_resource(PendingRegion { region: request.region.clone(), point: request.point.clone() });
                 next.set_if_different(AppState::LoadingRegion);
                 travelling = true;
             }
             Err(reason) => {
-                refused.write(RegionTravelRefused { region: request.region.clone(), point: request.point.clone(), reason });
+                refused.write(RegionTravelRefused {
+                    region: request.region.clone(),
+                    point: request.point.clone(),
+                    reason,
+                });
             }
         }
     }
@@ -115,15 +120,24 @@ pub(super) fn handle_local_teleports(
     for request in requests.read() {
         let in_game = *state.get() == AppState::InGame;
         let Some(visit) = current.0.as_mut().filter(|_| in_game) else {
-            refused.write(LocalTeleportRefused { point: request.point.clone(), reason: LocalTeleportRefusal::NotInRegion });
+            refused.write(LocalTeleportRefused {
+                point: request.point.clone(),
+                reason: LocalTeleportRefusal::NotInRegion,
+            });
             continue;
         };
         let Some(spec) = visit.manifest.point(&request.point) else {
-            refused.write(LocalTeleportRefused { point: request.point.clone(), reason: LocalTeleportRefusal::UnknownPoint });
+            refused.write(LocalTeleportRefused {
+                point: request.point.clone(),
+                reason: LocalTeleportRefusal::UnknownPoint,
+            });
             continue;
         };
         if !unlocks.is_point_unlocked(&visit.region, &request.point) {
-            refused.write(LocalTeleportRefused { point: request.point.clone(), reason: LocalTeleportRefusal::PointLocked });
+            refused.write(LocalTeleportRefused {
+                point: request.point.clone(),
+                reason: LocalTeleportRefusal::PointLocked,
+            });
             continue;
         }
         let at = spec.transform();

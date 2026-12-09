@@ -298,7 +298,8 @@ mod tests {
     use super::*;
 
     fn real(file: &str) -> String {
-        std::fs::read_to_string(format!("{}/assets/Rig/{file}", env!("CARGO_MANIFEST_DIR"))).expect("leg json in git (not LFS)")
+        std::fs::read_to_string(format!("{}/assets/Rig/{file}", env!("CARGO_MANIFEST_DIR")))
+            .expect("leg json in git (not LFS)")
     }
 
     #[test]
@@ -389,16 +390,38 @@ mod tests {
         assert_eq!(errors_of(&with("sentinel.leg_joints.v3", "v2")), vec![RigDataError::Schema { found: "v2".into() }]);
         assert_eq!(errors_of(&with(r#""side": "L""#, r#""side": "X""#)), vec![RigDataError::Side("X".into())]);
         assert!(matches!(
-            errors_of(&with(r#""Knee.L", "rig_axis": "X", "axis_world_gltf": [1, 0, 0]"#, r#""Knee.L", "rig_axis": "X", "axis_world_gltf": [1, 0.5, 0]"#)).as_slice(),
+            errors_of(&with(
+                r#""Knee.L", "rig_axis": "X", "axis_world_gltf": [1, 0, 0]"#,
+                r#""Knee.L", "rig_axis": "X", "axis_world_gltf": [1, 0.5, 0]"#
+            ))
+            .as_slice(),
             [RigDataError::AxisNotUnit { .. }]
         ));
-        assert!(matches!(errors_of(&with(r#""anat_sign": -1}"#, r#""anat_sign": 0}"#)).as_slice(), [RigDataError::Sign { .. }]));
-        assert!(errors_of(&with(r#""name": "Ankle_Inv.L""#, r#""name": "Ankle_Other.L""#)).contains(&RigDataError::MissingJoint("Ankle_Inv.L".into())));
+        assert!(matches!(
+            errors_of(&with(r#""anat_sign": -1}"#, r#""anat_sign": 0}"#)).as_slice(),
+            [RigDataError::Sign { .. }]
+        ));
+        assert!(
+            errors_of(&with(r#""name": "Ankle_Inv.L""#, r#""name": "Ankle_Other.L""#))
+                .contains(&RigDataError::MissingJoint("Ankle_Inv.L".into()))
+        );
         assert!(matches!(errors_of(&with(r#""k": 0.5"#, r#""k": 1.5"#)).as_slice(), [RigDataError::HelperK { .. }]));
-        assert!(matches!(errors_of(&with(r#""source": "Hip_Rot.L""#, r#""source": "Hip_Twist.L""#)).as_slice(), [RigDataError::UnknownSource { .. }]));
+        assert!(matches!(
+            errors_of(&with(r#""source": "Hip_Rot.L""#, r#""source": "Hip_Twist.L""#)).as_slice(),
+            [RigDataError::UnknownSource { .. }]
+        ));
         assert!(matches!(errors_of(&with(r#""-5": 0.0"#, r#""-5.0x": 0.0"#)).as_slice(), [RigDataError::LinkKey(_)]));
-        assert!(matches!(errors_of(&with(r#""10": 16.5, "-5": 0.0"#, r#""0.0": 1.0"#)).as_slice(), [RigDataError::LinkTable(LinkTableError::DuplicateKey(_))]));
-        assert!(matches!(errors_of(&with(r#""name": "Hip_Flex.L""#, r#""name": "Hip_Flex.R""#)).as_slice(), [RigDataError::WrongSide { .. }, RigDataError::MissingJoint(_)]));
-        assert!(matches!(errors_of(&with(r#"["Knee_Link_Upper.L", "Knee_Link_Lower.L"]"#, r#"["Knee_Link_Lower.L"]"#)).as_slice(), [RigDataError::Link(_)]));
+        assert!(matches!(
+            errors_of(&with(r#""10": 16.5, "-5": 0.0"#, r#""0.0": 1.0"#)).as_slice(),
+            [RigDataError::LinkTable(LinkTableError::DuplicateKey(_))]
+        ));
+        assert!(matches!(
+            errors_of(&with(r#""name": "Hip_Flex.L""#, r#""name": "Hip_Flex.R""#)).as_slice(),
+            [RigDataError::WrongSide { .. }, RigDataError::MissingJoint(_)]
+        ));
+        assert!(matches!(
+            errors_of(&with(r#"["Knee_Link_Upper.L", "Knee_Link_Lower.L"]"#, r#"["Knee_Link_Lower.L"]"#)).as_slice(),
+            [RigDataError::Link(_)]
+        ));
     }
 }

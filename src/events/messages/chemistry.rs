@@ -46,7 +46,10 @@ impl std::fmt::Display for GatherRefusal {
 
 /// Fact: a gather order was refused; nothing changed.
 #[derive(Message, Debug, Clone, Copy)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct GatherRefused {
     pub node: Entity,
     pub reason: GatherRefusal,
@@ -54,7 +57,10 @@ pub struct GatherRefused {
 
 /// Fact: items went from a node into the inventory.
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct ResourceGathered {
     pub node: NodeId,
     pub item: ItemId,
@@ -101,7 +107,10 @@ impl std::fmt::Display for RefineRefusal {
 
 /// Fact: a refine order was refused; nothing changed.
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct RefineRefused {
     pub station: Entity,
     pub recipe: RecipeId,
@@ -110,7 +119,10 @@ pub struct RefineRefused {
 
 /// Fact: a job started; its inputs are consumed and its outputs' space is reserved.
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct RefineStarted {
     pub station: StationId,
     pub recipe: RecipeId,
@@ -119,7 +131,10 @@ pub struct RefineStarted {
 
 /// Fact: a job finished; its outputs are in the inventory.
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct RefineCompleted {
     pub station: StationId,
     pub recipe: RecipeId,
@@ -128,7 +143,10 @@ pub struct RefineCompleted {
 
 /// Fact: an item count changed (gather, refine, repair, refuel, load).
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct InventoryChanged {
     pub item: ItemId,
     /// The new count.

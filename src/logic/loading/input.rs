@@ -40,11 +40,7 @@ fn sync_loading_input_context(
     match (progress.blocked.is_some(), contexts.is_empty()) {
         (true, true) => {
             let context = commands
-                .spawn((
-                    Name::new("LoadingInput"),
-                    LoadingInput,
-                    DespawnOnExit(active.screen.loading_state()),
-                ))
+                .spawn((Name::new("LoadingInput"), LoadingInput, DespawnOnExit(active.screen.loading_state())))
                 .id();
             spawn_loading_actions(&mut commands, context);
         }

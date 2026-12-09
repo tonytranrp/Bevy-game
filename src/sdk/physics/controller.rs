@@ -76,7 +76,10 @@ pub struct CharacterCommand {
 
 /// What the controller did (updated after every fixed step).
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq)]
-#[expect(clippy::struct_excessive_bools, reason = "independent controller facts read by different rules (mode, animation, landing)")]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent controller facts read by different rules (mode, animation, landing)"
+)]
 pub struct CharacterMotion {
     /// Standing on something (including coyote time after walking off a ledge).
     pub grounded: bool,
@@ -197,7 +200,9 @@ pub fn character_body(tuning: &ControllerTuning, config: &CharacterControlConfig
 
 /// `FixedUpdate`, `CharacterSet::Prepare`: `GlobalTransform` of the (root) bodies from their `Transform`, so
 /// Tnua's tracker and ground sensor see the last step's position also on the second step of a frame.
-pub fn refresh_body_globals(mut bodies: Query<(&Transform, &mut GlobalTransform), (With<CharacterBody>, Without<ChildOf>)>) {
+pub fn refresh_body_globals(
+    mut bodies: Query<(&Transform, &mut GlobalTransform), (With<CharacterBody>, Without<ChildOf>)>,
+) {
     for (transform, mut global) in &mut bodies {
         let fresh = GlobalTransform::from(*transform);
         if *global != fresh {
@@ -212,16 +217,24 @@ pub fn settle_bodies(
     tuning: Res<ControllerTuning>,
     rapier: ReadRapierContext,
     mut commands: Commands,
-    mut bodies: Query<(Entity, &Transform, &mut SettleHold, &mut Velocity, &mut GravityScale, &mut CharacterMotion), With<CharacterBody>>,
+    mut bodies: Query<
+        (Entity, &Transform, &mut SettleHold, &mut Velocity, &mut GravityScale, &mut CharacterMotion),
+        With<CharacterBody>,
+    >,
 ) {
     let context = rapier.single().ok();
     for (entity, transform, mut hold, mut velocity, mut gravity, mut motion) in &mut bodies {
         let filter = QueryFilter::default().exclude_sensors().exclude_rigid_body(entity).exclude_collider(entity);
-        let ground = context.as_ref().and_then(|context| context.cast_ray(transform.translation, Vec3::NEG_Y, tuning.settle.probe_m, true, filter));
+        let ground = context.as_ref().and_then(|context| {
+            context.cast_ray(transform.translation, Vec3::NEG_Y, tuning.settle.probe_m, true, filter)
+        });
         hold.remaining_s -= time.delta_secs();
         if ground.is_some() || hold.remaining_s <= 0.0 {
             if ground.is_none() {
-                warn!("character body {entity}: no ground within {} m after the settle hold; releasing it", tuning.settle.probe_m);
+                warn!(
+                    "character body {entity}: no ground within {} m after the settle hold; releasing it",
+                    tuning.settle.probe_m
+                );
             }
             commands.entity(entity).remove::<SettleHold>().insert(TnuaToggle::Enabled);
             gravity.0 = 1.0;
@@ -240,11 +253,15 @@ pub fn settle_bodies(
 pub fn feed_controllers(
     time: Res<Time>,
     tuning: Res<ControllerTuning>,
-    mut bodies: Query<(&mut CharacterCommand, &CharacterMotion, &mut TnuaController<CharacterScheme>), With<CharacterBody>>,
+    mut bodies: Query<
+        (&mut CharacterCommand, &CharacterMotion, &mut TnuaController<CharacterScheme>),
+        With<CharacterBody>,
+    >,
 ) {
     for (mut command, motion, mut controller) in &mut bodies {
         controller.initiate_action_feeding();
-        let velocity = if command.velocity.is_finite() && !motion.held { command.velocity.with_y(0.0) } else { Vec3::ZERO };
+        let velocity =
+            if command.velocity.is_finite() && !motion.held { command.velocity.with_y(0.0) } else { Vec3::ZERO };
         controller.basis = TnuaBuiltinWalk { desired_motion: velocity, desired_forward: None };
         if command.jump_pressed {
             command.jump_pressed = false;
@@ -268,7 +285,14 @@ pub fn feed_controllers(
 pub fn track_bodies(
     tuning: Res<ControllerTuning>,
     mut bodies: Query<
-        (&Transform, &Velocity, &TnuaController<CharacterScheme>, &mut BodyTrack, &mut CharacterMotion, &mut CharacterCommand),
+        (
+            &Transform,
+            &Velocity,
+            &TnuaController<CharacterScheme>,
+            &mut BodyTrack,
+            &mut CharacterMotion,
+            &mut CharacterCommand,
+        ),
         With<CharacterBody>,
     >,
 ) {
@@ -296,7 +320,8 @@ pub fn track_bodies(
         motion.grounded = grounded;
         motion.crouching = controller.action_discriminant() == Some(CharacterSchemeActionDiscriminant::Crouch);
         motion.velocity = velocity.linear;
-        motion.ground_proximity = grounded.then(|| tuning.body.float_height_m() + controller.basis_memory.standing_offset.y);
+        motion.ground_proximity =
+            grounded.then(|| tuning.body.float_height_m() + controller.basis_memory.standing_offset.y);
     }
 }
 
@@ -327,7 +352,9 @@ impl CharacterBodies<'_, '_> {
     /// jump or crouch, no stale ground contact), no interpolation across the jump, the settle hold re-armed.
     /// The jump / landing counters keep counting. `false` if `body` is not a character body.
     pub fn place(&mut self, body: Entity, feet: Vec3) -> bool {
-        let Ok((mut transform, mut velocity, mut force, mut controller, mut motor, mut track, mut motion, mut command)) = self.bodies.get_mut(body) else {
+        let Ok((mut transform, mut velocity, mut force, mut controller, mut motor, mut track, mut motion, mut command)) =
+            self.bodies.get_mut(body)
+        else {
             return false;
         };
         let centre = feet + Vec3::Y * self.tuning.body.float_height_m();
@@ -340,7 +367,9 @@ impl CharacterBodies<'_, '_> {
         *track = BodyTrack::snap(centre);
         *motion = CharacterMotion { jumps: motion.jumps, landings: motion.landings, held: true, ..default() };
         *command = CharacterCommand::default();
-        self.commands.entity(body).insert((SettleHold { remaining_s: self.tuning.settle.timeout_s }, TnuaToggle::Disabled));
+        self.commands
+            .entity(body)
+            .insert((SettleHold { remaining_s: self.tuning.settle.timeout_s }, TnuaToggle::Disabled));
         true
     }
 

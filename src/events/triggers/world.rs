@@ -9,7 +9,10 @@ use bevy::prelude::*;
 
 /// The player stepped on the teleport pad `entity`.
 #[derive(EntityEvent, Debug, Clone, Copy)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct TeleportPadEntered {
     pub entity: Entity,
     /// Who stepped on it.

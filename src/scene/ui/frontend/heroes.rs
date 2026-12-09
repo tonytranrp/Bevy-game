@@ -76,11 +76,7 @@ pub fn hero_slot(hero: UiHero, spot: Spot, px: f32, node: Node) -> impl Bundle {
     (
         Name::new(format!("Spot {hero:?} {spot:?}")),
         HeroSlot { hero, spot, px },
-        Node {
-            flex_direction: FlexDirection::Column,
-            align_self: AlignSelf::FlexStart,
-            ..node
-        },
+        Node { flex_direction: FlexDirection::Column, align_self: AlignSelf::FlexStart, ..node },
         Pickable::IGNORE,
     )
 }
@@ -91,10 +87,7 @@ pub(super) fn spawn_heroes(mut commands: Commands) {
         commands.spawn((
             Name::new(format!("Shared {hero:?}")),
             SharedHero { hero, docked: None },
-            Node {
-                flex_direction: FlexDirection::Column,
-                ..default()
-            },
+            Node { flex_direction: FlexDirection::Column, ..default() },
             UiFade::default(),
             Visibility::Hidden,
             Pickable::IGNORE,
@@ -112,15 +105,9 @@ pub(super) fn dock_heroes(
     slots: Query<(Entity, &HeroSlot)>,
 ) {
     for (entity, mut shared, mut visibility) in &mut heroes {
-        let flight = drivers
-            .iter()
-            .find(|driver| driver.hero == shared.hero)
-            .map_or(0.0, |driver| driver.flight);
+        let flight = drivers.iter().find(|driver| driver.hero == shared.hero).map_or(0.0, |driver| driver.flight);
         let wanted = Spot::for_flight(flight);
-        let Some((slot, spec)) = slots
-            .iter()
-            .find(|(_, slot)| slot.hero == shared.hero && slot.spot == wanted)
-        else {
+        let Some((slot, spec)) = slots.iter().find(|(_, slot)| slot.hero == shared.hero && slot.spot == wanted) else {
             if shared.docked.is_none() {
                 visibility.set_if_neq(Visibility::Hidden);
             }
@@ -162,19 +149,20 @@ fn spawn_content(commands: &mut Commands, parent: Entity, hero: UiHero, px: f32)
                 .id();
             commands.spawn((
                 Name::new("Leaf dot"),
-                Node {
-                    width: Val::Px(dot),
-                    height: Val::Px(dot),
-                    border_radius: BorderRadius::MAX,
-                    ..default()
-                },
+                Node { width: Val::Px(dot), height: Val::Px(dot), border_radius: BorderRadius::MAX, ..default() },
                 BackgroundColor(LEAF),
                 ChildOf(row),
             ));
             commands.spawn((display_text(SUBTITLE, px, PALE_GREEN), ChildOf(row)));
         }
         UiHero::Version => {
-            commands.spawn((Name::new("Version"), Text::new(VERSION), default_font(px), TextColor(MUTED), ChildOf(parent)));
+            commands.spawn((
+                Name::new("Version"),
+                Text::new(VERSION),
+                default_font(px),
+                TextColor(MUTED),
+                ChildOf(parent),
+            ));
         }
     }
 }
@@ -188,9 +176,7 @@ pub(super) fn retire_boot_layout(
     if retiring.is_empty() {
         return;
     }
-    let all_in_lobby = heroes
-        .iter()
-        .all(|hero| hero.docked.is_some_and(|docked| docked.spot == Spot::Lobby));
+    let all_in_lobby = heroes.iter().all(|hero| hero.docked.is_some_and(|docked| docked.spot == Spot::Lobby));
     if all_in_lobby {
         for entity in &retiring {
             commands.entity(entity).despawn();

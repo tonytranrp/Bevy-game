@@ -50,7 +50,9 @@ impl LobbyTuning {
             return Err(LobbyTuningErrorKind::Version(self.version));
         }
         if !(1..=MAX_COUNTDOWN_SECONDS).contains(&self.countdown_seconds) {
-            return Err(LobbyTuningErrorKind::BadValue(format!("countdown_seconds must be 1..={MAX_COUNTDOWN_SECONDS}")));
+            return Err(LobbyTuningErrorKind::BadValue(format!(
+                "countdown_seconds must be 1..={MAX_COUNTDOWN_SECONDS}"
+            )));
         }
         Ok(())
     }
@@ -93,7 +95,9 @@ pub fn plugin(app: &mut App) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sdk::assets::embedded::testing::{assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid};
+    use crate::sdk::assets::embedded::testing::{
+        assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid,
+    };
 
     #[test]
     fn embedded_file_and_fallback_are_valid() {
@@ -111,7 +115,9 @@ mod tests {
     fn out_of_range_values_are_rejected_with_a_reason() {
         for seconds in [0, 31, u32::MAX] {
             let tuning = LobbyTuning { version: 1, countdown_seconds: seconds };
-            assert!(matches!(tuning.validate(), Err(LobbyTuningErrorKind::BadValue(what)) if what.contains("countdown_seconds")));
+            assert!(
+                matches!(tuning.validate(), Err(LobbyTuningErrorKind::BadValue(what)) if what.contains("countdown_seconds"))
+            );
         }
         assert_eq!(LobbyTuning { version: 2, countdown_seconds: 3 }.validate(), Err(LobbyTuningErrorKind::Version(2)));
     }

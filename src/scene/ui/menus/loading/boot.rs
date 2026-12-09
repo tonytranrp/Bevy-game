@@ -9,8 +9,8 @@
 use bevy::prelude::*;
 
 use crate::events::messages::ui::{MenuId, MenuOpened};
-use crate::scene::ui::menus::report_closed;
 use crate::scene::ui::frontend::{RetireAfterHandoff, Spot, fade_group, hero_slot};
+use crate::scene::ui::menus::report_closed;
 use crate::scene::ui::theme::{CREAM, LEAF_LIGHT, SAGE};
 use crate::scene::ui::widgets::display_text::{default_font, display_text};
 use crate::sdk::assets::frontend::{Group, UiHero};
@@ -51,21 +51,21 @@ fn open_boot_screen(mut commands: Commands, mut opened: MessageWriter<MenuOpened
         // Front-end scoped and retired by the front end: the shared elements dock in its spots.
         DespawnOnExit(FrontEnd),
         RetireAfterHandoff,
-        Node {
-            position_type: PositionType::Absolute,
-            width: percent(100),
-            height: percent(100),
-            ..default()
-        },
+        Node { position_type: PositionType::Absolute, width: percent(100), height: percent(100), ..default() },
         Pickable::IGNORE,
         children![
             left_column(),
-            hero_slot(UiHero::Version, Spot::Boot, VERSION_PX, Node {
-                position_type: PositionType::Absolute,
-                left: px(COLUMN_LEFT),
-                bottom: px(VERSION_BOTTOM),
-                ..default()
-            }),
+            hero_slot(
+                UiHero::Version,
+                Spot::Boot,
+                VERSION_PX,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: px(COLUMN_LEFT),
+                    bottom: px(VERSION_BOTTOM),
+                    ..default()
+                }
+            ),
         ],
     ));
 
@@ -92,11 +92,7 @@ fn left_column() -> impl Bundle {
 fn title_block() -> impl Bundle {
     (
         Name::new("Title block"),
-        Node {
-            flex_direction: FlexDirection::Column,
-            row_gap: px(TITLE_GAP),
-            ..default()
-        },
+        Node { flex_direction: FlexDirection::Column, row_gap: px(TITLE_GAP), ..default() },
         children![
             hero_slot(UiHero::Title, Spot::Boot, TITLE_PX, Node::default()),
             hero_slot(UiHero::Subtitle, Spot::Boot, SUBTITLE_PX, Node::default()),
@@ -109,10 +105,7 @@ fn title_block() -> impl Bundle {
 fn progress_area() -> impl Bundle {
     (
         Name::new("Progress area"),
-        Node {
-            flex_direction: FlexDirection::Column,
-            ..default()
-        },
+        Node { flex_direction: FlexDirection::Column, ..default() },
         children![progress_block(), prompt()],
     )
 }
@@ -121,11 +114,7 @@ fn progress_block() -> impl Bundle {
     (
         Name::new("Progress block"),
         fade_group(Group::LoadingOnly),
-        Node {
-            flex_direction: FlexDirection::Column,
-            row_gap: px(PROGRESS_GAP),
-            ..default()
-        },
+        Node { flex_direction: FlexDirection::Column, row_gap: px(PROGRESS_GAP), ..default() },
         children![
             (
                 Name::new("Headline row"),
@@ -151,12 +140,7 @@ fn prompt() -> impl Bundle {
     (
         Name::new("Prompt"),
         fade_group(Group::Prompt),
-        Node {
-            position_type: PositionType::Absolute,
-            left: px(0),
-            top: px(0),
-            ..default()
-        },
+        Node { position_type: PositionType::Absolute, left: px(0), top: px(0), ..default() },
         Pickable::IGNORE,
         children![display_text(PROMPT, PROMPT_PX, LEAF_LIGHT)],
     )
@@ -167,14 +151,9 @@ fn checklist() -> impl Bundle {
         Name::new("Checklist"),
         StageChecklist,
         fade_group(Group::LoadingOnly),
-        Node {
-            flex_direction: FlexDirection::Column,
-            row_gap: px(CHECKLIST_GAP),
-            ..default()
-        },
+        Node { flex_direction: FlexDirection::Column, row_gap: px(CHECKLIST_GAP), ..default() },
     )
 }
-
 
 #[cfg(test)]
 mod tests {

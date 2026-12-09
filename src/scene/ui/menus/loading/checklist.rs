@@ -10,9 +10,7 @@ use std::f32::consts::TAU;
 use bevy::prelude::*;
 
 use crate::logic::loading::{ActiveLoading, LoadingStageState, StageStatus, ascii_only};
-use crate::scene::ui::theme::{
-    ACTIVE, ACTIVE_TEXT, DONE_TEXT, ERROR_ACCENT, FOREST_DEEP, LEAF, MUTED, PENDING_RING,
-};
+use crate::scene::ui::theme::{ACTIVE, ACTIVE_TEXT, DONE_TEXT, ERROR_ACCENT, FOREST_DEEP, LEAF, MUTED, PENDING_RING};
 use crate::scene::ui::widgets::display_text::default_font;
 use crate::sdk::assets::plan::LoadingPlan;
 use crate::sdk::schedule::GameSet;
@@ -34,11 +32,7 @@ const LABEL_PX: f32 = 14.0;
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(
         Update,
-        (
-            spawn_stage_rows.run_if(resource_added::<ActiveLoading>),
-            update_stage_rows,
-            spin_active_icons,
-        )
+        (spawn_stage_rows.run_if(resource_added::<ActiveLoading>), update_stage_rows, spin_active_icons)
             .chain()
             .in_set(GameSet::Presentation)
             .run_if(in_loading_screen.and_then(resource_exists::<ActiveLoading>)),
@@ -113,20 +107,12 @@ fn row_look(status: StageStatus, reduced_motion: bool) -> RowLook {
             spinning: false,
             text: DONE_TEXT,
         },
-        StageStatus::Skipped => RowLook {
-            inner: Some((8.0, 2.0, MUTED)),
-            ..ring(MUTED)
-        },
+        StageStatus::Skipped => RowLook { inner: Some((8.0, 2.0, MUTED)), ..ring(MUTED) },
         StageStatus::Running | StageStatus::RetryWaiting { .. } => RowLook {
             border: if reduced_motion {
                 BorderColor::all(ACTIVE)
             } else {
-                BorderColor {
-                    top: ACTIVE,
-                    right: ACTIVE,
-                    bottom: Color::NONE,
-                    left: ACTIVE,
-                }
+                BorderColor { top: ACTIVE, right: ACTIVE, bottom: Color::NONE, left: ACTIVE }
             },
             // Still ring: a centre dot keeps it distinct from a pending ring.
             inner: reduced_motion.then_some((4.0, 4.0, ACTIVE)),
@@ -153,11 +139,7 @@ fn icon_node(look: &RowLook) -> Node {
         height: px(ICON_SIZE),
         flex_shrink: 0.0,
         border: UiRect::all(px(look.border_px)),
-        border_radius: if look.round {
-            BorderRadius::MAX
-        } else {
-            BorderRadius::all(px(BLOCKED_RADIUS))
-        },
+        border_radius: if look.round { BorderRadius::MAX } else { BorderRadius::all(px(BLOCKED_RADIUS)) },
         justify_content: JustifyContent::Center,
         align_items: AlignItems::Center,
         ..default()
@@ -166,12 +148,7 @@ fn icon_node(look: &RowLook) -> Node {
 
 fn inner_node(look: &RowLook) -> (Node, Color, Visibility) {
     let (width, height, color) = look.inner.unwrap_or((0.0, 0.0, Color::NONE));
-    let node = Node {
-        width: px(width),
-        height: px(height),
-        border_radius: BorderRadius::MAX,
-        ..default()
-    };
+    let node = Node { width: px(width), height: px(height), border_radius: BorderRadius::MAX, ..default() };
     let visibility = if look.inner.is_some() { Visibility::Inherited } else { Visibility::Hidden };
     (node, color, visibility)
 }

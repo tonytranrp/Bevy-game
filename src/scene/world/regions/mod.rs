@@ -25,8 +25,8 @@ mod tests;
 
 use bevy::prelude::*;
 
-use crate::sdk::schedule::{AppState, GameSet};
 use crate::sdk::assets::embedded;
+use crate::sdk::schedule::{AppState, GameSet};
 
 pub use crate::sdk::world::config::RegionVisuals;
 

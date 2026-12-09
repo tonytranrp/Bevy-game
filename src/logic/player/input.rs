@@ -2,7 +2,9 @@
 
 use bevy::prelude::*;
 
-use crate::logic::player::components::{CameraIntent, CameraPresses, LookIntent, MoveIntent, Player, WantsCrouch, WantsJump, WantsSprint};
+use crate::logic::player::components::{
+    CameraIntent, CameraPresses, LookIntent, MoveIntent, Player, WantsCrouch, WantsJump, WantsSprint,
+};
 #[cfg(feature = "dev")]
 use crate::sdk::input::prelude::DevFreeCam;
 use crate::sdk::input::prelude::{

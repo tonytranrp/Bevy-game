@@ -27,9 +27,7 @@ fn run() -> Result<ExitCode, String> {
     let mut check = false;
     let mut args = std::env::args().skip(1);
     let number = |value: Option<String>, flag: &str| -> Result<f32, String> {
-        value
-            .and_then(|text| text.parse().ok())
-            .ok_or_else(|| format!("{flag} needs numbers"))
+        value.and_then(|text| text.parse().ok()).ok_or_else(|| format!("{flag} needs numbers"))
     };
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -43,10 +41,8 @@ fn run() -> Result<ExitCode, String> {
                 params.bright_hi = number(args.next(), "--bright")?;
             }
             "--max-hole" => {
-                params.max_hole_texels = args
-                    .next()
-                    .and_then(|text| text.parse().ok())
-                    .ok_or("--max-hole needs a whole number")?;
+                params.max_hole_texels =
+                    args.next().and_then(|text| text.parse().ok()).ok_or("--max-hole needs a whole number")?;
             }
             other => return Err(format!("unknown argument {other:?} (see the doc at the top of main.rs)")),
         }
@@ -56,9 +52,7 @@ fn run() -> Result<ExitCode, String> {
     let assets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets");
     let source = assets.join(paths::SOURCE);
     let target = assets.join(paths::MASK);
-    let texture = image::open(&source)
-        .map_err(|error| format!("cannot read {}: {error}", source.display()))?
-        .to_rgb8();
+    let texture = image::open(&source).map_err(|error| format!("cannot read {}: {error}", source.display()))?.to_rgb8();
     let mask = build_mask(&texture, &params);
     let numbers = stats(&mask);
     let total = f64::from(mask.width()) * f64::from(mask.height());
@@ -74,9 +68,8 @@ fn run() -> Result<ExitCode, String> {
     );
 
     if check {
-        let committed = image::open(&target)
-            .map_err(|error| format!("cannot read {}: {error}", target.display()))?
-            .to_luma8();
+        let committed =
+            image::open(&target).map_err(|error| format!("cannot read {}: {error}", target.display()))?.to_luma8();
         return Ok(if committed == mask {
             println!("{} is up to date", paths::MASK);
             ExitCode::SUCCESS

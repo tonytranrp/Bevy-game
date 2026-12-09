@@ -49,7 +49,6 @@ pub fn validate(t: &CameraTuning) -> Vec<WorldDataError> {
 
 /// Look, orbit, aim, FOV.
 fn validate_view(t: &CameraTuning, errors: &mut Vec<WorldDataError>) {
-
     check_positive(errors, "look.sensitivity_x", t.look.sensitivity_x);
     check_positive(errors, "look.sensitivity_y", t.look.sensitivity_y);
 
@@ -58,13 +57,19 @@ fn validate_view(t: &CameraTuning, errors: &mut Vec<WorldDataError>) {
     check_non_negative(errors, "orbit.shoulder_offset_m", orbit.shoulder_offset_m);
     check_range_default(errors, "orbit.distance_m", orbit.distance_m);
     let pitch = orbit.pitch_deg;
-    if !(pitch.min.is_finite() && pitch.max.is_finite() && pitch.min < pitch.max && pitch.min >= -MAX_PITCH_DEG && pitch.max <= MAX_PITCH_DEG) {
+    if !(pitch.min.is_finite()
+        && pitch.max.is_finite()
+        && pitch.min < pitch.max
+        && pitch.min >= -MAX_PITCH_DEG
+        && pitch.max <= MAX_PITCH_DEG)
+    {
         bad(errors, format!("orbit.pitch_deg: need -{MAX_PITCH_DEG} <= min < max <= {MAX_PITCH_DEG}"));
     }
     check_positive(errors, "orbit.zoom_step_m", orbit.zoom_step_m);
     check_non_negative(errors, "orbit.recenter_after_s", orbit.recenter_after_s);
     check_non_negative(errors, "orbit.recenter_half_life_s", orbit.recenter_half_life_s);
-    if !(orbit.start_pitch_deg.is_finite() && orbit.start_pitch_deg >= pitch.min && orbit.start_pitch_deg <= pitch.max) {
+    if !(orbit.start_pitch_deg.is_finite() && orbit.start_pitch_deg >= pitch.min && orbit.start_pitch_deg <= pitch.max)
+    {
         bad(errors, "orbit.start_pitch_deg: must be within pitch_deg");
     }
     check_positive(errors, "orbit.recenter_max_rate_deg_s", orbit.recenter_max_rate_deg_s);
@@ -94,7 +99,6 @@ fn validate_view(t: &CameraTuning, errors: &mut Vec<WorldDataError>) {
     }
     check_non_negative(errors, "fov.sprint_kick_deg", fov.sprint_kick_deg);
     check_non_negative(errors, "fov.kick_half_life_s", fov.kick_half_life_s);
-
 }
 
 /// Collision, fades, shake, the Phase 2 modes' numbers, lens, blends.
@@ -160,12 +164,16 @@ fn validate_physics_and_effects(t: &CameraTuning, errors: &mut Vec<WorldDataErro
     if !(t.lens.far_m.is_finite() && t.lens.far_m >= MIN_FAR_M && t.lens.far_m > t.lens.near_m) {
         bad(errors, format!("lens.far_m: must be at least {MIN_FAR_M} m and beyond near_m"));
     }
-
 }
 
 /// Profiles, interactions, presets, photo, spots, dev.
 fn validate_data(t: &CameraTuning, errors: &mut Vec<WorldDataError>) {
-    for (name, profile) in [("low", &t.profiles.low), ("medium", &t.profiles.medium), ("high", &t.profiles.high), ("ultra", &t.profiles.ultra)] {
+    for (name, profile) in [
+        ("low", &t.profiles.low),
+        ("medium", &t.profiles.medium),
+        ("high", &t.profiles.high),
+        ("ultra", &t.profiles.ultra),
+    ] {
         if profile.contact_shadow_steps > MAX_CONTACT_SHADOW_STEPS {
             bad(errors, format!("profiles.{name}.contact_shadow_steps: at most {MAX_CONTACT_SHADOW_STEPS}"));
         }
@@ -184,7 +192,9 @@ fn validate_data(t: &CameraTuning, errors: &mut Vec<WorldDataError>) {
                 check_fov(errors, &format!("interactions.{name}.fov_deg"), fov_deg);
                 check_non_negative(errors, &format!("interactions.{name}.duration_s"), duration_s);
             }
-            InteractionShot::Inspect { distance_m } => check_positive(errors, &format!("interactions.{name}.distance_m"), distance_m),
+            InteractionShot::Inspect { distance_m } => {
+                check_positive(errors, &format!("interactions.{name}.distance_m"), distance_m);
+            }
         }
     }
     for (name, preset) in &t.presets {
@@ -198,7 +208,11 @@ fn validate_data(t: &CameraTuning, errors: &mut Vec<WorldDataError>) {
 
     for (index, spot) in t.spots.iter().enumerate() {
         check_ascii(errors, &spot.name, false);
-        if !(spot.position.iter().all(|v| v.is_finite()) && spot.yaw_deg.is_finite() && spot.pitch_deg.is_finite() && spot.pitch_deg.abs() <= MAX_PITCH_DEG) {
+        if !(spot.position.iter().all(|v| v.is_finite())
+            && spot.yaw_deg.is_finite()
+            && spot.pitch_deg.is_finite()
+            && spot.pitch_deg.abs() <= MAX_PITCH_DEG)
+        {
             bad(errors, format!("spots[{index}]: finite position and yaw, pitch within +-{MAX_PITCH_DEG}"));
         }
     }
@@ -216,6 +230,7 @@ mod tests {
     }
 
     /// One broken field per case, with the field name the error must start with.
+    #[expect(clippy::too_many_lines, reason = "one table row per invalid field; splitting it would scatter the table")]
     fn bad_field_cases() -> Vec<(&'static str, fn(&mut CameraTuning))> {
         vec![
             ("look.sensitivity_x", |t| t.look.sensitivity_x = 0.0),
@@ -285,13 +300,22 @@ mod tests {
             ("lens.near_m", |t| t.lens.near_m = 0.0),
             ("lens.far_m", |t| t.lens.far_m = 500.0),
             ("interactions.pick_up.distance_m", |t| {
-                t.interactions.insert("pick_up".to_owned(), InteractionShot::PushIn { distance_m: 0.0, fov_deg: 50.0, duration_s: 0.4 });
+                t.interactions.insert(
+                    "pick_up".to_owned(),
+                    InteractionShot::PushIn { distance_m: 0.0, fov_deg: 50.0, duration_s: 0.4 },
+                );
             }),
             ("interactions.pick_up.fov_deg", |t| {
-                t.interactions.insert("pick_up".to_owned(), InteractionShot::PushIn { distance_m: 1.0, fov_deg: 0.0, duration_s: 0.4 });
+                t.interactions.insert(
+                    "pick_up".to_owned(),
+                    InteractionShot::PushIn { distance_m: 1.0, fov_deg: 0.0, duration_s: 0.4 },
+                );
             }),
             ("interactions.pick_up.duration_s", |t| {
-                t.interactions.insert("pick_up".to_owned(), InteractionShot::PushIn { distance_m: 1.0, fov_deg: 50.0, duration_s: -1.0 });
+                t.interactions.insert(
+                    "pick_up".to_owned(),
+                    InteractionShot::PushIn { distance_m: 1.0, fov_deg: 50.0, duration_s: -1.0 },
+                );
             }),
             ("interactions.inspect.distance_m", |t| {
                 t.interactions.insert("inspect".to_owned(), InteractionShot::Inspect { distance_m: -1.0 });
@@ -322,7 +346,9 @@ mod tests {
             case(&mut tuning);
             let errors = validate(&tuning);
             assert!(
-                errors.iter().any(|error| matches!(error, WorldDataError::BadNumber { what } if what.starts_with(field))),
+                errors
+                    .iter()
+                    .any(|error| matches!(error, WorldDataError::BadNumber { what } if what.starts_with(field))),
                 "{field}: expected a BadNumber naming it, got {errors:?}"
             );
         }

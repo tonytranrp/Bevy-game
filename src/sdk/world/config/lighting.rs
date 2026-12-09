@@ -67,7 +67,11 @@ impl EmbeddedData for FallbackSceneConfig {
         check_non_negative(&mut errors, "fallback_light.intensity_lm", light.intensity_lm);
         check_positive(&mut errors, "fallback_light.range_m", light.range_m);
         check_positive(&mut errors, "fallback_level.floor_half_size_m", self.fallback_level.floor_half_size_m);
-        let finite = light.position.iter().chain(self.fallback_level.boxes.iter().flat_map(|cube| cube.position.iter())).all(|value| value.is_finite());
+        let finite = light
+            .position
+            .iter()
+            .chain(self.fallback_level.boxes.iter().flat_map(|cube| cube.position.iter()))
+            .all(|value| value.is_finite());
         if !finite {
             errors.push(WorldDataError::BadNumber { what: "positions must be finite".to_owned() });
         }
@@ -82,7 +86,13 @@ impl EmbeddedData for FallbackSceneConfig {
     fn fallback() -> Option<Self> {
         Some(Self {
             version: Self::VERSION,
-            fallback_light: FallbackLight { color: [1.0, 1.0, 1.0], intensity_lm: 1_000_000.0, range_m: 20.0, position: [0.0, 4.0, 0.0], shadows: true },
+            fallback_light: FallbackLight {
+                color: [1.0, 1.0, 1.0],
+                intensity_lm: 1_000_000.0,
+                range_m: 20.0,
+                position: [0.0, 4.0, 0.0],
+                shadows: true,
+            },
             fallback_level: FallbackLevel { floor_half_size_m: 10.0, color: [1.0, 1.0, 1.0], boxes: Vec::new() },
         })
     }

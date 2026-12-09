@@ -16,7 +16,10 @@ fn log_spot(mut changed: MessageReader<CameraModeChanged>, rules: Res<CameraMode
             continue;
         }
         if let Some((index, spot)) = rules.spot.and_then(|index| tuning.spots.get(index).map(|spot| (index, spot))) {
-            info!("dev camera: fixed spot {index} \"{}\" at {:?}, yaw {} pitch {}", spot.name, spot.position, spot.yaw_deg, spot.pitch_deg);
+            info!(
+                "dev camera: fixed spot {index} \"{}\" at {:?}, yaw {} pitch {}",
+                spot.name, spot.position, spot.yaw_deg, spot.pitch_deg
+            );
         }
     }
 }

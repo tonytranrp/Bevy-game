@@ -63,11 +63,7 @@ impl PhaseThresholds {
 
     /// The phase at day fraction `fraction` (0..1).
     pub fn phase_at(&self, fraction: f64) -> DayPhase {
-        self.starts()
-            .iter()
-            .rev()
-            .find(|(start, _)| fraction >= *start)
-            .map_or(DayPhase::Night, |(_, phase)| *phase)
+        self.starts().iter().rev().find(|(start, _)| fraction >= *start).map_or(DayPhase::Night, |(_, phase)| *phase)
     }
 }
 
@@ -97,7 +93,8 @@ impl EmbeddedData for WorldClockConfig {
         if !(self.moon.synodic_days.is_finite() && self.moon.synodic_days > 0.0) {
             errors.push(WorldDataError::BadNumber { what: "moon.synodic_days".to_owned() });
         }
-        if !(self.moon.start_age_days.is_finite() && (0.0..self.moon.synodic_days).contains(&self.moon.start_age_days)) {
+        if !(self.moon.start_age_days.is_finite() && (0.0..self.moon.synodic_days).contains(&self.moon.start_age_days))
+        {
             errors.push(WorldDataError::BadNumber { what: "moon.start_age_days (0..synodic_days)".to_owned() });
         }
         let starts = self.phases.starts();

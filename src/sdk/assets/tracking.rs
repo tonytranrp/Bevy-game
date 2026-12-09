@@ -68,9 +68,7 @@ pub struct RetriedFailures(pub Vec<(usize, Arc<AssetLoadError>)>);
 
 impl RetriedFailures {
     fn is_stale(&self, index: usize, error: &Arc<AssetLoadError>) -> bool {
-        self.0
-            .iter()
-            .any(|(stale_index, stale)| *stale_index == index && Arc::ptr_eq(stale, error))
+        self.0.iter().any(|(stale_index, stale)| *stale_index == index && Arc::ptr_eq(stale, error))
     }
 }
 
@@ -81,10 +79,7 @@ impl TrackedAssets {
             handles
                 .into_iter()
                 .map(|handle| TrackedItem {
-                    path: server
-                        .get_path(handle.id())
-                        .map(|path| path.to_string())
-                        .unwrap_or_default(),
+                    path: server.get_path(handle.id()).map(|path| path.to_string()).unwrap_or_default(),
                     handle,
                     status: ItemStatus::Loading,
                     newly_failed: false,
@@ -111,11 +106,7 @@ impl TrackedAssets {
 pub fn poll_tracked_assets(
     server: Res<AssetServer>,
     time: Res<Time<Real>>,
-    mut tracked: Query<(
-        &mut TrackedAssets,
-        &mut TrackedSummary,
-        Option<&mut RetriedFailures>,
-    )>,
+    mut tracked: Query<(&mut TrackedAssets, &mut TrackedSummary, Option<&mut RetriedFailures>)>,
 ) {
     let now = time.elapsed_secs();
     for (mut assets, mut summary, retried) in &mut tracked {
@@ -191,21 +182,12 @@ pub(crate) fn failure_of(server: &AssetServer, id: UntypedAssetId) -> Option<Arc
 /// `Arms/Left/01_Shoulder/Left_01_Shoulder.gltf#Scene0` -> `Left_01_Shoulder.gltf`.
 pub fn file_name(path: &str) -> String {
     let without_label = path.split('#').next().unwrap_or(path);
-    without_label
-        .rsplit(['/', '\\'])
-        .next()
-        .unwrap_or(without_label)
-        .to_owned()
+    without_label.rsplit(['/', '\\']).next().unwrap_or(without_label).to_owned()
 }
 
 /// Adds [`poll_tracked_assets`].
 pub fn plugin(app: &mut App) {
-    app.add_systems(
-        Update,
-        poll_tracked_assets
-            .in_set(GameSet::Input)
-            .run_if(any_with_component::<TrackedAssets>),
-    );
+    app.add_systems(Update, poll_tracked_assets.in_set(GameSet::Input).run_if(any_with_component::<TrackedAssets>));
 }
 
 #[cfg(test)]
@@ -250,9 +232,7 @@ mod tests {
         let stage = app.world_mut().spawn((tracked, TrackedSummary::default())).id();
 
         update_until(&mut app, 100_000, |world| {
-            world
-                .get::<TrackedSummary>(stage)
-                .is_some_and(|summary| summary.loaded + summary.failed == 2)
+            world.get::<TrackedSummary>(stage).is_some_and(|summary| summary.loaded + summary.failed == 2)
         });
 
         let summary = app.world().get::<TrackedSummary>(stage).cloned().expect("summary");

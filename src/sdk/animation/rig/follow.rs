@@ -27,8 +27,11 @@ pub fn plugin(app: &mut App) {
 /// The rotations the followers want for one leg, from its main joints' current local rotations:
 /// `(entity, rotation)` for every helper, then the link.
 pub fn follower_rotations(leg: &BoundLeg, joint_rotation_of: impl Fn(Entity) -> Option<Quat>) -> Vec<(Entity, Quat)> {
-    let poses: Vec<Option<f32>> =
-        leg.joints.iter().map(|joint| joint_rotation_of(joint.entity).map(|q| read_back(joint.rest_local, joint.axis_local, q))).collect();
+    let poses: Vec<Option<f32>> = leg
+        .joints
+        .iter()
+        .map(|joint| joint_rotation_of(joint.entity).map(|q| read_back(joint.rest_local, joint.axis_local, q)))
+        .collect();
     let mut out = Vec::with_capacity(leg.helpers.len() + 1);
     for helper in &leg.helpers {
         if let Some(Some(source)) = poses.get(helper.source) {
@@ -97,7 +100,11 @@ mod tests {
         let knee_name = Name::new("Knee");
         let knee_id = AnimationTargetId::from_name(&knee_name);
         let mut clip = AnimationClip::default();
-        let curve = AnimatableKeyframeCurve::new([(0.0, Quat::IDENTITY), (1.0, Quat::from_rotation_x(std::f32::consts::FRAC_PI_2))]).expect("curve");
+        let curve = AnimatableKeyframeCurve::new([
+            (0.0, Quat::IDENTITY),
+            (1.0, Quat::from_rotation_x(std::f32::consts::FRAC_PI_2)),
+        ])
+        .expect("curve");
         clip.add_curve_to_target(knee_id, AnimatableCurve::new(animated_field!(Transform::rotation), curve));
         let clip = app.world_mut().resource_mut::<Assets<AnimationClip>>().add(clip);
         let (graph, node) = AnimationGraph::from_clip(clip);
@@ -106,11 +113,16 @@ mod tests {
         player.play(node).set_repeat(RepeatAnimation::Forever);
 
         let root = app.world_mut().spawn((player, AnimationGraphHandle(graph), Transform::default())).id();
-        let knee = app.world_mut().spawn((knee_name, knee_id, AnimatedBy(root), Transform::default(), ChildOf(root))).id();
+        let knee =
+            app.world_mut().spawn((knee_name, knee_id, AnimatedBy(root), Transform::default(), ChildOf(root))).id();
         let link = app.world_mut().spawn((Transform::default(), ChildOf(root))).id();
         let bone = |entity| BoundBone { entity, rest_local: Quat::IDENTITY, axis_local: Vec3::X };
         let table = LinkTable::new(vec![(0.0, 0.0), (90.0, 45.0)]).expect("table");
-        let leg = BoundLeg { joints: vec![bone(knee)], helpers: Vec::new(), link: BoundLink { bone: bone(link), knee: 0, table } };
+        let leg = BoundLeg {
+            joints: vec![bone(knee)],
+            helpers: Vec::new(),
+            link: BoundLink { bone: bone(link), knee: 0, table },
+        };
         app.world_mut().spawn(RigBinding { legs: vec![leg], root: (root, Vec3::ZERO), root_rest_blend: 0.0 });
 
         let mut checked = 0;
@@ -123,7 +135,10 @@ mod tests {
             }
             let expected = Quat::from_rotation_x(knee_angle / 2.0);
             let global = app.world().get::<GlobalTransform>(link).map(GlobalTransform::rotation).expect("link");
-            assert!(crate::sdk::animation::rig::maths::rotation_angle(global, expected) < 1e-5, "link {global} vs knee/2 {expected}");
+            assert!(
+                crate::sdk::animation::rig::maths::rotation_angle(global, expected) < 1e-5,
+                "link {global} vs knee/2 {expected}"
+            );
             checked += 1;
         }
         assert!(checked >= 10, "the knee moved on most frames ({checked})");

@@ -26,7 +26,12 @@ pub struct TerrainSample {
 }
 
 /// Pure: samples one terrain (`data` placed by `transform`) at `world_xz`.
-pub fn sample_terrain(terrain: Entity, data: &TerrainData, transform: &GlobalTransform, world_xz: Vec2) -> Option<TerrainSample> {
+pub fn sample_terrain(
+    terrain: Entity,
+    data: &TerrainData,
+    transform: &GlobalTransform,
+    world_xz: Vec2,
+) -> Option<TerrainSample> {
     let affine = transform.affine();
     let local = affine.inverse().transform_point3(Vec3::new(world_xz.x, 0.0, world_xz.y));
     let local_xz = local.xz();
@@ -53,7 +58,10 @@ pub struct TerrainQuery<'w, 's> {
     terrains: Query<'w, 's, (Entity, &'static TerrainData, &'static GlobalTransform), With<TerrainRoot>>,
 }
 
-#[expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay")]
+#[expect(
+    dead_code,
+    reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"
+)]
 impl TerrainQuery<'_, '_> {
     /// The highest terrain surface under `world_xz`, if any.
     pub fn sample(&self, world_xz: Vec2) -> Option<TerrainSample> {

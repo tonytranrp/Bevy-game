@@ -40,7 +40,9 @@ impl Default for WindState {
 /// The band of `speed` given the current `band`: moving up needs `threshold + hysteresis`, moving down
 /// needs dropping below `threshold - hysteresis`. Thresholds are increasing (validated).
 pub fn wind_band(band: u32, speed: f32, thresholds: &[f32], hysteresis: f32) -> u32 {
-    let count = |above: &dyn Fn(f32) -> bool| u32::try_from(thresholds.iter().filter(|threshold| above(**threshold)).count()).unwrap_or(u32::MAX);
+    let count = |above: &dyn Fn(f32) -> bool| {
+        u32::try_from(thresholds.iter().filter(|threshold| above(**threshold)).count()).unwrap_or(u32::MAX)
+    };
     let up = count(&|threshold| speed >= threshold + hysteresis);
     let down = count(&|threshold| speed > threshold - hysteresis);
     if up > band {
@@ -60,13 +62,22 @@ pub fn blowing_towards(from_deg: f32) -> Vec2 {
 }
 
 /// The wind at clock time `now` for a base speed and prevailing direction (pure).
-pub fn sample_wind(seed: u64, now: f64, base_mps: f32, prevailing_from_deg: f32, config: &WeatherConfig) -> (f32, f32, f32) {
+pub fn sample_wind(
+    seed: u64,
+    now: f64,
+    base_mps: f32,
+    prevailing_from_deg: f32,
+    config: &WeatherConfig,
+) -> (f32, f32, f32) {
     let tuning = &config.wind;
-    let slow = 1.0 + tuning.speed_variation * f64_to_f32(value_noise(seed, Stream::WindSpeed, now / f64::from(tuning.variation_period_secs)));
+    let slow = 1.0
+        + tuning.speed_variation
+            * f64_to_f32(value_noise(seed, Stream::WindSpeed, now / f64::from(tuning.variation_period_secs)));
     let gust_noise = f64_to_f32(value_noise(seed, Stream::WindGust, now / f64::from(tuning.gust_period_secs)).max(0.0));
     let steady = (base_mps * slow).max(0.0);
     let gust = steady * tuning.gust_strength * gust_noise;
-    let wander = tuning.direction_wander_deg * f64_to_f32(value_noise(seed, Stream::WindDirection, now / f64::from(tuning.direction_period_secs)));
+    let wander = tuning.direction_wander_deg
+        * f64_to_f32(value_noise(seed, Stream::WindDirection, now / f64::from(tuning.direction_period_secs)));
     let from_deg = (prevailing_from_deg + wander).rem_euclid(360.0);
     (from_deg, steady + gust, gust)
 }
@@ -84,8 +95,13 @@ pub(super) fn update_wind(
     let Some(visit) = current.visit() else {
         return;
     };
-    let (from_deg, speed_mps, gust_mps) =
-        sample_wind(state.seed, clock.elapsed_secs, blend.wind_mps, visit.manifest.weather.prevailing_wind_from_deg, &config);
+    let (from_deg, speed_mps, gust_mps) = sample_wind(
+        state.seed,
+        clock.elapsed_secs,
+        blend.wind_mps,
+        visit.manifest.weather.prevailing_wind_from_deg,
+        &config,
+    );
     let band = wind_band(wind.band, speed_mps, &config.wind.thresholds_mps, config.wind.hysteresis_mps);
     if band != wind.band {
         changed.write(WindChanged { band, speed_mps });

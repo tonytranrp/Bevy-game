@@ -132,7 +132,9 @@ pub struct CharacterTuning {
 impl CharacterTuning {
     /// The built-in values (identical to the shipped file; a test keeps them in sync).
     pub fn fallback() -> Self {
-        let contacts = |left: f32, right: f32| vec![Contact { phase: left, foot: FootSide::Left }, Contact { phase: right, foot: FootSide::Right }];
+        let contacts = |left: f32, right: f32| {
+            vec![Contact { phase: left, foot: FootSide::Left }, Contact { phase: right, foot: FootSide::Right }]
+        };
         Self {
             version: 1,
             key_rate_hz: 24.0,
@@ -150,7 +152,12 @@ impl CharacterTuning {
             walk: CycleTuning { first_key: 0, last_key: 32, stride_m: 0.715, contacts: contacts(0.0625, 0.5625) },
             run: CycleTuning { first_key: 0, last_key: 20, stride_m: 2.05, contacts: contacts(0.0, 0.5) },
             idle: LoopTuning { first_key: 0, last_key: 48 },
-            locomotion: LocomotionTuning { idle_to_walk_mps: (0.1, 0.6), walk_to_run_mps: (1.2, 2.2), max_playback: 3.2, crouch_walk_mix: 0.35 },
+            locomotion: LocomotionTuning {
+                idle_to_walk_mps: (0.1, 0.6),
+                walk_to_run_mps: (1.2, 2.2),
+                max_playback: 3.2,
+                crouch_walk_mix: 0.35,
+            },
             poses: PoseTuning {
                 crouch_keys: (0, 8),
                 air_keys: (0, 12),
@@ -247,17 +254,32 @@ impl EmbeddedData for CharacterTuning {
         check_keys(&mut e, "poses.air_keys", p.air_keys);
         check_keys(&mut e, "poses.land_down_keys", p.land_down_keys);
         check_keys(&mut e, "poses.land_up_keys", p.land_up_keys);
-        for (what, value) in [("poses.air_tuck_rising", p.air_tuck_rising), ("poses.air_tuck_falling", p.air_tuck_falling), ("poses.land_min_weight", p.land_min_weight)] {
+        for (what, value) in [
+            ("poses.air_tuck_rising", p.air_tuck_rising),
+            ("poses.air_tuck_falling", p.air_tuck_falling),
+            ("poses.land_min_weight", p.land_min_weight),
+        ] {
             if !(0.0..=1.0).contains(&value) {
                 bad(&mut e, &format!("{what}: 0..=1"));
             }
         }
         let fade = &self.self_fade;
-        if !(0.0..=1.0).contains(&fade.hide_below) || !(0.0..=1.0).contains(&fade.show_above) || fade.show_above < fade.hide_below {
+        if !(0.0..=1.0).contains(&fade.hide_below)
+            || !(0.0..=1.0).contains(&fade.show_above)
+            || fade.show_above < fade.hide_below
+        {
             bad(&mut e, "self_fade: 0 <= hide_below <= show_above <= 1");
         }
-        check_range(&mut e, "poses.land_min_speed_mps .. land_full_speed_mps", (p.land_min_speed_mps, p.land_full_speed_mps));
-        for (what, value) in [("poses.land_duration_s", p.land_duration_s), ("blend.air_half_life_s", self.blend.air_half_life_s), ("blend.crouch_time_s", self.blend.crouch_time_s)] {
+        check_range(
+            &mut e,
+            "poses.land_min_speed_mps .. land_full_speed_mps",
+            (p.land_min_speed_mps, p.land_full_speed_mps),
+        );
+        for (what, value) in [
+            ("poses.land_duration_s", p.land_duration_s),
+            ("blend.air_half_life_s", self.blend.air_half_life_s),
+            ("blend.crouch_time_s", self.blend.crouch_time_s),
+        ] {
             if !(value.is_finite() && value > 0.0) {
                 bad(&mut e, what);
             }
@@ -294,7 +316,9 @@ mod tests {
         t.poses.crouch_keys = (8, 8);
         t.clips.idle = " ".into();
         let errors: Vec<String> = t.validate().iter().map(ToString::to_string).collect();
-        for expected in ["walk.stride_m", "run.contacts", "walk_to_run_mps", "max_playback", "crouch_keys", "missing a clip name"] {
+        for expected in
+            ["walk.stride_m", "run.contacts", "walk_to_run_mps", "max_playback", "crouch_keys", "missing a clip name"]
+        {
             assert!(errors.iter().any(|e| e.contains(expected)), "{expected} not in {errors:?}");
         }
     }

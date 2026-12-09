@@ -23,7 +23,9 @@ use crate::events::messages::settings::SettingsFileProblem;
 use crate::sdk::save::storage::file::{backup_path, set_aside};
 use crate::sdk::save::storage::{SettingsRoot, StorageError};
 use crate::sdk::settings::SettingsPolicy;
-use crate::sdk::settings::persist::{PreservedSections, SettingsFile, capture_sections, compose_file, file_text, load_file, parse_file};
+use crate::sdk::settings::persist::{
+    PreservedSections, SettingsFile, capture_sections, compose_file, file_text, load_file, parse_file,
+};
 
 use super::watch::SettingsWriter;
 
@@ -72,7 +74,9 @@ fn read_text(path: &Path, max_bytes: u64) -> Read {
         return Read::Damaged(format!("{size} bytes, more than the {max_bytes} allowed"));
     }
     match std::fs::read(path) {
-        Ok(bytes) => String::from_utf8(bytes).map_or_else(|_| Read::Damaged("the file is not text".to_owned()), Read::Text),
+        Ok(bytes) => {
+            String::from_utf8(bytes).map_or_else(|_| Read::Damaged("the file is not text".to_owned()), Read::Text)
+        }
         Err(error) => Read::Unreadable(StorageError::from(error).to_string()),
     }
 }

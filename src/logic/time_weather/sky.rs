@@ -105,7 +105,12 @@ pub(super) fn drive_sky(inputs: SkyInputs, mut state: ResMut<SunState>, mut fog:
     };
     let fraction = inputs.time_override.as_deref().map_or(inputs.clock.fraction, |frozen| frozen.fraction());
     let age = moon_age(inputs.clock.total_days(), &inputs.clock_config.moon);
-    let moon = moon_state(age, fraction, inputs.clock.day_of_year(&inputs.clock_config), f64::from(visit.manifest.sky.latitude_deg));
+    let moon = moon_state(
+        age,
+        fraction,
+        inputs.clock.day_of_year(&inputs.clock_config),
+        f64::from(visit.manifest.sky.latitude_deg),
+    );
     let next = sun_state(&inputs.sun, moon, &inputs.blend, &inputs.weather.sky);
     if *state != next {
         *state = next;
@@ -145,7 +150,10 @@ mod tests {
         assert!((new.elevation_deg - sun.elevation.to_degrees()).abs() < 1e-3, "and rides with the sun");
         let full = moon_state(0.5, 0.0, 172.0, 47.0);
         assert!((full.phase - 1.0).abs() < 1e-6);
-        assert!((full.elevation_deg - sun.elevation.to_degrees()).abs() < 1e-3, "a full moon at midnight is where the noon sun was");
+        assert!(
+            (full.elevation_deg - sun.elevation.to_degrees()).abs() < 1e-3,
+            "a full moon at midnight is where the noon sun was"
+        );
     }
 
     #[test]
@@ -179,7 +187,10 @@ mod tests {
             let clock = app.world().resource::<WorldClock>().clone();
             let expected = sun_position(clock.fraction, clock.day_of_year(&config), latitude);
             let state = *app.world().resource::<SunState>();
-            assert!((state.elevation_deg - expected.elevation.to_degrees()).abs() < DEG_TOLERANCE, "{fraction}: {state:?} vs {expected:?}");
+            assert!(
+                (state.elevation_deg - expected.elevation.to_degrees()).abs() < DEG_TOLERANCE,
+                "{fraction}: {state:?} vs {expected:?}"
+            );
             assert!((state.azimuth_deg - expected.azimuth.to_degrees()).abs() < DEG_TOLERANCE, "{fraction}");
             let sample = *app.world().resource::<SunSample>();
             assert!((sample.elevation - expected.elevation).abs() < 1e-3);
@@ -239,6 +250,12 @@ mod tests {
 
     fn blend_of(state: &super::super::weather::WeatherState, now: f64, config: &WeatherConfig) -> WeatherBlend {
         let values = state.blended_at(now, config);
-        WeatherBlend { cloud_cover: values.cloud_cover, rain: values.rain, fog_density: values.fog_density, wind_mps: values.wind_mps, wetness: 0.0 }
+        WeatherBlend {
+            cloud_cover: values.cloud_cover,
+            rain: values.rain,
+            fog_density: values.fog_density,
+            wind_mps: values.wind_mps,
+            wetness: 0.0,
+        }
     }
 }

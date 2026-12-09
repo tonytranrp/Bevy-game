@@ -23,7 +23,10 @@ pub struct SelfFaded(pub bool);
 /// `PostUpdate`: after every `Update` system (so this frame's `FadeAlpha`, written by the camera's fade pass
 /// through commands, is seen), before visibility propagation.
 pub(super) fn plugin(app: &mut App) {
-    app.add_systems(PostUpdate, apply_self_fade.before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate));
+    app.add_systems(
+        PostUpdate,
+        apply_self_fade.before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate),
+    );
 }
 
 /// Pure: hidden after this frame, from the fade alpha and whether it is hidden now (hysteresis).
@@ -84,7 +87,9 @@ mod tests {
     #[test]
     fn fade_alpha_hides_the_capsule_of_a_player_without_a_model() {
         let mut app = App::new();
-        app.add_plugins(MinimalPlugins).insert_resource(CharacterTuning::fallback()).add_systems(Update, apply_self_fade);
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(CharacterTuning::fallback())
+            .add_systems(Update, apply_self_fade);
         let player = app.world_mut().spawn((Player, FadeAlpha(1.0))).id();
         let capsule = app.world_mut().spawn((FallbackBody, Visibility::Inherited, ChildOf(player))).id();
         app.update();

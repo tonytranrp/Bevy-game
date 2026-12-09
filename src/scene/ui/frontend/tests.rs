@@ -62,17 +62,11 @@ fn drivers<D: Component + Copy>(app: &mut App) -> Vec<D> {
 }
 
 fn hero_driver(app: &mut App, hero: UiHero) -> HeroDriver {
-    drivers::<HeroDriver>(app)
-        .into_iter()
-        .find(|driver| driver.hero == hero)
-        .expect("hero driver")
+    drivers::<HeroDriver>(app).into_iter().find(|driver| driver.hero == hero).expect("hero driver")
 }
 
 fn group_driver(app: &mut App, group: Group) -> GroupDriver {
-    drivers::<GroupDriver>(app)
-        .into_iter()
-        .find(|driver| driver.group == group)
-        .expect("group driver")
+    drivers::<GroupDriver>(app).into_iter().find(|driver| driver.group == group).expect("group driver")
 }
 
 fn send<M: Message>(app: &mut App, message: M) {
@@ -183,7 +177,12 @@ fn title_moment_and_handoff_clips_play_to_the_lobby() {
     assert_exact_eq!(group_driver(&mut app, Group::LobbyOnly).opacity(), 1.0);
     assert_exact_eq!(group_driver(&mut app, Group::Prompt).alpha, 0.0);
     for hero in heroes(&mut app) {
-        assert_eq!(slot_of(&mut app, &hero).map(|slot| slot.spot), Some(Spot::Lobby), "{:?} docks in the lobby", hero.hero);
+        assert_eq!(
+            slot_of(&mut app, &hero).map(|slot| slot.spot),
+            Some(Spot::Lobby),
+            "{:?} docks in the lobby",
+            hero.hero
+        );
     }
     assert!(app.world().get_entity(boot_root).is_err(), "the boot layout is retired");
     assert_eq!(heroes(&mut app).len(), UiHero::ALL.len(), "retiring the boot layout kept the elements");

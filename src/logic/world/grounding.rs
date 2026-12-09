@@ -19,7 +19,8 @@ use super::current::{CurrentRegion, TeleportPad};
 pub struct GroundedRegion(pub Option<RegionId>);
 
 /// Region data entities that stand on the ground.
-type GroundedContent = (With<RegionScoped>, Or<(With<TeleportPad>, With<EnergySite>, With<ResourceNode>, With<RefineStation>)>);
+type GroundedContent =
+    (With<RegionScoped>, Or<(With<TeleportPad>, With<EnergySite>, With<ResourceNode>, With<RefineStation>)>);
 
 /// `WorldSet::Travel`: once the ground collider exists, moves the region's content onto it (see the module doc).
 pub(super) fn ground_region_content(
@@ -73,7 +74,12 @@ mod tests {
         };
         let ground = app
             .world_mut()
-            .spawn((TerrainRoot, data, RegionGround { placeholder: false }, TerrainBuildProgress { meshes_total: 1, meshes_ready: 0, collider_ready: false }))
+            .spawn((
+                TerrainRoot,
+                data,
+                RegionGround { placeholder: false },
+                TerrainBuildProgress { meshes_total: 1, meshes_ready: 0, collider_ready: false },
+            ))
             .id();
         enter_region(&mut app, test_region(), "test_spawn");
         app.update();
@@ -85,7 +91,11 @@ mod tests {
         assert_eq!(before.len(), 3 + 1 + 6 + 4);
         assert!(before.iter().any(|y| (*y - 42.0).abs() > 1.0), "manifest heights until the collider exists");
 
-        app.world_mut().entity_mut(ground).insert(TerrainBuildProgress { meshes_total: 1, meshes_ready: 0, collider_ready: true });
+        app.world_mut().entity_mut(ground).insert(TerrainBuildProgress {
+            meshes_total: 1,
+            meshes_ready: 0,
+            collider_ready: true,
+        });
         app.update();
         for y in heights(&mut app) {
             assert_exact_eq!(y, 42.0);

@@ -5,14 +5,14 @@ use std::path::PathBuf;
 
 use super::catalog::{RegionCatalog, UnlockRequirement};
 use super::config::{ChemistryConfig, EnergyConfig};
-use crate::sdk::assets::embedded::EmbeddedData;
 use super::ids::{NodeKindId, RegionId, SiteId, StationKindId, TeleportPointId, ZoneId};
 use super::kinds::WeatherKind;
 use super::manifest::RegionManifest;
 use super::validate::{
-    WorldDataError, check_catalog_files, check_manifest_files, validate_catalog, validate_content_refs, validate_manifest,
-    validate_world,
+    WorldDataError, check_catalog_files, check_manifest_files, validate_catalog, validate_content_refs,
+    validate_manifest, validate_world,
 };
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::assets::loaders::region_manifest::parse_manifest;
 use crate::utils::testing::assert_exact_eq;
 
@@ -87,7 +87,10 @@ fn catalog_rules() {
         let mut arrival = good.clone();
         arrival.arrival.ground_clearance_m = clearance;
         arrival.arrival.ground_wait_secs = wait;
-        assert!(has(&validate_catalog(&arrival), |e| matches!(e, WorldDataError::BadNumber { .. })), "{clearance} {wait}");
+        assert!(
+            has(&validate_catalog(&arrival), |e| matches!(e, WorldDataError::BadNumber { .. })),
+            "{clearance} {wait}"
+        );
     }
 
     let mut duplicate = good.clone();
@@ -122,7 +125,9 @@ fn catalog_rules() {
     path.regions[0].manifest = "../outside/region.ron".to_owned();
     assert!(has(&validate_catalog(&path), |e| matches!(e, WorldDataError::BadPath { .. })));
 
-    assert!(matches!(RegionCatalog::parse("(version: 1, start_region: \"Bad Id\", regions: [])"), Err(errors) if matches!(errors.0[0], WorldDataError::Parse(_))));
+    assert!(
+        matches!(RegionCatalog::parse("(version: 1, start_region: \"Bad Id\", regions: [])"), Err(errors) if matches!(errors.0[0], WorldDataError::Parse(_)))
+    );
 }
 
 #[test]
@@ -189,7 +194,10 @@ fn manifest_rules() {
 
     let text = std::fs::read_to_string(assets_root().join("Regions/TestRegion/region.ron")).expect("file");
     let wrong_version = text.replacen("version: 1", "version: 9", 1);
-    assert!(parse_manifest(&wrong_version).is_err_and(|errors| matches!(errors.0[0], WorldDataError::Version { found: 9, .. })));
+    assert!(
+        parse_manifest(&wrong_version)
+            .is_err_and(|errors| matches!(errors.0[0], WorldDataError::Version { found: 9, .. }))
+    );
 }
 
 #[test]
@@ -203,15 +211,24 @@ fn world_rules() {
 
     let mut missing_entry = catalog.clone();
     missing_entry.regions[1].entry_point = id::<TeleportPointId>("nowhere");
-    assert!(has(&validate_world(&missing_entry, &[&valley, &test]), |e| matches!(e, WorldDataError::EntryPointMissing { .. })));
+    assert!(has(&validate_world(&missing_entry, &[&valley, &test]), |e| matches!(
+        e,
+        WorldDataError::EntryPointMissing { .. }
+    )));
 
     let mut locked_entry = catalog.clone();
     locked_entry.regions[1].entry_point = id::<TeleportPointId>("test_dam");
-    assert!(has(&validate_world(&locked_entry, &[&valley, &test]), |e| matches!(e, WorldDataError::EntryPointLocked { .. })));
+    assert!(has(&validate_world(&locked_entry, &[&valley, &test]), |e| matches!(
+        e,
+        WorldDataError::EntryPointLocked { .. }
+    )));
 
     let mut unknown_site = catalog.clone();
     unknown_site.regions[1].unlock = UnlockRequirement::SitePowered(id::<SiteId>("no_such_site"));
-    assert!(has(&validate_world(&unknown_site, &[&valley, &test]), |e| matches!(e, WorldDataError::UnknownRef { what: "site", .. })));
+    assert!(has(&validate_world(&unknown_site, &[&valley, &test]), |e| matches!(
+        e,
+        WorldDataError::UnknownRef { what: "site", .. }
+    )));
 
     // The test region unlocks from the valley's dam and the valley from the test region's dam: a deadlock.
     let mut deadlock = catalog.clone();
@@ -227,7 +244,10 @@ fn world_rules() {
 
     let mut same_site = test.clone();
     same_site.energy_sites[0].id = id::<SiteId>("verdant_dam");
-    assert!(has(&validate_world(&catalog, &[&valley, &same_site]), |e| matches!(e, WorldDataError::DuplicateId { what: "site (world)", .. })));
+    assert!(has(&validate_world(&catalog, &[&valley, &same_site]), |e| matches!(
+        e,
+        WorldDataError::DuplicateId { what: "site (world)", .. }
+    )));
 
     let mut renamed = test;
     renamed.id = id::<RegionId>("other_region");

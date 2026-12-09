@@ -29,7 +29,10 @@ fn spawn_test_level(
     mut notes: MessageWriter<ShowNotification>,
 ) {
     warn!("in game without a region: showing the fallback level");
-    notes.write(ShowNotification { text: "No region could be entered: showing the test level".to_owned(), seconds: visuals.feedback.notification_secs });
+    notes.write(ShowNotification {
+        text: "No region could be entered: showing the test level".to_owned(),
+        seconds: visuals.feedback.notification_secs,
+    });
     let level = &config.fallback_level;
     let material = materials.add(Color::srgb_from_array(level.color));
     let scoped = DespawnOnExit(AppState::InGame);

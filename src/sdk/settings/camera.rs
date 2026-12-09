@@ -78,8 +78,18 @@ impl CameraSettings {
     /// Defaults from the tuning.
     pub fn from_tuning(tuning: &CameraTuning) -> Self {
         Self {
-            look: LookFeel { sensitivity_x: tuning.look.sensitivity_x, sensitivity_y: tuning.look.sensitivity_y, invert_y: tuning.look.invert_y, smoothing: true },
-            view: ViewSettings { fov_deg: tuning.fov.default_deg, default_distance_m: tuning.orbit.distance_m.default, shoulder: ShoulderSide::Right, auto_recenter: true },
+            look: LookFeel {
+                sensitivity_x: tuning.look.sensitivity_x,
+                sensitivity_y: tuning.look.sensitivity_y,
+                invert_y: tuning.look.invert_y,
+                smoothing: true,
+            },
+            view: ViewSettings {
+                fov_deg: tuning.fov.default_deg,
+                default_distance_m: tuning.orbit.distance_m.default,
+                shoulder: ShoulderSide::Right,
+                auto_recenter: true,
+            },
             comfort: ComfortSettings { shake_strength: 1.0, fov_effects: true, motion_blur: false, wind_sway: true },
             graphics: GraphicsSettings { profile: tuning.profiles.default, aa_override: None },
         }
@@ -88,10 +98,22 @@ impl CameraSettings {
     /// Every value in its range (NaN -> the default).
     pub fn clamped(mut self, tuning: &CameraTuning) -> Self {
         let defaults = Self::from_tuning(tuning);
-        let fix = |value: f32, default: f32, min: f32, max: f32| if value.is_finite() { value.clamp(min, max) } else { default };
+        let fix = |value: f32, default: f32, min: f32, max: f32| {
+            if value.is_finite() { value.clamp(min, max) } else { default }
+        };
         // Sensitivity: 0.1x .. 10x the default.
-        self.look.sensitivity_x = fix(self.look.sensitivity_x, defaults.look.sensitivity_x, defaults.look.sensitivity_x * 0.1, defaults.look.sensitivity_x * 10.0);
-        self.look.sensitivity_y = fix(self.look.sensitivity_y, defaults.look.sensitivity_y, defaults.look.sensitivity_y * 0.1, defaults.look.sensitivity_y * 10.0);
+        self.look.sensitivity_x = fix(
+            self.look.sensitivity_x,
+            defaults.look.sensitivity_x,
+            defaults.look.sensitivity_x * 0.1,
+            defaults.look.sensitivity_x * 10.0,
+        );
+        self.look.sensitivity_y = fix(
+            self.look.sensitivity_y,
+            defaults.look.sensitivity_y,
+            defaults.look.sensitivity_y * 0.1,
+            defaults.look.sensitivity_y * 10.0,
+        );
         self.view.fov_deg = fix(self.view.fov_deg, defaults.view.fov_deg, tuning.fov.min_deg, tuning.fov.max_deg);
         let distance = tuning.orbit.distance_m;
         self.view.default_distance_m = fix(self.view.default_distance_m, distance.default, distance.min, distance.max);
@@ -114,7 +136,11 @@ impl CameraSettings {
 
     /// What the modes read.
     pub fn view_prefs(&self, accessibility: &AccessibilitySettings) -> ViewPrefs {
-        ViewPrefs { fov_deg: self.view.fov_deg, smooth_look: self.look.smoothing, auto_recenter: self.comfort(accessibility).auto_swing }
+        ViewPrefs {
+            fov_deg: self.view.fov_deg,
+            smooth_look: self.look.smoothing,
+            auto_recenter: self.comfort(accessibility).auto_swing,
+        }
     }
 
     /// Pure: mouse pixels -> look radians (x = yaw, y = pitch; + y looks down unless inverted).
@@ -163,7 +189,16 @@ mod tests {
         assert!(normal.auto_swing);
         assert_exact_eq!([normal.shake_strength, normal.fov_kick_scale, normal.wind_scale], [1.0, 1.0, 1.0]);
         let calm = settings.comfort(&AccessibilitySettings { reduced_motion: true });
-        assert_eq!(calm, EffectiveComfort { shake_strength: 0.0, fov_kick_scale: 0.0, wind_scale: 0.0, motion_blur: false, auto_swing: false });
+        assert_eq!(
+            calm,
+            EffectiveComfort {
+                shake_strength: 0.0,
+                fov_kick_scale: 0.0,
+                wind_scale: 0.0,
+                motion_blur: false,
+                auto_swing: false
+            }
+        );
         let mut off = settings;
         off.comfort.fov_effects = false;
         off.comfort.wind_sway = false;

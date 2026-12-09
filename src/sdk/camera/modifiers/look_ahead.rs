@@ -7,7 +7,13 @@ use crate::sdk::camera::config::LookAheadTuning;
 
 /// Pure: the pivot offset for a target moving at `velocity` (flat lead, `lead_s` x speed, capped at
 /// `max_m`, nothing below `min_speed_mps`).
-#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"
+    )
+)]
 pub fn look_ahead_offset(velocity: Vec3, tuning: &LookAheadTuning) -> Vec3 {
     let flat = velocity.with_y(0.0);
     let speed = flat.length();

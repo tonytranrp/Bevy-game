@@ -16,7 +16,13 @@ pub struct CinematicKey {
 
 /// Why a track is unusable.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
-#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"
+    )
+)]
 pub enum TrackError {
     #[error("a cinematic track needs at least one key")]
     Empty,
@@ -30,7 +36,13 @@ pub struct CinematicTrack {
     keys: Vec<CinematicKey>,
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"
+    )
+)]
 impl CinematicTrack {
     /// Validates the keys (non-empty, finite strictly increasing times).
     pub fn new(keys: Vec<CinematicKey>) -> Result<Self, TrackError> {
@@ -81,7 +93,13 @@ pub struct CinematicPlayback {
     pub time_s: f32,
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"
+    )
+)]
 impl CinematicPlayback {
     pub fn new(track: CinematicTrack) -> Self {
         Self { track, time_s: 0.0 }

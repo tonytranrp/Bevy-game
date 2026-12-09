@@ -55,7 +55,8 @@ struct Sample {
 }
 
 fn read(path: &str) -> String {
-    std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap_or_else(|error| panic!("{path}: {error}"))
+    std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR")))
+        .unwrap_or_else(|error| panic!("{path}: {error}"))
 }
 
 fn fixture() -> Fixture {
@@ -88,14 +89,22 @@ fn rig_maths_reproduce_the_baked_leg_cycles() {
         .rest
         .iter()
         .enumerate()
-        .map(|(index, entry)| (entry.name.as_str(), Entity::from_raw_u32(u32::try_from(index).unwrap_or(0) + 1).unwrap_or(Entity::PLACEHOLDER)))
+        .map(|(index, entry)| {
+            (
+                entry.name.as_str(),
+                Entity::from_raw_u32(u32::try_from(index).unwrap_or(0) + 1).unwrap_or(Entity::PLACEHOLDER),
+            )
+        })
         .collect();
     let nodes: NamedHierarchy = fixture
         .rest
         .iter()
         .map(|entry| {
             let entity = entity_of.get(entry.name.as_str()).copied().unwrap_or(Entity::PLACEHOLDER);
-            (entry.name.clone(), RestNode { entity, rest: Transform::from_rotation(quat(entry.rotation)), parent: entry.parent.clone() })
+            (
+                entry.name.clone(),
+                RestNode { entity, rest: Transform::from_rotation(quat(entry.rotation)), parent: entry.parent.clone() },
+            )
         })
         .collect();
     let binding = bind_rig([&left, &right], &nodes).expect("every rule bone is in the fixture");
@@ -116,7 +125,11 @@ fn rig_maths_reproduce_the_baked_leg_cycles() {
                 .map(|(bone, d)| (entity_of[bone.as_str()], rest_of(bone) * delta(*d)))
                 .collect();
             let where_ = format!("{} t={:.4}", clip.name, sample.time);
-            crate::utils::testing::assert_exact_eq!((sample.root.0, sample.root.2), (0.0, 0.0), "{where_}: no horizontal root motion");
+            crate::utils::testing::assert_exact_eq!(
+                (sample.root.0, sample.root.2),
+                (0.0, 0.0),
+                "{where_}: no horizontal root motion"
+            );
 
             for (rig, leg) in [&left, &right].into_iter().zip(&binding.legs) {
                 for (joint, bound) in rig.joints.iter().zip(&leg.joints) {

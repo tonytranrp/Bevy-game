@@ -54,7 +54,9 @@ pub enum StageStatus {
     /// Loading (or waiting for pipelines).
     Running,
     /// Failed; tries again automatically at `resume_at_secs` (real time).
-    RetryWaiting { resume_at_secs: f32 },
+    RetryWaiting {
+        resume_at_secs: f32,
+    },
     /// Failed and out of automatic retries: the player decides.
     Blocked(StageFailure),
     Completed,
@@ -112,11 +114,8 @@ pub(super) fn start_ready_stages(
         return;
     }
     let spawned: HashSet<String> = stages.iter().map(|(_, stage)| stage.id.clone()).collect();
-    let resolved: HashSet<String> = stages
-        .iter()
-        .filter(|(_, stage)| stage.status.is_resolved())
-        .map(|(_, stage)| stage.id.clone())
-        .collect();
+    let resolved: HashSet<String> =
+        stages.iter().filter(|(_, stage)| stage.status.is_resolved()).map(|(_, stage)| stage.id.clone()).collect();
     let now = time.elapsed_secs();
     for (entity, mut stage) in &mut stages {
         if stage.status != StageStatus::Pending || !policy::deps_resolved(&stage.after, &resolved, &spawned) {
@@ -125,11 +124,7 @@ pub(super) fn start_ready_stages(
         commands.queue(start_stage(entity, stage.kind.clone(), now));
         stage.resume(now);
         debug!("loading stage {} started", stage.id);
-        started.write(LoadingStageStarted {
-            screen: stage.screen,
-            stage: entity,
-            id: stage.id.clone(),
-        });
+        started.write(LoadingStageStarted { screen: stage.screen, stage: entity, id: stage.id.clone() });
     }
 }
 
@@ -328,9 +323,7 @@ fn follow_assets(
     let last_change = summary.map_or(0.0, |summary| summary.last_change_secs);
     let running_since = stage.resumed_at_secs.unwrap_or(now);
     if policy::is_stalled(last_change, running_since, now, &stage.policy) {
-        return Outcome::Failed(StageFailure::Stalled {
-            secs: stage.policy.stall_timeout_secs,
-        });
+        return Outcome::Failed(StageFailure::Stalled { secs: stage.policy.stall_timeout_secs });
     }
     Outcome::Continue
 }

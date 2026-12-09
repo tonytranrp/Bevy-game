@@ -29,9 +29,11 @@ pub fn pick_framing_targets(
     players: Query<(Entity, &Transform, Option<&CameraFramingTarget>), With<Player>>,
     interactables: Query<(Entity, &Transform), (Or<(With<EnergySite>, With<ResourceNode>)>, Without<Player>)>,
 ) {
-    let candidates: Vec<(Entity, Vec3)> = interactables.iter().map(|(entity, transform)| (entity, transform.translation)).collect();
+    let candidates: Vec<(Entity, Vec3)> =
+        interactables.iter().map(|(entity, transform)| (entity, transform.translation)).collect();
     for (player, transform, current) in &players {
-        let wanted = CameraFramingTarget(pick_framing_target(transform.translation, &candidates, tuning.framing.radius_m));
+        let wanted =
+            CameraFramingTarget(pick_framing_target(transform.translation, &candidates, tuning.framing.radius_m));
         if current != Some(&wanted) {
             commands.entity(player).insert(wanted);
         }
@@ -45,7 +47,8 @@ mod tests {
     #[test]
     fn nearest_within_the_radius() {
         let e = |i: u32| Entity::from_raw_u32(i).unwrap_or(Entity::PLACEHOLDER);
-        let candidates = [(e(1), Vec3::new(5.0, 0.0, 0.0)), (e(2), Vec3::new(2.0, 0.0, 0.0)), (e(3), Vec3::new(0.0, 0.0, 9.0))];
+        let candidates =
+            [(e(1), Vec3::new(5.0, 0.0, 0.0)), (e(2), Vec3::new(2.0, 0.0, 0.0)), (e(3), Vec3::new(0.0, 0.0, 9.0))];
         assert_eq!(pick_framing_target(Vec3::ZERO, &candidates, 6.0).map(|(entity, _)| entity), Some(e(2)));
         assert_eq!(pick_framing_target(Vec3::ZERO, &candidates, 1.0), None);
         let tie = [(e(7), Vec3::X), (e(4), Vec3::NEG_X)];

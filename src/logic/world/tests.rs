@@ -8,8 +8,9 @@ use bevy::window::WindowFocused;
 
 use crate::events::messages::energy::SitePoweredOn;
 use crate::events::messages::world::{
-    LocalTeleportCompleted, LocalTeleportRefusal, LocalTeleportRefused, LocalTeleportRequested, RegionEntered, RegionLeft,
-    RegionLoadStarted, RegionTravelRefused, RegionTravelRequested, RegionUnlocked, TeleportPointUnlocked, TravelRefusal,
+    LocalTeleportCompleted, LocalTeleportRefusal, LocalTeleportRefused, LocalTeleportRequested, RegionEntered,
+    RegionLeft, RegionLoadStarted, RegionTravelRefused, RegionTravelRequested, RegionUnlocked, TeleportPointUnlocked,
+    TravelRefusal,
 };
 use crate::events::triggers::world::TeleportPadEntered;
 use crate::logic::chemistry::{Inventory, NodeLedger, RefineJob, RefineJobs};
@@ -17,21 +18,22 @@ use crate::logic::energy::{SiteLedger, SiteRecord};
 use crate::logic::loading::LoadingPlugin;
 use crate::logic::state::StatePlugin;
 use crate::logic::time_weather::{WeatherBlend, WeatherState, WorldClock};
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::assets::plan::{LoadingPlan, LoadingScreenId, LoadingSubject, StageKind};
 use crate::sdk::input::CursorLock;
 use crate::sdk::save::dto::world::{decode, encode};
 use crate::sdk::schedule::AppState;
 use crate::sdk::settings::AccessibilitySettings;
-use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::{
-    EnergySiteKind, ItemId, RegionCatalog, RegionEntry, RegionId, RegionLoadTarget, RegionScoped, SiteId, SiteState, UnlockRequirement,
+    EnergySiteKind, ItemId, RegionCatalog, RegionEntry, RegionId, RegionLoadTarget, RegionScoped, SiteId, SiteState,
+    UnlockRequirement,
 };
 use crate::utils::testing::assert_exact_eq;
 
+use super::current::{PendingRegion, ResumeRegion, TeleportPad};
 use super::persist::{capture, restore};
 use super::test_support::{app_state, drain, enter_region, id, send, test_region, world_app};
 use super::travel::TravelCheck;
-use super::current::{PendingRegion, ResumeRegion, TeleportPad};
 use super::{CurrentRegion, PointDirectory, UnlockState};
 
 fn catalog() -> RegionCatalog {
@@ -95,17 +97,43 @@ fn travel_rule_checks_in_order() {
 
     let mut unlocked = UnlockState::default();
     unlocked.unlock_point(&valley, &id("home_base"));
-    assert_eq!(make(&catalog, Some(&test), true, false, &unlocked, &directory).check(&valley, &id("home_base")), Ok(()));
+    assert_eq!(
+        make(&catalog, Some(&test), true, false, &unlocked, &directory).check(&valley, &id("home_base")),
+        Ok(())
+    );
 
-    assert_eq!(make(&catalog, None, true, false, &unlocks, &directory).check(&valley, &id("valley_mouth")), Err(TravelRefusal::NotInRegion));
-    assert_eq!(make(&catalog, Some(&test), false, false, &unlocks, &directory).check(&valley, &id("valley_mouth")), Err(TravelRefusal::NotInRegion));
-    assert_eq!(make(&catalog, Some(&test), true, true, &unlocks, &directory).check(&valley, &id("valley_mouth")), Err(TravelRefusal::NotInRegion));
-    let none = TravelCheck { catalog: None, in_game: true, travelling: false, current: Some(&test), unlocks: &unlocks, directory: &directory };
+    assert_eq!(
+        make(&catalog, None, true, false, &unlocks, &directory).check(&valley, &id("valley_mouth")),
+        Err(TravelRefusal::NotInRegion)
+    );
+    assert_eq!(
+        make(&catalog, Some(&test), false, false, &unlocks, &directory).check(&valley, &id("valley_mouth")),
+        Err(TravelRefusal::NotInRegion)
+    );
+    assert_eq!(
+        make(&catalog, Some(&test), true, true, &unlocks, &directory).check(&valley, &id("valley_mouth")),
+        Err(TravelRefusal::NotInRegion)
+    );
+    let none = TravelCheck {
+        catalog: None,
+        in_game: true,
+        travelling: false,
+        current: Some(&test),
+        unlocks: &unlocks,
+        directory: &directory,
+    };
     assert_eq!(none.check(&valley, &id("valley_mouth")), Err(TravelRefusal::CatalogUnavailable));
 
     let mut locked_catalog = catalog.clone();
     locked_catalog.regions[0].unlock = UnlockRequirement::SitePowered(id("test_dam"));
-    let locked = TravelCheck { catalog: Some(&locked_catalog), in_game: true, travelling: false, current: Some(&test), unlocks: &unlocks, directory: &directory };
+    let locked = TravelCheck {
+        catalog: Some(&locked_catalog),
+        in_game: true,
+        travelling: false,
+        current: Some(&test),
+        unlocks: &unlocks,
+        directory: &directory,
+    };
     assert_eq!(locked.check(&valley, &id("valley_mouth")), Err(TravelRefusal::RegionLocked));
 }
 
@@ -129,7 +157,11 @@ fn travel_handler_accepts_one_order_and_refuses_the_rest() {
     send(&mut app, RegionTravelRequested { region: id("verdant_valley"), point: id("valley_mouth") });
     app.update();
     let reasons: Vec<TravelRefusal> = drain(&app, &mut refused).iter().map(|r| r.reason).collect();
-    assert_eq!(reasons, [TravelRefusal::PointLocked, TravelRefusal::NotInRegion], "the second order is accepted, the third finds travel under way");
+    assert_eq!(
+        reasons,
+        [TravelRefusal::PointLocked, TravelRefusal::NotInRegion],
+        "the second order is accepted, the third finds travel under way"
+    );
     assert_eq!(
         app.world().get_resource::<PendingRegion>(),
         Some(&PendingRegion { region: id("verdant_valley"), point: id("valley_mouth") })
@@ -226,7 +258,8 @@ fn entering_unlocks_default_points_and_pads_unlock_once() {
     let pads: Vec<(Entity, TeleportPad)> =
         app.world_mut().query::<(Entity, &TeleportPad)>().iter(app.world()).map(|(e, p)| (e, p.clone())).collect();
     assert_eq!(pads.len(), 3, "one pad per point");
-    let ridge = pads.iter().find(|(_, pad)| pad.point.as_str() == "test_ridge_top").map(|(e, _)| *e).expect("ridge pad");
+    let ridge =
+        pads.iter().find(|(_, pad)| pad.point.as_str() == "test_ridge_top").map(|(e, _)| *e).expect("ridge pad");
     for _ in 0..2 {
         app.world_mut().trigger(TeleportPadEntered { entity: ridge, by: ridge });
     }
@@ -353,7 +386,13 @@ fn save_round_trip_through_the_live_resources() {
         world.resource_mut::<UnlockState>().powered_sites.insert(id("test_dam"));
         world.resource_mut::<SiteLedger>().0.insert(
             id::<SiteId>("test_dam"),
-            SiteRecord { kind: EnergySiteKind::Hydro, state: SiteState::Repaired, repair_steps: 4, reservoir_level: Some(0.7), fuel: None },
+            SiteRecord {
+                kind: EnergySiteKind::Hydro,
+                state: SiteState::Repaired,
+                repair_steps: 4,
+                reservoir_level: Some(0.7),
+                fuel: None,
+            },
         );
         let config = world.resource::<crate::sdk::world::config::ChemistryConfig>().clone();
         world.resource_mut::<Inventory>().add(&id::<ItemId>("quartz"), 9, &config);
@@ -386,4 +425,3 @@ fn save_round_trip_through_the_live_resources() {
     assert_eq!(world.get_resource::<ResumeRegion>().map(|resume| resume.point.as_str()), Some("test_spawn"));
     assert_eq!(world.resource::<WorldClock>().phase, crate::sdk::world::DayPhase::Day);
 }
-

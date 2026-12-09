@@ -52,7 +52,8 @@ impl ShakeState {
         }
         let strength = strength.clamp(0.0, 1.0);
         let shake = self.trauma * self.trauma * strength;
-        let n = |seed: i32| Fbm::new(NoiseParams::new(seed, tuning.frequency_hz).with_octaves(2)).sample(self.time_s, 0.0);
+        let n =
+            |seed: i32| Fbm::new(NoiseParams::new(seed, tuning.frequency_hz).with_octaves(2)).sample(self.time_s, 0.0);
         let [s0, s1, s2, s3, s4, s5] = CHANNEL_SEEDS;
         let angle = tuning.max_angle_deg.to_radians() * shake;
         let yaw = angle * n(s0) + self.impulse.x * strength;

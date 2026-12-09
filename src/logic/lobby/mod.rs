@@ -15,8 +15,8 @@ use bevy::prelude::*;
 use crate::events::messages::{
     app::PlayRequested,
     lobby::{
-        AllPlayersReady, CancelReadyRequested, CountdownCancelled, CountdownStarted, CountdownTick,
-        LobbySlot, MatchStarting, ReadyChanged, ReadyToggleRequested,
+        AllPlayersReady, CancelReadyRequested, CountdownCancelled, CountdownStarted, CountdownTick, LobbySlot,
+        MatchStarting, ReadyChanged, ReadyToggleRequested,
     },
 };
 use crate::sdk::assets::lobby_tuning::LobbyTuning;
@@ -126,7 +126,8 @@ fn handle_ready_requests(
 
     match (lobby.all_ready(), lobby.countdown.is_some()) {
         (true, false) => {
-            let seconds = tuning.map_or_else(|| LobbyTuning::fallback().countdown_seconds, |tuning| tuning.countdown_seconds);
+            let seconds =
+                tuning.map_or_else(|| LobbyTuning::fallback().countdown_seconds, |tuning| tuning.countdown_seconds);
             lobby.countdown = Some(Countdown {
                 timer: Timer::from_seconds(u32_to_f32(seconds), TimerMode::Once),
                 last_whole_second: seconds,

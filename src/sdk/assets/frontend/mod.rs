@@ -28,7 +28,9 @@ pub(crate) fn embedded_text() -> &'static str {
 
 /// Present (next to the fallback tuning) when the embedded file is invalid.
 #[derive(Resource, Debug, Clone)]
-pub struct FrontEndTuningError(#[expect(dead_code, reason = "read by the planned debug overlay and the inspector")] pub FrontEndError);
+pub struct FrontEndTuningError(
+    #[expect(dead_code, reason = "read by the planned debug overlay and the inspector")] pub FrontEndError,
+);
 
 impl EmbeddedConfig for FrontEndTuning {
     const CONFIG_NAME: &'static str = "frontend tuning";
@@ -61,7 +63,9 @@ pub fn plugin(app: &mut App) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sdk::assets::embedded::testing::{assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid};
+    use crate::sdk::assets::embedded::testing::{
+        assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid,
+    };
 
     #[test]
     fn shared_loader_installs_the_file_or_error_and_fallback() {
@@ -70,6 +74,10 @@ mod tests {
         assert!(message.starts_with("cannot parse"), "{message}");
         let mut app = App::new();
         crate::sdk::assets::embedded::install_config_from_text::<FrontEndTuning>(&mut app, "(");
-        assert_eq!(app.world().get_resource::<FrontEndTuning>(), Some(&FrontEndTuning::fallback()), "the instant fallback");
+        assert_eq!(
+            app.world().get_resource::<FrontEndTuning>(),
+            Some(&FrontEndTuning::fallback()),
+            "the instant fallback"
+        );
     }
 }

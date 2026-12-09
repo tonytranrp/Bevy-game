@@ -65,7 +65,9 @@ mod tests {
     #[test]
     fn equinox_at_the_equator() {
         // Day 79/80 is close to the March equinox (declination ~ 0).
-        let equinox = (0..365).min_by(|a, b| declination(f64::from(*a)).abs().total_cmp(&declination(f64::from(*b)).abs())).unwrap_or(0);
+        let equinox = (0..365)
+            .min_by(|a, b| declination(f64::from(*a)).abs().total_cmp(&declination(f64::from(*b)).abs()))
+            .unwrap_or(0);
         let day = f64::from(equinox);
         let noon = sun_position(0.5, day, 0.0);
         assert!((noon.elevation - std::f32::consts::FRAC_PI_2).abs() < 0.01, "overhead at noon: {}", noon.elevation);

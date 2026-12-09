@@ -44,7 +44,9 @@ fn run() -> Result<(), String> {
             let paths = BakePaths::new(&assets_dir(), region).map_err(|error| error.to_string())?;
             bake(&paths, &requests).map_err(|error| error.to_string())?
         }
-        _ => return Err("usage: terrain_bake generate-test | terrain_bake bake <Region> [--paths] [--water]".to_owned()),
+        _ => {
+            return Err("usage: terrain_bake generate-test | terrain_bake bake <Region> [--paths] [--water]".to_owned());
+        }
     };
     print_report(&report, started.elapsed().as_secs_f32());
     Ok(())

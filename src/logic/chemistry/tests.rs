@@ -143,14 +143,17 @@ fn depleted_nodes_stay_empty_across_region_visits() {
     let mut app = chemistry_app();
     let (copper, at) = node(&mut app, "test_copper_01");
     let gatherer = app.world_mut().spawn(Transform::from_translation(at)).id();
-    let capacity = app.world().resource::<ChemistryConfig>().node_kind(&id("copper_vein")).map_or(0, |kind| kind.capacity);
+    let capacity =
+        app.world().resource::<ChemistryConfig>().node_kind(&id("copper_vein")).map_or(0, |kind| kind.capacity);
     for _ in 0..capacity {
         send(&mut app, GatherRequested { node: copper, gatherer });
         app.update();
     }
     assert_eq!(app.world().get::<ResourceNode>(copper).map(|node| node.amount), Some(0));
 
-    app.world_mut().resource_mut::<NextState<crate::sdk::schedule::AppState>>().set(crate::sdk::schedule::AppState::MainMenu);
+    app.world_mut()
+        .resource_mut::<NextState<crate::sdk::schedule::AppState>>()
+        .set(crate::sdk::schedule::AppState::MainMenu);
     app.update();
     enter_region(&mut app, test_region(), "test_spawn");
     let (again, _) = node(&mut app, "test_copper_01");
@@ -202,7 +205,12 @@ fn refine_refusals() {
     let reasons: Vec<RefineRefusal> = drain(&app, &mut refused).iter().map(|r| r.reason).collect();
     assert_eq!(
         reasons,
-        [RefineRefusal::UnknownStation, RefineRefusal::UnknownRecipe, RefineRefusal::WrongStation, RefineRefusal::MissingInputs]
+        [
+            RefineRefusal::UnknownStation,
+            RefineRefusal::UnknownRecipe,
+            RefineRefusal::WrongStation,
+            RefineRefusal::MissingInputs
+        ]
     );
 
     // Busy: a second job on the same station.

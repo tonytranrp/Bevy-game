@@ -110,7 +110,14 @@ impl ControllerTuning {
         Self {
             version: 1,
             physics: PhysicsTuning { hz: 60.0, substeps: 1, gravity_mps2: 9.81 },
-            body: BodyTuning { radius_m: 0.4, height_m: 1.8, step_height_m: 0.3, sensor_radius_fraction: 0.9, mass_kg: 120.0, feet_follow_half_life_s: 0.04 },
+            body: BodyTuning {
+                radius_m: 0.4,
+                height_m: 1.8,
+                step_height_m: 0.3,
+                sensor_radius_fraction: 0.9,
+                mass_kg: 120.0,
+                feet_follow_half_life_s: 0.04,
+            },
             walk: WalkTuning {
                 walk_speed_mps: 4.0,
                 sprint_speed_mps: 7.5,
@@ -179,7 +186,12 @@ impl EmbeddedData for ControllerTuning {
             bad(&mut errors, "physics.substeps: 1..=16");
         }
         positive(&mut errors, "physics.gravity_mps2", phys.gravity_mps2);
-        for (what, value) in [("body.radius_m", body.radius_m), ("body.height_m", body.height_m), ("body.step_height_m", body.step_height_m), ("body.mass_kg", body.mass_kg)] {
+        for (what, value) in [
+            ("body.radius_m", body.radius_m),
+            ("body.height_m", body.height_m),
+            ("body.step_height_m", body.step_height_m),
+            ("body.mass_kg", body.mass_kg),
+        ] {
             positive(&mut errors, what, value);
         }
         if body.height_m - body.step_height_m < 2.0 * body.radius_m {
@@ -261,7 +273,15 @@ mod tests {
         t.crouch.sink_m = 1.5;
         t.physics.substeps = 0;
         let errors: Vec<String> = t.validate().iter().map(ToString::to_string).collect();
-        for expected in ["physics.hz", "physics.substeps", "height_m - step_height_m", "max_slope_deg", "spring_dampening", "sprint_speed_mps", "crouch.sink_m"] {
+        for expected in [
+            "physics.hz",
+            "physics.substeps",
+            "height_m - step_height_m",
+            "max_slope_deg",
+            "spring_dampening",
+            "sprint_speed_mps",
+            "crouch.sink_m",
+        ] {
             assert!(errors.iter().any(|e| e.contains(expected)), "{expected} not in {errors:?}");
         }
         assert!(ControllerTuning::parse("(version: 2)").is_err());

@@ -20,13 +20,19 @@ pub(super) struct PendingSettingChanges(Vec<ChangeSettingRequested>);
 
 /// The single handler of `ChangeSettingRequested`: queues the orders (a normal system, so the order has exactly
 /// one `MessageReader`; applying needs the whole world, see [`apply_setting_changes`]).
-pub(super) fn handle_change_setting(mut requests: MessageReader<ChangeSettingRequested>, mut pending: ResMut<PendingSettingChanges>) {
+pub(super) fn handle_change_setting(
+    mut requests: MessageReader<ChangeSettingRequested>,
+    mut pending: ResMut<PendingSettingChanges>,
+) {
     pending.0.extend(requests.read().cloned());
 }
 
 /// Applies the queued orders (exclusive: a section's apply writes world resources).
 pub(super) fn apply_setting_changes(world: &mut World) {
-    let requests = world.get_resource_mut::<PendingSettingChanges>().map(|mut pending| std::mem::take(&mut pending.0)).unwrap_or_default();
+    let requests = world
+        .get_resource_mut::<PendingSettingChanges>()
+        .map(|mut pending| std::mem::take(&mut pending.0))
+        .unwrap_or_default();
     if requests.is_empty() {
         return;
     }

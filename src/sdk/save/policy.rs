@@ -87,7 +87,14 @@ mod tests {
     fn shipped_policy_and_fallback_are_valid_and_each_rule_bites() {
         let good = SavePolicy::embedded().expect("shipped save.ron is valid");
         assert!(SavePolicy::fallback().expect("fallback").validate().is_empty());
-        let bad = SavePolicy { slots: 0, autosave_slot: 0, autosave_interval_secs: f32::NAN, backups: 11, max_file_bytes: 10, ..good };
+        let bad = SavePolicy {
+            slots: 0,
+            autosave_slot: 0,
+            autosave_interval_secs: f32::NAN,
+            backups: 11,
+            max_file_bytes: 10,
+            ..good
+        };
         assert_eq!(bad.validate().len(), 5, "{:?}", bad.validate());
     }
 }

@@ -17,7 +17,10 @@ pub struct RebindRequested {
 
 /// Fact: a `RebindRequested` was refused; nothing changed.
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct RebindRefused {
     /// The requested action id (as sent).
     pub action: String,
@@ -29,7 +32,13 @@ pub struct RebindRefused {
 
 /// Fact: the mouse was locked (gameplay) or released (menus).
 #[derive(Message, Debug, Clone, Copy)]
-#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+    )
+)]
 pub struct CursorLockChanged {
     pub locked: bool,
 }
@@ -39,7 +48,13 @@ pub use crate::sdk::input::devices::InputDevice;
 /// Fact: the player switched device (on-screen prompts should follow). Sent by `logic/input` when
 /// `sdk::input::devices::ActiveInputDevice` changes.
 #[derive(Message, Debug, Clone, Copy)]
-#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+    )
+)]
 pub struct InputDeviceChanged {
     pub device: InputDevice,
 }

@@ -22,10 +22,7 @@ impl Plugin for SchedulePlugin {
             .add_sub_state::<GameState>()
             .add_sub_state::<HubIntro>()
             .add_computed_state::<FrontEnd>()
-            .configure_sets(
-                Update,
-                (GameSet::Input, GameSet::Logic, GameSet::Presentation).chain(),
-            )
+            .configure_sets(Update, (GameSet::Input, GameSet::Logic, GameSet::Presentation).chain())
             .configure_sets(
                 Update,
                 (WorldSet::Clock, WorldSet::Weather, WorldSet::Energy, WorldSet::Chemistry, WorldSet::Travel)

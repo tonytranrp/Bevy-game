@@ -25,7 +25,10 @@ impl fmt::Display for StorageError {
             Self::NotFound => f.write_str("there is no save there"),
             Self::Corrupt { reason } => write!(f, "the file is damaged ({reason})"),
             Self::UnsupportedVersion { found, supported } => {
-                write!(f, "the file is from a newer version of the game (format {found}, this build reads up to {supported})")
+                write!(
+                    f,
+                    "the file is from a newer version of the game (format {found}, this build reads up to {supported})"
+                )
             }
             Self::Io { kind } => write!(f, "the disk refused ({kind})"),
             Self::NoStorage => f.write_str("there is no folder to store files in"),

@@ -7,10 +7,10 @@ use std::time::Duration;
 
 use bevy::asset::AssetPlugin;
 use bevy::ecs::message::MessageCursor;
+use bevy::prelude::*;
 use bevy::state::app::StatesPlugin;
 use bevy::time::{TimePlugin, TimeUpdateStrategy};
 use bevy::window::WindowFocused;
-use bevy::prelude::*;
 
 use crate::events::EventsPlugin;
 use crate::events::messages::app::ReturnToMenuRequested;
@@ -19,7 +19,9 @@ use crate::events::messages::loading::LeaveLoadingRequested;
 use crate::logic::loading::LoadingPlugin;
 use crate::logic::state::StatePlugin;
 use crate::sdk::assets::frontend::FrontEndTuning;
-use crate::sdk::assets::plan::{FailurePolicy, LoadingPlan, LoadingScreenId, ScreenExit, ScreenPlan, StageKind, StagePlan};
+use crate::sdk::assets::plan::{
+    FailurePolicy, LoadingPlan, LoadingScreenId, ScreenExit, ScreenPlan, StageKind, StagePlan,
+};
 use crate::sdk::input::CursorLock;
 use crate::sdk::schedule::{AppState, HubIntro, SchedulePlugin};
 use crate::sdk::settings::AccessibilitySettings;
@@ -74,7 +76,10 @@ fn test_app(reduced_motion: bool) -> App {
         .add_message::<WindowFocused>()
         .init_resource::<CursorLock>()
         .insert_resource(AccessibilitySettings { reduced_motion })
-        .insert_resource(FrontEndTuning::parse(<FrontEndTuning as crate::sdk::assets::embedded::EmbeddedConfig>::config_text()).expect("valid tuning"))
+        .insert_resource(
+            FrontEndTuning::parse(<FrontEndTuning as crate::sdk::assets::embedded::EmbeddedConfig>::config_text())
+                .expect("valid tuning"),
+        )
         .insert_resource(plan())
         .add_plugins((LoadingPlugin, StatePlugin, super::plugin));
     app
@@ -252,7 +257,11 @@ fn reduced_motion_flow_completes_sooner() {
     let title_at = run_to_title_moment(&mut app, &mut titles);
     send(&mut app, ContinueRequested);
     let left_at = run_to_menu(&mut app, 100);
-    assert!(left_at - title_at <= delay + 3.0 * FRAME.as_secs_f32(), "reduced motion: left after {} s", left_at - title_at);
+    assert!(
+        left_at - title_at <= delay + 3.0 * FRAME.as_secs_f32(),
+        "reduced motion: left after {} s",
+        left_at - title_at
+    );
     assert_eq!(intro(&app), Some(HubIntro::Cinematic));
     send(&mut app, HandoffFinished);
     app.update();

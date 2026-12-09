@@ -15,9 +15,9 @@ use crate::events::messages::{
     lobby::ReadyToggleRequested,
     ui::{MenuId, MenuOpened},
 };
-use crate::scene::ui::menus::report_closed;
 use crate::logic::lobby::{LOCAL_SLOT, Lobby};
 use crate::scene::ui::frontend::{Spot, fade_group, hero_slot};
+use crate::scene::ui::menus::report_closed;
 use crate::scene::ui::theme::{DISABLED_TEXT, MUTED, SAGE};
 use crate::scene::ui::widgets::button::button;
 use crate::sdk::assets::frontend::{Group, UiHero};
@@ -55,9 +55,7 @@ pub fn plugin(app: &mut App) {
         .add_systems(OnExit(AppState::MainMenu), report_closed(MenuId::Hub))
         .add_systems(
             Update,
-            show_lobby_state
-                .in_set(GameSet::Presentation)
-                .run_if(resource_exists_and_changed::<Lobby>),
+            show_lobby_state.in_set(GameSet::Presentation).run_if(resource_exists_and_changed::<Lobby>),
         );
 }
 
@@ -80,10 +78,12 @@ fn open_hub(mut commands: Commands, fonts: Res<UiFonts>, mut opened: MessageWrit
         },
         children![
             hero_slot(UiHero::Title, Spot::Lobby, TITLE_PX, Node::default()),
-            hero_slot(UiHero::Subtitle, Spot::Lobby, SUBTITLE_PX, Node {
-                margin: UiRect::bottom(px(SUBTITLE_GAP)),
-                ..default()
-            }),
+            hero_slot(
+                UiHero::Subtitle,
+                Spot::Lobby,
+                SUBTITLE_PX,
+                Node { margin: UiRect::bottom(px(SUBTITLE_GAP)), ..default() }
+            ),
             (
                 button("READY", fonts.display(BUTTON_PX)),
                 ReadyButton,
@@ -100,10 +100,7 @@ fn open_hub(mut commands: Commands, fonts: Res<UiFonts>, mut opened: MessageWrit
                 fonts.display(SOON_PX),
                 TextColor(DISABLED_TEXT),
                 fade_group(Group::LobbyOnly),
-                Node {
-                    margin: UiRect::top(px(SETTINGS_GAP)),
-                    ..default()
-                },
+                Node { margin: UiRect::top(px(SETTINGS_GAP)), ..default() },
             ),
             (
                 button("QUIT", fonts.display(BUTTON_PX)),
@@ -117,19 +114,14 @@ fn open_hub(mut commands: Commands, fonts: Res<UiFonts>, mut opened: MessageWrit
             (
                 text("Enter / A  ready      Esc / B  cancel", HINT_PX, MUTED),
                 fade_group(Group::LobbyOnly),
-                Node {
-                    position_type: PositionType::Absolute,
-                    left: px(COLUMN_LEFT),
-                    bottom: px(EDGE),
-                    ..default()
-                },
+                Node { position_type: PositionType::Absolute, left: px(COLUMN_LEFT), bottom: px(EDGE), ..default() },
             ),
-            hero_slot(UiHero::Version, Spot::Lobby, VERSION_PX, Node {
-                position_type: PositionType::Absolute,
-                right: px(EDGE),
-                bottom: px(EDGE),
-                ..default()
-            }),
+            hero_slot(
+                UiHero::Version,
+                Spot::Lobby,
+                VERSION_PX,
+                Node { position_type: PositionType::Absolute, right: px(EDGE), bottom: px(EDGE), ..default() }
+            ),
         ],
     ));
     opened.write(MenuOpened { menu: MenuId::Hub });
@@ -172,4 +164,3 @@ fn show_lobby_state(
         }
     }
 }
-

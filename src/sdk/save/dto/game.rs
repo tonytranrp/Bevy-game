@@ -56,7 +56,11 @@ impl TransformV1 {
     /// The transform (rotation normalised; a degenerate rotation becomes identity).
     pub fn to_transform(self) -> Transform {
         let rotation = Quat::from_array(self.rotation);
-        let rotation = if rotation.is_finite() && rotation.length_squared() > 1e-6 { rotation.normalize() } else { Quat::IDENTITY };
+        let rotation = if rotation.is_finite() && rotation.length_squared() > 1e-6 {
+            rotation.normalize()
+        } else {
+            Quat::IDENTITY
+        };
         Transform::from_translation(Vec3::from_array(self.translation)).with_rotation(rotation)
     }
 }
@@ -83,9 +87,11 @@ pub fn encode(save: &GameSaveV1, game_version: &str) -> Result<Vec<u8>, StorageE
 
 /// Decodes a verified payload of `payload_version` through `chain` (see the module doc) and validates it.
 pub fn decode_payload(payload_version: u32, payload: &[u8], chain: &[Migration]) -> Result<GameSaveV1, StorageError> {
-    let text = std::str::from_utf8(payload).map_err(|_| StorageError::Corrupt { reason: "the payload is not text".to_owned() })?;
+    let text = std::str::from_utf8(payload)
+        .map_err(|_| StorageError::Corrupt { reason: "the payload is not text".to_owned() })?;
     let current = migrate(payload_version, GAME_SAVE_VERSION, text, chain)?;
-    let save: GameSaveV1 = ron::from_str(&current).map_err(|error| StorageError::Corrupt { reason: error.to_string() })?;
+    let save: GameSaveV1 =
+        ron::from_str(&current).map_err(|error| StorageError::Corrupt { reason: error.to_string() })?;
     validate(&save)?;
     Ok(save)
 }
@@ -111,7 +117,13 @@ mod tests {
     }
 
     fn game(world: WorldSaveV1) -> GameSaveV1 {
-        GameSaveV1 { world, player: Some(PlayerSaveV1 { region: region("verdant_valley"), at: Transform::from_xyz(1.0, 2.0, 3.0).into() }) }
+        GameSaveV1 {
+            world,
+            player: Some(PlayerSaveV1 {
+                region: region("verdant_valley"),
+                at: Transform::from_xyz(1.0, 2.0, 3.0).into(),
+            }),
+        }
     }
 
     #[test]
@@ -124,7 +136,10 @@ mod tests {
             *byte ^= 0x01;
         }
         assert!(matches!(decode(&flipped), Err(StorageError::Corrupt { .. })));
-        assert!(matches!(decode(bytes.get(..bytes.len() - 10).expect("cut")), Err(StorageError::Corrupt { .. })), "truncated");
+        assert!(
+            matches!(decode(bytes.get(..bytes.len() - 10).expect("cut")), Err(StorageError::Corrupt { .. })),
+            "truncated"
+        );
         let newer = seal(GAME_KIND, GAME_SAVE_VERSION + 1, "9.0.0", b"(whatever)");
         assert_eq!(decode(&newer), Err(StorageError::UnsupportedVersion { found: 2, supported: 1 }));
         let mut bad = game(sample());
@@ -153,7 +168,9 @@ mod tests {
     fn v0_to_v1(text: &str) -> Result<String, String> {
         let old: GameSaveV0 = ron::from_str(text).map_err(|error| error.to_string())?;
         let player = match (old.player_region, old.player_position) {
-            (Some(region), Some(translation)) => Some(PlayerSaveV1 { region, at: TransformV1 { translation, rotation: [0.0, 0.0, 0.0, 1.0] } }),
+            (Some(region), Some(translation)) => {
+                Some(PlayerSaveV1 { region, at: TransformV1 { translation, rotation: [0.0, 0.0, 0.0, 1.0] } })
+            }
             _ => None,
         };
         ron::to_string(&GameSaveV1 { world: old.world, player }).map_err(|error| error.to_string())
@@ -162,7 +179,11 @@ mod tests {
     #[test]
     fn version_zero_migrates_to_version_one() {
         let chain = [Migration { from: 0, upgrade: v0_to_v1 }];
-        let old = GameSaveV0 { world: sample(), player_region: Some(region("verdant_valley")), player_position: Some([5.0, 6.0, 7.0]) };
+        let old = GameSaveV0 {
+            world: sample(),
+            player_region: Some(region("verdant_valley")),
+            player_position: Some([5.0, 6.0, 7.0]),
+        };
         let text = ron::to_string(&old).expect("v0 text");
         let bytes = seal(GAME_KIND, 0, "0.0.1", text.as_bytes());
         let (info, payload) = open(&bytes, GAME_KIND).expect("envelope");
@@ -173,8 +194,8 @@ mod tests {
     }
 
     fn arbitrary_world() -> impl Strategy<Value = WorldSaveV1> {
-        (any::<u64>(), 0.0f64..1.0, 0.0f64..1e7, any::<u64>(), 0u64..1000, 0usize..7, 0.0f32..=1.0)
-            .prop_map(|(day, fraction, elapsed, seed, rolls, kind, wetness)| WorldSaveV1 {
+        (any::<u64>(), 0.0f64..1.0, 0.0f64..1e7, any::<u64>(), 0u64..1000, 0usize..7, 0.0f32..=1.0).prop_map(
+            |(day, fraction, elapsed, seed, rolls, kind, wetness)| WorldSaveV1 {
                 clock: ClockV1 { day, fraction, elapsed_secs: elapsed },
                 weather: WeatherV1 {
                     seed,
@@ -184,7 +205,8 @@ mod tests {
                     wetness,
                 },
                 ..sample()
-            })
+            },
+        )
     }
 
     proptest! {

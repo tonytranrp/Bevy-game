@@ -209,7 +209,13 @@ impl HeroDriver {
 pub fn spawn_drivers(commands: &mut Commands, director: Entity, rest: impl Fn(Channel) -> f32 + Copy) {
     let scoped = DespawnOnExit(FrontEnd);
     let animated = AnimatedBy(director);
-    commands.spawn((Name::new("Driver camera"), CameraDriver::at_rest(rest), camera_target(), animated, scoped.clone()));
+    commands.spawn((
+        Name::new("Driver camera"),
+        CameraDriver::at_rest(rest),
+        camera_target(),
+        animated,
+        scoped.clone(),
+    ));
     commands.spawn((Name::new("Driver glow"), GlowDriver::at_rest(rest), glow_target(), animated, scoped.clone()));
     commands.spawn((Name::new("Driver turn"), TurnDriver::at_rest(rest), turn_target(), animated, scoped.clone()));
     for group in Group::ALL {
@@ -279,8 +285,12 @@ mod tests {
         assert_eq!(targets.len(), 3 + Group::ALL.len() + UiHero::ALL.len());
         let mut clip = AnimationClip::default();
         for channel in Channel::all() {
-            let track = EasedTrack::new(vec![crate::sdk::animation::TrackKey::new(0.0, 0.5, crate::sdk::animation::Ease::default())])
-                .expect("one key");
+            let track = EasedTrack::new(vec![crate::sdk::animation::TrackKey::new(
+                0.0,
+                0.5,
+                crate::sdk::animation::Ease::default(),
+            )])
+            .expect("one key");
             add_channel_track(&mut clip, channel, track);
         }
         let curves: usize = clip.curves().values().map(Vec::len).sum();

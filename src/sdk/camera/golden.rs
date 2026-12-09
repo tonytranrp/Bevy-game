@@ -70,7 +70,12 @@ fn wall_sweep(start: Vec3, end: Vec3, radius: f32) -> Option<f32> {
 fn replay(segments: &[Segment]) -> Vec<GoldenFrame> {
     let tuning = CameraTuning::from_ron(CAMERA_RON).expect("valid camera.ron");
     let prefs = ViewPrefs { fov_deg: tuning.fov.default_deg, smooth_look: true, auto_recenter: true };
-    let mut mode = CameraMode::ThirdPersonOrbit(OrbitState::new(0.0, tuning.orbit.start_pitch_deg.to_radians(), tuning.orbit.distance_m.default, ShoulderSide::Right));
+    let mut mode = CameraMode::ThirdPersonOrbit(OrbitState::new(
+        0.0,
+        tuning.orbit.start_pitch_deg.to_radians(),
+        tuning.orbit.distance_m.default,
+        ShoulderSide::Right,
+    ));
     let mut state = RigState::default();
     let ground = |xz: Vec2| Some(height(xz));
     let world = WorldProbe { ground: &ground, sweep: &wall_sweep };
@@ -122,7 +127,12 @@ fn replay(segments: &[Segment]) -> Vec<GoldenFrame> {
             assert!(step.pose.is_finite(), "frame {frame}");
             if frame.is_multiple_of(RECORD_EVERY) {
                 let p = step.pose;
-                frames.push(GoldenFrame { frame, position: p.position.to_array(), rotation: p.rotation.to_array(), fov_deg: p.fov_deg });
+                frames.push(GoldenFrame {
+                    frame,
+                    position: p.position.to_array(),
+                    rotation: p.rotation.to_array(),
+                    fov_deg: p.fov_deg,
+                });
             }
             frame += 1;
         }
@@ -158,12 +168,18 @@ fn check(name: &str, segments: &[Segment]) {
     let actual = replay(segments);
     let path = golden_path(name);
     if std::env::var("CAMERA_GOLDEN_UPDATE").is_ok_and(|v| v.trim() == "1") {
-        let text = ron::ser::to_string_pretty(&actual, ron::ser::PrettyConfig::new().depth_limit(1)).expect("serialise");
+        let text =
+            ron::ser::to_string_pretty(&actual, ron::ser::PrettyConfig::new().depth_limit(1)).expect("serialise");
         std::fs::create_dir_all(path.parent().expect("folder")).expect("create folder");
-        std::fs::write(&path, format!("// Camera replay golden: {name}. Regenerate with CAMERA_GOLDEN_UPDATE=1.\n{text}\n")).expect("write golden");
+        std::fs::write(
+            &path,
+            format!("// Camera replay golden: {name}. Regenerate with CAMERA_GOLDEN_UPDATE=1.\n{text}\n"),
+        )
+        .expect("write golden");
         return;
     }
-    let text = std::fs::read_to_string(&path).unwrap_or_else(|_| panic!("missing golden {} (create it with CAMERA_GOLDEN_UPDATE=1)", path.display()));
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|_| panic!("missing golden {} (create it with CAMERA_GOLDEN_UPDATE=1)", path.display()));
     let expected: Vec<GoldenFrame> = ron::from_str(&text).expect("parse golden");
     let lines = diff(&expected, &actual);
     assert!(lines.is_empty(), "{name}: {} pose(s) changed:\n{}", lines.len(), lines.join("\n"));
@@ -171,12 +187,23 @@ fn check(name: &str, segments: &[Segment]) {
 
 #[test]
 fn golden_walk() {
-    check("walk", &[Segment::hold(30), Segment { walk: Vec2::Y, ..Segment::hold(180) }, Segment { walk: Vec2::new(1.0, 1.0), ..Segment::hold(120) }, Segment::hold(60)]);
+    check(
+        "walk",
+        &[
+            Segment::hold(30),
+            Segment { walk: Vec2::Y, ..Segment::hold(180) },
+            Segment { walk: Vec2::new(1.0, 1.0), ..Segment::hold(120) },
+            Segment::hold(60),
+        ],
+    );
 }
 
 #[test]
 fn golden_sprint() {
-    check("sprint", &[Segment::hold(20), Segment { walk: Vec2::Y, sprint: true, ..Segment::hold(240) }, Segment::hold(60)]);
+    check(
+        "sprint",
+        &[Segment::hold(20), Segment { walk: Vec2::Y, sprint: true, ..Segment::hold(240) }, Segment::hold(60)],
+    );
 }
 
 #[test]

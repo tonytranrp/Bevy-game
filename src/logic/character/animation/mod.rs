@@ -12,9 +12,9 @@ use crate::logic::player::PlayerMovementSet;
 use crate::logic::player::components::{Player, PlayerBody, PlayerVelocity};
 use crate::sdk::animation::config::CharacterTuning;
 use crate::sdk::animation::locomotion::{LocomotionInput, LocomotionState};
+use crate::sdk::assets::embedded::install;
 use crate::sdk::physics::CharacterMotion;
 use crate::sdk::schedule::{GameSet, GameState};
-use crate::sdk::assets::embedded::install;
 
 /// The Sentinel's blend state (on the player).
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq)]
@@ -27,7 +27,10 @@ pub fn plugin(app: &mut App) {
     if !app.world().contains_resource::<CharacterTuning>() {
         install::<CharacterTuning>(app);
     }
-    app.add_systems(Update, update_animation.in_set(GameSet::Logic).after(PlayerMovementSet).run_if(in_state(GameState::Playing)));
+    app.add_systems(
+        Update,
+        update_animation.in_set(GameSet::Logic).after(PlayerMovementSet).run_if(in_state(GameState::Playing)),
+    );
 }
 
 /// Pure: the blend input from the player's velocity and its body's motion (no body: always grounded).
@@ -52,7 +55,11 @@ pub fn update_animation(
 ) {
     let landed: Vec<PlayerLanded> = landings.read().copied().collect();
     for (player, velocity, body, mut animation) in &mut players {
-        let impact = landed.iter().filter(|landing| landing.player == player).map(|landing| landing.impact_speed).reduce(f32::max);
+        let impact = landed
+            .iter()
+            .filter(|landing| landing.player == player)
+            .map(|landing| landing.impact_speed)
+            .reduce(f32::max);
         let motion = body.and_then(|body| bodies.get(body.0).ok());
         animation.state.step(&locomotion_input(velocity.0, motion, impact), &tuning, time.delta_secs());
     }

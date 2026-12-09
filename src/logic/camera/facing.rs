@@ -25,8 +25,16 @@ pub enum FacingRule {
 pub fn facing_rule(mode: Option<CameraModeKind>) -> FacingRule {
     match mode {
         Some(CameraModeKind::Aim | CameraModeKind::Interaction | CameraModeKind::Inspect) => FacingRule::Strafe,
-        Some(CameraModeKind::DevFree | CameraModeKind::Cinematic | CameraModeKind::Photo | CameraModeKind::AuthoredShot) => FacingRule::Locked,
-        Some(CameraModeKind::ThirdPersonOrbit | CameraModeKind::Traversal | CameraModeKind::Framing | CameraModeKind::Fixed) | None => FacingRule::FreeOrbit,
+        Some(
+            CameraModeKind::DevFree | CameraModeKind::Cinematic | CameraModeKind::Photo | CameraModeKind::AuthoredShot,
+        ) => FacingRule::Locked,
+        Some(
+            CameraModeKind::ThirdPersonOrbit
+            | CameraModeKind::Traversal
+            | CameraModeKind::Framing
+            | CameraModeKind::Fixed,
+        )
+        | None => FacingRule::FreeOrbit,
     }
 }
 
@@ -51,7 +59,12 @@ pub fn facing_yaw(rule: FacingRule, body_yaw: f32, camera_yaw: f32, intent: Vec2
 
 /// `GameSet::Logic`, before movement: the walk basis is the camera's yaw (the brain's last output);
 /// the body turns by the rule.
-pub fn apply_facing(time: Res<Time>, tuning: Res<CameraTuning>, brains: Query<&CameraBrain>, mut players: Query<(&MoveIntent, &mut MoveBasis, &mut Transform), With<Player>>) {
+pub fn apply_facing(
+    time: Res<Time>,
+    tuning: Res<CameraTuning>,
+    brains: Query<&CameraBrain>,
+    mut players: Query<(&MoveIntent, &mut MoveBasis, &mut Transform), With<Player>>,
+) {
     let brain = brains.iter().next();
     let camera_yaw = brain.and_then(|brain| brain.output).map(|pose| pose.yaw_pitch().0);
     let rule = facing_rule(brain.and_then(|brain| brain.live_kind));

@@ -10,16 +10,19 @@ mod tests;
 use bevy::prelude::*;
 
 use crate::events::messages::input::{BindingsChanged, InputDeviceChanged, RebindRefused, RebindRequested};
+use crate::sdk::input::devices::{ActiveInputDevice, InputDevice};
 use crate::sdk::input::prelude::Bindings;
 use crate::sdk::input::rebind::{BindingProfile, parse_change};
-use crate::sdk::input::devices::{ActiveInputDevice, InputDevice};
 use crate::sdk::input::{InputActionId, apply_action};
 use crate::sdk::schedule::GameSet;
 
 /// Adds the rebind order handler.
 pub fn plugin(app: &mut App) {
     app.add_systems(Update, handle_rebind_requests.in_set(GameSet::Logic).run_if(on_message::<RebindRequested>))
-        .add_systems(Update, report_device_change.in_set(GameSet::Input).run_if(resource_exists_and_changed::<ActiveInputDevice>));
+        .add_systems(
+            Update,
+            report_device_change.in_set(GameSet::Input).run_if(resource_exists_and_changed::<ActiveInputDevice>),
+        );
 }
 
 /// Sends `InputDeviceChanged` when the active device differs from the last one reported (the first
@@ -64,7 +67,11 @@ fn handle_rebind_requests(
             }
             Err(reason) => {
                 warn!("rebind {} to {} refused: {reason}", request.action, request.binding);
-                refused.write(RebindRefused { action: request.action.clone(), binding: request.binding.clone(), reason });
+                refused.write(RebindRefused {
+                    action: request.action.clone(),
+                    binding: request.binding.clone(),
+                    reason,
+                });
             }
         }
     }

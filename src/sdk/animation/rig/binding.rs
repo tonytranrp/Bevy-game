@@ -113,13 +113,27 @@ fn bind_bone(nodes: &NamedHierarchy, name: &str, axis_world: Vec3) -> Result<Bou
 
 /// Binds one leg. Check [`missing_bones`] first to report every missing name at once.
 pub fn bind_leg(rig: &LegRig, nodes: &NamedHierarchy) -> Result<BoundLeg, RigBindError> {
-    let joints = rig.joints.iter().map(|joint| bind_bone(nodes, &joint.bone, joint.axis_world)).collect::<Result<Vec<_>, _>>()?;
+    let joints = rig
+        .joints
+        .iter()
+        .map(|joint| bind_bone(nodes, &joint.bone, joint.axis_world))
+        .collect::<Result<Vec<_>, _>>()?;
     let helpers = rig
         .helpers
         .iter()
-        .map(|helper| Ok(BoundHelper { bone: bind_bone(nodes, &helper.bone, helper.axis_world)?, source: helper.source, k: helper.k }))
+        .map(|helper| {
+            Ok(BoundHelper {
+                bone: bind_bone(nodes, &helper.bone, helper.axis_world)?,
+                source: helper.source,
+                k: helper.k,
+            })
+        })
         .collect::<Result<Vec<_>, RigBindError>>()?;
-    let link = BoundLink { bone: bind_bone(nodes, &rig.link.bone, rig.link.axis_world)?, knee: rig.link.knee, table: rig.link.table.clone() };
+    let link = BoundLink {
+        bone: bind_bone(nodes, &rig.link.bone, rig.link.axis_world)?,
+        knee: rig.link.knee,
+        table: rig.link.table.clone(),
+    };
     Ok(BoundLeg { joints, helpers, link })
 }
 
@@ -136,7 +150,10 @@ pub struct RigBinding {
 }
 
 /// Binds both legs and the root; every missing bone is listed in one error.
-pub fn bind_rig<'a>(rigs: impl IntoIterator<Item = &'a LegRig> + Clone, nodes: &NamedHierarchy) -> Result<RigBinding, RigBindError> {
+pub fn bind_rig<'a>(
+    rigs: impl IntoIterator<Item = &'a LegRig> + Clone,
+    nodes: &NamedHierarchy,
+) -> Result<RigBinding, RigBindError> {
     let missing = missing_bones(rigs.clone(), nodes);
     if !missing.is_empty() {
         return Err(RigBindError::MissingBones(missing));
@@ -149,7 +166,11 @@ pub fn bind_rig<'a>(rigs: impl IntoIterator<Item = &'a LegRig> + Clone, nodes: &
 /// Collects the named nodes under `scene_root` (its children are the character's top nodes; the root's own
 /// transform, e.g. a model offset, is not part of the rig). Unnamed nodes are skipped; with duplicate names
 /// the first found wins.
-pub fn collect_hierarchy(scene_root: Entity, children: &Query<&Children>, nodes: &Query<(&Name, &Transform)>) -> NamedHierarchy {
+pub fn collect_hierarchy(
+    scene_root: Entity,
+    children: &Query<&Children>,
+    nodes: &Query<(&Name, &Transform)>,
+) -> NamedHierarchy {
     let mut out = NamedHierarchy::new();
     let mut stack: Vec<(Entity, Option<String>)> =
         children.get(scene_root).map(|kids| kids.iter().map(|kid| (kid, None)).collect()).unwrap_or_default();
@@ -173,7 +194,11 @@ mod tests {
     use crate::sdk::animation::rig::data::{HelperBone, KneeLink, LegSide, MainJoint};
 
     fn node(entity: u32, rotation: Quat, parent: Option<&str>) -> RestNode {
-        RestNode { entity: Entity::from_raw_u32(entity).unwrap_or(Entity::PLACEHOLDER), rest: Transform::from_rotation(rotation), parent: parent.map(str::to_owned) }
+        RestNode {
+            entity: Entity::from_raw_u32(entity).unwrap_or(Entity::PLACEHOLDER),
+            rest: Transform::from_rotation(rotation),
+            parent: parent.map(str::to_owned),
+        }
     }
 
     fn tiny_rig() -> LegRig {
@@ -181,7 +206,12 @@ mod tests {
             side: LegSide::Left,
             joints: vec![MainJoint { bone: "Knee.L".into(), key: "Knee".into(), axis_world: Vec3::X, anat_sign: 1.0 }],
             helpers: vec![HelperBone { bone: "Pad.L".into(), source: 0, k: 0.5, axis_world: Vec3::X }],
-            link: KneeLink { bone: "Link.L".into(), knee: 0, axis_world: Vec3::X, table: LinkTable::new(vec![(0.0, 0.0), (90.0, 45.0)]).expect("table") },
+            link: KneeLink {
+                bone: "Link.L".into(),
+                knee: 0,
+                axis_world: Vec3::X,
+                table: LinkTable::new(vec![(0.0, 0.0), (90.0, 45.0)]).expect("table"),
+            },
         }
     }
 
@@ -212,7 +242,10 @@ mod tests {
         let mut nodes = tiny_hierarchy();
         nodes.remove("Pad.L");
         nodes.remove("Root");
-        assert_eq!(bind_rig([&tiny_rig()], &nodes), Err(RigBindError::MissingBones(vec!["Pad.L".into(), "Root".into()])));
+        assert_eq!(
+            bind_rig([&tiny_rig()], &nodes),
+            Err(RigBindError::MissingBones(vec!["Pad.L".into(), "Root".into()]))
+        );
     }
 
     #[test]
@@ -232,14 +265,25 @@ mod tests {
         let armature = world.spawn((Name::new("Sentinel_Rig"), Transform::IDENTITY, ChildOf(scene_root))).id();
         let root = world.spawn((Name::new("Root"), Transform::IDENTITY, ChildOf(armature))).id();
         let unnamed = world.spawn((Transform::IDENTITY, ChildOf(root))).id();
-        let knee = world.spawn((Name::new("Knee.L"), Transform::from_rotation(Quat::from_rotation_x(0.3)), ChildOf(unnamed))).id();
+        let knee = world
+            .spawn((Name::new("Knee.L"), Transform::from_rotation(Quat::from_rotation_x(0.3)), ChildOf(unnamed)))
+            .id();
         let hierarchy = world
-            .run_system_once(move |children: Query<&Children>, nodes: Query<(&Name, &Transform)>| collect_hierarchy(scene_root, &children, &nodes))
+            .run_system_once(move |children: Query<&Children>, nodes: Query<(&Name, &Transform)>| {
+                collect_hierarchy(scene_root, &children, &nodes)
+            })
             .expect("system");
         assert!(!hierarchy.contains_key("Instance"), "the scene root is not part of the rig");
         assert_eq!(hierarchy.get("Sentinel_Rig").map(|n| n.parent.clone()), Some(None));
-        assert_eq!(hierarchy.get("Root").map(|n| (n.entity, n.parent.clone())), Some((root, Some("Sentinel_Rig".into()))));
-        assert_eq!(hierarchy.get("Knee.L").map(|n| (n.entity, n.parent.clone())), Some((knee, Some("Root".into()))), "unnamed nodes are skipped");
+        assert_eq!(
+            hierarchy.get("Root").map(|n| (n.entity, n.parent.clone())),
+            Some((root, Some("Sentinel_Rig".into())))
+        );
+        assert_eq!(
+            hierarchy.get("Knee.L").map(|n| (n.entity, n.parent.clone())),
+            Some((knee, Some("Root".into()))),
+            "unnamed nodes are skipped"
+        );
     }
 
     use bevy::ecs::system::RunSystemOnce;

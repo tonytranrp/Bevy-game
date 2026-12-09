@@ -30,18 +30,15 @@ pub struct ChemistryPlugin;
 
 impl Plugin for ChemistryPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<Inventory>()
-            .init_resource::<NodeLedger>()
-            .init_resource::<RefineJobs>()
-            .add_systems(
-                Update,
-                (
-                    (nodes::spawn_region_nodes, refine::spawn_region_stations),
-                    (gather::handle_gather_requests, refine::handle_refine_requests).chain(),
-                    (nodes::respawn_nodes, refine::complete_refine_jobs).run_if(in_state(AppState::InGame)),
-                )
-                    .chain()
-                    .in_set(WorldSet::Chemistry),
-            );
+        app.init_resource::<Inventory>().init_resource::<NodeLedger>().init_resource::<RefineJobs>().add_systems(
+            Update,
+            (
+                (nodes::spawn_region_nodes, refine::spawn_region_stations),
+                (gather::handle_gather_requests, refine::handle_refine_requests).chain(),
+                (nodes::respawn_nodes, refine::complete_refine_jobs).run_if(in_state(AppState::InGame)),
+            )
+                .chain()
+                .in_set(WorldSet::Chemistry),
+        );
     }
 }

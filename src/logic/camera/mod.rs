@@ -46,7 +46,10 @@ impl Plugin for CameraRulesPlugin {
             .init_resource::<mode_rules::AimHeld>()
             .init_resource::<report::ObstructionReported>()
             .add_systems(OnEnter(crate::sdk::schedule::AppState::InGame), reset_rules)
-            .add_systems(Update, facing::apply_facing.in_set(GameSet::Logic).before(PlayerMovementSet).run_if(playing.clone()))
+            .add_systems(
+                Update,
+                facing::apply_facing.in_set(GameSet::Logic).before(PlayerMovementSet).run_if(playing.clone()),
+            )
             .add_systems(
                 Update,
                 (input::collect_rig_input, travel::cut_on_travel).in_set(CameraSet::Input).run_if(playing.clone()),
@@ -83,7 +86,11 @@ impl Plugin for CameraRulesPlugin {
 }
 
 /// A new game starts with the default rules (no leftover dev override).
-fn reset_rules(mut rules: ResMut<mode_rules::CameraModeOverride>, mut aim: ResMut<mode_rules::AimHeld>, mut obstruction: ResMut<report::ObstructionReported>) {
+fn reset_rules(
+    mut rules: ResMut<mode_rules::CameraModeOverride>,
+    mut aim: ResMut<mode_rules::AimHeld>,
+    mut obstruction: ResMut<report::ObstructionReported>,
+) {
     *rules = mode_rules::CameraModeOverride::default();
     aim.0 = false;
     obstruction.0 = false;

@@ -123,7 +123,8 @@ fn ramp(app: &mut App, angle_deg: f32) {
     let rotation = Quat::from_rotation_z(angle);
     // The box's top face passes through the origin: its centre is half a thickness below, along its normal.
     let centre = rotation * Vec3::new(0.0, -0.5, 0.0);
-    app.world_mut().spawn((Collider::cuboid(30.0, 0.5, 6.0), Transform::from_translation(centre).with_rotation(rotation)));
+    app.world_mut()
+        .spawn((Collider::cuboid(30.0, 0.5, 6.0), Transform::from_translation(centre).with_rotation(rotation)));
 }
 
 fn climb(angle_deg: f32) -> f32 {
@@ -184,7 +185,11 @@ fn a_held_jump_reaches_the_configured_height_and_lands_once() {
         apex = apex.max(centre(&app, body).y);
     }
     let height = apex - standing;
-    assert!((height - t.jump.height_m).abs() <= 0.05 * t.jump.height_m, "apex {height} m, configured {} m", t.jump.height_m);
+    assert!(
+        (height - t.jump.height_m).abs() <= 0.05 * t.jump.height_m,
+        "apex {height} m, configured {} m",
+        t.jump.height_m
+    );
     let m = motion(&app, body);
     assert_eq!(m.jumps, 1, "{m:?}");
     assert_eq!(m.landings, landings_before + 1, "exactly one landing: {m:?}");
@@ -219,7 +224,11 @@ fn jump_and_landing_counts_survive_uneven_frames() {
         }
         let m = motion(&app, body);
         assert_eq!((m.jumps, m.landings), (1, 1), "{frame_steps} steps/frame: {m:?}");
-        assert!(((apex - standing) - t.jump.height_m).abs() <= 0.05 * t.jump.height_m, "{frame_steps} steps/frame: apex {}", apex - standing);
+        assert!(
+            ((apex - standing) - t.jump.height_m).abs() <= 0.05 * t.jump.height_m,
+            "{frame_steps} steps/frame: apex {}",
+            apex - standing
+        );
     }
 }
 
@@ -253,11 +262,16 @@ fn placement_teleports_and_zeroes_everything() {
     ground(&mut app);
     let body = spawn_body(&mut app, Vec3::ZERO);
     steps(&mut app, 1.0);
-    command(&mut app, body, CharacterCommand { velocity: Vec3::X * 7.0, jump_held: true, jump_pressed: true, ..default() });
+    command(
+        &mut app,
+        body,
+        CharacterCommand { velocity: Vec3::X * 7.0, jump_held: true, jump_pressed: true, ..default() },
+    );
     steps(&mut app, 0.3);
     assert!(motion(&app, body).velocity.length() > 1.0);
     let target = Vec3::new(10.0, 0.0, -5.0);
-    let placed = app.world_mut().run_system_once(move |mut bodies: CharacterBodies| bodies.place(body, target)).expect("system");
+    let placed =
+        app.world_mut().run_system_once(move |mut bodies: CharacterBodies| bodies.place(body, target)).expect("system");
     assert!(placed);
     let float = tuning().body.float_height_m();
     assert_eq!(app.world().get::<Velocity>(body).map(|v| (v.linear, v.angular)), Some((Vec3::ZERO, Vec3::ZERO)));
@@ -269,7 +283,11 @@ fn placement_teleports_and_zeroes_everything() {
     assert!((now - target).length() < 0.03, "standing at the target: {now}");
     assert!(motion(&app, body).velocity.length() < 0.05);
     let not_a_body = app.world_mut().spawn_empty().id();
-    assert!(!app.world_mut().run_system_once(move |mut bodies: CharacterBodies| bodies.place(not_a_body, target)).expect("system"));
+    assert!(
+        !app.world_mut()
+            .run_system_once(move |mut bodies: CharacterBodies| bodies.place(not_a_body, target))
+            .expect("system")
+    );
 }
 
 #[test]
@@ -292,7 +310,8 @@ fn bumpy(seed: u32) -> Heightmap {
     let s = crate::utils::math::cast::u32_to_f32(seed % 97) * 0.37;
     let heights = (0..samples * samples)
         .map(|i| {
-            let (col, row) = (crate::utils::math::cast::u32_to_f32(i % samples), crate::utils::math::cast::u32_to_f32(i / samples));
+            let (col, row) =
+                (crate::utils::math::cast::u32_to_f32(i % samples), crate::utils::math::cast::u32_to_f32(i / samples));
             0.6 * (col * 0.31 + s).sin() + 0.4 * (row * 0.23 + 2.0 * s).cos() + 0.15 * ((col + row) * 0.9 + s).sin()
         })
         .collect();

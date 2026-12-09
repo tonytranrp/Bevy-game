@@ -71,10 +71,7 @@ pub(super) fn loading_veil() -> impl Bundle {
     (Name::new("Loading veil"), LoadingVeil, veil_node(FOREST.with_alpha(0.0)))
 }
 
-fn update_loading_veil(
-    progress: Res<LoadingProgress>,
-    mut veils: Query<&mut BackgroundColor, With<LoadingVeil>>,
-) {
+fn update_loading_veil(progress: Res<LoadingProgress>, mut veils: Query<&mut BackgroundColor, With<LoadingVeil>>) {
     let color = FOREST.with_alpha(progress.fade_out.clamp(0.0, 1.0));
     for mut background in &mut veils {
         background.set_if_neq(BackgroundColor(color));

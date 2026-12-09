@@ -16,8 +16,8 @@ use crate::events::messages::world::{LocalTeleportRefused, RegionTravelRefused};
 use crate::logic::world::CurrentRegion;
 use crate::sdk::world::{RegionCatalog, RegionManifest};
 
-use crate::sdk::world::config::RegionVisuals;
 use super::regions::ground::region_name;
+use crate::sdk::world::config::RegionVisuals;
 
 /// Pure: the toast for a refused travel order.
 pub fn travel_text(refused: &RegionTravelRefused, catalog: Option<&RegionCatalog>) -> String {
@@ -101,7 +101,11 @@ pub(super) struct Persistence<'w, 's> {
 }
 
 /// One toast per save or settings fact.
-pub(super) fn notify_persistence(mut facts: Persistence, visuals: Res<RegionVisuals>, mut notes: MessageWriter<ShowNotification>) {
+pub(super) fn notify_persistence(
+    mut facts: Persistence,
+    visuals: Res<RegionVisuals>,
+    mut notes: MessageWriter<ShowNotification>,
+) {
     let seconds = visuals.feedback.notification_secs;
     let mut texts: Vec<String> = facts.saved.read().map(saved_text).collect();
     texts.extend(facts.save_refused.read().map(save_refused_text));
@@ -135,7 +139,8 @@ pub(super) fn notify_refusals(
 ) {
     let seconds = visuals.feedback.notification_secs;
     let manifest = current.visit().map(|visit| visit.manifest.as_ref());
-    let mut texts: Vec<String> = refusals.travel.read().map(|refused| travel_text(refused, catalog.as_deref())).collect();
+    let mut texts: Vec<String> =
+        refusals.travel.read().map(|refused| travel_text(refused, catalog.as_deref())).collect();
     texts.extend(refusals.local.read().map(local_teleport_text));
     texts.extend(refusals.site.read().map(|refused| site_text(refused, manifest)));
     texts.extend(refusals.gather.read().map(gather_text));
@@ -154,44 +159,76 @@ mod tests {
     use crate::events::messages::settings::{FieldError, SettingRefusal};
     use crate::events::messages::world::{LocalTeleportRefusal, TravelRefusal};
     use crate::logic::world::test_support::{id, test_region};
-    use crate::sdk::world::SiteState;
     use crate::sdk::assets::embedded::EmbeddedData;
+    use crate::sdk::world::SiteState;
 
     #[test]
+    #[expect(clippy::too_many_lines, reason = "one table row per refusal reason; splitting it would scatter the table")]
     fn every_reason_reads_as_a_short_sentence() {
         let catalog = RegionCatalog::embedded().expect("catalog");
-        let travel = |reason| travel_text(&RegionTravelRefused { region: id("test_region"), point: id("test_dam"), reason }, Some(&catalog));
+        let travel = |reason| {
+            travel_text(
+                &RegionTravelRefused { region: id("test_region"), point: id("test_dam"), reason },
+                Some(&catalog),
+            )
+        };
         assert_eq!(travel(TravelRefusal::RegionLocked), "Cannot travel to Test Region: this region is still locked");
-        let unknown = RegionTravelRefused { region: id("atlantis"), point: id("gate"), reason: TravelRefusal::UnknownRegion };
+        let unknown =
+            RegionTravelRefused { region: id("atlantis"), point: id("gate"), reason: TravelRefusal::UnknownRegion };
         assert_eq!(travel_text(&unknown, Some(&catalog)), "Cannot travel to atlantis: there is no such region");
         assert_eq!(
-            local_teleport_text(&LocalTeleportRefused { point: id("test_dam"), reason: LocalTeleportRefusal::PointLocked }),
+            local_teleport_text(&LocalTeleportRefused {
+                point: id("test_dam"),
+                reason: LocalTeleportRefusal::PointLocked
+            }),
             "Cannot teleport: this teleport point is still locked"
         );
         let manifest = test_region();
         let site = |reason| site_text(&SiteRequestRefused { site: id("test_dam"), reason }, Some(&manifest));
         assert_eq!(site(SiteRefusal::WrongState(SiteState::Broken)), "Test dam: the site is broken");
-        assert_eq!(site_text(&SiteRequestRefused { site: id("other"), reason: SiteRefusal::UnknownSite }, None), "other: there is no such site here");
-        assert_eq!(gather_text(&GatherRefused { node: Entity::PLACEHOLDER, reason: GatherRefusal::OutOfRange }), "Cannot gather: it is too far away");
         assert_eq!(
-            refine_text(&RefineRefused { station: Entity::PLACEHOLDER, recipe: id("electrolysis"), reason: RefineRefusal::StationBusy }),
+            site_text(&SiteRequestRefused { site: id("other"), reason: SiteRefusal::UnknownSite }, None),
+            "other: there is no such site here"
+        );
+        assert_eq!(
+            gather_text(&GatherRefused { node: Entity::PLACEHOLDER, reason: GatherRefusal::OutOfRange }),
+            "Cannot gather: it is too far away"
+        );
+        assert_eq!(
+            refine_text(&RefineRefused {
+                station: Entity::PLACEHOLDER,
+                recipe: id("electrolysis"),
+                reason: RefineRefusal::StationBusy
+            }),
             "Cannot refine: the station is busy"
         );
 
         assert_eq!(saved_text(&GameSaved { slot: 2, bytes: 10 }), "Game saved (slot 2)");
-        assert_eq!(loaded_text(&GameLoaded { slot: 0, from_backup: Some(1) }), "Slot 0 was damaged: loaded its backup 1");
+        assert_eq!(
+            loaded_text(&GameLoaded { slot: 0, from_backup: Some(1) }),
+            "Slot 0 was damaged: loaded its backup 1"
+        );
         assert_eq!(
             load_refused_text(&LoadRefused { slot: 3, reason: SaveRefusal::Storage(StorageError::NotFound) }),
             "Cannot load slot 3: there is no save there"
         );
-        assert_eq!(save_refused_text(&SaveRefused { slot: 9, reason: SaveRefusal::UnknownSlot }), "Cannot save slot 9: there is no such slot");
         assert_eq!(
-            setting_refused_text(&SettingRefused { key: "camera.fov_deg".to_owned(), reason: SettingRefusal::Field(FieldError::OutOfRange) }),
+            save_refused_text(&SaveRefused { slot: 9, reason: SaveRefusal::UnknownSlot }),
+            "Cannot save slot 9: there is no such slot"
+        );
+        assert_eq!(
+            setting_refused_text(&SettingRefused {
+                key: "camera.fov_deg".to_owned(),
+                reason: SettingRefusal::Field(FieldError::OutOfRange)
+            }),
             "Cannot change camera.fov_deg: the value is out of range"
         );
         let whole = SettingsFileProblem { section: None, reason: "x".to_owned(), kept_as: None };
         assert_eq!(settings_problem_text(&whole), "Settings file was damaged: defaults restored");
-        assert!(settings_save_failed_text(&SettingsSaveFailed { reason: StorageError::NoStorage }).starts_with("Settings not saved: "));
+        assert!(
+            settings_save_failed_text(&SettingsSaveFailed { reason: StorageError::NoStorage })
+                .starts_with("Settings not saved: ")
+        );
 
         // Every reason: non-empty, no trailing period, starts lower-case (it follows a colon).
         let mut reasons: Vec<String> = [
@@ -206,16 +243,33 @@ mod tests {
         .iter()
         .map(ToString::to_string)
         .collect();
-        reasons.extend([LocalTeleportRefusal::NotInRegion, LocalTeleportRefusal::UnknownPoint, LocalTeleportRefusal::PointLocked].iter().map(ToString::to_string));
         reasons.extend(
-            [SiteRefusal::UnknownSite, SiteRefusal::NoTuning, SiteRefusal::WrongState(SiteState::Powered), SiteRefusal::MissingItems, SiteRefusal::NoFuel, SiteRefusal::NothingToRefuel]
+            [LocalTeleportRefusal::NotInRegion, LocalTeleportRefusal::UnknownPoint, LocalTeleportRefusal::PointLocked]
                 .iter()
                 .map(ToString::to_string),
         );
         reasons.extend(
-            [GatherRefusal::UnknownNode, GatherRefusal::NoTuning, GatherRefusal::Depleted, GatherRefusal::OutOfRange, GatherRefusal::InventoryFull]
-                .iter()
-                .map(ToString::to_string),
+            [
+                SiteRefusal::UnknownSite,
+                SiteRefusal::NoTuning,
+                SiteRefusal::WrongState(SiteState::Powered),
+                SiteRefusal::MissingItems,
+                SiteRefusal::NoFuel,
+                SiteRefusal::NothingToRefuel,
+            ]
+            .iter()
+            .map(ToString::to_string),
+        );
+        reasons.extend(
+            [
+                GatherRefusal::UnknownNode,
+                GatherRefusal::NoTuning,
+                GatherRefusal::Depleted,
+                GatherRefusal::OutOfRange,
+                GatherRefusal::InventoryFull,
+            ]
+            .iter()
+            .map(ToString::to_string),
         );
         reasons.extend(
             [
@@ -230,11 +284,21 @@ mod tests {
             .map(ToString::to_string),
         );
         reasons.extend(
-            [SaveRefusal::UnknownSlot, SaveRefusal::NotNow, SaveRefusal::Busy, SaveRefusal::UnknownRegion(id("gone")), SaveRefusal::Storage(StorageError::NotFound)]
+            [
+                SaveRefusal::UnknownSlot,
+                SaveRefusal::NotNow,
+                SaveRefusal::Busy,
+                SaveRefusal::UnknownRegion(id("gone")),
+                SaveRefusal::Storage(StorageError::NotFound),
+            ]
+            .iter()
+            .map(ToString::to_string),
+        );
+        reasons.extend(
+            [SettingRefusal::BadKey, SettingRefusal::UnknownSection, SettingRefusal::Field(FieldError::UnknownField)]
                 .iter()
                 .map(ToString::to_string),
         );
-        reasons.extend([SettingRefusal::BadKey, SettingRefusal::UnknownSection, SettingRefusal::Field(FieldError::UnknownField)].iter().map(ToString::to_string));
         for reason in reasons {
             assert!(!reason.is_empty() && !reason.ends_with('.'), "{reason:?}");
             assert!(reason.chars().next().is_some_and(char::is_lowercase), "{reason:?}");

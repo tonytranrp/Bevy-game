@@ -11,8 +11,8 @@ use bevy::{
 use crate::events::messages::{
     app::QuitRequested,
     loading::{
-        LoadingRetryRequested, LoadingSkipRequested, LoadingStageFailed, LoadingStageRetrying,
-        LoadingStageSkipped, LoadingStageStarted, StageFailure,
+        LoadingRetryRequested, LoadingSkipRequested, LoadingStageFailed, LoadingStageRetrying, LoadingStageSkipped,
+        LoadingStageStarted, StageFailure,
     },
     ui::{MenuClosed, MenuId, MenuOpened},
 };
@@ -65,10 +65,7 @@ pub(super) struct ErrorPanel {
 pub(super) fn plugin(app: &mut App) {
     app.add_observer(report_panel_closed).add_systems(
         Update,
-        (close_error_panel, open_error_panel)
-            .chain()
-            .in_set(GameSet::Presentation)
-            .run_if(in_loading_screen),
+        (close_error_panel, open_error_panel).chain().in_set(GameSet::Presentation).run_if(in_loading_screen),
     );
 }
 
@@ -119,17 +116,10 @@ fn panel_node(screen: Option<LoadingScreenId>) -> Node {
         ..default()
     };
     match screen {
-        Some(LoadingScreenId::EnteringWorld | LoadingScreenId::EnteringRegion) => Node {
-            left: percent(50),
-            margin: UiRect::left(px(-PANEL_WIDTH / 2.0)),
-            top: px(ENTERING_TOP),
-            ..base
-        },
-        _ => Node {
-            right: px(BOOT_RIGHT),
-            top: px(BOOT_TOP),
-            ..base
-        },
+        Some(LoadingScreenId::EnteringWorld | LoadingScreenId::EnteringRegion) => {
+            Node { left: percent(50), margin: UiRect::left(px(-PANEL_WIDTH / 2.0)), top: px(ENTERING_TOP), ..base }
+        }
+        _ => Node { right: px(BOOT_RIGHT), top: px(BOOT_TOP), ..base },
     }
 }
 
@@ -156,9 +146,9 @@ fn open_error_panel(
         .as_ref()
         .and_then(|progress| progress.blocked.as_ref())
         .filter(|blocked| blocked.stage == failure.stage);
-    let label = blocked.map(|blocked| blocked.label.clone()).or_else(|| {
-        stages.get(failure.stage).ok().map(|stage| stage.label.clone())
-    });
+    let label = blocked
+        .map(|blocked| blocked.label.clone())
+        .or_else(|| stages.get(failure.stage).ok().map(|stage| stage.label.clone()));
     let body = error_body(
         label.as_deref().unwrap_or(&failure.id),
         failure.failure,
@@ -193,11 +183,7 @@ fn open_error_panel(
         parent
             .spawn((
                 Name::new("Error buttons"),
-                Node {
-                    flex_direction: FlexDirection::Row,
-                    column_gap: px(PANEL_GAP),
-                    ..default()
-                },
+                Node { flex_direction: FlexDirection::Row, column_gap: px(PANEL_GAP), ..default() },
             ))
             .with_children(|buttons| {
                 if can_retry {
@@ -293,17 +279,14 @@ mod tests {
         app.world_mut().despawn(first);
         app.world_mut().despawn(second);
         let mut cursor = MessageCursor::<MenuClosed>::default();
-        let closed: Vec<MenuId> = cursor.read(app.world().resource::<Messages<MenuClosed>>()).map(|closed| closed.menu).collect();
+        let closed: Vec<MenuId> =
+            cursor.read(app.world().resource::<Messages<MenuClosed>>()).map(|closed| closed.menu).collect();
         assert_eq!(closed, [MenuId::LoadingError, MenuId::LoadingError]);
     }
 
     #[test]
     fn key_hint_lists_only_offered_actions() {
-        let prompts = vec![
-            ("Retry", "Enter".to_owned()),
-            ("Skip", "S".to_owned()),
-            ("Quit", "Esc".to_owned()),
-        ];
+        let prompts = vec![("Retry", "Enter".to_owned()), ("Skip", "S".to_owned()), ("Quit", "Esc".to_owned())];
         assert_eq!(key_hint(&prompts, true, true), "Enter retry   S skip   Esc quit");
         assert_eq!(key_hint(&prompts, true, false), "Enter retry   Esc quit");
         assert_eq!(key_hint(&prompts, false, false), "Esc quit");

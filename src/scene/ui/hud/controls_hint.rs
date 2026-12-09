@@ -8,9 +8,8 @@ use crate::events::messages::input::BindingsChanged;
 use crate::sdk::input::prelude::{ActionOf, Binding, Bindings, GameplayInput, binding_label};
 
 /// Order the actions are listed in.
-const ORDER: [&str; 11] = [
-    "Move", "Look", "Sprint", "Jump", "Crouch", "Zoom", "Aim", "Recenter", "Shoulder", "Pause", "Free camera",
-];
+const ORDER: [&str; 11] =
+    ["Move", "Look", "Sprint", "Jump", "Crouch", "Zoom", "Aim", "Recenter", "Shoulder", "Pause", "Free camera"];
 
 #[derive(Component, Debug)]
 pub(super) struct ControlsHint;
@@ -21,17 +20,9 @@ pub(super) fn controls_hint(font_px: f32) -> impl Bundle {
         Name::new("Controls hint"),
         ControlsHint,
         Text::default(),
-        TextFont {
-            font_size: FontSize::Px(font_px),
-            ..default()
-        },
+        TextFont { font_size: FontSize::Px(font_px), ..default() },
         TextColor(Color::srgba(1.0, 1.0, 1.0, 0.8)),
-        Node {
-            position_type: PositionType::Absolute,
-            bottom: px(12),
-            left: px(12),
-            ..default()
-        },
+        Node { position_type: PositionType::Absolute, bottom: px(12), left: px(12), ..default() },
     )
 }
 
@@ -75,8 +66,8 @@ pub(super) fn rebuild_controls_hint(
 mod tests {
     use super::*;
     use crate::sdk::input::bindings::spawn_gameplay_actions;
-    use crate::sdk::input::{BindingProfile, InputActionId, apply_action};
     use crate::sdk::input::rebind::{RebindChange, parse_change};
+    use crate::sdk::input::{BindingProfile, InputActionId, apply_action};
 
     fn hint_app() -> App {
         let mut app = App::new();
@@ -118,7 +109,10 @@ mod tests {
         let profile = profile
             .rebind("gameplay.crouch", RebindChange::Clear(crate::sdk::input::rebind::DeviceKind::KeyboardMouse))
             .expect("pad left");
-        let mut state = bevy::ecs::system::SystemState::<(Commands, Query<(Entity, &InputActionId, Option<&Bindings>)>)>::new(app.world_mut());
+        let mut state =
+            bevy::ecs::system::SystemState::<(Commands, Query<(Entity, &InputActionId, Option<&Bindings>)>)>::new(
+                app.world_mut(),
+            );
         let (mut commands, query) = state.get_mut(app.world_mut()).expect("params");
         apply_action(&mut commands, &profile, "gameplay.jump", &query);
         apply_action(&mut commands, &profile, "gameplay.crouch", &query);

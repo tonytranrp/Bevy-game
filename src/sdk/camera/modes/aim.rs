@@ -75,7 +75,9 @@ mod tests {
         aim.solve(&RigInput { look: Vec2::new(0.0, 50.0), ..default() }, &tuning);
         assert!((aim.pitch - tuning.orbit.pitch_deg.min.to_radians()).abs() < 1e-6, "pitch limited");
         aim.take_view(7.0, 9.0, &tuning);
-        assert!(aim.yaw.abs() <= std::f32::consts::PI && (aim.pitch - tuning.orbit.pitch_deg.max.to_radians()).abs() < 1e-6);
+        assert!(
+            aim.yaw.abs() <= std::f32::consts::PI && (aim.pitch - tuning.orbit.pitch_deg.max.to_radians()).abs() < 1e-6
+        );
     }
 
     #[test]

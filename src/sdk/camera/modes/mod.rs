@@ -98,7 +98,10 @@ pub struct ModeOutput {
 
 /// One virtual camera's mode with its state.
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(not(test), expect(dead_code, reason = "the Phase 2/3 stub modes' variants are built by tests only until their features land"))]
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "the Phase 2/3 stub modes' variants are built by tests only until their features land")
+)]
 pub enum CameraMode {
     ThirdPersonOrbit(OrbitState),
     Aim(aim::AimState),
@@ -142,7 +145,11 @@ impl CameraMode {
             Self::Traversal(state) => state.solve(input, tuning, prefs),
             Self::Framing(state) => state.solve(input, tuning, prefs),
             Self::Fixed(shot) => ModeOutput { frame: shot.frame(prefs.fov_deg), smoothed: false, collides: false },
-            Self::DevFree(state) => ModeOutput { frame: state.solve(input, tuning.dev_free, prefs.fov_deg), smoothed: false, collides: false },
+            Self::DevFree(state) => ModeOutput {
+                frame: state.solve(input, tuning.dev_free, prefs.fov_deg),
+                smoothed: false,
+                collides: false,
+            },
             Self::Photo(state) => ModeOutput { frame: state.frame(), smoothed: false, collides: false },
         }
     }
@@ -213,7 +220,11 @@ mod tests {
             CameraMode::ThirdPersonOrbit(OrbitState::new(0.0, -0.2, 3.5, ShoulderSide::Right)),
             CameraMode::Aim(aim::AimState::new(0.0, 0.0)),
             CameraMode::Interaction(interaction::PushIn::new(pose, Vec3::ZERO, 1.6, 50.0, 0.4)),
-            CameraMode::AuthoredShot(authored::AuthoredShot { position: Vec3::new(3.0, 2.0, 3.0), look_at: Vec3::ZERO, fov_deg: 40.0 }),
+            CameraMode::AuthoredShot(authored::AuthoredShot {
+                position: Vec3::new(3.0, 2.0, 3.0),
+                look_at: Vec3::ZERO,
+                fov_deg: 40.0,
+            }),
             CameraMode::Inspect(inspect::InspectState::new(Vec3::Y, 0.7)),
             CameraMode::Cinematic(cinematic::CinematicPlayback::new(cinematic::CinematicTrack::hold(pose))),
             CameraMode::Traversal(traversal::TraversalState::new(OrbitState::new(0.0, -0.2, 3.5, ShoulderSide::Right))),

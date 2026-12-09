@@ -3,9 +3,9 @@
 
 use bevy::prelude::*;
 
-use crate::sdk::camera::modes::ModeOutput;
 use crate::sdk::camera::config::CameraTuning;
 use crate::sdk::camera::input::RigInput;
+use crate::sdk::camera::modes::ModeOutput;
 use crate::sdk::camera::pose::RigFrame;
 
 /// Inspect state.
@@ -19,7 +19,13 @@ pub struct InspectState {
     pub distance_m: f32,
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"
+    )
+)]
 impl InspectState {
     pub fn new(object: Vec3, distance_m: f32) -> Self {
         Self { object, object_rotation: Quat::IDENTITY, distance_m }
@@ -29,7 +35,8 @@ impl InspectState {
     /// right, which is world +X here because the camera looks north at it); the camera holds still.
     pub fn solve(&mut self, input: &RigInput, tuning: &CameraTuning) -> ModeOutput {
         self.object_rotation = rotate_held(self.object_rotation, input.look);
-        let frame = RigFrame { pivot: self.object, distance_m: self.distance_m, fov_deg: tuning.aim.fov_deg, ..default() };
+        let frame =
+            RigFrame { pivot: self.object, distance_m: self.distance_m, fov_deg: tuning.aim.fov_deg, ..default() };
         ModeOutput { frame, smoothed: false, collides: false }
     }
 }

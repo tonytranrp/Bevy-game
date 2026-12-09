@@ -20,22 +20,13 @@ pub(super) fn plugin(app: &mut App) {
         .add_observer(request_resume_from_input)
         .add_systems(
             Update,
-            (
-                request_pause_on_focus_loss.run_if(in_state(GameState::Playing)),
-                handle_app_requests,
-            )
+            (request_pause_on_focus_loss.run_if(in_state(GameState::Playing)), handle_app_requests)
                 .chain()
                 .in_set(GameSet::Logic),
         )
         .add_systems(OnEnter(GameState::Paused), enter_paused)
         .add_systems(OnEnter(GameState::Playing), enter_playing)
-        .add_systems(
-            OnTransition {
-                exited: GameState::Paused,
-                entered: GameState::Playing,
-            },
-            report_resumed,
-        )
+        .add_systems(OnTransition { exited: GameState::Paused, entered: GameState::Playing }, report_resumed)
         .add_systems(OnExit(AppState::InGame), leave_game);
 }
 
@@ -48,10 +39,7 @@ fn request_resume_from_input(_back: On<Start<MenuBack>>, mut requests: MessageWr
 }
 
 /// Alt-Tab or clicking another window pauses the game.
-fn request_pause_on_focus_loss(
-    mut focus: MessageReader<WindowFocused>,
-    mut requests: MessageWriter<PauseRequested>,
-) {
+fn request_pause_on_focus_loss(mut focus: MessageReader<WindowFocused>, mut requests: MessageWriter<PauseRequested>) {
     if focus.read().any(|event| !event.focused) {
         requests.write(PauseRequested);
     }

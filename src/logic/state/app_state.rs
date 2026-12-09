@@ -61,9 +61,8 @@ fn handle_flow_requests(
 
 /// The hub intro after leaving `screen`: the cinematic after a hand-off screen, else none.
 fn hub_intro_after(plan: Option<&LoadingPlan>, screen: LoadingScreenId) -> HubIntro {
-    let hands_off = plan
-        .and_then(|plan| plan.screen(screen))
-        .is_some_and(|screen| screen.exit == ScreenExit::AwaitContinue);
+    let hands_off =
+        plan.and_then(|plan| plan.screen(screen)).is_some_and(|screen| screen.exit == ScreenExit::AwaitContinue);
     if hands_off { HubIntro::Cinematic } else { HubIntro::Ready }
 }
 
@@ -77,10 +76,7 @@ fn report_app_state_changes(
     mut changed: MessageWriter<AppStateChanged>,
 ) {
     for transition in transitions.read() {
-        changed.write(AppStateChanged {
-            from: transition.exited,
-            to: transition.entered,
-        });
+        changed.write(AppStateChanged { from: transition.exited, to: transition.entered });
     }
 }
 
@@ -101,17 +97,13 @@ mod tests {
         screen: LoadingScreenId,
         cursor: &mut MessageCursor<StateTransitionEvent<AppState>>,
     ) -> usize {
-        app.world_mut()
-            .resource_mut::<Messages<LeaveLoadingRequested>>()
-            .write(LeaveLoadingRequested { screen });
+        app.world_mut().resource_mut::<Messages<LeaveLoadingRequested>>().write(LeaveLoadingRequested { screen });
         let mut entered_menu = 0;
         for _ in 0..2 {
             app.update();
             let transitions = app.world().resource::<Messages<StateTransitionEvent<AppState>>>();
-            entered_menu += cursor
-                .read(transitions)
-                .filter(|transition| transition.entered == Some(AppState::MainMenu))
-                .count();
+            entered_menu +=
+                cursor.read(transitions).filter(|transition| transition.entered == Some(AppState::MainMenu)).count();
         }
         entered_menu
     }

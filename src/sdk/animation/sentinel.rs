@@ -109,14 +109,24 @@ impl SentinelNodes {
 }
 
 /// Builds the graph; `targets` assigns every animated bone to its mask group.
-pub fn build_graph(clips: &SentinelClips, targets: impl IntoIterator<Item = (AnimationTargetId, BodyPart)>) -> (AnimationGraph, SentinelNodes) {
+pub fn build_graph(
+    clips: &SentinelClips,
+    targets: impl IntoIterator<Item = (AnimationTargetId, BodyPart)>,
+) -> (AnimationGraph, SentinelNodes) {
     let mut graph = AnimationGraph::new();
     let root = graph.root;
     for (target, part) in targets {
         graph.add_target_to_mask_group(target, part.group());
     }
     let mut body = |clip: &Handle<AnimationClip>| graph.add_clip_with_mask(clip.clone(), BODY_MASK, 1.0, root);
-    let (idle, walk, run, air, land, crouch) = (body(&clips.idle), body(&clips.walk), body(&clips.run), body(&clips.air), body(&clips.land), body(&clips.crouch));
+    let (idle, walk, run, air, land, crouch) = (
+        body(&clips.idle),
+        body(&clips.walk),
+        body(&clips.run),
+        body(&clips.air),
+        body(&clips.land),
+        body(&clips.crouch),
+    );
     let left_arm = graph.add_clip_with_mask(clips.left_arm.clone(), LEFT_ARM_MASK, 1.0, root);
     let right_arm = graph.add_clip_with_mask(clips.right_arm.clone(), RIGHT_ARM_MASK, 1.0, root);
     // Event-only clips have no curves: they animate nothing whatever their weight.
@@ -148,7 +158,12 @@ fn pose(player: &mut AnimationPlayer, node: AnimationNodeIndex, weight: f32, tim
 const STEP_RESYNC: f32 = 0.02;
 
 /// Shows `state` on `player`: weights, seek times, and the footstep clip of the step source.
-pub fn apply_state(player: &mut AnimationPlayer, nodes: &SentinelNodes, state: &LocomotionState, tuning: &CharacterTuning) {
+pub fn apply_state(
+    player: &mut AnimationPlayer,
+    nodes: &SentinelNodes,
+    state: &LocomotionState,
+    tuning: &CharacterTuning,
+) {
     let w = &state.weights;
     let (walk_key, run_key, idle_key) = state.cycle_keys(tuning);
     let p = &tuning.poses;
@@ -156,7 +171,12 @@ pub fn apply_state(player: &mut AnimationPlayer, nodes: &SentinelNodes, state: &
     pose(player, nodes.walk, w.walk, tuning.key_time(walk_key));
     pose(player, nodes.run, w.run, tuning.key_time(run_key));
     pose(player, nodes.air, w.air, tuning.key_time(key_between(p.air_keys, state.air_tuck)));
-    pose(player, nodes.land, w.land, tuning.key_time(state.landing.map_or(0.0, |landing| landing_key(landing, tuning))));
+    pose(
+        player,
+        nodes.land,
+        w.land,
+        tuning.key_time(state.landing.map_or(0.0, |landing| landing_key(landing, tuning))),
+    );
     pose(player, nodes.crouch, w.crouch, tuning.key_time(key_between(p.crouch_keys, state.crouch)));
     pose(player, nodes.left_arm, 1.0, tuning.key_time(0.0));
     pose(player, nodes.right_arm, 1.0, tuning.key_time(0.0));
@@ -185,7 +205,18 @@ mod tests {
 
     fn clips() -> SentinelClips {
         let h = || Handle::<AnimationClip>::default();
-        SentinelClips { idle: h(), walk: h(), run: h(), air: h(), land: h(), crouch: h(), left_arm: h(), right_arm: h(), walk_steps: h(), run_steps: h() }
+        SentinelClips {
+            idle: h(),
+            walk: h(),
+            run: h(),
+            air: h(),
+            land: h(),
+            crouch: h(),
+            left_arm: h(),
+            right_arm: h(),
+            walk_steps: h(),
+            run_steps: h(),
+        }
     }
 
     #[test]
@@ -199,7 +230,9 @@ mod tests {
     #[test]
     fn masks_give_each_bone_exactly_one_owner_kind() {
         // A body node animates the body group only; each arm node its arm only.
-        for (mask, owned) in [(BODY_MASK, BodyPart::Body), (LEFT_ARM_MASK, BodyPart::LeftArm), (RIGHT_ARM_MASK, BodyPart::RightArm)] {
+        for (mask, owned) in
+            [(BODY_MASK, BodyPart::Body), (LEFT_ARM_MASK, BodyPart::LeftArm), (RIGHT_ARM_MASK, BodyPart::RightArm)]
+        {
             for part in [BodyPart::LeftArm, BodyPart::RightArm, BodyPart::Body] {
                 let excluded = mask & (1 << part.group()) != 0;
                 assert_eq!(!excluded, part == owned, "{mask:#b} {part:?}");
@@ -214,7 +247,13 @@ mod tests {
         let (graph, nodes) = build_graph(&clips(), [(knee, BodyPart::Body), (finger, BodyPart::RightArm)]);
         assert_eq!(graph.mask_groups.get(&knee).copied(), Some(1 << 2));
         assert_eq!(graph.mask_groups.get(&finger).copied(), Some(1 << 1));
-        for (node, mask) in [(nodes.walk, BODY_MASK), (nodes.crouch, BODY_MASK), (nodes.left_arm, LEFT_ARM_MASK), (nodes.right_arm, RIGHT_ARM_MASK), (nodes.run_steps, 0)] {
+        for (node, mask) in [
+            (nodes.walk, BODY_MASK),
+            (nodes.crouch, BODY_MASK),
+            (nodes.left_arm, LEFT_ARM_MASK),
+            (nodes.right_arm, RIGHT_ARM_MASK),
+            (nodes.run_steps, 0),
+        ] {
             assert_eq!(graph.get(node).map(|n| n.mask), Some(mask));
         }
     }

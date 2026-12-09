@@ -16,7 +16,13 @@ pub struct HoleMask {
     bits: Vec<u64>,
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"
+    )
+)]
 impl HoleMask {
     /// A mask with no holes for a grid of `cells_per_side` x `cells_per_side` cells.
     pub fn new(cells_per_side: u32) -> Self {
@@ -51,9 +57,7 @@ impl HoleMask {
 
     /// True if cell `(col, row)` is a hole (false out of range).
     pub fn is_hole(&self, col: u32, row: u32) -> bool {
-        self.bit(col, row)
-            .and_then(|(word, mask)| self.bits.get(word).map(|bits| bits & mask != 0))
-            .unwrap_or(false)
+        self.bit(col, row).and_then(|(word, mask)| self.bits.get(word).map(|bits| bits & mask != 0)).unwrap_or(false)
     }
 
     /// True if any cell in `cols x rows` (half-open ranges) is a hole.

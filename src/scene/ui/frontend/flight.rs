@@ -44,9 +44,7 @@ pub(super) fn record_spot_rects(
     mut rects: ResMut<SpotRects>,
 ) {
     for (entity, slot, node, transform) in &slots {
-        let holds_its_element = heroes
-            .iter()
-            .any(|hero| hero.docked.is_some_and(|docked| docked.slot == entity));
+        let holds_its_element = heroes.iter().any(|hero| hero.docked.is_some_and(|docked| docked.slot == entity));
         if !holds_its_element {
             continue;
         }
@@ -90,11 +88,8 @@ pub(super) fn place_heroes(
                 (Some(_), _) => (Vec2::ZERO, 1.0, false),
             },
         };
-        let wanted = UiTransform {
-            translation: Val2::px(translation.x, translation.y),
-            scale: Vec2::splat(scale),
-            ..default()
-        };
+        let wanted =
+            UiTransform { translation: Val2::px(translation.x, translation.y), scale: Vec2::splat(scale), ..default() };
         transform.set_if_neq(wanted);
         let alpha = if laid_out { driver.alpha.clamp(0.0, 1.0) } else { 0.0 };
         fade.set_if_neq(UiFade { alpha });

@@ -26,7 +26,9 @@ use super::desc::{TerrainBuildProgress, TerrainDesc, TerrainFailed, TerrainReady
 use super::heightmap::Heightmap;
 use super::holes::HoleMask;
 use super::material::{TerrainMaterial, terrain_material};
-use super::mesh::{ChunkBuildInput, ChunkJob, ChunkMeshData, build_chunk_mesh, free_task_slots, order_jobs, UploadBudget};
+use super::mesh::{
+    ChunkBuildInput, ChunkJob, ChunkMeshData, UploadBudget, build_chunk_mesh, free_task_slots, order_jobs,
+};
 use crate::utils::math::heightfield::ChunkLayout;
 
 /// The terrain build systems (in `Update`). Order game systems that need a ready terrain
@@ -36,7 +38,10 @@ pub struct TerrainSystems;
 
 /// The data a built terrain answers queries from (inserted on the root by the build).
 #[derive(Component, Debug, Clone)]
-#[expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay")]
+#[expect(
+    dead_code,
+    reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"
+)]
 pub struct TerrainData {
     /// The heights actually used (size override applied).
     pub map: Heightmap,
@@ -60,7 +65,10 @@ pub struct TerrainBuild {
     max_in_flight: u32,
 }
 
-#[expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay")]
+#[expect(
+    dead_code,
+    reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"
+)]
 impl TerrainBuild {
     /// Mesh tasks currently on the task pool.
     pub fn tasks_in_flight(&self) -> usize {
@@ -90,7 +98,11 @@ fn prepare(desc: &TerrainDesc, map: &Heightmap, tuning: &TerrainTuning) -> Resul
         None => map.clone(),
     };
     let layout = ChunkLayout::new(map.samples(), tuning.chunk_cells).ok_or_else(|| {
-        format!("heightmap has {} samples per side; samples - 1 must be a multiple of {}", map.samples(), tuning.chunk_cells)
+        format!(
+            "heightmap has {} samples per side; samples - 1 must be a multiple of {}",
+            map.samples(),
+            tuning.chunk_cells
+        )
     })?;
     if let Some(holes) = &desc.holes
         && holes.cells_per_side() != map.samples() - 1
@@ -213,14 +225,18 @@ pub fn start_mesh_tasks(mut builds: Query<&mut TerrainBuild>) {
         for _ in 0..slots {
             let Some(job) = build.pending.pop_front() else { break };
             let input = build.input.clone();
-            let task = AsyncComputeTaskPool::get().spawn(async move { build_chunk_mesh(&input, job.coord, job.stride, job.origin) });
+            let task = AsyncComputeTaskPool::get()
+                .spawn(async move { build_chunk_mesh(&input, job.coord, job.stride, job.origin) });
             build.running.push((job, task));
         }
     }
 }
 
 /// Step 3 (see the module doc).
-pub fn poll_terrain_tasks(mut commands: Commands, mut builds: Query<(Entity, &mut TerrainBuild, &mut TerrainBuildProgress)>) {
+pub fn poll_terrain_tasks(
+    mut commands: Commands,
+    mut builds: Query<(Entity, &mut TerrainBuild, &mut TerrainBuildProgress)>,
+) {
     for (root, mut build, mut progress) in &mut builds {
         let build = &mut *build;
         let mut index = 0;
@@ -283,7 +299,10 @@ pub fn upload_chunk_meshes(
                 ChildOf(job.chunk),
             ));
         }
-        let idle = build.pending.is_empty() && build.running.is_empty() && build.finished.is_empty() && build.collider.is_none();
+        let idle = build.pending.is_empty()
+            && build.running.is_empty()
+            && build.finished.is_empty()
+            && build.collider.is_none();
         if idle && progress.is_complete() {
             info!("terrain {root}: ready ({} meshes)", progress.meshes_ready);
             commands.entity(root).remove::<TerrainBuild>().insert(TerrainReady);

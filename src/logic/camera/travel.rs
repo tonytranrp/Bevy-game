@@ -31,7 +31,11 @@ pub fn travel_response(travel: Travel) -> TravelResponse {
 }
 
 /// `CameraSet::Input`: travel facts -> one cut order per frame.
-pub fn cut_on_travel(mut teleports: MessageReader<LocalTeleportCompleted>, mut entered: MessageReader<RegionEntered>, mut cuts: MessageWriter<CameraCutRequested>) {
+pub fn cut_on_travel(
+    mut teleports: MessageReader<LocalTeleportCompleted>,
+    mut entered: MessageReader<RegionEntered>,
+    mut cuts: MessageWriter<CameraCutRequested>,
+) {
     let travels = teleports.read().map(|_| Travel::LocalTeleport).chain(entered.read().map(|_| Travel::RegionEntered));
     if travels.map(travel_response).any(|response| response.cut) {
         cuts.write(CameraCutRequested);

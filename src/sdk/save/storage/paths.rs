@@ -57,7 +57,9 @@ fn dev_root() -> Option<PathBuf> {
 
 impl Default for SaveRoot {
     fn default() -> Self {
-        let root = dev_root().or_else(|| dirs::data_local_dir().map(|base| base.join(APP_FOLDER))).map(|base| base.join(SAVES_FOLDER));
+        let root = dev_root()
+            .or_else(|| dirs::data_local_dir().map(|base| base.join(APP_FOLDER)))
+            .map(|base| base.join(SAVES_FOLDER));
         Self(root)
     }
 }

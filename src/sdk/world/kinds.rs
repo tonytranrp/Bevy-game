@@ -26,15 +26,8 @@ pub enum WeatherKind {
 
 impl WeatherKind {
     /// Every weather state.
-    pub const ALL: [Self; 7] = [
-        Self::Clear,
-        Self::Cloudy,
-        Self::Overcast,
-        Self::LightRain,
-        Self::Storm,
-        Self::Fog,
-        Self::Windy,
-    ];
+    pub const ALL: [Self; 7] =
+        [Self::Clear, Self::Cloudy, Self::Overcast, Self::LightRain, Self::Storm, Self::Fog, Self::Windy];
 }
 
 /// The kind of an energy site: picks its output model (`assets/config/energy_sites.ron`).

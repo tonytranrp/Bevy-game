@@ -37,9 +37,10 @@ pub fn device_kind(binding: &Binding) -> DeviceKind {
     match binding {
         Binding::GamepadButton(_) | Binding::GamepadAxis(_) => DeviceKind::Gamepad,
         Binding::AnyKey | Binding::Custom(_) | Binding::None => DeviceKind::Any,
-        Binding::Keyboard { .. } | Binding::MouseButton { .. } | Binding::MouseMotion { .. } | Binding::MouseWheel { .. } => {
-            DeviceKind::KeyboardMouse
-        }
+        Binding::Keyboard { .. }
+        | Binding::MouseButton { .. }
+        | Binding::MouseMotion { .. }
+        | Binding::MouseWheel { .. } => DeviceKind::KeyboardMouse,
     }
 }
 
@@ -111,11 +112,15 @@ pub fn parse_change(text: &str) -> Result<RebindChange, RebindRefusal> {
     }
     let mod_keys = ModKeys::empty();
     match kind.trim() {
-        "key" => ron::from_str(value).map(|key| RebindChange::Bind(Binding::Keyboard { key, mod_keys })).map_err(|_| bad()),
-        "mouse" => {
-            ron::from_str(value).map(|button| RebindChange::Bind(Binding::MouseButton { button, mod_keys })).map_err(|_| bad())
+        "key" => {
+            ron::from_str(value).map(|key| RebindChange::Bind(Binding::Keyboard { key, mod_keys })).map_err(|_| bad())
         }
-        "pad" => ron::from_str(value).map(|button| RebindChange::Bind(Binding::GamepadButton(button))).map_err(|_| bad()),
+        "mouse" => ron::from_str(value)
+            .map(|button| RebindChange::Bind(Binding::MouseButton { button, mod_keys }))
+            .map_err(|_| bad()),
+        "pad" => {
+            ron::from_str(value).map(|button| RebindChange::Bind(Binding::GamepadButton(button))).map_err(|_| bad())
+        }
         "clear" => match value {
             "keyboard_mouse" => Ok(RebindChange::Clear(DeviceKind::KeyboardMouse)),
             "gamepad" => Ok(RebindChange::Clear(DeviceKind::Gamepad)),
@@ -240,7 +245,10 @@ mod tests {
         assert_eq!(profile.validate(), Ok(()));
         assert!(profile.actions.contains_key("gameplay.jump"));
         assert!(profile.actions.contains_key("menu.back"));
-        assert_eq!(profile.bindings("gameplay.jump"), [key(KeyCode::Space), Binding::GamepadButton(GamepadButton::South)]);
+        assert_eq!(
+            profile.bindings("gameplay.jump"),
+            [key(KeyCode::Space), Binding::GamepadButton(GamepadButton::South)]
+        );
     }
 
     #[test]
@@ -253,7 +261,9 @@ mod tests {
         assert_eq!(parse_change("pad:North"), Ok(RebindChange::Bind(Binding::GamepadButton(GamepadButton::North))));
         assert_eq!(parse_change("clear:gamepad"), Ok(RebindChange::Clear(DeviceKind::Gamepad)));
         assert_eq!(parse_change("clear:keyboard_mouse"), Ok(RebindChange::Clear(DeviceKind::KeyboardMouse)));
-        for bad in ["", "key", "key:", "key:NoSuchKey", "pad:Sideways", "joystick:A", "clear:all", "key:Key F", "key:(x)"] {
+        for bad in
+            ["", "key", "key:", "key:NoSuchKey", "pad:Sideways", "joystick:A", "clear:all", "key:Key F", "key:(x)"]
+        {
             assert!(matches!(parse_change(bad), Err(RebindRefusal::BadBinding(_))), "{bad:?}");
         }
     }
@@ -283,7 +293,8 @@ mod tests {
             profile.rebind("gameplay.move", RebindChange::Bind(key(KeyCode::KeyT))),
             Err(RebindRefusal::NotRebindable("gameplay.move".into()))
         );
-        let keyboard_only = profile.rebind("gameplay.pause", RebindChange::Clear(DeviceKind::Gamepad)).expect("Esc left");
+        let keyboard_only =
+            profile.rebind("gameplay.pause", RebindChange::Clear(DeviceKind::Gamepad)).expect("Esc left");
         assert_eq!(
             keyboard_only.rebind("gameplay.pause", RebindChange::Clear(DeviceKind::KeyboardMouse)),
             Err(RebindRefusal::LastBinding("gameplay.pause".into()))

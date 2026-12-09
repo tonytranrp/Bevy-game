@@ -16,9 +16,9 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 
 use super::spawn::{FallbackBody, SentinelInstance};
 use crate::events::messages::player::PlacePlayerRequested;
+use crate::logic::character::animation::CharacterAnimation;
 use crate::logic::player::Player;
 use crate::logic::player::components::{MoveIntent, WantsCrouch, WantsJump, WantsSprint};
-use crate::logic::character::animation::CharacterAnimation;
 use crate::sdk::schedule::{AppState, GameSet, GameState};
 use crate::sdk::terrain::TerrainQuery;
 
@@ -107,7 +107,12 @@ pub(super) fn plugin(app: &mut App) {
         capsule_only: env("SENTINEL_CAPSULE_ONLY").is_some_and(|v| v == "1"),
         ..default()
     };
-    if run.script.is_empty() && run.place_at.is_none() && run.shots.is_empty() && run.exit_after.is_none() && !run.capsule_only {
+    if run.script.is_empty()
+        && run.place_at.is_none()
+        && run.shots.is_empty()
+        && run.exit_after.is_none()
+        && !run.capsule_only
+    {
         return;
     }
     info!("dev player run: {run:?}");
@@ -119,7 +124,12 @@ pub(super) fn plugin(app: &mut App) {
     app.add_systems(Update, capsule_only.run_if(in_state(AppState::InGame)));
 }
 
-fn place_on_terrain(mut run: ResMut<DevRun>, terrain: TerrainQuery, players: Query<Entity, With<Player>>, mut orders: MessageWriter<PlacePlayerRequested>) {
+fn place_on_terrain(
+    mut run: ResMut<DevRun>,
+    terrain: TerrainQuery,
+    players: Query<Entity, With<Player>>,
+    mut orders: MessageWriter<PlacePlayerRequested>,
+) {
     let (false, Some(xz)) = (run.placed, run.place_at) else { return };
     let (Some(height), Some(player)) = (terrain.height_at(xz), players.iter().next()) else { return };
     orders.write(PlacePlayerRequested { player, at: Transform::from_xyz(xz.x, height + 0.05, xz.y) });
@@ -173,7 +183,11 @@ fn capture(mut commands: Commands, time: Res<Time>, mut run: ResMut<DevRun>, mut
 }
 
 /// Every half second: the blend state (weights, phase, crouch, air) for the run log.
-fn log_animation(time: Res<Time>, mut since: Local<f32>, players: Query<(&Transform, &CharacterAnimation), With<Player>>) {
+fn log_animation(
+    time: Res<Time>,
+    mut since: Local<f32>,
+    players: Query<(&Transform, &CharacterAnimation), With<Player>>,
+) {
     *since += time.delta_secs();
     if *since < 0.5 {
         return;
@@ -189,7 +203,12 @@ fn log_animation(time: Res<Time>, mut since: Local<f32>, players: Query<(&Transf
     }
 }
 
-fn capsule_only(run: Res<DevRun>, mut commands: Commands, instances: Query<Entity, With<SentinelInstance>>, mut capsules: Query<&mut Visibility, With<FallbackBody>>) {
+fn capsule_only(
+    run: Res<DevRun>,
+    mut commands: Commands,
+    instances: Query<Entity, With<SentinelInstance>>,
+    mut capsules: Query<&mut Visibility, With<FallbackBody>>,
+) {
     if !run.capsule_only {
         return;
     }

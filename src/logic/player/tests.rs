@@ -13,7 +13,9 @@ use bevy::time::{TimePlugin, TimeUpdateStrategy};
 use super::PlayerPlugin;
 use super::components::{BodyFollow, MoveIntent, Player, PlayerBody, WantsJump};
 use crate::events::EventsPlugin;
-use crate::events::messages::player::{MovementMode, MovementModeChanged, PlacePlayerRequested, PlayerJumped, PlayerLanded, PlayerPlaced};
+use crate::events::messages::player::{
+    MovementMode, MovementModeChanged, PlacePlayerRequested, PlayerJumped, PlayerLanded, PlayerPlaced,
+};
 use crate::sdk::physics::controller::character_body;
 use crate::sdk::physics::{BodyTrack, CharacterControlConfig, CharacterMotion, ControllerTuning, PhysicsPlugin};
 use crate::sdk::schedule::{AppState, SchedulePlugin};
@@ -24,7 +26,8 @@ fn app() -> App {
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .add_plugins((SchedulePlugin, EventsPlugin, PhysicsPlugin, PlayerPlugin));
     app.world_mut().resource_mut::<NextState<AppState>>().set(AppState::InGame);
-    app.world_mut().spawn((crate::sdk::physics::wall_collider(Vec3::new(60.0, 0.5, 60.0)), Transform::from_xyz(0.0, -0.5, 0.0)));
+    app.world_mut()
+        .spawn((crate::sdk::physics::wall_collider(Vec3::new(60.0, 0.5, 60.0)), Transform::from_xyz(0.0, -0.5, 0.0)));
     app.update();
     app
 }
@@ -34,7 +37,14 @@ fn player_bundle(world: &mut World, feet: Vec3) -> (Entity, Entity) {
     let config = world.resource::<CharacterControlConfig>().clone();
     let tuning = world.resource::<ControllerTuning>().clone();
     let body = world.spawn(character_body(&tuning, &config, feet)).id();
-    let player = world.spawn((Player, PlayerBody(body), BodyFollow { feet_offset_m: tuning.body.float_height_m() }, Transform::from_translation(feet))).id();
+    let player = world
+        .spawn((
+            Player,
+            PlayerBody(body),
+            BodyFollow { feet_offset_m: tuning.body.float_height_m() },
+            Transform::from_translation(feet),
+        ))
+        .id();
     (player, body)
 }
 
@@ -76,7 +86,10 @@ fn placement_moves_the_player_and_its_body_and_reports_once() {
     assert_eq!(at.translation, target);
     assert!((at.rotation - Quat::from_rotation_y(1.2)).length() < 1e-5, "yaw only: {}", at.rotation);
     let shown = feet(&app, player);
-    assert!((shown.translation - target).length() < 1e-3 && (shown.rotation - at.rotation).length() < 1e-6, "{shown:?}");
+    assert!(
+        (shown.translation - target).length() < 1e-3 && (shown.rotation - at.rotation).length() < 1e-6,
+        "{shown:?}"
+    );
     let float = app.world().resource::<ControllerTuning>().body.float_height_m();
     let track = app.world().get::<BodyTrack>(body).copied().expect("track");
     assert!((track.current - (target + Vec3::Y * float)).length() < 0.02, "the body moved with it: {track:?}");
@@ -91,10 +104,17 @@ fn placement_moves_the_player_and_its_body_and_reports_once() {
 #[derive(Resource)]
 struct SpawnAndPlace(Vec3);
 
-fn spawn_and_place(mut commands: Commands, order: Option<Res<SpawnAndPlace>>, config: Res<CharacterControlConfig>, tuning: Res<ControllerTuning>, mut orders: MessageWriter<PlacePlayerRequested>) {
+fn spawn_and_place(
+    mut commands: Commands,
+    order: Option<Res<SpawnAndPlace>>,
+    config: Res<CharacterControlConfig>,
+    tuning: Res<ControllerTuning>,
+    mut orders: MessageWriter<PlacePlayerRequested>,
+) {
     let Some(order) = order else { return };
     let body = commands.spawn(character_body(&tuning, &config, Vec3::ZERO)).id();
-    let player = commands.spawn((Player, PlayerBody(body), BodyFollow { feet_offset_m: 1.0 }, Transform::default())).id();
+    let player =
+        commands.spawn((Player, PlayerBody(body), BodyFollow { feet_offset_m: 1.0 }, Transform::default())).id();
     orders.write(PlacePlayerRequested { player, at: Transform::from_translation(order.0) });
     commands.remove_resource::<SpawnAndPlace>();
 }
@@ -122,7 +142,11 @@ fn orders_for_non_players_are_ignored() {
     send(&mut app, PlacePlayerRequested { player: gone, at: Transform::IDENTITY });
     app.update();
     assert!(drain(&app, &mut placed).is_empty());
-    assert_eq!(app.world().get::<Transform>(stranger).map(|t| t.translation), Some(Vec3::new(1.0, 2.0, 3.0)), "untouched");
+    assert_eq!(
+        app.world().get::<Transform>(stranger).map(|t| t.translation),
+        Some(Vec3::new(1.0, 2.0, 3.0)),
+        "untouched"
+    );
 }
 
 #[test]

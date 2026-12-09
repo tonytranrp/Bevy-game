@@ -20,11 +20,7 @@ pub struct HudRoot;
 pub fn plugin(app: &mut App) {
     app.add_systems(OnEnter(AppState::InGame), spawn_hud).add_systems(
         Update,
-        (
-            toggle_hud_on_pause,
-            controls_hint::rebuild_controls_hint,
-            status::update_status,
-        )
+        (toggle_hud_on_pause, controls_hint::rebuild_controls_hint, status::update_status)
             .in_set(GameSet::Presentation),
     );
 }
@@ -33,16 +29,9 @@ fn spawn_hud(mut commands: Commands, tuning: Res<UiTuning>) {
     commands.spawn((
         Name::new("HUD"),
         HudRoot,
-        Node {
-            width: percent(100),
-            height: percent(100),
-            ..default()
-        },
+        Node { width: percent(100), height: percent(100), ..default() },
         DespawnOnExit(AppState::InGame),
-        children![
-            controls_hint::controls_hint(tuning.text.hud_hint),
-            status::status_line(tuning.text.hud_status)
-        ],
+        children![controls_hint::controls_hint(tuning.text.hud_hint), status::status_line(tuning.text.hud_status)],
     ));
 }
 

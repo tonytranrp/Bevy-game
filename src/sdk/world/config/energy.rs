@@ -76,12 +76,7 @@ pub enum OutputModel {
     Tidal { period_days: f32, phase_offset_days: f32 },
     /// Runs at rated while fuel lasts, burning `fuel_per_sec_at_rated` units per game second. A refuel order
     /// moves every accepted fuel item from the inventory into the stock (`units` per item), up to `max_fuel`.
-    Biomass {
-        initial_fuel: f32,
-        max_fuel: f32,
-        fuel_per_sec_at_rated: f32,
-        fuel_items: Vec<FuelItem>,
-    },
+    Biomass { initial_fuel: f32, max_fuel: f32, fuel_per_sec_at_rated: f32, fuel_items: Vec<FuelItem> },
 }
 
 /// An item a biomass site burns.
@@ -108,7 +103,13 @@ impl OutputModel {
     fn validate(&self, from: &str, errors: &mut Vec<WorldDataError>) {
         let what = |field: &str| format!("{from} {field}");
         match self {
-            Self::Hydro { initial_level, min_operating_level, base_inflow_per_sec, rain_inflow_per_sec, drain_per_sec_at_rated } => {
+            Self::Hydro {
+                initial_level,
+                min_operating_level,
+                base_inflow_per_sec,
+                rain_inflow_per_sec,
+                drain_per_sec_at_rated,
+            } => {
                 check_unit(errors, &what("initial_level"), *initial_level);
                 check_unit(errors, &what("min_operating_level"), *min_operating_level);
                 if *min_operating_level >= 1.0 {
@@ -200,7 +201,8 @@ impl EmbeddedData for EnergyConfig {
             let from = format!("energy kind {:?}", tuning.kind);
             check_positive(&mut errors, &format!("{from} rated_kw"), tuning.rated_kw);
             if tuning.model.kind() != tuning.kind {
-                errors.push(WorldDataError::BadNumber { what: format!("{from} model is for {:?}", tuning.model.kind()) });
+                errors
+                    .push(WorldDataError::BadNumber { what: format!("{from} model is for {:?}", tuning.model.kind()) });
             }
             if tuning.repair.steps == 0 || tuning.repair.step_cost.iter().any(|cost| cost.amount == 0) {
                 errors.push(WorldDataError::BadNumber { what: format!("{from} repair") });
@@ -252,7 +254,8 @@ mod tests {
         assert!(!wrong_model.validate().is_empty());
 
         let mut wind = shipped();
-        *model_mut(&mut wind, EnergySiteKind::Wind) = OutputModel::Wind { cut_in_mps: 5.0, rated_mps: 4.0, cut_out_mps: 25.0 };
+        *model_mut(&mut wind, EnergySiteKind::Wind) =
+            OutputModel::Wind { cut_in_mps: 5.0, rated_mps: 4.0, cut_out_mps: 25.0 };
         assert!(!wind.validate().is_empty());
 
         let mut hydro = shipped();

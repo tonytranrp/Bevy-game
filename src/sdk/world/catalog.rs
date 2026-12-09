@@ -9,9 +9,9 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 
-use crate::sdk::assets::embedded::EmbeddedData;
 use super::ids::{RegionId, SiteId, TeleportPointId};
 use super::validate::{WorldDataError, validate_catalog};
+use crate::sdk::assets::embedded::EmbeddedData;
 
 const CATALOG_RON: &str = include_str!("../../../assets/config/regions.ron");
 

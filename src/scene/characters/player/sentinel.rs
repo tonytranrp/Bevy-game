@@ -101,7 +101,11 @@ fn ancestors<'a>(hierarchy: &'a NamedHierarchy, name: &str) -> Vec<&'a str> {
     out
 }
 
-fn find_animation_player(root: Entity, children: &Query<&Children>, players: &Query<Entity, With<AnimationPlayer>>) -> Option<Entity> {
+fn find_animation_player(
+    root: Entity,
+    children: &Query<&Children>,
+    players: &Query<Entity, With<AnimationPlayer>>,
+) -> Option<Entity> {
     std::iter::once(root).chain(children.iter_descendants(root)).find(|entity| players.contains(*entity))
 }
 
@@ -111,12 +115,15 @@ fn bind(
     clips_store: &mut Assets<AnimationClip>,
 ) -> Result<(RigBinding, Entity, AnimationGraph, SentinelNodes), BindError> {
     let rig = inputs.rig.as_deref().ok_or(BindError::NotLoaded)?;
-    let (Some(gltf), Some(left), Some(right)) = (inputs.gltfs.get(&rig.gltf), inputs.legs.get(&rig.left), inputs.legs.get(&rig.right)) else {
+    let (Some(gltf), Some(left), Some(right)) =
+        (inputs.gltfs.get(&rig.gltf), inputs.legs.get(&rig.left), inputs.legs.get(&rig.right))
+    else {
         return Err(BindError::NotLoaded);
     };
     let hierarchy = collect_hierarchy(root, &inputs.children, &inputs.nodes);
     let binding = bind_rig([left, right], &hierarchy)?;
-    let clip = |name: &str| gltf.named_animations.get(name).cloned().ok_or_else(|| BindError::MissingClip(name.to_owned()));
+    let clip =
+        |name: &str| gltf.named_animations.get(name).cloned().ok_or_else(|| BindError::MissingClip(name.to_owned()));
     let names = &inputs.tuning.clips;
     let clips = SentinelClips {
         idle: clip(&names.idle)?,
@@ -130,7 +137,8 @@ fn bind(
         walk_steps: clips_store.add(footstep_clip(&inputs.tuning.walk)),
         run_steps: clips_store.add(footstep_clip(&inputs.tuning.run)),
     };
-    let animation_player = find_animation_player(root, &inputs.children, &inputs.players).ok_or(BindError::NoAnimationPlayer)?;
+    let animation_player =
+        find_animation_player(root, &inputs.children, &inputs.players).ok_or(BindError::NoAnimationPlayer)?;
     let targets: Vec<(AnimationTargetId, BodyPart)> = std::iter::once(root)
         .chain(inputs.children.iter_descendants(root))
         .filter_map(|entity| inputs.targets.get(entity).ok())
@@ -183,7 +191,10 @@ fn show_animation(
     mut players: Query<&mut AnimationPlayer>,
 ) {
     for (model, mut binding) in &mut models {
-        let (Ok(animation), Ok(mut player)) = (animations.get(model.player), players.get_mut(model.animation_player)) else { continue };
+        let (Ok(animation), Ok(mut player)) = (animations.get(model.player), players.get_mut(model.animation_player))
+        else {
+            continue;
+        };
         apply_state(&mut player, &model.nodes, &animation.state, &tuning);
         let blend = animation.state.root_rest_blend();
         if (binding.root_rest_blend - blend).abs() > f32::EPSILON {
@@ -213,10 +224,15 @@ mod tests {
         assert!(clip.curves().is_empty(), "events only: it animates nothing");
 
         let mut app = App::new();
-        app.add_plugins((TaskPoolPlugin::default(), AssetPlugin::default(), TimePlugin, bevy::animation::AnimationPlugin))
-            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(40)))
-            .init_resource::<Steps>()
-            .add_observer(|step: On<Footstep>, mut steps: ResMut<Steps>| steps.0.push(step.foot));
+        app.add_plugins((
+            TaskPoolPlugin::default(),
+            AssetPlugin::default(),
+            TimePlugin,
+            bevy::animation::AnimationPlugin,
+        ))
+        .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(40)))
+        .init_resource::<Steps>()
+        .add_observer(|step: On<Footstep>, mut steps: ResMut<Steps>| steps.0.push(step.foot));
         let clip = app.world_mut().resource_mut::<Assets<AnimationClip>>().add(clip);
         let (graph, node) = AnimationGraph::from_clip(clip);
         let graph = app.world_mut().resource_mut::<Assets<AnimationGraph>>().add(graph);

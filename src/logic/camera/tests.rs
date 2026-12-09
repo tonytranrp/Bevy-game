@@ -13,16 +13,16 @@ use bevy::time::{TimePlugin, TimeUpdateStrategy};
 
 use super::CameraRulesPlugin;
 use super::mode_rules::priority;
+use crate::events::EventsPlugin;
 use crate::events::messages::camera::*;
 use crate::events::messages::world::LocalTeleportCompleted;
-use crate::events::EventsPlugin;
 use crate::logic::player::components::{CameraIntent, LookIntent, MoveIntent};
 use crate::logic::player::{Player, PlayerPlugin};
 use crate::sdk::camera::modes::fixed::FixedShot;
 use crate::sdk::camera::modes::{OrbitState, ShoulderSide, aim::AimState};
 use crate::sdk::camera::{
-    CameraBrain, CameraEffects, CameraFollow, CameraMode, CameraModeKind, CameraPlugin, CameraTuning, RenderProfileKind, RigInput,
-    VirtualCamera, game_camera,
+    CameraBrain, CameraEffects, CameraFollow, CameraMode, CameraModeKind, CameraPlugin, CameraTuning,
+    RenderProfileKind, RigInput, VirtualCamera, game_camera,
 };
 use crate::sdk::schedule::{AppState, GameState, SchedulePlugin};
 use crate::sdk::settings::{CameraSettings, GameSettingsPlugin};
@@ -67,7 +67,13 @@ fn spawn_rig(app: &mut App) -> Rig {
     let profile = tuning.profiles.get(RenderProfileKind::High);
     let camera = world
         .spawn((
-            game_camera(RenderProfileKind::High, profile, tuning.fov.default_deg, tuning.lens.near_m, tuning.lens.far_m),
+            game_camera(
+                RenderProfileKind::High,
+                profile,
+                tuning.fov.default_deg,
+                tuning.lens.near_m,
+                tuning.lens.far_m,
+            ),
             CameraBrain::default(),
             RigInput::default(),
             CameraEffects::default(),
@@ -76,10 +82,25 @@ fn spawn_rig(app: &mut App) -> Rig {
         ))
         .id();
     let orbit = world
-        .spawn(VirtualCamera::new(camera, CameraMode::ThirdPersonOrbit(OrbitState::new(0.0, tuning.orbit.start_pitch_deg.to_radians(), tuning.orbit.distance_m.default, ShoulderSide::Right)), priority::ORBIT, true))
+        .spawn(VirtualCamera::new(
+            camera,
+            CameraMode::ThirdPersonOrbit(OrbitState::new(
+                0.0,
+                tuning.orbit.start_pitch_deg.to_radians(),
+                tuning.orbit.distance_m.default,
+                ShoulderSide::Right,
+            )),
+            priority::ORBIT,
+            true,
+        ))
         .id();
     world.spawn(VirtualCamera::new(camera, CameraMode::Aim(AimState::new(0.0, 0.0)), priority::AIM, false));
-    world.spawn(VirtualCamera::new(camera, CameraMode::Fixed(FixedShot { position: Vec3::ZERO, yaw_deg: 0.0, pitch_deg: 0.0 }), priority::FIXED, false));
+    world.spawn(VirtualCamera::new(
+        camera,
+        CameraMode::Fixed(FixedShot { position: Vec3::ZERO, yaw_deg: 0.0, pitch_deg: 0.0 }),
+        priority::FIXED,
+        false,
+    ));
     Rig { player, camera, orbit }
 }
 
@@ -120,7 +141,11 @@ fn the_orbit_follows_the_player_from_behind() {
     let player_z = app.world().get::<Transform>(rig.player).expect("player").translation.z;
     assert!(player_z < -2.0, "the player walked north: {player_z}");
     let followed = camera_transform(&app, &rig);
-    assert!((followed.translation.z - player_z) > 1.0, "still behind: camera {}, player {player_z}", followed.translation.z);
+    assert!(
+        (followed.translation.z - player_z) > 1.0,
+        "still behind: camera {}, player {player_z}",
+        followed.translation.z
+    );
 }
 
 #[test]
@@ -152,7 +177,10 @@ fn aim_blends_in_and_strafes_the_body() {
     app.world_mut().get_mut::<CameraIntent>(rig.player).expect("intent").aim = true;
     app.update();
     app.update();
-    assert_eq!(drain(&app, &mut changed), vec![CameraModeChanged { from: Some(CameraModeKind::ThirdPersonOrbit), to: CameraModeKind::Aim }]);
+    assert_eq!(
+        drain(&app, &mut changed),
+        vec![CameraModeChanged { from: Some(CameraModeKind::ThirdPersonOrbit), to: CameraModeKind::Aim }]
+    );
     let mid = camera_transform(&app, &rig);
     assert!((mid.translation - before.translation).length() < 1.5, "blending, no jump");
     // Messages live two updates: collect them every frame.
@@ -163,13 +191,22 @@ fn aim_blends_in_and_strafes_the_body() {
     }
     assert_eq!(done, vec![CameraBlendFinished { to: CameraModeKind::Aim }]);
     let camera_yaw = crate::sdk::camera::pose::yaw_pitch_of(camera_transform(&app, &rig).rotation * Vec3::NEG_Z).0;
-    let body_yaw = crate::sdk::camera::pose::yaw_pitch_of(app.world().get::<Transform>(rig.player).expect("player").rotation * Vec3::NEG_Z).0;
-    assert!(crate::sdk::camera::pose::angle_delta(body_yaw, camera_yaw).abs() < 0.05, "strafe: body {body_yaw} camera {camera_yaw}");
+    let body_yaw = crate::sdk::camera::pose::yaw_pitch_of(
+        app.world().get::<Transform>(rig.player).expect("player").rotation * Vec3::NEG_Z,
+    )
+    .0;
+    assert!(
+        crate::sdk::camera::pose::angle_delta(body_yaw, camera_yaw).abs() < 0.05,
+        "strafe: body {body_yaw} camera {camera_yaw}"
+    );
     // Release: back to the orbit.
     app.world_mut().get_mut::<CameraIntent>(rig.player).expect("intent").aim = false;
     app.update();
     app.update();
-    assert_eq!(drain(&app, &mut changed), vec![CameraModeChanged { from: Some(CameraModeKind::Aim), to: CameraModeKind::ThirdPersonOrbit }]);
+    assert_eq!(
+        drain(&app, &mut changed),
+        vec![CameraModeChanged { from: Some(CameraModeKind::Aim), to: CameraModeKind::ThirdPersonOrbit }]
+    );
 }
 
 #[test]
@@ -272,7 +309,10 @@ fn fixed_mode_request_and_refusals() {
     send(&mut app, CameraModeRequested { mode: CameraModeKind::ThirdPersonOrbit, spot: None });
     app.update();
     app.update();
-    assert_eq!(app.world().get::<CameraBrain>(rig.camera).expect("brain").live_kind, Some(CameraModeKind::ThirdPersonOrbit));
+    assert_eq!(
+        app.world().get::<CameraBrain>(rig.camera).expect("brain").live_kind,
+        Some(CameraModeKind::ThirdPersonOrbit)
+    );
     // A bad spot is refused, once.
     send(&mut app, CameraModeRequested { mode: CameraModeKind::Fixed, spot: Some(spots + 3) });
     app.update();
@@ -296,7 +336,10 @@ fn each_order_gets_exactly_one_answer() {
     send(&mut app, CameraInteractionRequested { kind: "pick_up".to_owned(), target: rig.player });
     step(&mut app);
     let r = drain(&app, &mut refused);
-    assert!(r.len() == 1 && r.iter().all(|r| r.request == "CameraInteractionRequested" && r.reason.contains("Phase 2")), "{r:?}");
+    assert!(
+        r.len() == 1 && r.iter().all(|r| r.request == "CameraInteractionRequested" && r.reason.contains("Phase 2")),
+        "{r:?}"
+    );
     send(&mut app, CameraInteractionRequested { kind: "juggle".to_owned(), target: rig.player });
     step(&mut app);
     let r = drain(&app, &mut refused);
@@ -309,7 +352,10 @@ fn each_order_gets_exactly_one_answer() {
     send(&mut app, CameraPresetRequested { preset: "lab_interior".to_owned() });
     step(&mut app);
     let r = drain(&app, &mut refused);
-    assert!(r.len() == 1 && r.iter().all(|r| r.request == "CameraPresetRequested" && r.reason.contains("Phase 2")), "{r:?}");
+    assert!(
+        r.len() == 1 && r.iter().all(|r| r.request == "CameraPresetRequested" && r.reason.contains("Phase 2")),
+        "{r:?}"
+    );
     send(&mut app, CameraPresetRequested { preset: "nowhere".to_owned() });
     step(&mut app);
     assert!(drain(&app, &mut refused).iter().all(|r| r.reason.contains("unknown camera preset")));
@@ -351,7 +397,11 @@ fn orders_sent_while_paused_are_answered() {
         app.update();
         refusals.extend(drain(&app, &mut refused));
     }
-    assert_eq!(app.world().resource::<CameraSettings>().graphics.profile, RenderProfileKind::Low, "applied while paused");
+    assert_eq!(
+        app.world().resource::<CameraSettings>().graphics.profile,
+        RenderProfileKind::Low,
+        "applied while paused"
+    );
     assert!(app.world().get::<Smaa>(rig.camera).is_some());
     assert_eq!(refusals.len(), 1, "refused while paused: {refusals:?}");
 }
@@ -359,7 +409,8 @@ fn orders_sent_while_paused_are_answered() {
 #[test]
 fn walking_sideways_does_not_spin_the_camera() {
     let (mut app, rig) = ready();
-    let yaw_of = |app: &App| crate::sdk::camera::pose::yaw_pitch_of(camera_transform(app, &rig).rotation * Vec3::NEG_Z).0;
+    let yaw_of =
+        |app: &App| crate::sdk::camera::pose::yaw_pitch_of(camera_transform(app, &rig).rotation * Vec3::NEG_Z).0;
     let start = yaw_of(&app);
     // Hold "right" for 5 s without the mouse (past the auto-recenter delay).
     app.world_mut().get_mut::<MoveIntent>(rig.player).expect("intent").0 = Vec2::X;
@@ -369,7 +420,10 @@ fn walking_sideways_does_not_spin_the_camera() {
     let turned = crate::sdk::camera::pose::angle_delta(start, yaw_of(&app)).abs();
     assert!(turned < 0.05, "the camera stayed put: turned {turned} rad");
     // The body faces its walk direction (east = yaw -90).
-    let body = crate::sdk::camera::pose::yaw_pitch_of(app.world().get::<Transform>(rig.player).expect("player").rotation * Vec3::NEG_Z).0;
+    let body = crate::sdk::camera::pose::yaw_pitch_of(
+        app.world().get::<Transform>(rig.player).expect("player").rotation * Vec3::NEG_Z,
+    )
+    .0;
     assert!((body + std::f32::consts::FRAC_PI_2).abs() < 0.05, "body yaw {body}");
 }
 
@@ -387,16 +441,22 @@ fn player_view_follows_the_camera_pose() {
 fn profile_overrides_and_tuning_changes_reach_the_camera() {
     let (mut app, rig) = ready();
     app.world_mut().insert_resource(bevy::light::DirectionalLightShadowMap { size: 512 });
-    app.world_mut().resource_mut::<CameraSettings>().graphics.aa_override = Some(crate::sdk::camera::render::AntiAliasing::Fxaa);
+    app.world_mut().resource_mut::<CameraSettings>().graphics.aa_override =
+        Some(crate::sdk::camera::render::AntiAliasing::Fxaa);
     app.update();
     app.update();
     assert!(app.world().get::<bevy::anti_alias::fxaa::Fxaa>(rig.camera).is_some(), "AA override");
     let high = app.world().resource::<CameraTuning>().profiles.high.shadow_map_size;
-    assert_eq!(app.world().resource::<bevy::light::DirectionalLightShadowMap>().size, usize::try_from(high).expect("fits"));
+    assert_eq!(
+        app.world().resource::<bevy::light::DirectionalLightShadowMap>().size,
+        usize::try_from(high).expect("fits")
+    );
     // A live-reloaded far plane reaches the projection.
     app.world_mut().resource_mut::<CameraTuning>().lens.far_m = 3000.0;
     app.update();
-    let Some(Projection::Perspective(perspective)) = app.world().get::<Projection>(rig.camera) else { panic!("perspective") };
+    let Some(Projection::Perspective(perspective)) = app.world().get::<Projection>(rig.camera) else {
+        panic!("perspective")
+    };
     assert!((perspective.far - 3000.0).abs() < 1e-3);
 }
 
@@ -416,4 +476,3 @@ fn a_real_wall_pulls_the_camera_in_and_reports_obstruction() {
     assert!(lens.z < 1.7 - 0.5, "in front of the wall: {lens}");
     assert_eq!(facts.first().map(|f| f.obstructed), Some(true), "{facts:?}");
 }
-

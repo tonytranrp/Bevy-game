@@ -82,8 +82,10 @@ impl AssetLoader for R16Loader {
                 .await
                 .map_err(|source| HeightmapLoadError::Sidecar { path: sidecar.to_string(), source })?;
             let text = String::from_utf8_lossy(&text);
-            ron::from_str::<HeightmapLayout>(&text)
-                .map_err(|error| HeightmapLoadError::SidecarParse { path: sidecar.to_string(), message: error.to_string() })?
+            ron::from_str::<HeightmapLayout>(&text).map_err(|error| HeightmapLoadError::SidecarParse {
+                path: sidecar.to_string(),
+                message: error.to_string(),
+            })?
         };
         Ok(Heightmap::from_r16(layout, &bytes)?)
     }
@@ -149,7 +151,8 @@ mod tests {
 
     #[test]
     fn loads_with_a_sidecar() {
-        let (app, handle) = load("sidecar.r16", Some("(samples: 3, size_m: 4.0, height_min_m: 10.0, height_max_m: 20.0)"), None);
+        let (app, handle) =
+            load("sidecar.r16", Some("(samples: 3, size_m: 4.0, height_min_m: 10.0, height_max_m: 20.0)"), None);
         let maps = app.world().resource::<Assets<Heightmap>>();
         let map = maps.get(&handle).expect("loaded");
         assert_eq!(map.samples(), 3);
@@ -175,7 +178,8 @@ mod tests {
         assert!(app.world().resource::<AssetServer>().load_state(&handle).is_failed());
         let (app, handle) = load("badsidecar.r16", Some("(samples: 3)"), None);
         assert!(app.world().resource::<AssetServer>().load_state(&handle).is_failed());
-        let (app, handle) = load("wrongsize.r16", Some("(samples: 4, size_m: 4.0, height_min_m: 0.0, height_max_m: 1.0)"), None);
+        let (app, handle) =
+            load("wrongsize.r16", Some("(samples: 4, size_m: 4.0, height_min_m: 0.0, height_max_m: 1.0)"), None);
         assert!(app.world().resource::<AssetServer>().load_state(&handle).is_failed());
     }
 }

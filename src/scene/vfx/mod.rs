@@ -12,9 +12,7 @@ use crate::sdk::schedule::GameSet;
 pub fn plugin(app: &mut App) {
     app.add_systems(
         Update,
-        spawn_requested_bursts
-            .in_set(GameSet::Presentation)
-            .run_if(on_message::<ParticleBurstRequested>),
+        spawn_requested_bursts.in_set(GameSet::Presentation).run_if(on_message::<ParticleBurstRequested>),
     );
 }
 

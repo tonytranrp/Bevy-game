@@ -148,7 +148,8 @@ fn focus_loss_pauses_the_game() {
 
 #[test]
 fn quit_exits_from_any_state() {
-    for state in [AppState::Boot, AppState::MainMenu, AppState::LoadingGame, AppState::InGame, AppState::LoadingRegion] {
+    for state in [AppState::Boot, AppState::MainMenu, AppState::LoadingGame, AppState::InGame, AppState::LoadingRegion]
+    {
         let mut app = state_app(state);
         let mut exits = MessageCursor::<AppExit>::default();
         send(&mut app, QuitRequested);
@@ -162,7 +163,8 @@ fn gameplay_input_is_off_while_paused_and_menu_input_on() {
     let mut app = state_app(AppState::InGame);
     let player = app.world_mut().spawn(gameplay_context()).id();
     app.update();
-    let gameplay_active = |app: &App| app.world().get::<ContextActivity<GameplayInput>>(player).map(|activity| **activity);
+    let gameplay_active =
+        |app: &App| app.world().get::<ContextActivity<GameplayInput>>(player).map(|activity| **activity);
     let menu_active = |app: &mut App| {
         let mut menus = app.world_mut().query::<&ContextActivity<MenuInput>>();
         menus.iter(app.world()).map(|activity| **activity).collect::<Vec<_>>()
@@ -186,7 +188,11 @@ fn main_menu_from_pause_unfreezes_time_and_frees_the_mouse() {
     assert!(virtual_paused(&app));
     request(&mut app, ReturnToMenuRequested);
     assert_eq!(app_state(&app), AppState::MainMenu);
-    assert_eq!(app.world().get_resource::<State<HubIntro>>().map(|intro| *intro.get()), Some(HubIntro::Ready), "no cinematic on the return trip");
+    assert_eq!(
+        app.world().get_resource::<State<HubIntro>>().map(|intro| *intro.get()),
+        Some(HubIntro::Ready),
+        "no cinematic on the return trip"
+    );
     assert!(!virtual_paused(&app), "game time is never left frozen");
     assert!(!cursor_wanted(&app), "menus use a free mouse");
     assert_eq!(game_state(&app), None);

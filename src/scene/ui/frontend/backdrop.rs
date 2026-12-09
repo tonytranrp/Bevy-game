@@ -22,12 +22,7 @@ pub(super) fn spawn_backdrop(mut commands: Commands) {
     commands.spawn((
         Name::new("Backdrop shade (background STUB)"),
         BackdropShade,
-        Node {
-            position_type: PositionType::Absolute,
-            width: percent(100),
-            height: percent(100),
-            ..default()
-        },
+        Node { position_type: PositionType::Absolute, width: percent(100), height: percent(100), ..default() },
         // Darkens the left column only; the centre and right stay clear for the character.
         BackgroundGradient::from(LinearGradient::to_right(vec![
             ColorStop::percent(FOREST.with_alpha(SHADE_ALPHA), 0),

@@ -5,7 +5,9 @@ use bevy::prelude::*;
 
 use super::mode_rules::AimHeld;
 use crate::events::messages::player::MovementMode;
-use crate::logic::player::components::{CameraIntent, CurrentMovementMode, LookIntent, MoveIntent, Player, PlayerVelocity, WantsSprint};
+use crate::logic::player::components::{
+    CameraIntent, CurrentMovementMode, LookIntent, MoveIntent, Player, PlayerVelocity, WantsSprint,
+};
 use crate::logic::time_weather::WindState;
 use crate::sdk::camera::{CameraFollow, MovementState, RigInput};
 use crate::sdk::settings::CameraSettings;
@@ -20,7 +22,15 @@ pub fn movement_state(mode: MovementMode) -> MovementState {
     }
 }
 
-type PlayerInputs<'a> = (&'a Transform, &'a LookIntent, &'a CameraIntent, &'a MoveIntent, &'a WantsSprint, &'a CurrentMovementMode, &'a PlayerVelocity);
+type PlayerInputs<'a> = (
+    &'a Transform,
+    &'a LookIntent,
+    &'a CameraIntent,
+    &'a MoveIntent,
+    &'a WantsSprint,
+    &'a CurrentMovementMode,
+    &'a PlayerVelocity,
+);
 
 /// Builds the `RigInput` of every brain from the player it follows.
 pub fn collect_rig_input(

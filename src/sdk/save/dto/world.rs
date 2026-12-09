@@ -10,7 +10,9 @@ use std::collections::HashSet;
 
 use serde::{Deserialize, Serialize};
 
-use crate::sdk::world::{EnergySiteKind, ItemId, NodeId, RecipeId, RegionId, SiteId, SiteState, StationId, TeleportPointId, WeatherKind};
+use crate::sdk::world::{
+    EnergySiteKind, ItemId, NodeId, RecipeId, RegionId, SiteId, SiteState, StationId, TeleportPointId, WeatherKind,
+};
 
 /// The newest world save version this build writes.
 pub const WORLD_SAVE_VERSION: u32 = 1;
@@ -135,11 +137,23 @@ struct SaveHeader {
 pub enum SaveError {
     /// The text is not a world save of the declared version.
     #[error("cannot parse world save: {0}")]
-    #[cfg_attr(not(test), expect(dead_code, reason = "only the standalone world file (tests) is parsed here; game saves go through sdk/save/dto/game.rs"))]
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "only the standalone world file (tests) is parsed here; game saves go through sdk/save/dto/game.rs"
+        )
+    )]
     Parse(String),
     /// Written by a newer build (or garbage): never guessed at.
     #[error("world save version {0} is not supported (newest: {WORLD_SAVE_VERSION})")]
-    #[cfg_attr(not(test), expect(dead_code, reason = "only the standalone world file (tests) is versioned here; game saves use the envelope"))]
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "only the standalone world file (tests) is versioned here; game saves use the envelope"
+        )
+    )]
     UnsupportedVersion(u32),
     /// The same id appears twice in a list that must be unique.
     #[error("duplicate {what} {id:?} in world save")]
@@ -153,7 +167,8 @@ pub enum SaveError {
 #[cfg(test)]
 pub fn encode(save: &WorldSaveV1) -> Result<String, SaveError> {
     let file = WorldSaveFileV1 { version: WORLD_SAVE_VERSION, world: save.clone() };
-    ron::ser::to_string_pretty(&file, ron::ser::PrettyConfig::default()).map_err(|error| SaveError::Parse(error.to_string()))
+    ron::ser::to_string_pretty(&file, ron::ser::PrettyConfig::default())
+        .map_err(|error| SaveError::Parse(error.to_string()))
 }
 
 /// Decodes any supported version, migrates it to the current one and validates it (standalone world file).
@@ -240,14 +255,39 @@ pub(crate) mod tests {
         WorldSaveV1 {
             current: Some(RegionVisitV1 { region: id("verdant_valley"), point: id("home_base") }),
             unlocked_regions: vec![id("test_region"), id("verdant_valley")],
-            unlocked_points: vec![RegionPointsV1 { region: id("verdant_valley"), points: vec![id("home_base"), id("valley_mouth")] }],
+            unlocked_points: vec![RegionPointsV1 {
+                region: id("verdant_valley"),
+                points: vec![id("home_base"), id("valley_mouth")],
+            }],
             powered_sites: vec![id("verdant_dam")],
-            sites: vec![SiteV1 { site: id("verdant_dam"), kind: EnergySiteKind::Hydro, state: SiteState::Powered, repair_steps: 4, reservoir_level: Some(0.4), fuel: None }],
+            sites: vec![SiteV1 {
+                site: id("verdant_dam"),
+                kind: EnergySiteKind::Hydro,
+                state: SiteState::Powered,
+                repair_steps: 4,
+                reservoir_level: Some(0.4),
+                fuel: None,
+            }],
             clock: ClockV1 { day: 3, fraction: 0.25, elapsed_secs: 7800.0 },
-            weather: WeatherV1 { seed: 9, rolls: 5, current: WeatherKind::LightRain, ends_at_secs: 8000.0, wetness: 0.3 },
+            weather: WeatherV1 {
+                seed: 9,
+                rolls: 5,
+                current: WeatherKind::LightRain,
+                ends_at_secs: 8000.0,
+                wetness: 0.3,
+            },
             inventory: vec![ItemStackV1 { item: id("quartz"), count: 7 }],
-            depleted_nodes: vec![DepletedNodeV1 { region: id("verdant_valley"), node: id("meadow_quartz_01"), respawn_at_secs: 8400.0 }],
-            refine_jobs: vec![RefineJobV1 { region: id("verdant_valley"), station: id("base_kiln"), recipe: id("calcination"), remaining_secs: 12.0 }],
+            depleted_nodes: vec![DepletedNodeV1 {
+                region: id("verdant_valley"),
+                node: id("meadow_quartz_01"),
+                respawn_at_secs: 8400.0,
+            }],
+            refine_jobs: vec![RefineJobV1 {
+                region: id("verdant_valley"),
+                station: id("base_kiln"),
+                recipe: id("calcination"),
+                remaining_secs: 12.0,
+            }],
         }
     }
 
@@ -265,7 +305,10 @@ pub(crate) mod tests {
         let text = encode(&sample()).expect("encode");
         assert_eq!(decode(&text.replacen("version: 1", "version: 2", 1)), Err(SaveError::UnsupportedVersion(2)));
         assert!(matches!(decode("not a save"), Err(SaveError::Parse(_))));
-        assert!(matches!(decode(&text.replacen("\"quartz\"", "\"Quartz!\"", 1)), Err(SaveError::Parse(_))), "malformed id");
+        assert!(
+            matches!(decode(&text.replacen("\"quartz\"", "\"Quartz!\"", 1)), Err(SaveError::Parse(_))),
+            "malformed id"
+        );
 
         let mut duplicate = sample();
         duplicate.unlocked_regions.push(id("test_region"));

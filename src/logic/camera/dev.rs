@@ -53,10 +53,19 @@ pub(super) fn plugin(app: &mut App) {
     info!("dev camera: mode {:?}, spot {:?}, profile {:?}", dev.mode, dev.spot, dev.profile);
     app.insert_resource(dev)
         .add_systems(OnEnter(AppState::InGame), request_from_env.after(super::reset_rules))
-        .add_systems(Update, toggle_free_camera.in_set(crate::sdk::camera::CameraSet::Input).run_if(in_state(crate::sdk::schedule::GameState::Playing)));
+        .add_systems(
+            Update,
+            toggle_free_camera
+                .in_set(crate::sdk::camera::CameraSet::Input)
+                .run_if(in_state(crate::sdk::schedule::GameState::Playing)),
+        );
 }
 
-fn request_from_env(dev: Res<DevCamera>, mut modes: MessageWriter<CameraModeRequested>, mut profiles: MessageWriter<CameraProfileRequested>) {
+fn request_from_env(
+    dev: Res<DevCamera>,
+    mut modes: MessageWriter<CameraModeRequested>,
+    mut profiles: MessageWriter<CameraProfileRequested>,
+) {
     if let Some(mode) = dev.mode {
         modes.write(CameraModeRequested { mode, spot: dev.spot });
     }
@@ -66,9 +75,17 @@ fn request_from_env(dev: Res<DevCamera>, mut modes: MessageWriter<CameraModeRequ
 }
 
 /// F4: dev free camera on / off.
-fn toggle_free_camera(rules: Res<CameraModeOverride>, players: Query<&CameraIntent, With<Player>>, mut modes: MessageWriter<CameraModeRequested>) {
+fn toggle_free_camera(
+    rules: Res<CameraModeOverride>,
+    players: Query<&CameraIntent, With<Player>>,
+    mut modes: MessageWriter<CameraModeRequested>,
+) {
     if players.iter().any(|intent| intent.pressed.toggle_free_camera) {
-        let mode = if rules.mode == Some(CameraModeKind::DevFree) { CameraModeKind::ThirdPersonOrbit } else { CameraModeKind::DevFree };
+        let mode = if rules.mode == Some(CameraModeKind::DevFree) {
+            CameraModeKind::ThirdPersonOrbit
+        } else {
+            CameraModeKind::DevFree
+        };
         modes.write(CameraModeRequested { mode, spot: None });
     }
 }

@@ -26,7 +26,8 @@ pub fn migrate(found: u32, current: u32, text: &str, chain: &[Migration]) -> Res
         let Some(step) = chain.iter().find(|step| step.from == version) else {
             return Err(StorageError::Corrupt { reason: format!("no upgrade from payload version {version}") });
         };
-        text = (step.upgrade)(&text).map_err(|reason| StorageError::Corrupt { reason: format!("upgrade from version {version}: {reason}") })?;
+        text = (step.upgrade)(&text)
+            .map_err(|reason| StorageError::Corrupt { reason: format!("upgrade from version {version}: {reason}") })?;
         version += 1;
     }
     Ok(text)
@@ -53,6 +54,9 @@ mod tests {
         assert_eq!(migrate(2, 2, "a", &chain).as_deref(), Ok("a"), "current: untouched");
         assert_eq!(migrate(3, 2, "a", &chain), Err(StorageError::UnsupportedVersion { found: 3, supported: 2 }));
         assert!(matches!(migrate(0, 2, "a", &[]), Err(StorageError::Corrupt { .. })), "missing step");
-        assert!(matches!(migrate(0, 1, "a", &[Migration { from: 0, upgrade: fail }]), Err(StorageError::Corrupt { .. })));
+        assert!(matches!(
+            migrate(0, 1, "a", &[Migration { from: 0, upgrade: fail }]),
+            Err(StorageError::Corrupt { .. })
+        ));
     }
 }

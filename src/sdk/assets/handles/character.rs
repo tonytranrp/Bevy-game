@@ -93,17 +93,13 @@ pub fn plan_parts(manifests: &[(&'static str, &PartsManifest)]) -> Vec<PartReque
     let mut requests: Vec<PartRequest> = manifests
         .iter()
         .flat_map(|&(region, manifest)| {
-            manifest
-                .0
-                .iter()
-                .filter(|entry| !entry.file.starts_with(CLOTH_FOLDER))
-                .map(move |entry| PartRequest {
-                    region,
-                    object_name: entry.object_name.clone(),
-                    file: entry.file.clone(),
-                    pivot_y: entry.pivot_gltf_yup.map_or(0.0, |[_, y, _]| y),
-                    path: format!("{region}/{}#{PART_SCENE_LABEL}", entry.file),
-                })
+            manifest.0.iter().filter(|entry| !entry.file.starts_with(CLOTH_FOLDER)).map(move |entry| PartRequest {
+                region,
+                object_name: entry.object_name.clone(),
+                file: entry.file.clone(),
+                pivot_y: entry.pivot_gltf_yup.map_or(0.0, |[_, y, _]| y),
+                path: format!("{region}/{}#{PART_SCENE_LABEL}", entry.file),
+            })
         })
         .collect();
     requests.sort_by(|a, b| a.pivot_y.total_cmp(&b.pivot_y));
@@ -149,10 +145,8 @@ pub fn request_character_parts(world: &mut World) -> Result<TrackedAssets, Strin
             pivot_y: request.pivot_y,
         })
         .collect();
-    let handles = parts
-        .iter()
-        .map(|part| server.load::<Gltf>(format!("{}/{}", part.region, part.file)).untyped())
-        .collect();
+    let handles =
+        parts.iter().map(|part| server.load::<Gltf>(format!("{}/{}", part.region, part.file)).untyped()).collect();
     world.insert_resource(CharacterParts::from_parts(parts));
     Ok(TrackedAssets::from_handles(&server, handles))
 }
@@ -185,8 +179,7 @@ mod tests {
         assert_eq!(total_entries, 138);
         assert!(manifests.iter().flat_map(|m| &m.0).all(|entry| entry.pivot_gltf_yup.is_some()));
 
-        let pairs: Vec<(&'static str, &PartsManifest)> =
-            regions.iter().copied().zip(manifests.iter()).collect();
+        let pairs: Vec<(&'static str, &PartsManifest)> = regions.iter().copied().zip(manifests.iter()).collect();
         let parts = plan_parts(&pairs);
 
         assert_eq!(parts.len(), 137);

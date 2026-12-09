@@ -74,7 +74,10 @@ fn scoped_to(app: &mut App, region: &str) -> usize {
 }
 
 fn placeholder_ready(world: &mut World) -> bool {
-    world.query::<(&RegionGround, &TerrainBuildProgress)>().iter(world).any(|(ground, progress)| ground.placeholder && progress.collider_ready)
+    world
+        .query::<(&RegionGround, &TerrainBuildProgress)>()
+        .iter(world)
+        .any(|(ground, progress)| ground.placeholder && progress.collider_ready)
 }
 
 #[test]
@@ -89,7 +92,10 @@ fn baked_terrain_gets_its_descriptor_and_a_sky() {
     assert_eq!(scope.0, manifest.id);
     assert_eq!(desc.size_m, Some(manifest.terrain.size_m));
     assert!(desc.collider);
-    assert_eq!(desc.heightmap.path().map(|path| path.path().to_string_lossy().replace('\\', "/")), Some(manifest.terrain.heightmap.clone()));
+    assert_eq!(
+        desc.heightmap.path().map(|path| path.path().to_string_lossy().replace('\\', "/")),
+        Some(manifest.terrain.heightmap.clone())
+    );
     assert_eq!(count::<(With<Sky>, With<RegionScoped>)>(&mut app), 1);
 }
 
@@ -103,7 +109,10 @@ fn unbaked_region_gets_placeholder_ground_a_notice_and_the_player_on_it() {
     update_until(&mut app, "placement sent", |world| !world.resource::<Messages<PlacePlayerRequested>>().is_empty());
 
     let texts = toasts(&app);
-    assert!(texts.iter().any(|text| text == "Terrain of Test Region is not baked yet: placeholder ground"), "{texts:?}");
+    assert!(
+        texts.iter().any(|text| text == "Terrain of Test Region is not baked yet: placeholder ground"),
+        "{texts:?}"
+    );
     let sent = drain(&app, &mut placed);
     assert_eq!(sent.len(), 1, "{sent:?}");
     assert_eq!(sent[0].player, player);
@@ -147,13 +156,18 @@ fn placeholder_visuals_follow_their_data() {
     // Node emptied -> dark; refilled -> bright.
     let node = {
         let mut nodes = app.world_mut().query::<(Entity, &ResourceNode)>();
-        nodes.iter(app.world()).find(|(_, node)| node.id.as_str() == "test_quartz_01").map(|(entity, _)| entity).expect("node")
+        nodes
+            .iter(app.world())
+            .find(|(_, node)| node.id.as_str() == "test_quartz_01")
+            .map(|(entity, _)| entity)
+            .expect("node")
     };
     if let Some(mut data) = app.world_mut().get_mut::<ResourceNode>(node) {
         data.amount = 0;
     }
     app.update();
-    let depleted = material_of(&mut app, is_node).iter().filter(|handle| **handle == *assets.node_material(false)).count();
+    let depleted =
+        material_of(&mut app, is_node).iter().filter(|handle| **handle == *assets.node_material(false)).count();
     assert_eq!(depleted, 1);
 
     // Pad sensor: stepping on the locked dam pad unlocks it and lights its disc.
@@ -197,7 +211,8 @@ fn travel_replaces_every_region_scoped_entity_and_refusals_become_toasts() {
 
     // The loading run finishes: arrival in the valley.
     let valley = unbaked(shipped_manifest("Regions/VerdantValley/region.ron"));
-    let (pads, sites, nodes, stations) = (valley.teleport_points.len(), valley.energy_sites.len(), valley.resource_nodes.len(), valley.stations.len());
+    let (pads, sites, nodes, stations) =
+        (valley.teleport_points.len(), valley.energy_sites.len(), valley.resource_nodes.len(), valley.stations.len());
     enter_region(&mut app, valley, "valley_mouth");
     update_until(&mut app, "valley ground", placeholder_ready);
     assert_eq!(scoped_to(&mut app, "test_region"), 0);

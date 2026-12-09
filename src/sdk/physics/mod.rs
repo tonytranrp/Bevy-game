@@ -11,21 +11,24 @@
 
 pub mod config;
 pub mod controller;
-pub mod groups;
 #[cfg(test)]
 mod controller_tests;
+pub mod groups;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy_rapier3d::parry::shape::Ball;
 use bevy_rapier3d::prelude::{
-    NoUserData, QueryFilter, RapierConfiguration, RapierPhysicsPlugin, ReadRapierContext, ShapeCastOptions, TimestepMode,
+    NoUserData, QueryFilter, RapierConfiguration, RapierPhysicsPlugin, ReadRapierContext, ShapeCastOptions,
+    TimestepMode,
 };
 use bevy_tnua::prelude::TnuaControllerPlugin;
 use bevy_tnua_rapier3d::prelude::TnuaRapier3dPlugin;
 
 pub use config::ControllerTuning;
-pub use controller::{BodyTrack, CharacterBodies, CharacterCommand, CharacterControlConfig, CharacterMotion, CharacterScheme};
+pub use controller::{
+    BodyTrack, CharacterBodies, CharacterCommand, CharacterControlConfig, CharacterMotion, CharacterScheme,
+};
 pub use groups::camera_probe_groups;
 
 use crate::sdk::assets::embedded::install;
@@ -41,9 +44,15 @@ impl Plugin for PhysicsPlugin {
         install::<ControllerTuning>(app);
         let tuning = app.world().get_resource::<ControllerTuning>().cloned().unwrap_or_else(ControllerTuning::fallback);
         app.insert_resource(Time::<Fixed>::from_hz(f64::from(tuning.physics.hz)))
-            .insert_resource(TimestepMode::Fixed { dt: tuning.fixed_dt(), substeps: usize::try_from(tuning.physics.substeps).unwrap_or(1) })
+            .insert_resource(TimestepMode::Fixed {
+                dt: tuning.fixed_dt(),
+                substeps: usize::try_from(tuning.physics.substeps).unwrap_or(1),
+            })
             .add_plugins(RapierPhysicsPlugin::<NoUserData>::default().in_fixed_schedule())
-            .add_plugins((TnuaControllerPlugin::<CharacterScheme>::new(FixedUpdate), TnuaRapier3dPlugin::new(FixedUpdate)))
+            .add_plugins((
+                TnuaControllerPlugin::<CharacterScheme>::new(FixedUpdate),
+                TnuaRapier3dPlugin::new(FixedUpdate),
+            ))
             .add_plugins(controller::plugin)
             .add_systems(Startup, apply_gravity);
         let Some(mut configs) = app.world_mut().get_resource_mut::<Assets<controller::CharacterSchemeConfig>>() else {
@@ -171,7 +180,11 @@ mod tests {
         assert!(app.world().resource::<Probes>().0.first().copied().flatten().is_some(), "blocks when not excluded");
         app.world_mut().insert_resource(Exclude(Some(own)));
         app.update();
-        assert_eq!(app.world().resource::<Probes>().0.first().copied().flatten(), None, "its own collider never blocks");
+        assert_eq!(
+            app.world().resource::<Probes>().0.first().copied().flatten(),
+            None,
+            "its own collider never blocks"
+        );
     }
 
     #[test]
@@ -194,7 +207,11 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<Probes>()
-            .insert_resource(Rays(vec![(Vec3::ZERO, Vec3::Z, 0.2), (Vec3::ZERO, Vec3::ZERO, 0.2), (Vec3::ZERO, Vec3::Z, 0.0)]))
+            .insert_resource(Rays(vec![
+                (Vec3::ZERO, Vec3::Z, 0.2),
+                (Vec3::ZERO, Vec3::ZERO, 0.2),
+                (Vec3::ZERO, Vec3::Z, 0.0),
+            ]))
             .add_systems(Update, probe);
         app.update();
         assert_eq!(app.world().resource::<Probes>().0, vec![None, None, None], "no Rapier world: clear");

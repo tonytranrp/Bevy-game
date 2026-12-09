@@ -71,13 +71,7 @@ fn faded_border(border: BorderColor, alpha: f32) -> BorderColor {
 }
 
 fn faded_shadow(shadow: &BoxShadow, alpha: f32) -> BoxShadow {
-    BoxShadow(
-        shadow
-            .0
-            .iter()
-            .map(|style| ShadowStyle { color: faded(style.color, alpha), ..*style })
-            .collect(),
-    )
+    BoxShadow(shadow.0.iter().map(|style| ShadowStyle { color: faded(style.color, alpha), ..*style }).collect())
 }
 
 fn faded_gradient(gradient: &BackgroundGradient, alpha: f32) -> BackgroundGradient {
@@ -89,8 +83,12 @@ fn faded_gradient(gradient: &BackgroundGradient, alpha: f32) -> BackgroundGradie
             .0
             .iter()
             .map(|gradient| match gradient {
-                Gradient::Linear(linear) => Gradient::Linear(LinearGradient { stops: fade_stops(&linear.stops), ..linear.clone() }),
-                Gradient::Radial(radial) => Gradient::Radial(RadialGradient { stops: fade_stops(&radial.stops), ..radial.clone() }),
+                Gradient::Linear(linear) => {
+                    Gradient::Linear(LinearGradient { stops: fade_stops(&linear.stops), ..linear.clone() })
+                }
+                Gradient::Radial(radial) => {
+                    Gradient::Radial(RadialGradient { stops: fade_stops(&radial.stops), ..radial.clone() })
+                }
                 Gradient::Conic(conic) => Gradient::Conic(ConicGradient {
                     stops: conic
                         .stops
@@ -180,14 +178,9 @@ mod tests {
     fn subtree_fades_and_restores() {
         let mut app = App::new();
         app.add_plugins(plugin);
-        let root = app
-            .world_mut()
-            .spawn((UiFade { alpha: 0.5 }, BackgroundColor(Color::srgba(1.0, 0.0, 0.0, 1.0))))
-            .id();
-        let child = app
-            .world_mut()
-            .spawn((TextColor(Color::srgba(0.0, 1.0, 0.0, 0.6)), ChildOf(root)))
-            .id();
+        let root =
+            app.world_mut().spawn((UiFade { alpha: 0.5 }, BackgroundColor(Color::srgba(1.0, 0.0, 0.0, 1.0)))).id();
+        let child = app.world_mut().spawn((TextColor(Color::srgba(0.0, 1.0, 0.0, 0.6)), ChildOf(root))).id();
         app.update();
         let alpha_of = |app: &App, entity: Entity| {
             app.world().get::<TextColor>(entity).map_or_else(

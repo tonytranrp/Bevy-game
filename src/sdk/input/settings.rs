@@ -107,12 +107,18 @@ mod tests {
     #[test]
     fn unknown_ids_and_conflicts_are_refused() {
         let world = World::new();
-        let unknown = InputBindingsV1 { rebound: BTreeMap::from([("gameplay.teleport".to_owned(), vec![Binding::from(KeyCode::KeyF)])]) };
+        let unknown = InputBindingsV1 {
+            rebound: BTreeMap::from([("gameplay.teleport".to_owned(), vec![Binding::from(KeyCode::KeyF)])]),
+        };
         assert!(InputBindingsSection::validate(unknown, &world).is_err());
         // W moves the player: a gameplay button on it conflicts.
-        let conflict = InputBindingsV1 { rebound: BTreeMap::from([("gameplay.jump".to_owned(), vec![Binding::from(KeyCode::KeyW)])]) };
+        let conflict = InputBindingsV1 {
+            rebound: BTreeMap::from([("gameplay.jump".to_owned(), vec![Binding::from(KeyCode::KeyW)])]),
+        };
         assert!(InputBindingsSection::validate(conflict, &world).is_err());
-        let fine = InputBindingsV1 { rebound: BTreeMap::from([("gameplay.jump".to_owned(), vec![Binding::from(KeyCode::KeyF)])]) };
+        let fine = InputBindingsV1 {
+            rebound: BTreeMap::from([("gameplay.jump".to_owned(), vec![Binding::from(KeyCode::KeyF)])]),
+        };
         assert!(InputBindingsSection::validate(fine, &world).is_ok());
     }
 
@@ -123,6 +129,9 @@ mod tests {
         InputBindingsSection::set_field(&mut data, "gameplay.jump", &value).expect("known action");
         assert_eq!(data.rebound.get("gameplay.jump"), Some(&vec![Binding::from(KeyCode::KeyF)]));
         assert_eq!(InputBindingsSection::set_field(&mut data, "gameplay.move", &value), Err(FieldError::UnknownField));
-        assert!(matches!(InputBindingsSection::set_field(&mut data, "gameplay.jump", "nonsense"), Err(FieldError::BadValue(_))));
+        assert!(matches!(
+            InputBindingsSection::set_field(&mut data, "gameplay.jump", "nonsense"),
+            Err(FieldError::BadValue(_))
+        ));
     }
 }

@@ -9,8 +9,8 @@
 use crate::sdk::animation::{Ease, TrackKey};
 
 use super::schema::{
-    BloomTuning, CameraTuning, Channel, CharacterTuning, DofTuning, FrontEndCue, FrontEndTuning, GlowTuning, HeroTuning,
-    Pose, TimedCue, Timeline, Timelines, Track, UiHero,
+    BloomTuning, CameraTuning, Channel, CharacterTuning, DofTuning, FrontEndCue, FrontEndTuning, GlowTuning,
+    HeroTuning, Pose, TimedCue, Timeline, Timelines, Track, UiHero,
 };
 
 /// Values closer than this count as equal (continuity, "invisible").
@@ -92,11 +92,7 @@ impl FrontEndTuning {
         }
         for (name, timeline) in named(timelines) {
             let expected = usize::from(name == "handoff" || name == "reduced_handoff");
-            let count = timeline
-                .events
-                .iter()
-                .filter(|event| event.cue == FrontEndCue::HandoffFinished)
-                .count();
+            let count = timeline.events.iter().filter(|event| event.cue == FrontEndCue::HandoffFinished).count();
             if count != expected {
                 return Err(FrontEndError::FinishCount { timeline: name, count, expected });
             }
@@ -128,7 +124,12 @@ impl FrontEndTuning {
                 visor_point: [0.0, 1.74, 0.12],
                 closeup_offset: [0.0, 0.03, 0.62],
                 depth_of_field: DofTuning { aperture_f_stops: 1.4, max_blur_px: 0.0, max_depth_m: 20.0 },
-                bloom: BloomTuning { rest_intensity: 0.0, pulse_intensity: 0.0, threshold: 1.0, threshold_softness: 0.5 },
+                bloom: BloomTuning {
+                    rest_intensity: 0.0,
+                    pulse_intensity: 0.0,
+                    threshold: 1.0,
+                    threshold_softness: 0.5,
+                },
             },
             character: CharacterTuning {
                 lobby_yaw_degrees: 0.0,
@@ -137,10 +138,7 @@ impl FrontEndTuning {
                 visor_peak_nits: 0.0,
             },
             glow: GlowTuning { extra_blur_px: 0.0, extra_alpha: 0.0 },
-            heroes: UiHero::ALL
-                .into_iter()
-                .map(|hero| HeroTuning { hero, drift_px: [0.0, 0.0], zoom: 0.0 })
-                .collect(),
+            heroes: UiHero::ALL.into_iter().map(|hero| HeroTuning { hero, drift_px: [0.0, 0.0], zoom: 0.0 }).collect(),
             handoff_timeout_secs: 1.0,
             timelines: Timelines {
                 title_moment: title.clone(),
@@ -164,7 +162,12 @@ fn after_title_fallback(channel: Channel) -> f32 {
 
 /// A timeline that steps every channel from `from` to `to` at `secs`; UI heroes blink out
 /// for half the step so their spot change is never visible.
-fn snap_timeline(secs: f32, from: impl Fn(Channel) -> f32, to: impl Fn(Channel) -> f32, events: Vec<TimedCue>) -> Timeline {
+fn snap_timeline(
+    secs: f32,
+    from: impl Fn(Channel) -> f32,
+    to: impl Fn(Channel) -> f32,
+    events: Vec<TimedCue>,
+) -> Timeline {
     let half = secs / 2.0;
     let mut tracks = Vec::new();
     for channel in Channel::all() {
@@ -267,14 +270,15 @@ fn validate_character(character: &CharacterTuning) -> Result<(), FrontEndError> 
 }
 
 fn validate_heroes(heroes: &[HeroTuning]) -> Result<(), FrontEndError> {
-    let each_once = UiHero::ALL
-        .iter()
-        .all(|hero| heroes.iter().filter(|tuning| tuning.hero == *hero).count() == 1);
+    let each_once = UiHero::ALL.iter().all(|hero| heroes.iter().filter(|tuning| tuning.hero == *hero).count() == 1);
     if !(each_once && heroes.len() == UiHero::ALL.len()) {
         return Err(FrontEndError::Heroes);
     }
     for tuning in heroes {
-        if !(tuning.drift_px.iter().all(|value| value.is_finite()) && tuning.zoom.is_finite() && tuning.zoom >= MIN_ZOOM) {
+        if !(tuning.drift_px.iter().all(|value| value.is_finite())
+            && tuning.zoom.is_finite()
+            && tuning.zoom >= MIN_ZOOM)
+        {
             return Err(bad(&format!("heroes.{:?}", tuning.hero)));
         }
     }
@@ -296,9 +300,10 @@ fn validate_timeline(name: &'static str, timeline: &Timeline) -> Result<(), Fron
         if !sorted {
             return Err(FrontEndError::BadKeys { timeline: name, channel });
         }
-        let values_ok = track.keys.iter().all(|key| {
-            in_clip(key.at) && key.value.is_finite() && (!channel.normalised() || unit(key.value))
-        });
+        let values_ok = track
+            .keys
+            .iter()
+            .all(|key| in_clip(key.at) && key.value.is_finite() && (!channel.normalised() || unit(key.value)));
         if !values_ok {
             return Err(bad(&format!("{name}.{channel:?}")));
         }
@@ -357,8 +362,7 @@ fn swap_time(keys: &[TrackKey]) -> Option<f32> {
     }
     keys.windows(2).find_map(|pair| {
         let [from, to] = pair else { return None };
-        (from.value <= EPSILON && to.value > EPSILON)
-            .then_some(if to.ease == Ease::Step { to.at } else { from.at })
+        (from.value <= EPSILON && to.value > EPSILON).then_some(if to.ease == Ease::Step { to.at } else { from.at })
     })
 }
 
@@ -485,10 +489,7 @@ mod tests {
     fn finish_count_errors() {
         let mut missing = embedded();
         missing.timelines.handoff.events.retain(|event| event.cue != FrontEndCue::HandoffFinished);
-        assert_eq!(
-            missing.validate(),
-            Err(FrontEndError::FinishCount { timeline: "handoff", count: 0, expected: 1 })
-        );
+        assert_eq!(missing.validate(), Err(FrontEndError::FinishCount { timeline: "handoff", count: 0, expected: 1 }));
 
         let mut extra = embedded();
         extra.timelines.title_moment.events.push(TimedCue { at: 0.0, cue: FrontEndCue::HandoffFinished });
@@ -503,10 +504,7 @@ mod tests {
         // The title moment must start at the boot look (the 86 % screen).
         let mut start = embedded();
         track_mut(&mut start.timelines.title_moment, Channel::GroupAlpha(Group::LoadingOnly)).keys[0].value = 0.5;
-        assert!(matches!(
-            start.validate(),
-            Err(FrontEndError::Discontinuity { timeline: "title_moment", .. })
-        ));
+        assert!(matches!(start.validate(), Err(FrontEndError::Discontinuity { timeline: "title_moment", .. })));
 
         // The hand-off must start where the title moment ended.
         let mut seam = embedded();
@@ -534,10 +532,7 @@ mod tests {
     fn swap_and_text_errors() {
         let mut visible = embedded();
         visible.timelines.handoff.tracks.retain(|track| track.channel != Channel::HeroAlpha(UiHero::Title));
-        assert_eq!(
-            visible.validate(),
-            Err(FrontEndError::SwapVisible { timeline: "handoff", hero: UiHero::Title })
-        );
+        assert_eq!(visible.validate(), Err(FrontEndError::SwapVisible { timeline: "handoff", hero: UiHero::Title }));
 
         let mut heroes = embedded();
         heroes.heroes.pop();
@@ -550,7 +545,11 @@ mod tests {
 
     #[test]
     fn swap_time_follows_the_ease() {
-        let continuous = [TrackKey::new(0.0, 0.0, Ease::Linear), TrackKey::new(1.2, 0.0, Ease::Linear), TrackKey::new(2.4, 1.0, Ease::CubicOut)];
+        let continuous = [
+            TrackKey::new(0.0, 0.0, Ease::Linear),
+            TrackKey::new(1.2, 0.0, Ease::Linear),
+            TrackKey::new(2.4, 1.0, Ease::CubicOut),
+        ];
         assert_eq!(swap_time(&continuous), Some(1.2));
         let step = [TrackKey::new(0.0, 0.0, Ease::Linear), TrackKey::new(0.25, 1.0, Ease::Step)];
         assert_eq!(swap_time(&step), Some(0.25));

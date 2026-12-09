@@ -162,7 +162,12 @@ fn decode<S: SettingsSection>(version: u32, text: &str) -> Result<S::Data, Strin
 }
 
 /// Loads with the section's own apply, or with `apply`.
-fn load_with<S: SettingsSection>(world: &mut World, version: u32, text: &str, apply: fn(&mut World, S::Data)) -> SectionLoad {
+fn load_with<S: SettingsSection>(
+    world: &mut World,
+    version: u32,
+    text: &str,
+    apply: fn(&mut World, S::Data),
+) -> SectionLoad {
     if version > S::VERSION {
         return SectionLoad::Newer;
     }
@@ -175,7 +180,12 @@ fn load_with<S: SettingsSection>(world: &mut World, version: u32, text: &str, ap
     }
 }
 
-fn set_with<S: SettingsSection>(world: &mut World, field: &str, value: &str, apply: fn(&mut World, S::Data)) -> Result<(), FieldError> {
+fn set_with<S: SettingsSection>(
+    world: &mut World,
+    field: &str,
+    value: &str,
+    apply: fn(&mut World, S::Data),
+) -> Result<(), FieldError> {
     let Some(mut data) = S::capture(world) else {
         return Err(FieldError::UnknownField);
     };

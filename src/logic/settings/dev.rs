@@ -34,8 +34,13 @@ fn send_change(mut pending: ResMut<DevSettingChange>, mut changes: MessageWriter
 }
 
 /// Logs the live sections on the first frame and after each save.
-fn log_settings(world: &mut World, mut logged_start: Local<bool>, mut cursor: Local<bevy::ecs::message::MessageCursor<SettingsChanged>>) {
-    let saved = world.get_resource::<Messages<SettingsChanged>>().is_some_and(|messages| cursor.read(messages).count() > 0);
+fn log_settings(
+    world: &mut World,
+    mut logged_start: Local<bool>,
+    mut cursor: Local<bevy::ecs::message::MessageCursor<SettingsChanged>>,
+) {
+    let saved =
+        world.get_resource::<Messages<SettingsChanged>>().is_some_and(|messages| cursor.read(messages).count() > 0);
     if *logged_start && !saved {
         return;
     }

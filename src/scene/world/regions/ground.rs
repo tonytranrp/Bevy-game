@@ -17,8 +17,8 @@ use crate::sdk::sky::Sky;
 use crate::sdk::terrain::{Heightmap, TerrainDesc, TerrainFailed};
 use crate::sdk::world::{RegionCatalog, RegionGround, RegionManifest, RegionScoped};
 
-use crate::sdk::world::config::RegionVisuals;
 use super::placeholder::placeholder_heightmap;
+use crate::sdk::world::config::RegionVisuals;
 
 /// The terrain description of a manifest (the heightmap handle comes from the caller).
 pub fn terrain_desc(manifest: &RegionManifest, heightmap: Handle<Heightmap>) -> TerrainDesc {
@@ -31,7 +31,9 @@ pub fn terrain_desc(manifest: &RegionManifest, heightmap: Handle<Heightmap>) -> 
 
 /// The region's display name (catalog), or its id.
 pub fn region_name(catalog: Option<&RegionCatalog>, region: &crate::sdk::world::RegionId) -> String {
-    catalog.and_then(|catalog| catalog.region(region)).map_or_else(|| region.to_string(), |entry| entry.display_name.clone())
+    catalog
+        .and_then(|catalog| catalog.region(region))
+        .map_or_else(|| region.to_string(), |entry| entry.display_name.clone())
 }
 
 /// On `RegionEntered`: the terrain root and the sky.
@@ -88,7 +90,10 @@ pub(super) fn replace_failed_ground(
                     RegionGround { placeholder: true },
                     RegionScoped(scope.0.clone()),
                 ));
-                notes.write(ShowNotification { text: format!("Terrain of {name} is not baked yet: placeholder ground"), seconds });
+                notes.write(ShowNotification {
+                    text: format!("Terrain of {name} is not baked yet: placeholder ground"),
+                    seconds,
+                });
             }
             Err(error) => {
                 error!("region {}: no placeholder ground either: {error}", scope.0);

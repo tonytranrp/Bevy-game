@@ -1,7 +1,10 @@
 //! Pause screen: shown while `GameState::Paused`. Buttons only send requests;
 //! `logic/state` decides what actually happens.
 
-use bevy::{prelude::*, ui_widgets::{Activate, observe}};
+use bevy::{
+    prelude::*,
+    ui_widgets::{Activate, observe},
+};
 
 use crate::events::messages::{
     app::{QuitRequested, ResumeRequested, ReturnToMenuRequested},
@@ -18,7 +21,12 @@ pub fn plugin(app: &mut App) {
         .add_systems(OnExit(GameState::Paused), report_closed(MenuId::Pause));
 }
 
-fn open_pause_menu(mut commands: Commands, fonts: Res<UiFonts>, tuning: Res<UiTuning>, mut opened: MessageWriter<MenuOpened>) {
+fn open_pause_menu(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    tuning: Res<UiTuning>,
+    mut opened: MessageWriter<MenuOpened>,
+) {
     let text = &tuning.text;
     commands.spawn((
         Name::new("Pause menu"),
@@ -56,10 +64,7 @@ fn open_pause_menu(mut commands: Commands, fonts: Res<UiFonts>, tuning: Res<UiTu
             ),
             (
                 Text::new("Esc to resume"),
-                TextFont {
-                    font_size: FontSize::Px(text.pause_hint),
-                    ..default()
-                },
+                TextFont { font_size: FontSize::Px(text.pause_hint), ..default() },
                 TextColor(Color::srgba(1.0, 1.0, 1.0, 0.7)),
             ),
         ],

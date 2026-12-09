@@ -55,7 +55,18 @@ pub struct VirtualCamera {
 
 impl VirtualCamera {
     pub fn new(brain: Entity, mode: CameraMode, priority: i32, enabled: bool) -> Self {
-        Self { brain, mode, priority, enabled, blend_in: None, rig: RigState::default(), solved: None, frame: None, step: None, snap_next: true }
+        Self {
+            brain,
+            mode,
+            priority,
+            enabled,
+            blend_in: None,
+            rig: RigState::default(),
+            solved: None,
+            frame: None,
+            step: None,
+            snap_next: true,
+        }
     }
 
     pub fn with_blend_in(mut self, blend: BlendSpec) -> Self {
@@ -140,7 +151,15 @@ pub struct Selection {
 impl CameraBrain {
     /// Pure apart from `self`: picks the live camera for this frame. Call before solving.
     /// `kind_of` gives the mode kind of a candidate.
-    pub fn select(&mut self, candidates: &[Candidate], kind_of: &dyn Fn(Entity) -> Option<CameraModeKind>, default_blend: BlendSpec, blend_in_of: &dyn Fn(Entity) -> Option<BlendSpec>, settle_s: f32, dt: f32) -> Selection {
+    pub fn select(
+        &mut self,
+        candidates: &[Candidate],
+        kind_of: &dyn Fn(Entity) -> Option<CameraModeKind>,
+        default_blend: BlendSpec,
+        blend_in_of: &dyn Fn(Entity) -> Option<BlendSpec>,
+        settle_s: f32,
+        dt: f32,
+    ) -> Selection {
         self.report = BrainReport::default();
         let mut selection = Selection::default();
         let next = pick_live(candidates, self.live);
@@ -157,7 +176,9 @@ impl CameraBrain {
                 // not from the half-shown camera, or the view would jump.
                 let from = if self.blend.is_some() { None } else { self.live };
                 self.blend = match (self.output, cut) {
-                    (Some(from_pose), false) if spec.duration_s > 0.0 => Some(ActiveBlend { from, from_pose, elapsed_s: 0.0, spec }),
+                    (Some(from_pose), false) if spec.duration_s > 0.0 => {
+                        Some(ActiveBlend { from, from_pose, elapsed_s: 0.0, spec })
+                    }
                     _ => None,
                 };
                 selection.take_over = Some(entity);
@@ -187,7 +208,12 @@ impl CameraBrain {
 
     /// Pure apart from `self`: the output pose from the live camera's pose and the blend source's pose
     /// (`None` if it is gone: its last pose is used). Advances the blend by `dt`.
-    pub fn blend_output(&mut self, live_pose: Option<CameraPose>, from_pose_now: Option<CameraPose>, dt: f32) -> Option<CameraPose> {
+    pub fn blend_output(
+        &mut self,
+        live_pose: Option<CameraPose>,
+        from_pose_now: Option<CameraPose>,
+        dt: f32,
+    ) -> Option<CameraPose> {
         let Some(live_pose) = live_pose.filter(CameraPose::is_finite) else {
             // No live camera, or a broken pose: keep showing the last good one.
             return self.output;
@@ -232,7 +258,6 @@ mod tests {
     fn kind(e: Entity) -> CameraModeKind {
         if e == entity(1) { CameraModeKind::ThirdPersonOrbit } else { CameraModeKind::Aim }
     }
-
 
     #[test]
     fn priorities_and_ties() {

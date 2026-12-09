@@ -64,7 +64,8 @@ mod tests {
 
     #[test]
     fn starts_where_the_last_camera_was() {
-        let pose = CameraPose { position: Vec3::new(1.0, 2.0, 3.0), rotation: view_rotation(0.5, -0.3, 0.0), ..default() };
+        let pose =
+            CameraPose { position: Vec3::new(1.0, 2.0, 3.0), rotation: view_rotation(0.5, -0.3, 0.0), ..default() };
         let mut state = DevFreeState::from_pose(&pose);
         let frame = state.solve(&RigInput::default(), tuning(), 60.0);
         assert!((frame.compose().position - pose.position).length() < 1e-5);

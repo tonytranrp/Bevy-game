@@ -15,6 +15,15 @@ pub(super) fn update_view(mut bodies: Query<(&Transform, &mut PlayerView), With<
         let (yaw, _) = yaw_pitch_of(forward);
         let (eye, aim) = camera.map_or((body.translation, forward), |pose| (pose.position, pose.forward()));
         let (_, pitch) = yaw_pitch_of(aim);
-        *view = PlayerView { feet: body.translation, eye, forward, aim, right: body.rotation * Vec3::X, up: Vec3::Y, yaw, pitch };
+        *view = PlayerView {
+            feet: body.translation,
+            eye,
+            forward,
+            aim,
+            right: body.rotation * Vec3::X,
+            up: Vec3::Y,
+            yaw,
+            pitch,
+        };
     }
 }

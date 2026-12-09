@@ -31,7 +31,12 @@ impl AssetLoader for LegRigLoader {
     type Settings = ();
     type Error = LegRigLoadError;
 
-    async fn load(&self, reader: &mut dyn Reader, _settings: &(), _context: &mut LoadContext<'_>) -> Result<LegRig, Self::Error> {
+    async fn load(
+        &self,
+        reader: &mut dyn Reader,
+        _settings: &(),
+        _context: &mut LoadContext<'_>,
+    ) -> Result<LegRig, Self::Error> {
         let mut bytes = Vec::new();
         reader.read_to_end(&mut bytes).await?;
         let text = String::from_utf8(bytes)?;
@@ -89,8 +94,12 @@ mod tests {
         std::fs::write(dir.path().join("bad.json"), r#"{"schema": "nope", "side": "L", "bones": [], "helpers_v6": {}, "followers": {"link": {"bones": [], "evaluated_swing_deg_per_knee_deg": {}}}}"#)
             .expect("write");
         let mut app = App::new();
-        app.add_plugins((TaskPoolPlugin::default(), AssetPlugin { file_path: dir.path().to_string_lossy().into_owned(), ..default() }, TimePlugin))
-            .add_plugins(plugin);
+        app.add_plugins((
+            TaskPoolPlugin::default(),
+            AssetPlugin { file_path: dir.path().to_string_lossy().into_owned(), ..default() },
+            TimePlugin,
+        ))
+        .add_plugins(plugin);
         let server = app.world().resource::<AssetServer>().clone();
         let bad: Handle<LegRig> = server.load("bad.json");
         for _ in 0..100_000 {

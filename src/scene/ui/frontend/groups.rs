@@ -94,10 +94,7 @@ pub(super) fn apply_glow(
     mut targets: Query<(&mut GlowTarget, &mut BoxShadow)>,
 ) {
     let pulse = glow.iter().next().map_or(0.0, |glow| glow.pulse);
-    let opacity = groups
-        .iter()
-        .find(|driver| driver.group == Group::LoadingOnly)
-        .map_or(1.0, GroupDriver::opacity);
+    let opacity = groups.iter().find(|driver| driver.group == Group::LoadingOnly).map_or(1.0, GroupDriver::opacity);
     for (mut target, mut shadow) in &mut targets {
         let base = if let Some(base) = target.base {
             base
@@ -126,11 +123,7 @@ mod tests {
 
     #[test]
     fn pulsed_shadow_widens_brightens_and_fades() {
-        let base = ShadowStyle {
-            color: Color::srgba(0.5, 0.8, 0.4, 0.7),
-            blur_radius: Val::Px(12.0),
-            ..default()
-        };
+        let base = ShadowStyle { color: Color::srgba(0.5, 0.8, 0.4, 0.7), blur_radius: Val::Px(12.0), ..default() };
         assert_eq!(pulsed_shadow(base, 0.0, 22.0, 0.3, 1.0), base, "no pulse: unchanged");
         let peak = pulsed_shadow(base, 1.0, 22.0, 0.3, 1.0);
         assert_eq!(peak.blur_radius, Val::Px(34.0));

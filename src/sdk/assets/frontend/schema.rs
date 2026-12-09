@@ -122,7 +122,12 @@ impl Channel {
             channels.extend([Self::GroupAlpha(group), Self::GroupOffset(group), Self::GroupPulse(group)]);
         }
         for hero in UiHero::ALL {
-            channels.extend([Self::HeroFlight(hero), Self::HeroAlpha(hero), Self::HeroDrift(hero), Self::HeroZoom(hero)]);
+            channels.extend([
+                Self::HeroFlight(hero),
+                Self::HeroAlpha(hero),
+                Self::HeroDrift(hero),
+                Self::HeroZoom(hero),
+            ]);
         }
         channels
     }

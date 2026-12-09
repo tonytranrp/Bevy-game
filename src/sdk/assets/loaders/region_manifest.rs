@@ -22,7 +22,8 @@ pub enum RegionManifestLoadError {
 
 /// Parses and validates manifest text. Pure (also used by tests on the shipped files).
 pub fn parse_manifest(text: &str) -> Result<RegionManifest, DataErrors> {
-    let manifest: RegionManifest = ron::from_str(text).map_err(|error| DataErrors(vec![WorldDataError::Parse(error.to_string())]))?;
+    let manifest: RegionManifest =
+        ron::from_str(text).map_err(|error| DataErrors(vec![WorldDataError::Parse(error.to_string())]))?;
     if manifest.version != RegionManifest::VERSION {
         return Err(DataErrors(vec![WorldDataError::Version {
             file: "region manifest",

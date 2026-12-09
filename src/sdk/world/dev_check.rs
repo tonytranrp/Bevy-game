@@ -10,7 +10,9 @@ use crate::sdk::assets::loaders::region_manifest::parse_manifest;
 
 use super::catalog::RegionCatalog;
 use super::config::ChemistryConfig;
-use super::validate::{WorldDataError, check_catalog_files, check_manifest_files, validate_content_refs, validate_world};
+use super::validate::{
+    WorldDataError, check_catalog_files, check_manifest_files, validate_content_refs, validate_world,
+};
 
 /// `Startup`: logs every problem of the world data on disk.
 pub fn check_world_data(catalog: Option<Res<RegionCatalog>>, chemistry: Option<Res<ChemistryConfig>>) {
@@ -28,7 +30,8 @@ pub fn check_world_data(catalog: Option<Res<RegionCatalog>>, chemistry: Option<R
         };
         match parse_manifest(&text) {
             Ok(manifest) if manifest.id != entry.id => {
-                let mismatch = WorldDataError::ManifestMismatch { expected: entry.id.to_string(), found: manifest.id.to_string() };
+                let mismatch =
+                    WorldDataError::ManifestMismatch { expected: entry.id.to_string(), found: manifest.id.to_string() };
                 error!("world data: {mismatch}");
             }
             Ok(manifest) => manifests.push(manifest),

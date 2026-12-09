@@ -375,8 +375,21 @@ impl CameraTuning {
                     dead_zone_m: 0.02,
                 },
             },
-            aim: AimTuning { distance_m: 1.4, fov_deg: 48.0, shoulder_offset_m: 0.55, pivot_height_m: 1.6, blend_s: 0.2, max_range_m: 200.0 },
-            fov: FovTuning { default_deg: 60.0, min_deg: 50.0, max_deg: 75.0, sprint_kick_deg: 4.0, kick_half_life_s: 0.25 },
+            aim: AimTuning {
+                distance_m: 1.4,
+                fov_deg: 48.0,
+                shoulder_offset_m: 0.55,
+                pivot_height_m: 1.6,
+                blend_s: 0.2,
+                max_range_m: 200.0,
+            },
+            fov: FovTuning {
+                default_deg: 60.0,
+                min_deg: 50.0,
+                max_deg: 75.0,
+                sprint_kick_deg: 4.0,
+                kick_half_life_s: 0.25,
+            },
             collision: CollisionTuning {
                 radius_m: 0.25,
                 pull_in_half_life_s: 0.03,
@@ -389,7 +402,13 @@ impl CameraTuning {
                 terrain_margin_m: 0.3,
             },
             self_fade: SelfFadeTuning { start_m: 0.6, end_m: 0.35 },
-            shake: ShakeTuning { max_angle_deg: 2.5, max_offset_m: 0.04, decay_per_s: 1.6, frequency_hz: 18.0, impulse_half_life_s: 0.12 },
+            shake: ShakeTuning {
+                max_angle_deg: 2.5,
+                max_offset_m: 0.04,
+                decay_per_s: 1.6,
+                frequency_hz: 18.0,
+                impulse_half_life_s: 0.12,
+            },
             traversal: TraversalTuning { distance_add_m: 0.8, swing_deg: 20.0, override_hold_s: 1.5 },
             framing: FramingTuning { enabled: true, radius_m: 6.0, max_pivot_shift_m: 1.2, max_distance_add_m: 1.5 },
             look_ahead: LookAheadTuning { lead_s: 0.25, max_m: 0.6, min_speed_mps: 1.0 },
@@ -410,7 +429,10 @@ impl CameraTuning {
                 ("pick_up".to_owned(), InteractionShot::PushIn { distance_m: 1.6, fov_deg: 50.0, duration_s: 0.4 }),
                 ("inspect".to_owned(), InteractionShot::Inspect { distance_m: 0.7 }),
             ]),
-            presets: BTreeMap::from([("lab_interior".to_owned(), CameraPreset { distance_m: 2.2, pivot_height_m: 1.4 })]),
+            presets: BTreeMap::from([(
+                "lab_interior".to_owned(),
+                CameraPreset { distance_m: 2.2, pivot_height_m: 1.4 },
+            )]),
             photo: PhotoTuning { max_distance_m: 8.0, fov_deg: MinMax { min: 20.0, max: 90.0 } },
             spots: Vec::new(),
             dev: DevTuning { reload_poll_s: 0.5 },
@@ -464,7 +486,8 @@ mod tests {
 
     #[test]
     fn wrong_version_and_bad_syntax_are_rejected() {
-        let errors = CameraTuning::from_ron(&CAMERA_RON.replacen("version: 1", "version: 2", 1)).expect_err("version 2");
+        let errors =
+            CameraTuning::from_ron(&CAMERA_RON.replacen("version: 1", "version: 2", 1)).expect_err("version 2");
         assert!(matches!(errors.0.as_slice(), [WorldDataError::Version { found: 2, expected: 1, .. }]));
         let errors = CameraTuning::from_ron("(version: 1,").expect_err("syntax");
         assert!(matches!(errors.0.as_slice(), [WorldDataError::Parse(_)]));

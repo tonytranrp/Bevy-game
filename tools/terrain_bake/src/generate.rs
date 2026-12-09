@@ -7,8 +7,8 @@
 
 use std::f32::consts::TAU;
 
-use crate::heightfield::GridSpec;
 use crate::bake_noise::{DomainWarp, Ridged, unit};
+use crate::heightfield::GridSpec;
 use crate::noise::{Fbm, NoiseParams};
 use crate::{BakeError, HeightGrid, HeightmapLayout, REGION_SAMPLES, REGION_SIZE_M};
 
@@ -100,7 +100,8 @@ impl Recipe {
     /// River centre X (metres) at `z` metres along a terrain of `size` metres.
     pub fn river_center_x(&self, fields_seed_wobble: f32, z: f32, size: f32) -> f32 {
         let v = z / size;
-        size * (0.47 + 0.10 * (v * TAU * 1.15 + 0.6).sin() + 0.04 * (v * TAU * 2.7 + 2.0).sin()) + 60.0 * fields_seed_wobble
+        size * (0.47 + 0.10 * (v * TAU * 1.15 + 0.6).sin() + 0.04 * (v * TAU * 2.7 + 2.0).sin())
+            + 60.0 * fields_seed_wobble
     }
 
     fn height(&self, fields: &Fields, river_x: f32, x: f32, z: f32, size: f32) -> f32 {

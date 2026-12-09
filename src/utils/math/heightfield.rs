@@ -156,8 +156,10 @@ pub fn normal_at_sample(heights: &[f32], samples: u32, spacing: f32, col: u32, r
     let (back, front) = ((r - 1).max(0), (r + 1).min(max));
     // Spans are 2 samples inside the grid, 1 at the border (one-sided difference).
     let span = |low: i64, high: i64| if high - low > 1 { 2.0 * spacing } else { spacing };
-    let dx = (sample_clamped(heights, samples, right, r) - sample_clamped(heights, samples, left, r)) / span(left, right);
-    let dz = (sample_clamped(heights, samples, c, front) - sample_clamped(heights, samples, c, back)) / span(back, front);
+    let dx =
+        (sample_clamped(heights, samples, right, r) - sample_clamped(heights, samples, left, r)) / span(left, right);
+    let dz =
+        (sample_clamped(heights, samples, c, front) - sample_clamped(heights, samples, c, back)) / span(back, front);
     normalize([-dx, 1.0, -dz])
 }
 

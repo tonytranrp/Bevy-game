@@ -5,9 +5,9 @@
 
 use bevy::prelude::*;
 
-use crate::sdk::camera::modes::{ModeOutput, OrbitState, ViewPrefs};
 use crate::sdk::camera::config::{CameraTuning, FramingTuning};
 use crate::sdk::camera::input::RigInput;
+use crate::sdk::camera::modes::{ModeOutput, OrbitState, ViewPrefs};
 use crate::sdk::camera::pose::RigFrame;
 
 /// Framing state: an orbit plus the point to frame.
@@ -17,7 +17,13 @@ pub struct FramingState {
     pub target: Option<Vec3>,
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"
+    )
+)]
 impl FramingState {
     pub fn new(orbit: OrbitState) -> Self {
         Self { orbit, target: None }

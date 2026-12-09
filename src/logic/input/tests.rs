@@ -143,7 +143,8 @@ fn actions_spawned_later_get_the_active_profile() {
     assert_eq!(jump_entities.len(), 2);
     let mut bindings = app.world_mut().query::<(&BindingOf, &Binding)>();
     for entity in jump_entities {
-        let bound: Vec<Binding> = bindings.iter(app.world()).filter(|(of, _)| of.0 == entity).map(|(_, b)| *b).collect();
+        let bound: Vec<Binding> =
+            bindings.iter(app.world()).filter(|(of, _)| of.0 == entity).map(|(_, b)| *b).collect();
         assert!(bound.contains(&key(KeyCode::KeyF)) && !bound.contains(&key(KeyCode::Space)), "{bound:?}");
     }
 }

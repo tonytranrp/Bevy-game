@@ -74,7 +74,8 @@ pub fn save_tuning(tuning: &CameraTuning, path: &Path) -> Result<(), String> {
     let folder = path.parent().ok_or_else(|| format!("{} has no folder", path.display()))?;
     let mut temp = tempfile::NamedTempFile::new_in(folder).map_err(|error| error.to_string())?;
     let file = temp.as_file_mut();
-    file.write_all(format!("// Saved by the dev camera panel.\n{text}\n").as_bytes()).map_err(|error| error.to_string())?;
+    file.write_all(format!("// Saved by the dev camera panel.\n{text}\n").as_bytes())
+        .map_err(|error| error.to_string())?;
     file.sync_all().map_err(|error| error.to_string())?;
     temp.persist(path).map_err(|error| error.to_string())?;
     Ok(())
@@ -91,7 +92,13 @@ pub(super) fn plugin(app: &mut App) {
 }
 
 #[cfg(feature = "dev")]
-fn reload_camera_ron(mut commands: Commands, time: Res<Time<Real>>, mut since_poll_s: Local<f32>, mut watch: ResMut<CameraRonWatch>, tuning: Res<CameraTuning>) {
+fn reload_camera_ron(
+    mut commands: Commands,
+    time: Res<Time<Real>>,
+    mut since_poll_s: Local<f32>,
+    mut watch: ResMut<CameraRonWatch>,
+    tuning: Res<CameraTuning>,
+) {
     *since_poll_s += time.delta_secs();
     if *since_poll_s < tuning.dev.reload_poll_s {
         return;
@@ -104,7 +111,9 @@ fn reload_camera_ron(mut commands: Commands, time: Res<Time<Real>>, mut since_po
             commands.insert_resource(*tuning);
             commands.remove_resource::<DataError<CameraTuning>>();
         }
-        ReloadOutcome::Rejected(reason) => warn!("camera.ron changed but is invalid, keeping the current tuning: {reason}"),
+        ReloadOutcome::Rejected(reason) => {
+            warn!("camera.ron changed but is invalid, keeping the current tuning: {reason}");
+        }
     }
 }
 

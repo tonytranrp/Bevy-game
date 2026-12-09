@@ -60,7 +60,13 @@ pub fn lod_ranges(distances: [f32; LOD_COUNT - 1], margin: f32) -> [VisibilityRa
 
 /// Which LOD is fully visible at `distance` (ignoring crossfades): the first level whose
 /// hand-over distance is beyond it.
-#[cfg_attr(not(test), expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"
+    )
+)]
 pub fn lod_for_distance(distances: [f32; LOD_COUNT - 1], distance: f32) -> u8 {
     let level = distances.iter().position(|&d| distance < d).unwrap_or(LOD_COUNT - 1);
     // LOD_COUNT is 4, so the level always fits.
@@ -112,7 +118,11 @@ mod tests {
         let ranges = lod_ranges(distances, -5.0);
         assert_exact_eq!(ranges[0].start_margin, 0.0..0.0);
         for level in 1..LOD_COUNT {
-            assert_exact_eq!(ranges[level].start_margin, distances[level - 1]..distances[level - 1], "negative margin clamps to 0");
+            assert_exact_eq!(
+                ranges[level].start_margin,
+                distances[level - 1]..distances[level - 1],
+                "negative margin clamps to 0"
+            );
         }
         assert_exact_eq!(ranges[LOD_COUNT - 1].end_margin, FAR_DISTANCE_M..FAR_DISTANCE_M);
         assert_eq!(usize::from(lod_for_distance(distances, f32::NAN)), LOD_COUNT - 1);
@@ -123,8 +133,9 @@ mod tests {
     fn chunk_origins_are_centred() {
         let samples = 257;
         let heights: Vec<f32> = (0..samples * samples).map(|i| u32_to_f32(i / samples)).collect(); // h = row
-        let map = Heightmap::new(HeightmapLayout { samples, size_m: 512.0, height_min_m: 0.0, height_max_m: 300.0 }, heights)
-            .expect("valid");
+        let map =
+            Heightmap::new(HeightmapLayout { samples, size_m: 512.0, height_min_m: 0.0, height_max_m: 300.0 }, heights)
+                .expect("valid");
         let layout = ChunkLayout::new(samples, 128).expect("layout");
         // spacing 2 m: chunk (0, 0) spans x, z in -256..0, rows 0..=128.
         assert_eq!(chunk_origin(&map, layout, UVec2::new(0, 0)), Vec3::new(-128.0, 64.0, -128.0));

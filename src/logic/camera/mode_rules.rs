@@ -71,7 +71,9 @@ pub fn apply_mode_rules(
         if camera.enabled != enabled {
             camera.enabled = enabled;
         }
-        if let (true, CameraMode::Fixed(shot), Some(spot)) = (enabled, &mut camera.mode, rules.spot.and_then(|index| tuning.spots.get(index))) {
+        if let (true, CameraMode::Fixed(shot), Some(spot)) =
+            (enabled, &mut camera.mode, rules.spot.and_then(|index| tuning.spots.get(index)))
+        {
             let [x, _, z] = spot.position;
             let wanted = FixedShot::from_spot(spot, terrain.height_at(Vec2::new(x, z)));
             if *shot != wanted {

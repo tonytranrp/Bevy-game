@@ -381,7 +381,8 @@ Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<ar
   `src/scene/order_handlers_tests.rs` (system access of `Messages<T>`).
 - CI (`.github/workflows/ci.yml`) runs without Git LFS data: a test that needs an LFS binary must skip with
   `utils::testing::lfs_asset_available(path)`.
-- Run `cargo clippy` and `cargo build` before committing (`cargo clippy --features dev` for dev-only code).
+- Run `cargo fmt --all`, `cargo clippy` and `cargo build` before committing (`cargo clippy --features dev` for
+  dev-only code). Formatting is `rustfmt.toml` (width 120); CI fails on unformatted files.
 - First build is slow (~20 min, all crates optimised); later builds are incremental.
 
 ## Commands

@@ -148,7 +148,9 @@ impl RigFrame {
     #[cfg(test)]
     pub fn is_finite(&self) -> bool {
         self.pivot.is_finite()
-            && [self.yaw, self.pitch, self.roll, self.distance_m, self.shoulder_m, self.fov_deg].iter().all(|v| v.is_finite())
+            && [self.yaw, self.pitch, self.roll, self.distance_m, self.shoulder_m, self.fov_deg]
+                .iter()
+                .all(|v| v.is_finite())
     }
 }
 
@@ -227,7 +229,12 @@ mod tests {
     #[test]
     fn blend_ends_and_midpoint() {
         let a = CameraPose { position: Vec3::ZERO, rotation: Quat::IDENTITY, fov_deg: 50.0, focus_distance_m: 2.0 };
-        let b = CameraPose { position: Vec3::new(4.0, 0.0, 0.0), rotation: view_rotation(FRAC_PI_2, 0.0, 0.0), fov_deg: 70.0, focus_distance_m: 4.0 };
+        let b = CameraPose {
+            position: Vec3::new(4.0, 0.0, 0.0),
+            rotation: view_rotation(FRAC_PI_2, 0.0, 0.0),
+            fov_deg: 70.0,
+            focus_distance_m: 4.0,
+        };
         assert_eq!(blend_poses(&a, &b, 0.0, Ease::CubicInOut).position, a.position);
         let end = blend_poses(&a, &b, 1.0, Ease::CubicInOut);
         assert!((end.position - b.position).length() < 1e-6 && end.rotation.angle_between(b.rotation) < 1e-4);

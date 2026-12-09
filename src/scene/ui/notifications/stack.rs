@@ -54,7 +54,8 @@ pub struct ToastStack {
 /// Text for the default UI font: printable ASCII, whitespace runs collapsed, other characters
 /// replaced by `?`.
 pub fn clean_text(text: &str) -> String {
-    let replaced: String = text.chars().map(|c| if c.is_ascii_graphic() || c.is_whitespace() { c } else { '?' }).collect();
+    let replaced: String =
+        text.chars().map(|c| if c.is_ascii_graphic() || c.is_whitespace() { c } else { '?' }).collect();
     replaced.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
@@ -76,7 +77,11 @@ impl ToastStack {
         }
         let id = self.next_id;
         self.next_id = self.next_id.saturating_add(1);
-        let duration_secs = if seconds.is_finite() { seconds.clamp(tuning.min_seconds, tuning.max_seconds) } else { tuning.min_seconds };
+        let duration_secs = if seconds.is_finite() {
+            seconds.clamp(tuning.min_seconds, tuning.max_seconds)
+        } else {
+            tuning.min_seconds
+        };
         self.waiting.push_back(Toast { id, text, duration_secs, age_secs: 0.0 });
         Ok(id)
     }
@@ -140,7 +145,8 @@ mod tests {
         stack.push("  Region   locked\n", 0.1, &t).expect("queued");
         stack.push("Caf\u{e9} saved", 99.0, &t).expect("queued");
         stack.push("nan", f32::NAN, &t).expect("queued");
-        let waiting: Vec<(&str, f32)> = stack.waiting.iter().map(|toast| (toast.text.as_str(), toast.duration_secs)).collect();
+        let waiting: Vec<(&str, f32)> =
+            stack.waiting.iter().map(|toast| (toast.text.as_str(), toast.duration_secs)).collect();
         assert_eq!(waiting, [("Region locked", 1.0), ("Caf? saved", 8.0), ("nan", 1.0)]);
         assert_eq!(stack.push(" \t ", 2.0, &t), Err(Rejected::EmptyText));
     }

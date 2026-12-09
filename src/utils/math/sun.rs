@@ -127,7 +127,9 @@ mod tests {
 
     #[test]
     fn light_points_away_from_the_body() {
-        for (elevation, azimuth) in [(30.0, 120.0), (89.99, 0.0), (90.0, 0.0), (-90.0, 0.0), (5.0, 270.0), (-15.0, 10.0)] {
+        for (elevation, azimuth) in
+            [(30.0, 120.0), (89.99, 0.0), (90.0, 0.0), (-90.0, 0.0), (5.0, 270.0), (-15.0, 10.0)]
+        {
             let towards = direction_to_body(elevation, azimuth);
             let rotation = light_rotation(towards);
             let forward = rotation * Vec3::NEG_Z;

@@ -158,9 +158,6 @@ mod tests {
         assert_eq!(ron::to_string(&ok).expect("serialize"), "\"verdant_valley\"");
         let error = ron::from_str::<RegionId>("\"Verdant Valley\"").expect_err("malformed id");
         assert!(error.to_string().contains("invalid region id"), "{error}");
-        assert_eq!(
-            SiteId::new("Dam"),
-            Err(IdError { kind: "site", text: "Dam".to_owned() })
-        );
+        assert_eq!(SiteId::new("Dam"), Err(IdError { kind: "site", text: "Dam".to_owned() }));
     }
 }

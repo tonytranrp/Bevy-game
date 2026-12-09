@@ -14,11 +14,11 @@ use bevy::prelude::*;
 use crate::logic::chemistry::{Inventory, NodeLedger, RefineJob, RefineJobs};
 use crate::logic::energy::{SiteLedger, SiteRecord};
 use crate::logic::time_weather::{WeatherBlend, WeatherState, WorldClock};
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::save::dto::world::{
     ClockV1, DepletedNodeV1, ItemStackV1, RefineJobV1, RegionPointsV1, RegionVisitV1, SiteV1, WeatherV1, WorldSaveV1,
 };
 use crate::sdk::world::config::{ChemistryConfig, WorldClockConfig};
-use crate::sdk::assets::embedded::EmbeddedData;
 use crate::utils::math::cast::f64_to_f32;
 
 use super::current::{CurrentRegion, PendingRegion, ResumeRegion};
@@ -29,7 +29,9 @@ pub fn capture(world: &World) -> WorldSaveV1 {
     // In a region: that one; travelling: the destination; in the menu: where the next entry goes.
     let current = world
         .get_resource::<CurrentRegion>()
-        .and_then(|current| current.visit().map(|visit| RegionVisitV1 { region: visit.region.clone(), point: visit.point.clone() }))
+        .and_then(|current| {
+            current.visit().map(|visit| RegionVisitV1 { region: visit.region.clone(), point: visit.point.clone() })
+        })
         .or_else(|| {
             world
                 .get_resource::<PendingRegion>()
@@ -42,11 +44,10 @@ pub fn capture(world: &World) -> WorldSaveV1 {
         });
     let default_unlocks = UnlockState::default();
     let unlocks = world.get_resource::<UnlockState>().unwrap_or(&default_unlocks);
-    let clock = world.get_resource::<WorldClock>().map_or(ClockV1 { day: 0, fraction: 0.0, elapsed_secs: 0.0 }, |clock| ClockV1 {
-        day: clock.day,
-        fraction: clock.fraction,
-        elapsed_secs: clock.elapsed_secs,
-    });
+    let clock =
+        world.get_resource::<WorldClock>().map_or(ClockV1 { day: 0, fraction: 0.0, elapsed_secs: 0.0 }, |clock| {
+            ClockV1 { day: clock.day, fraction: clock.fraction, elapsed_secs: clock.elapsed_secs }
+        });
     let now = clock.elapsed_secs;
     let weather = world.get_resource::<WeatherState>().cloned().unwrap_or_else(|| WeatherState::new_game(0));
     let wetness = world.get_resource::<WeatherBlend>().map_or(0.0, |blend| blend.wetness);
@@ -88,7 +89,9 @@ pub fn capture(world: &World) -> WorldSaveV1 {
         },
         inventory: world
             .get_resource::<Inventory>()
-            .map(|inventory| inventory.stacks().map(|(item, count)| ItemStackV1 { item: item.clone(), count }).collect())
+            .map(|inventory| {
+                inventory.stacks().map(|(item, count)| ItemStackV1 { item: item.clone(), count }).collect()
+            })
             .unwrap_or_default(),
         depleted_nodes: world
             .get_resource::<NodeLedger>()
@@ -96,7 +99,11 @@ pub fn capture(world: &World) -> WorldSaveV1 {
                 ledger
                     .0
                     .iter()
-                    .map(|((region, node), at)| DepletedNodeV1 { region: region.clone(), node: node.clone(), respawn_at_secs: *at })
+                    .map(|((region, node), at)| DepletedNodeV1 {
+                        region: region.clone(),
+                        node: node.clone(),
+                        respawn_at_secs: *at,
+                    })
                     .collect()
             })
             .unwrap_or_default(),
@@ -150,7 +157,9 @@ pub fn restore(world: &mut World, save: &WorldSaveV1) {
     }
     world.insert_resource(ledger);
 
-    let phase = clock_config.as_ref().map_or(crate::sdk::world::DayPhase::Night, |config| config.phases.phase_at(save.clock.fraction));
+    let phase = clock_config
+        .as_ref()
+        .map_or(crate::sdk::world::DayPhase::Night, |config| config.phases.phase_at(save.clock.fraction));
     world.insert_resource(WorldClock {
         day: save.clock.day,
         fraction: save.clock.fraction,
@@ -181,14 +190,20 @@ pub fn restore(world: &mut World, save: &WorldSaveV1) {
         inventory.reserve(&recipe.outputs);
         jobs.0.insert(
             (job.region.clone(), job.station.clone()),
-            RefineJob { recipe: job.recipe.clone(), finishes_at_secs: save.clock.elapsed_secs + f64::from(job.remaining_secs) },
+            RefineJob {
+                recipe: job.recipe.clone(),
+                finishes_at_secs: save.clock.elapsed_secs + f64::from(job.remaining_secs),
+            },
         );
     }
     world.insert_resource(inventory);
     world.insert_resource(jobs);
 
     world.insert_resource(NodeLedger(
-        save.depleted_nodes.iter().map(|node| ((node.region.clone(), node.node.clone()), node.respawn_at_secs)).collect(),
+        save.depleted_nodes
+            .iter()
+            .map(|node| ((node.region.clone(), node.node.clone()), node.respawn_at_secs))
+            .collect(),
     ));
 
     match &save.current {

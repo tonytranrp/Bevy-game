@@ -67,7 +67,10 @@ pub struct SiteRequestRefused {
 
 /// Fact: a repair step was delivered.
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct SiteRepairProgressed {
     pub site: SiteId,
     /// 0..=1.
@@ -78,7 +81,10 @@ pub struct SiteRepairProgressed {
 
 /// Fact: a site's state changed.
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct EnergySiteStateChanged {
     pub site: SiteId,
     pub from: SiteState,
@@ -93,7 +99,10 @@ pub struct SitePoweredOn {
 
 /// Fact: a site's output moved to another reporting band (`energy_sites.ron`, `report`).
 #[derive(Message, Debug, Clone)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct SiteOutputChanged {
     pub site: SiteId,
     pub output_kw: f32,

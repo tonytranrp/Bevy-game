@@ -46,7 +46,10 @@ pub struct TerrainDesc {
     pub lod_distances_m: Option<[f32; LOD_COUNT - 1]>,
 }
 
-#[expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay")]
+#[expect(
+    dead_code,
+    reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"
+)]
 impl TerrainDesc {
     /// A terrain from `heightmap` with the tuning's layers, no textures, no holes, a collider.
     pub fn new(heightmap: Handle<Heightmap>) -> Self {
@@ -97,7 +100,13 @@ pub struct TerrainBuildProgress {
     pub collider_ready: bool,
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "terrain toolkit API (CLAUDE.md, Terrain and sky): for region loading, foliage and gameplay"
+    )
+)]
 impl TerrainBuildProgress {
     /// 0..1 (the collider counts as one mesh).
     pub fn fraction(&self) -> f32 {

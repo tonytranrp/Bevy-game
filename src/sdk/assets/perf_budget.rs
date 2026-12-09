@@ -176,7 +176,9 @@ pub fn plugin(app: &mut App) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sdk::assets::embedded::testing::{assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid};
+    use crate::sdk::assets::embedded::testing::{
+        assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid,
+    };
 
     #[test]
     fn embedded_budget_matches_the_tech_plan() {
@@ -216,7 +218,9 @@ mod tests {
             let mut budget = base.clone();
             case(&mut budget);
             match budget.validate() {
-                Err(PerfBudgetErrorKind::BadValue(text)) => assert!(text.contains(reason), "{text:?} should mention {reason:?}"),
+                Err(PerfBudgetErrorKind::BadValue(text)) => {
+                    assert!(text.contains(reason), "{text:?} should mention {reason:?}");
+                }
                 other => panic!("{reason}: expected BadValue, got {other:?}"),
             }
         }

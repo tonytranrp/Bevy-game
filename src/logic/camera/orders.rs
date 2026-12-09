@@ -21,16 +21,25 @@ fn refuse(refused: &mut MessageWriter<CameraRequestRefused>, request: &'static s
 
 /// Pure: the new override for a mode request, or why it is refused. `available` = kinds with a virtual
 /// camera; `spots` = number of fixed spots.
-pub fn mode_request(mode: CameraModeKind, spot: Option<usize>, available: &[CameraModeKind], spots: usize) -> Result<CameraModeOverride, String> {
+pub fn mode_request(
+    mode: CameraModeKind,
+    spot: Option<usize>,
+    available: &[CameraModeKind],
+    spots: usize,
+) -> Result<CameraModeOverride, String> {
     match mode {
         CameraModeKind::ThirdPersonOrbit => Ok(CameraModeOverride::default()),
         CameraModeKind::Fixed => match spot {
-            Some(index) if index < spots && available.contains(&CameraModeKind::Fixed) => Ok(CameraModeOverride { mode: Some(mode), spot: Some(index) }),
+            Some(index) if index < spots && available.contains(&CameraModeKind::Fixed) => {
+                Ok(CameraModeOverride { mode: Some(mode), spot: Some(index) })
+            }
             Some(index) if index >= spots => Err(format!("no fixed spot {index} ({spots} in camera.ron)")),
             Some(_) => Err("no fixed camera exists".to_owned()),
             None => Err("a fixed camera needs a spot".to_owned()),
         },
-        CameraModeKind::DevFree if !available.contains(&mode) => Err("the free camera needs `--features dev`".to_owned()),
+        CameraModeKind::DevFree if !available.contains(&mode) => {
+            Err("the free camera needs `--features dev`".to_owned())
+        }
         CameraModeKind::Aim | CameraModeKind::DevFree => Ok(CameraModeOverride { mode: Some(mode), spot: None }),
         CameraModeKind::Photo => Err("photo mode is not available yet".to_owned()),
         other => Err(format!("{other:?} camera is not built yet (Phase 2/3)")),
@@ -57,7 +66,11 @@ pub fn handle_mode_requests(
     }
 }
 
-pub fn handle_cut_requests(mut requests: MessageReader<CameraCutRequested>, mut brains: Query<&mut CameraBrain>, mut refused: MessageWriter<CameraRequestRefused>) {
+pub fn handle_cut_requests(
+    mut requests: MessageReader<CameraCutRequested>,
+    mut brains: Query<&mut CameraBrain>,
+    mut refused: MessageWriter<CameraRequestRefused>,
+) {
     for _ in requests.read() {
         if brains.is_empty() {
             refuse(&mut refused, "CameraCutRequested", NO_CAMERA);
@@ -68,7 +81,11 @@ pub fn handle_cut_requests(mut requests: MessageReader<CameraCutRequested>, mut 
     }
 }
 
-pub fn handle_shake_requests(mut requests: MessageReader<CameraShakeRequested>, mut cameras: Query<&mut CameraEffects>, mut refused: MessageWriter<CameraRequestRefused>) {
+pub fn handle_shake_requests(
+    mut requests: MessageReader<CameraShakeRequested>,
+    mut cameras: Query<&mut CameraEffects>,
+    mut refused: MessageWriter<CameraRequestRefused>,
+) {
     for request in requests.read() {
         if !(request.trauma.is_finite() && request.trauma >= 0.0) {
             refuse(&mut refused, "CameraShakeRequested", "trauma must be a finite number >= 0");
@@ -82,7 +99,11 @@ pub fn handle_shake_requests(mut requests: MessageReader<CameraShakeRequested>, 
     }
 }
 
-pub fn handle_impulse_requests(mut requests: MessageReader<CameraImpulseRequested>, mut cameras: Query<&mut CameraEffects>, mut refused: MessageWriter<CameraRequestRefused>) {
+pub fn handle_impulse_requests(
+    mut requests: MessageReader<CameraImpulseRequested>,
+    mut cameras: Query<&mut CameraEffects>,
+    mut refused: MessageWriter<CameraRequestRefused>,
+) {
     for request in requests.read() {
         let kick = Vec2::new(request.yaw_deg.to_radians(), request.pitch_deg.to_radians());
         if !kick.is_finite() {
@@ -97,7 +118,11 @@ pub fn handle_impulse_requests(mut requests: MessageReader<CameraImpulseRequeste
     }
 }
 
-pub fn handle_interaction_requests(mut requests: MessageReader<CameraInteractionRequested>, tuning: Res<CameraTuning>, mut refused: MessageWriter<CameraRequestRefused>) {
+pub fn handle_interaction_requests(
+    mut requests: MessageReader<CameraInteractionRequested>,
+    tuning: Res<CameraTuning>,
+    mut refused: MessageWriter<CameraRequestRefused>,
+) {
     for request in requests.read() {
         let reason = if tuning.interactions.contains_key(&request.kind) {
             format!("interaction camera {:?} comes in Phase 2", request.kind)
@@ -108,13 +133,24 @@ pub fn handle_interaction_requests(mut requests: MessageReader<CameraInteraction
     }
 }
 
-pub fn handle_cinematic_requests(mut requests: MessageReader<CinematicRequested>, mut refused: MessageWriter<CameraRequestRefused>) {
+pub fn handle_cinematic_requests(
+    mut requests: MessageReader<CinematicRequested>,
+    mut refused: MessageWriter<CameraRequestRefused>,
+) {
     for request in requests.read() {
-        refuse(&mut refused, "CinematicRequested", format!("cinematic track {:?}: cinematics come in Phase 3", request.track));
+        refuse(
+            &mut refused,
+            "CinematicRequested",
+            format!("cinematic track {:?}: cinematics come in Phase 3", request.track),
+        );
     }
 }
 
-pub fn handle_preset_requests(mut requests: MessageReader<CameraPresetRequested>, tuning: Res<CameraTuning>, mut refused: MessageWriter<CameraRequestRefused>) {
+pub fn handle_preset_requests(
+    mut requests: MessageReader<CameraPresetRequested>,
+    tuning: Res<CameraTuning>,
+    mut refused: MessageWriter<CameraRequestRefused>,
+) {
     for request in requests.read() {
         let reason = match preset_for(&tuning, &request.preset) {
             Ok(_) => format!("camera preset {:?}: zone presets are applied in Phase 2", request.preset),
@@ -124,7 +160,10 @@ pub fn handle_preset_requests(mut requests: MessageReader<CameraPresetRequested>
     }
 }
 
-pub fn handle_profile_requests(mut requests: MessageReader<CameraProfileRequested>, mut settings: ResMut<CameraSettings>) {
+pub fn handle_profile_requests(
+    mut requests: MessageReader<CameraProfileRequested>,
+    mut settings: ResMut<CameraSettings>,
+) {
     for request in requests.read() {
         if settings.graphics.profile != request.profile {
             settings.graphics.profile = request.profile;
@@ -132,7 +171,10 @@ pub fn handle_profile_requests(mut requests: MessageReader<CameraProfileRequeste
     }
 }
 
-pub fn handle_photo_requests(mut requests: MessageReader<PhotoModeRequested>, mut refused: MessageWriter<CameraRequestRefused>) {
+pub fn handle_photo_requests(
+    mut requests: MessageReader<PhotoModeRequested>,
+    mut refused: MessageWriter<CameraRequestRefused>,
+) {
     for _ in requests.read() {
         refuse(&mut refused, "PhotoModeRequested", "photo mode is not available yet");
     }
@@ -147,12 +189,18 @@ mod tests {
     fn mode_request_rules() {
         let normal = [ThirdPersonOrbit, Aim, Fixed];
         assert_eq!(mode_request(ThirdPersonOrbit, None, &normal, 5), Ok(CameraModeOverride::default()));
-        assert_eq!(mode_request(Fixed, Some(2), &normal, 5), Ok(CameraModeOverride { mode: Some(Fixed), spot: Some(2) }));
+        assert_eq!(
+            mode_request(Fixed, Some(2), &normal, 5),
+            Ok(CameraModeOverride { mode: Some(Fixed), spot: Some(2) })
+        );
         assert!(mode_request(Fixed, Some(5), &normal, 5).is_err());
         assert!(mode_request(Fixed, None, &normal, 5).is_err());
         assert!(mode_request(Fixed, Some(0), &[ThirdPersonOrbit], 5).is_err());
         assert!(mode_request(DevFree, None, &normal, 5).is_err(), "no free camera in normal builds");
-        assert_eq!(mode_request(DevFree, None, &[ThirdPersonOrbit, DevFree], 5), Ok(CameraModeOverride { mode: Some(DevFree), spot: None }));
+        assert_eq!(
+            mode_request(DevFree, None, &[ThirdPersonOrbit, DevFree], 5),
+            Ok(CameraModeOverride { mode: Some(DevFree), spot: None })
+        );
         assert_eq!(mode_request(Aim, None, &normal, 5), Ok(CameraModeOverride { mode: Some(Aim), spot: None }));
         for later in [Interaction, AuthoredShot, Inspect, Cinematic, Traversal, Framing, Photo] {
             assert!(mode_request(later, None, &normal, 5).is_err(), "{later:?}");

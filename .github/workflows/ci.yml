@@ -5,7 +5,8 @@
 # LFS bandwidth is 1 GB / month. The test suite therefore must pass without LFS binaries; tests
 # that need one detect an LFS pointer (`utils::testing::is_lfs_pointer`) and skip with a message.
 #
-# No `cargo fmt` job yet: the tree is formatted once after the infra merge (contract C9).
+# Formatting: `rustfmt.toml` at the root; the `fmt` job fails on any unformatted file
+# (run `cargo fmt --all` locally).
 
 name: CI
 
@@ -32,6 +33,24 @@ env:
   RUST_BACKTRACE: "1"
 
 jobs:
+  fmt:
+    name: Formatting
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out (without Git LFS data)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Install the pinned toolchain (rust-toolchain.toml, with rustfmt)
+        run: |
+          rustup toolchain install
+          cargo fmt --version
+
+      - name: cargo fmt --check
+        run: cargo fmt --all -- --check
+
   game:
     name: Game (${{ matrix.name }})
     runs-on: ubuntu-latest

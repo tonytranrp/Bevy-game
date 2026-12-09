@@ -20,7 +20,9 @@ use bevy::prelude::*;
 use bevy::tasks::futures::check_ready;
 use bevy::tasks::{IoTaskPool, Task, block_on};
 
-use crate::events::messages::save::{GameLoaded, GameSaved, LoadGameRequested, LoadRefused, SaveGameRequested, SaveRefusal, SaveRefused};
+use crate::events::messages::save::{
+    GameLoaded, GameSaved, LoadGameRequested, LoadRefused, SaveGameRequested, SaveRefusal, SaveRefused,
+};
 use crate::sdk::save::dto::game::{GAME_KIND, GAME_MIGRATIONS, GameSaveV1, decode_payload, encode};
 use crate::sdk::save::storage::envelope::open;
 use crate::sdk::save::storage::file::{read_first_valid, write_atomic};
@@ -28,8 +30,8 @@ use crate::sdk::save::storage::{SaveRoot, StorageError};
 use crate::sdk::schedule::AppState;
 use crate::sdk::world::RegionCatalog;
 
-use crate::sdk::save::SavePolicy;
 use super::game::{apply_game, capture_game, unknown_region};
+use crate::sdk::save::SavePolicy;
 
 /// The build's version, written into every file's header (information only).
 const GAME_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -37,7 +39,8 @@ const GAME_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// A game save this build can load (the current slot file may become a backup only if this holds: a damaged
 /// file or one from a newer build is kept aside instead).
 fn is_game_file(bytes: &[u8]) -> bool {
-    open(bytes, GAME_KIND).is_ok_and(|(info, payload)| decode_payload(info.payload_version, payload, GAME_MIGRATIONS).is_ok())
+    open(bytes, GAME_KIND)
+        .is_ok_and(|(info, payload)| decode_payload(info.payload_version, payload, GAME_MIGRATIONS).is_ok())
 }
 
 /// One slot being written.
@@ -125,7 +128,9 @@ pub(super) fn start_saves(world: &mut World) {
     if ready.is_empty() {
         return;
     }
-    let (Some(policy), Some(root)) = (world.get_resource::<SavePolicy>().cloned(), world.get_resource::<SaveRoot>().cloned()) else {
+    let (Some(policy), Some(root)) =
+        (world.get_resource::<SavePolicy>().cloned(), world.get_resource::<SaveRoot>().cloned())
+    else {
         return;
     };
     let save = capture_game(world);
@@ -157,7 +162,11 @@ pub(super) fn start_saves(world: &mut World) {
 }
 
 /// Reports finished writes.
-pub(super) fn poll_saves(mut jobs: ResMut<SaveJobs>, mut saved: MessageWriter<GameSaved>, mut refused: MessageWriter<SaveRefused>) {
+pub(super) fn poll_saves(
+    mut jobs: ResMut<SaveJobs>,
+    mut saved: MessageWriter<GameSaved>,
+    mut refused: MessageWriter<SaveRefused>,
+) {
     let mut index = 0;
     while let Some(job) = jobs.writing.get_mut(index) {
         let Some(result) = check_ready(&mut job.task) else {
@@ -220,7 +229,9 @@ pub(super) fn start_loads(policy: Res<SavePolicy>, root: Res<SaveRoot>, mut jobs
     let Some(path) = root.slot_path(slot) else { return };
     let (max_bytes, backups) = (policy.max_file_bytes, policy.backups);
     let task = IoTaskPool::get().spawn(async move {
-        read_first_valid(&path, GAME_KIND, max_bytes, backups, |info, payload| decode_payload(info.payload_version, payload, GAME_MIGRATIONS))
+        read_first_valid(&path, GAME_KIND, max_bytes, backups, |info, payload| {
+            decode_payload(info.payload_version, payload, GAME_MIGRATIONS)
+        })
     });
     jobs.loading = Some(LoadJob { slot, task });
 }
@@ -283,7 +294,9 @@ pub(super) fn finish_saves_on_exit(world: &mut World, mut exits: Local<MessageCu
     if queued.is_empty() {
         return;
     }
-    let (Some(policy), Some(root)) = (world.get_resource::<SavePolicy>().cloned(), world.get_resource::<SaveRoot>().cloned()) else {
+    let (Some(policy), Some(root)) =
+        (world.get_resource::<SavePolicy>().cloned(), world.get_resource::<SaveRoot>().cloned())
+    else {
         return;
     };
     let save = capture_game(world);

@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use bevy_rapier3d::parry::query::Ray;
 use bevy_rapier3d::parry::shape::HeightFieldCellStatus;
 
+use super::TerrainPlugin;
 use super::build::{TerrainBuild, TerrainData};
 use super::chunk::{TerrainChunk, TerrainLod, chunk_origin};
 use super::collider::heightfield_collider;
@@ -14,9 +15,10 @@ use super::config::{LOD_COUNT, TerrainTuning};
 use super::desc::{TerrainBuildProgress, TerrainDesc, TerrainReady};
 use super::heightmap::{Heightmap, HeightmapLayout};
 use super::holes::HoleMask;
-use super::mesh::{ChunkBuildInput, ChunkJob, ChunkMeshData, Edge, UploadBudget, build_chunk_mesh, free_task_slots, order_jobs};
+use super::mesh::{
+    ChunkBuildInput, ChunkJob, ChunkMeshData, Edge, UploadBudget, build_chunk_mesh, free_task_slots, order_jobs,
+};
 use super::query::sample_terrain;
-use super::TerrainPlugin;
 use crate::utils::math::cast::u32_to_f32;
 use crate::utils::math::heightfield::ChunkLayout;
 use crate::utils::testing::assert_exact_eq;
@@ -27,11 +29,14 @@ fn rough_map(samples: u32, size_m: f32) -> Heightmap {
     for row in 0..samples {
         for col in 0..samples {
             let hash = (col.wrapping_mul(73_856_093) ^ row.wrapping_mul(19_349_663)) % 1000;
-            let h = 40.0 + 25.0 * (u32_to_f32(col) * 0.31).sin() * (u32_to_f32(row) * 0.17).cos() + u32_to_f32(hash) * 0.012;
+            let h = 40.0
+                + 25.0 * (u32_to_f32(col) * 0.31).sin() * (u32_to_f32(row) * 0.17).cos()
+                + u32_to_f32(hash) * 0.012;
             heights.push(h);
         }
     }
-    Heightmap::new(HeightmapLayout { samples, size_m, height_min_m: 0.0, height_max_m: 200.0 }, heights).expect("valid map")
+    Heightmap::new(HeightmapLayout { samples, size_m, height_min_m: 0.0, height_max_m: 200.0 }, heights)
+        .expect("valid map")
 }
 
 fn input(map: &Heightmap, chunk_cells: u32, holes: Option<HoleMask>) -> ChunkBuildInput {
@@ -97,7 +102,8 @@ fn lod_edges_match_at_every_pairing() {
                 let (mesh_b, origin_b) = build(&input, coord_b, input.strides[lod_b]);
                 let verts_a = edge_vertices(&mesh_a, origin_a, edge_a);
                 let verts_b = edge_vertices(&mesh_b, origin_b, edge_b);
-                let (coarse, fine) = if verts_a.len() <= verts_b.len() { (&verts_a, &verts_b) } else { (&verts_b, &verts_a) };
+                let (coarse, fine) =
+                    if verts_a.len() <= verts_b.len() { (&verts_a, &verts_b) } else { (&verts_b, &verts_a) };
                 for (position, normal) in coarse {
                     let twin = fine
                         .iter()
@@ -152,7 +158,8 @@ fn mesh_height(mesh: &ChunkMeshData, origin: Vec3, point: Vec2) -> Option<f32> {
         let (v0, v1, v2) = (b.xz() - a.xz(), c.xz() - a.xz(), point - a.xz());
         let denominator = v0.x * v1.y - v1.x * v0.y;
         // Barycentric weights of b and c.
-        let (weight_b, weight_c) = ((v2.x * v1.y - v1.x * v2.y) / denominator, (v0.x * v2.y - v2.x * v0.y) / denominator);
+        let (weight_b, weight_c) =
+            ((v2.x * v1.y - v1.x * v2.y) / denominator, (v0.x * v2.y - v2.x * v0.y) / denominator);
         if weight_b >= -1e-5 && weight_c >= -1e-5 && weight_b + weight_c <= 1.0 + 1e-5 {
             return Some(a.y + weight_b * (b.y - a.y) + weight_c * (c.y - a.y));
         }
@@ -176,7 +183,8 @@ fn collider_mesh_and_query_agree() {
     let mut checked = 0;
     for i in 0..300u32 {
         // Points spread over the grid, including some exactly on sample lines.
-        let local = Vec2::new(u32_to_f32((i * 37) % 127) - 63.5 + u32_to_f32(i % 3) * 0.25, u32_to_f32((i * 53) % 127) - 63.0);
+        let local =
+            Vec2::new(u32_to_f32((i * 37) % 127) - 63.5 + u32_to_f32(i % 3) * 0.25, u32_to_f32((i * 53) % 127) - 63.0);
         let mesh_h = mesh_height(&mesh, origin, local).expect("inside the mesh");
         let collider_h = collider_height(&collider, local).expect("collider hit");
         let expected = map.height_at_local(local).expect("inside");
@@ -225,10 +233,19 @@ fn holes_remove_mesh_triangles_and_collider_cells() {
     assert!(collider_height(&collider, Vec2::new(-32.0 + 8.5 * 2.0, -32.0 + 8.5 * 2.0)).is_some());
     assert!(heightfield_collider(&map, Some(&HoleMask::new(31))).is_err());
 
-    let data = TerrainData { map: map.clone(), holes: Some(Arc::new(holes)), layout: input.layout, material: Handle::default() };
+    let data = TerrainData {
+        map: map.clone(),
+        holes: Some(Arc::new(holes)),
+        layout: input.layout,
+        material: Handle::default(),
+    };
     let root = GlobalTransform::IDENTITY;
-    assert!(sample_terrain(Entity::PLACEHOLDER, &data, &root, Vec2::new(-32.0 + 3.5 * 2.0, -32.0 + 4.5 * 2.0)).is_none());
-    assert!(sample_terrain(Entity::PLACEHOLDER, &data, &root, Vec2::new(-32.0 + 8.5 * 2.0, -32.0 + 8.5 * 2.0)).is_some());
+    assert!(
+        sample_terrain(Entity::PLACEHOLDER, &data, &root, Vec2::new(-32.0 + 3.5 * 2.0, -32.0 + 4.5 * 2.0)).is_none()
+    );
+    assert!(
+        sample_terrain(Entity::PLACEHOLDER, &data, &root, Vec2::new(-32.0 + 8.5 * 2.0, -32.0 + 8.5 * 2.0)).is_some()
+    );
 }
 
 #[test]
@@ -245,7 +262,13 @@ fn scheduling_helpers() {
     assert!(!tiny.admit(1));
     assert_eq!(tiny.admitted(), 1);
 
-    let job = |lod: u8, x: f32| ChunkJob { chunk: Entity::PLACEHOLDER, coord: UVec2::ZERO, lod, stride: 1, origin: Vec3::new(x, 0.0, 0.0) };
+    let job = |lod: u8, x: f32| ChunkJob {
+        chunk: Entity::PLACEHOLDER,
+        coord: UVec2::ZERO,
+        lod,
+        stride: 1,
+        origin: Vec3::new(x, 0.0, 0.0),
+    };
     let mut jobs = vec![job(0, 5.0), job(3, 100.0), job(0, 1.0), job(3, 2.0), job(1, 0.0)];
     order_jobs(&mut jobs, Some(Vec2::ZERO));
     let order: Vec<(u8, f32)> = jobs.iter().map(|j| (j.lod, j.origin.x)).collect();
@@ -299,8 +322,11 @@ fn bad_descriptors_fail_cleanly() {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default(), TerrainPlugin)).init_asset::<Mesh>();
     // 100 samples: 99 cells is not a multiple of 128.
-    let odd = Heightmap::new(HeightmapLayout { samples: 100, size_m: 99.0, height_min_m: 0.0, height_max_m: 1.0 }, vec![0.0; 100 * 100])
-        .expect("valid map");
+    let odd = Heightmap::new(
+        HeightmapLayout { samples: 100, size_m: 99.0, height_min_m: 0.0, height_max_m: 1.0 },
+        vec![0.0; 100 * 100],
+    )
+    .expect("valid map");
     let odd = app.world_mut().resource_mut::<Assets<Heightmap>>().add(odd);
     let good = app.world_mut().resource_mut::<Assets<Heightmap>>().add(rough_map(129, 128.0));
     let a = app.world_mut().spawn(TerrainDesc::new(odd)).id();
@@ -316,13 +342,19 @@ fn bad_descriptors_fail_cleanly() {
 #[test]
 fn collider_heights_are_column_major() {
     let samples = 5;
-    let heights: Vec<f32> = (0..samples * samples).map(|i| u32_to_f32(i % samples) + 10.0 * u32_to_f32(i / samples)).collect();
-    let map = Heightmap::new(HeightmapLayout { samples, size_m: 8.0, height_min_m: 0.0, height_max_m: 50.0 }, heights).expect("valid");
+    let heights: Vec<f32> =
+        (0..samples * samples).map(|i| u32_to_f32(i % samples) + 10.0 * u32_to_f32(i / samples)).collect();
+    let map = Heightmap::new(HeightmapLayout { samples, size_m: 8.0, height_min_m: 0.0, height_max_m: 50.0 }, heights)
+        .expect("valid");
     let collider = heightfield_collider(&map, None).expect("collider");
     let field = collider.raw.as_heightfield().expect("heightfield");
     for row in 0..samples {
         for col in 0..samples {
-            assert_exact_eq!(field.heights()[(row as usize, col as usize)], map.sample(col, row), "row {row} col {col}");
+            assert_exact_eq!(
+                field.heights()[(row as usize, col as usize)],
+                map.sample(col, row),
+                "row {row} col {col}"
+            );
         }
     }
 }

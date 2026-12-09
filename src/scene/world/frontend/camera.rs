@@ -18,8 +18,8 @@ use bevy::prelude::*;
 use crate::scene::characters::sentinel::frontend::VisorPart;
 use crate::scene::ui::frontend::drivers::{CameraDriver, GlowDriver};
 use crate::scene::ui::theme::FOREST;
-use crate::sdk::assets::frontend::{Channel, FrontEndTuning, Pose};
 use crate::sdk::assets::frontend::schema::CameraTuning;
+use crate::sdk::assets::frontend::{Channel, FrontEndTuning, Pose};
 use crate::sdk::schedule::{AppState, FrontEnd};
 
 /// Ambient light of the front-end stage (as the old boot preview and hub cameras).
@@ -62,10 +62,7 @@ pub(super) fn spawn_camera(mut commands: Commands, tuning: Res<FrontEndTuning>, 
         Name::new("Front-end camera"),
         FrontEndCamera,
         Camera3d::default(),
-        Camera {
-            clear_color: ClearColorConfig::Custom(FOREST),
-            ..default()
-        },
+        Camera { clear_color: ClearColorConfig::Custom(FOREST), ..default() },
         Hdr,
         Bloom {
             intensity: 0.0,
@@ -85,10 +82,7 @@ pub(super) fn spawn_camera(mut commands: Commands, tuning: Res<FrontEndTuning>, 
             max_depth: dof.max_depth_m,
             ..default()
         },
-        AmbientLight {
-            brightness: AMBIENT_BRIGHTNESS,
-            ..default()
-        },
+        AmbientLight { brightness: AMBIENT_BRIGHTNESS, ..default() },
         IsDefaultUiCamera,
         Transform::from_translation(position).looking_at(target, Vec3::Y),
         DespawnOnExit(FrontEnd),

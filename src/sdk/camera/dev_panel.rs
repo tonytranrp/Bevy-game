@@ -13,8 +13,8 @@ pub use bevy_egui::PrimaryEguiContext;
 
 use super::config::{CameraTuning, InteractionShot, MinMax, RangeDefault};
 use super::dev_reload::{save_tuning, source_path};
-use super::render::{AntiAliasing, RenderProfile, RenderProfileKind};
 use super::modes::ShoulderSide;
+use super::render::{AntiAliasing, RenderProfile, RenderProfileKind};
 use super::{CameraBrain, VirtualCamera};
 use crate::sdk::schedule::GameState;
 use crate::sdk::settings::CameraSettings;
@@ -167,7 +167,9 @@ fn tuning_ui_more(ui: &mut egui::Ui, t: &mut CameraTuning) {
                     num(ui, &format!("{name}: push-in fov (deg)"), fov_deg, 0.5);
                     num(ui, &format!("{name}: push-in duration (s)"), duration_s, 0.01);
                 }
-                InteractionShot::Inspect { distance_m } => num(ui, &format!("{name}: inspect distance (m)"), distance_m, 0.01),
+                InteractionShot::Inspect { distance_m } => {
+                    num(ui, &format!("{name}: inspect distance (m)"), distance_m, 0.01);
+                }
             }
         }
         for (name, preset) in &mut t.presets {
@@ -238,7 +240,10 @@ fn camera_panel(
             let live = brain.live.and_then(|e| cameras.get(e).ok()).and_then(|c| c.step);
             ui.label(format!("live: {:?}", brain.live_kind));
             if let Some(step) = live {
-                ui.label(format!("boom {:.2} m, pulled in {:.2} m, fov {:.1}", step.frame.distance_m, step.pulled_in_m, step.pose.fov_deg));
+                ui.label(format!(
+                    "boom {:.2} m, pulled in {:.2} m, fov {:.1}",
+                    step.frame.distance_m, step.pulled_in_m, step.pose.fov_deg
+                ));
             }
         }
         ui.separator();

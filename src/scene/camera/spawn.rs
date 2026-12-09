@@ -14,7 +14,8 @@ use crate::sdk::camera::modes::fixed::FixedShot;
 use crate::sdk::camera::modes::{OrbitState, aim::AimState};
 use crate::sdk::camera::systems::wanted_profile;
 use crate::sdk::camera::{
-    BlendSpec, CameraBrain, CameraEffects, CameraFollow, CameraMode, CameraTuning, GameCamera, RigInput, VirtualCamera, game_camera,
+    BlendSpec, CameraBrain, CameraEffects, CameraFollow, CameraMode, CameraTuning, GameCamera, RigInput, VirtualCamera,
+    game_camera,
 };
 use crate::sdk::schedule::AppState;
 use crate::sdk::settings::{AccessibilitySettings, CameraSettings};
@@ -50,16 +51,28 @@ fn spawn_player_camera(
             RigInput { target, ..default() },
             CameraEffects::default(),
             CameraFollow(player),
-            Transform::from_translation(target.translation + Vec3::new(0.0, tuning.orbit.pivot_height_m, tuning.orbit.distance_m.default)),
+            Transform::from_translation(
+                target.translation + Vec3::new(0.0, tuning.orbit.pivot_height_m, tuning.orbit.distance_m.default),
+            ),
             scoped.clone(),
         ))
         .id();
-    let orbit = OrbitState::new(yaw, tuning.orbit.start_pitch_deg.to_radians(), settings.view.default_distance_m, settings.view.shoulder);
+    let orbit = OrbitState::new(
+        yaw,
+        tuning.orbit.start_pitch_deg.to_radians(),
+        settings.view.default_distance_m,
+        settings.view.shoulder,
+    );
     let aim_blend = BlendSpec { duration_s: tuning.aim.blend_s, ease: tuning.blends.curve };
-    commands.spawn((Name::new("Virtual camera: orbit"), VirtualCamera::new(camera, CameraMode::ThirdPersonOrbit(orbit), priority::ORBIT, true), scoped.clone()));
+    commands.spawn((
+        Name::new("Virtual camera: orbit"),
+        VirtualCamera::new(camera, CameraMode::ThirdPersonOrbit(orbit), priority::ORBIT, true),
+        scoped.clone(),
+    ));
     commands.spawn((
         Name::new("Virtual camera: aim"),
-        VirtualCamera::new(camera, CameraMode::Aim(AimState::new(yaw, 0.0)), priority::AIM, false).with_blend_in(aim_blend),
+        VirtualCamera::new(camera, CameraMode::Aim(AimState::new(yaw, 0.0)), priority::AIM, false)
+            .with_blend_in(aim_blend),
         scoped.clone(),
     ));
     // Until a spot is requested: the first config spot, else the orbit's default view of the target.
@@ -71,18 +84,31 @@ fn spawn_player_camera(
         },
         |spot| FixedShot::from_spot(spot, None),
     );
-    commands.spawn((Name::new("Virtual camera: fixed spot"), VirtualCamera::new(camera, CameraMode::Fixed(spot), priority::FIXED, false), scoped.clone()));
+    commands.spawn((
+        Name::new("Virtual camera: fixed spot"),
+        VirtualCamera::new(camera, CameraMode::Fixed(spot), priority::FIXED, false),
+        scoped.clone(),
+    ));
     #[cfg(feature = "dev")]
     commands.spawn((
         Name::new("Virtual camera: dev free"),
-        VirtualCamera::new(camera, CameraMode::DevFree(DevFreeState { position: target.translation, yaw, pitch: 0.0 }), priority::DEV_FREE, false),
+        VirtualCamera::new(
+            camera,
+            CameraMode::DevFree(DevFreeState { position: target.translation, yaw, pitch: 0.0 }),
+            priority::DEV_FREE,
+            false,
+        ),
         scoped,
     ));
     commands.entity(player).insert(PlayerCamera(camera));
 }
 
 /// The game camera shows the sky once one exists.
-fn attach_sky_camera(mut commands: Commands, skies: Query<(), With<Sky>>, cameras: Query<Entity, (With<GameCamera>, Without<SkyCamera>)>) {
+fn attach_sky_camera(
+    mut commands: Commands,
+    skies: Query<(), With<Sky>>,
+    cameras: Query<Entity, (With<GameCamera>, Without<SkyCamera>)>,
+) {
     if skies.is_empty() {
         return;
     }
@@ -112,7 +138,12 @@ mod tests {
         assert!(world.get::<GameCamera>(camera).is_some() && world.get::<CameraBrain>(camera).is_some());
         assert!(world.get::<TemporalAntiAliasing>(camera).is_some(), "High profile by default");
         assert_eq!(world.get::<CameraFollow>(camera), Some(&CameraFollow(player)));
-        let mut kinds: Vec<CameraModeKind> = world.query::<&VirtualCamera>().iter(world).filter(|c| c.brain == camera).map(VirtualCamera::kind).collect();
+        let mut kinds: Vec<CameraModeKind> = world
+            .query::<&VirtualCamera>()
+            .iter(world)
+            .filter(|c| c.brain == camera)
+            .map(VirtualCamera::kind)
+            .collect();
         kinds.sort_by_key(|kind| format!("{kind:?}"));
         let mut expected = vec![CameraModeKind::Aim, CameraModeKind::Fixed, CameraModeKind::ThirdPersonOrbit];
         if cfg!(feature = "dev") {

@@ -228,7 +228,12 @@ pub(super) fn handle_site_requests(
 type RepairOutcome = (Vec<ItemChange>, (SiteState, SiteState), u32, u32);
 
 /// One repair step: state check, items (all or none), then the step.
-fn repair(site: &SiteId, energy: &EnergyConfig, ledger: &mut SiteLedger, inventory: &mut Inventory) -> Result<RepairOutcome, SiteRefusal> {
+fn repair(
+    site: &SiteId,
+    energy: &EnergyConfig,
+    ledger: &mut SiteLedger,
+    inventory: &mut Inventory,
+) -> Result<RepairOutcome, SiteRefusal> {
     let Some(record) = ledger.0.get_mut(site) else {
         return Err(SiteRefusal::UnknownSite);
     };
@@ -328,7 +333,13 @@ pub(super) fn update_site_outputs(
 /// Advances one site's stored quantities by `secs` and returns its output fraction (0 unless powered).
 fn step_model(record: &mut SiteRecord, model: &OutputModel, powered: bool, secs: f32, inputs: &WorldInputs) -> f32 {
     match model {
-        OutputModel::Hydro { initial_level, min_operating_level, base_inflow_per_sec, rain_inflow_per_sec, drain_per_sec_at_rated } => {
+        OutputModel::Hydro {
+            initial_level,
+            min_operating_level,
+            base_inflow_per_sec,
+            rain_inflow_per_sec,
+            drain_per_sec_at_rated,
+        } => {
             let level = record.reservoir_level.unwrap_or(*initial_level);
             let fraction = if powered { model::hydro_fraction(level, *min_operating_level) } else { 0.0 };
             record.reservoir_level = Some(model::hydro_level_after(

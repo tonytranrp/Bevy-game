@@ -10,12 +10,8 @@ use crate::sdk::input::spawn_title_actions;
 use crate::sdk::schedule::GameSet;
 
 pub(super) fn plugin(app: &mut App) {
-    app.add_observer(request_continue_from_input).add_systems(
-        Update,
-        spawn_title_input
-            .in_set(GameSet::Logic)
-            .run_if(on_message::<TitleMomentStarted>),
-    );
+    app.add_observer(request_continue_from_input)
+        .add_systems(Update, spawn_title_input.in_set(GameSet::Logic).run_if(on_message::<TitleMomentStarted>));
 }
 
 /// Spawns the title context once per title moment, scoped to its loading state.
@@ -30,13 +26,8 @@ fn spawn_title_input(
     if !contexts.is_empty() {
         return;
     }
-    let context = commands
-        .spawn((
-            Name::new("TitleInput"),
-            TitleInput,
-            DespawnOnExit(title.screen.loading_state()),
-        ))
-        .id();
+    let context =
+        commands.spawn((Name::new("TitleInput"), TitleInput, DespawnOnExit(title.screen.loading_state()))).id();
     spawn_title_actions(&mut commands, context);
 }
 

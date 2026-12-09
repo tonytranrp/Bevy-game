@@ -7,14 +7,18 @@ use bevy::ecs::message::MessageCursor;
 use bevy::prelude::*;
 
 use crate::events::messages::player::PlacePlayerRequested;
-use crate::events::messages::save::{GameLoaded, GameSaved, LoadGameRequested, LoadRefused, SaveGameRequested, SaveRefusal, SaveRefused};
+use crate::events::messages::save::{
+    GameLoaded, GameSaved, LoadGameRequested, LoadRefused, SaveGameRequested, SaveRefusal, SaveRefused,
+};
 use crate::logic::chemistry::Inventory;
 use crate::logic::player::Player;
 use crate::logic::time_weather::WorldClock;
+use crate::logic::world::UnlockState;
 use crate::logic::world::current::PendingRegion;
 use crate::logic::world::placement::ArrivalOverride;
-use crate::logic::world::test_support::{app_state, drain, enter_region, id, reenter_region, send, test_region, world_app};
-use crate::logic::world::UnlockState;
+use crate::logic::world::test_support::{
+    app_state, drain, enter_region, id, reenter_region, send, test_region, world_app,
+};
 use crate::sdk::save::dto::game::decode;
 use crate::sdk::save::storage::{SaveRoot, StorageError};
 use crate::sdk::schedule::{AppState, GameState};
@@ -124,7 +128,11 @@ fn refusals_name_their_reason() {
 
     send(&mut app, SaveGameRequested { slot: 0 });
     app.update();
-    assert_eq!(drain(&app, &mut save_refused), vec![SaveRefused { slot: 0, reason: SaveRefusal::NotNow }], "not in the game");
+    assert_eq!(
+        drain(&app, &mut save_refused),
+        vec![SaveRefused { slot: 0, reason: SaveRefusal::NotNow }],
+        "not in the game"
+    );
 
     in_game_with_player(&mut app, Transform::default());
     let slots = app.world().resource::<SavePolicy>().slots;
@@ -136,14 +144,23 @@ fn refusals_name_their_reason() {
 
     send(&mut app, LoadGameRequested { slot: 2 });
     settle(&mut app);
-    assert_eq!(drain(&app, &mut load_refused), vec![LoadRefused { slot: 2, reason: SaveRefusal::Storage(StorageError::NotFound) }]);
+    assert_eq!(
+        drain(&app, &mut load_refused),
+        vec![LoadRefused { slot: 2, reason: SaveRefusal::Storage(StorageError::NotFound) }]
+    );
 
     std::fs::create_dir_all(dir.path()).expect("folder");
     std::fs::write(dir.path().join("slot_3.sav"), b"SENTINELSAVE 1\nkind: game\n\nnot really").expect("junk");
     send(&mut app, LoadGameRequested { slot: 3 });
     settle(&mut app);
     let refused = drain(&app, &mut load_refused);
-    assert!(matches!(refused.as_slice(), [LoadRefused { slot: 3, reason: SaveRefusal::Storage(StorageError::Corrupt { .. }) }]), "{refused:?}");
+    assert!(
+        matches!(
+            refused.as_slice(),
+            [LoadRefused { slot: 3, reason: SaveRefusal::Storage(StorageError::Corrupt { .. }) }]
+        ),
+        "{refused:?}"
+    );
     assert_eq!(app_state(&app), AppState::InGame, "a failed load changes nothing");
 
     let mut none = save_app(dir.path());
@@ -152,7 +169,10 @@ fn refusals_name_their_reason() {
     let mut refused_none = MessageCursor::<SaveRefused>::default();
     send(&mut none, SaveGameRequested { slot: 0 });
     none.update();
-    assert_eq!(drain(&none, &mut refused_none), vec![SaveRefused { slot: 0, reason: SaveRefusal::Storage(StorageError::NoStorage) }]);
+    assert_eq!(
+        drain(&none, &mut refused_none),
+        vec![SaveRefused { slot: 0, reason: SaveRefusal::Storage(StorageError::NoStorage) }]
+    );
 }
 
 #[test]
@@ -168,7 +188,11 @@ fn a_damaged_slot_loads_its_backup_and_autosaves_follow_the_policy() {
     let autosave_slot = app.world().resource::<SavePolicy>().autosave_slot;
     reenter_region(&mut app, test_region(), "test_spawn");
     settle(&mut app);
-    assert_eq!(drain(&app, &mut saved).iter().map(|fact| fact.slot).collect::<Vec<_>>(), vec![autosave_slot], "autosave on the next arrival");
+    assert_eq!(
+        drain(&app, &mut saved).iter().map(|fact| fact.slot).collect::<Vec<_>>(),
+        vec![autosave_slot],
+        "autosave on the next arrival"
+    );
 
     // A second save makes a backup; then the main file is damaged.
     send(&mut app, SaveGameRequested { slot: autosave_slot });
@@ -220,7 +244,10 @@ fn one_slot_is_never_read_and_written_at_once() {
     settle(&mut app);
     assert_eq!(app.world().resource::<Inventory>().count(&quartz), 3, "the load read the committed save");
     let file = decode(&std::fs::read(dir.path().join("slot_1.sav")).expect("file")).expect("valid");
-    assert!(file.world.inventory.iter().any(|stack| stack.item == quartz && stack.count == 3), "the deferred save holds the loaded state");
+    assert!(
+        file.world.inventory.iter().any(|stack| stack.item == quartz && stack.count == 3),
+        "the deferred save holds the loaded state"
+    );
 }
 
 #[test]

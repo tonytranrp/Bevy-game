@@ -123,7 +123,12 @@ impl WeatherState {
     }
 
     /// Plays every weather end up to `now`, in order. Returns each change `(from, to)`.
-    pub fn advance_to(&mut self, now: f64, odds: &WeatherOdds, config: &WeatherConfig) -> Vec<(WeatherKind, WeatherKind)> {
+    pub fn advance_to(
+        &mut self,
+        now: f64,
+        odds: &WeatherOdds,
+        config: &WeatherConfig,
+    ) -> Vec<(WeatherKind, WeatherKind)> {
         let mut changes = Vec::new();
         while self.ends_at_secs <= now {
             let at = self.ends_at_secs;

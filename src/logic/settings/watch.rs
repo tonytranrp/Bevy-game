@@ -60,7 +60,9 @@ fn valid_settings(bytes: &[u8]) -> bool {
 /// The live file text (`None` when it cannot be composed; logged).
 fn compose(world: &World) -> Option<String> {
     let preserved = world.get_resource::<PreservedSections>().cloned().unwrap_or_default();
-    compose_file(&capture_sections(world), &preserved).map_err(|error| error!("settings: cannot compose the file: {error}")).ok()
+    compose_file(&capture_sections(world), &preserved)
+        .map_err(|error| error!("settings: cannot compose the file: {error}"))
+        .ok()
 }
 
 /// Compares the live settings with the file and starts a write when they settled (see the module doc).
@@ -99,7 +101,11 @@ pub(super) fn watch_settings(world: &mut World) {
 }
 
 /// Reports a finished write.
-pub(super) fn poll_settings_write(mut writer: ResMut<SettingsWriter>, mut changed: MessageWriter<SettingsChanged>, mut failed: MessageWriter<SettingsSaveFailed>) {
+pub(super) fn poll_settings_write(
+    mut writer: ResMut<SettingsWriter>,
+    mut changed: MessageWriter<SettingsChanged>,
+    mut failed: MessageWriter<SettingsSaveFailed>,
+) {
     let Some((_, task)) = writer.writing.as_mut() else { return };
     let Some(result) = check_ready(task) else { return };
     let Some((text, _)) = writer.writing.take() else { return };
@@ -126,7 +132,9 @@ pub(super) fn flush_on_exit(world: &mut World, mut exits: Local<MessageCursor<Ap
         return;
     }
     // A debounced write still running targets the same temporary file: let it finish first.
-    let in_flight = world.get_resource_mut::<SettingsWriter>().and_then(|mut writer| if writer.disabled { None } else { writer.writing.take() });
+    let in_flight = world
+        .get_resource_mut::<SettingsWriter>()
+        .and_then(|mut writer| if writer.disabled { None } else { writer.writing.take() });
     if let Some((text, task)) = in_flight {
         match block_on(task) {
             Ok(()) => {
@@ -140,9 +148,11 @@ pub(super) fn flush_on_exit(world: &mut World, mut exits: Local<MessageCursor<Ap
     if world.get_resource::<SettingsWriter>().is_none_or(|writer| writer.disabled) {
         return;
     }
-    let (Some(text), Some(path), Some(policy)) =
-        (compose(world), world.get_resource::<SettingsRoot>().and_then(SettingsRoot::file), world.get_resource::<SettingsPolicy>().cloned())
-    else {
+    let (Some(text), Some(path), Some(policy)) = (
+        compose(world),
+        world.get_resource::<SettingsRoot>().and_then(SettingsRoot::file),
+        world.get_resource::<SettingsPolicy>().cloned(),
+    ) else {
         return;
     };
     let baseline = world.get_resource::<SettingsWriter>().and_then(|writer| writer.baseline.clone());

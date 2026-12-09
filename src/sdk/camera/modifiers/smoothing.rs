@@ -66,7 +66,11 @@ impl SpringVec3 {
     }
 
     pub fn step(&mut self, goal: Vec3, half_life_s: f32, dt: f32) -> Vec3 {
-        Vec3::new(self.x.step(goal.x, half_life_s, dt), self.y.step(goal.y, half_life_s, dt), self.z.step(goal.z, half_life_s, dt))
+        Vec3::new(
+            self.x.step(goal.x, half_life_s, dt),
+            self.y.step(goal.y, half_life_s, dt),
+            self.z.step(goal.z, half_life_s, dt),
+        )
     }
 }
 
@@ -204,7 +208,12 @@ mod tests {
 
     #[test]
     fn first_step_and_reset_snap() {
-        let tuning = SmoothingTuning { position_half_life_s: 0.1, rotation_half_life_s: 0.1, distance_half_life_s: 0.1, dead_zone_m: 0.0 };
+        let tuning = SmoothingTuning {
+            position_half_life_s: 0.1,
+            rotation_half_life_s: 0.1,
+            distance_half_life_s: 0.1,
+            dead_zone_m: 0.0,
+        };
         let mut smoothing = FollowSmoothing::default();
         let wanted = RigFrame { pivot: Vec3::new(5.0, 1.0, 2.0), yaw: 1.0, distance_m: 3.0, ..default() };
         assert_eq!(smoothing.smooth(&wanted, &tuning, true, 0.016), wanted);

@@ -10,8 +10,8 @@
 
 use bevy::prelude::*;
 
-use crate::sdk::assets::tracking::TrackedAssets;
 use crate::sdk::assets::embedded::DataError;
+use crate::sdk::assets::tracking::TrackedAssets;
 use crate::sdk::world::{RegionCatalog, RegionId, RegionLoadTarget, RegionManifest};
 
 /// The loaded manifest of the region being entered. Inserted when the manifest stage completes; the
@@ -100,11 +100,9 @@ mod tests {
         let catalog = RegionCatalog::embedded().expect("shipped catalog");
         let mut no_catalog = app_with(None, Some("test_region"));
         assert_eq!(check_region_catalog(no_catalog.world_mut()).err().as_deref(), Some("region catalog is missing"));
-        no_catalog
-            .world_mut()
-            .insert_resource(DataError::<RegionCatalog>::new(DataErrors(vec![crate::sdk::world::validate::WorldDataError::Empty {
-                what: "regions",
-            }])));
+        no_catalog.world_mut().insert_resource(DataError::<RegionCatalog>::new(DataErrors(vec![
+            crate::sdk::world::validate::WorldDataError::Empty { what: "regions" },
+        ])));
         let error = check_region_catalog(no_catalog.world_mut()).expect_err("invalid catalog");
         assert!(error.starts_with("region catalog is invalid"), "{error}");
 

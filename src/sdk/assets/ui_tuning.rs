@@ -118,10 +118,17 @@ impl UiTuning {
         if !(1..=64).contains(&n.queue_capacity) {
             return Err(bad("notifications.queue_capacity must be 1..=64"));
         }
-        if !(n.min_seconds.is_finite() && n.min_seconds > 0.0 && n.max_seconds.is_finite() && n.max_seconds >= n.min_seconds) {
+        if !(n.min_seconds.is_finite()
+            && n.min_seconds > 0.0
+            && n.max_seconds.is_finite()
+            && n.max_seconds >= n.min_seconds)
+        {
             return Err(bad("notifications: 0 < min_seconds <= max_seconds"));
         }
-        if !(non_negative(n.fade_in_secs) && non_negative(n.fade_out_secs) && n.fade_in_secs + n.fade_out_secs <= n.min_seconds) {
+        if !(non_negative(n.fade_in_secs)
+            && non_negative(n.fade_out_secs)
+            && n.fade_in_secs + n.fade_out_secs <= n.min_seconds)
+        {
             return Err(bad("notifications: fades must be >= 0 and fit in min_seconds"));
         }
         if !text_px(n.font_px) {
@@ -138,7 +145,13 @@ impl UiTuning {
     pub fn fallback() -> Self {
         Self {
             version: VERSION,
-            text: TextTuning { pause_title: 56.0, pause_button: 22.0, pause_hint: 14.0, hud_hint: 14.0, hud_status: 14.0 },
+            text: TextTuning {
+                pause_title: 56.0,
+                pause_button: 22.0,
+                pause_hint: 14.0,
+                hud_hint: 14.0,
+                hud_status: 14.0,
+            },
             notifications: NotificationTuning {
                 max_visible: 3,
                 queue_capacity: 8,
@@ -193,7 +206,9 @@ pub fn plugin(app: &mut App) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sdk::assets::embedded::testing::{assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid};
+    use crate::sdk::assets::embedded::testing::{
+        assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid,
+    };
 
     #[test]
     fn embedded_file_and_fallback_are_valid() {
@@ -228,7 +243,9 @@ mod tests {
             let mut tuning = UiTuning::fallback();
             case(&mut tuning);
             match tuning.validate() {
-                Err(UiTuningErrorKind::BadValue(text)) => assert!(text.contains(reason), "{text:?} should mention {reason:?}"),
+                Err(UiTuningErrorKind::BadValue(text)) => {
+                    assert!(text.contains(reason), "{text:?} should mention {reason:?}");
+                }
                 other => panic!("{reason}: expected BadValue, got {other:?}"),
             }
         }

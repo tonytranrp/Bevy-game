@@ -73,7 +73,11 @@ fn field<'a>(line: &'a str, key: &str) -> Option<&'a str> {
 pub fn open<'a>(bytes: &'a [u8], expected_kind: &str) -> Result<(EnvelopeInfo, &'a [u8]), StorageError> {
     let search = bytes.get(..bytes.len().min(MAX_HEADER_BYTES + 2)).unwrap_or(bytes);
     let Some(end) = search.windows(2).position(|pair| pair == b"\n\n") else {
-        return Err(corrupt(if bytes.starts_with(MAGIC.as_bytes()) { "the header is cut off" } else { "not a save file" }));
+        return Err(corrupt(if bytes.starts_with(MAGIC.as_bytes()) {
+            "the header is cut off"
+        } else {
+            "not a save file"
+        }));
     };
     let (Some(head_bytes), Some(payload)) = (bytes.get(..=end), bytes.get(end + 2..)) else {
         return Err(corrupt("the header is cut off"));
@@ -95,7 +99,8 @@ pub fn open<'a>(bytes: &'a [u8], expected_kind: &str) -> Result<(EnvelopeInfo, &
         if let Some(value) = field(line, CHECKSUM_KEY) {
             // Exactly as written: 16 lower-case hex digits. The checksum line is not covered by itself, so a looser
             // parse (upper case, a leading '+') would let a damaged digit through.
-            let canonical = value.len() == 16 && value.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte));
+            let canonical =
+                value.len() == 16 && value.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte));
             if !canonical {
                 return Err(corrupt("bad checksum field"));
             }
@@ -151,7 +156,10 @@ mod tests {
         let text = String::from_utf8_lossy(&bytes);
         assert!(text.starts_with("SENTINELSAVE 1\nkind: game\npayload_version: 3\n"), "{text}");
         let (info, payload) = open(&bytes, "game").expect("valid");
-        assert_eq!(info, EnvelopeInfo { kind: "game".to_owned(), payload_version: 3, game_version: "0.1.0".to_owned() });
+        assert_eq!(
+            info,
+            EnvelopeInfo { kind: "game".to_owned(), payload_version: 3, game_version: "0.1.0".to_owned() }
+        );
         assert_eq!(payload, PAYLOAD);
         let empty = seal("game", 1, "0.1.0", b"");
         assert_eq!(open(&empty, "game").map(|(_, payload)| payload.len()), Ok(0));
@@ -160,12 +168,15 @@ mod tests {
     #[test]
     fn each_failure_has_its_error() {
         let bytes = seal("game", 1, "0.1.0", PAYLOAD);
-        let corrupt = |result: Result<(EnvelopeInfo, &[u8]), StorageError>| matches!(result, Err(StorageError::Corrupt { .. }));
+        let corrupt =
+            |result: Result<(EnvelopeInfo, &[u8]), StorageError>| matches!(result, Err(StorageError::Corrupt { .. }));
         assert!(corrupt(open(b"", "game")));
         assert!(corrupt(open(b"hello world\n\n", "game")), "not a save");
         assert!(corrupt(open(&bytes, "settings")), "wrong kind");
         let truncated = bytes.get(..bytes.len() - 3).expect("shorter");
-        assert!(matches!(open(truncated, "game"), Err(StorageError::Corrupt { reason }) if reason.starts_with("truncated")));
+        assert!(
+            matches!(open(truncated, "game"), Err(StorageError::Corrupt { reason }) if reason.starts_with("truncated"))
+        );
         let mut longer = bytes.clone();
         longer.push(b'x');
         assert!(corrupt(open(&longer, "game")));
@@ -175,7 +186,8 @@ mod tests {
         assert!(corrupt(open(header_only, "game")), "cut inside the header");
         // Regression (found by the proptest below): an upper-case or '+'-prefixed checksum must not parse.
         let text = String::from_utf8_lossy(&bytes).into_owned();
-        let digits = text.split("fnv1a64: ").nth(1).and_then(|rest| rest.get(..16)).expect("checksum digits").to_owned();
+        let digits =
+            text.split("fnv1a64: ").nth(1).and_then(|rest| rest.get(..16)).expect("checksum digits").to_owned();
         if digits.chars().any(|c| c.is_ascii_alphabetic()) {
             assert!(corrupt(open(text.replacen(&digits, &digits.to_uppercase(), 1).as_bytes(), "game")));
         }

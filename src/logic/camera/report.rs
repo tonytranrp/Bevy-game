@@ -39,7 +39,11 @@ pub fn report_brain_facts(
         if let Some(to) = report.blend_finished {
             finished.write(CameraBlendFinished { to });
         }
-        let pulled_in = brain.live.and_then(|live| cameras.get(live).ok()).and_then(|camera| camera.step).map_or(0.0, |step| step.pulled_in_m);
+        let pulled_in = brain
+            .live
+            .and_then(|live| cameras.get(live).ok())
+            .and_then(|camera| camera.step)
+            .map_or(0.0, |step| step.pulled_in_m);
         if let Some(fact) = obstruction_change(obstruction.0, pulled_in, tuning.collision.obstructed_report_m) {
             obstruction.0 = fact.obstructed;
             obstructed.write(fact);

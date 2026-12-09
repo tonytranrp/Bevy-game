@@ -50,7 +50,8 @@ pub fn heightfield_collider(map: &Heightmap, holes: Option<&HoleMask>) -> Result
         }
     }
     let scale = Vec3::new(map.size_m(), 1.0, map.size_m());
-    let mut field = HeightField::with_flags(Array2::new(n, n, column_major), scale, HeightFieldFlags::FIX_INTERNAL_EDGES);
+    let mut field =
+        HeightField::with_flags(Array2::new(n, n, column_major), scale, HeightFieldFlags::FIX_INTERNAL_EDGES);
     if let Some(mask) = holes {
         for row in 0..cells {
             for col in 0..cells {

@@ -21,12 +21,7 @@ impl Plugin for CursorPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CursorLock>().add_systems(
             PreUpdate,
-            (
-                apply_cursor_lock.run_if(resource_changed::<CursorLock>),
-                release_on_focus_loss,
-                relock_on_click,
-            )
-                .chain(),
+            (apply_cursor_lock.run_if(resource_changed::<CursorLock>), release_on_focus_loss, relock_on_click).chain(),
         );
     }
 }

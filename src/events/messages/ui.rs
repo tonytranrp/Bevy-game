@@ -10,7 +10,10 @@ pub enum MenuId {
     /// The loading error panel (Retry / Skip / Quit).
     LoadingError,
     Pause,
-    #[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+    #[expect(
+        dead_code,
+        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+    )]
     Settings,
 }
 
@@ -23,21 +26,33 @@ pub struct ShowNotification {
 
 /// Fact: a menu is now open.
 #[derive(Message, Debug, Clone, Copy)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct MenuOpened {
     pub menu: MenuId,
 }
 
 /// Fact: a menu was closed.
 #[derive(Message, Debug, Clone, Copy)]
-#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+    )
+)]
 pub struct MenuClosed {
     pub menu: MenuId,
 }
 
 /// Fact: the in-game HUD was shown or hidden.
 #[derive(Message, Debug, Clone, Copy)]
-#[expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it")]
+#[expect(
+    dead_code,
+    reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
+)]
 pub struct HudVisibilityChanged {
     pub visible: bool,
 }

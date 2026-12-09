@@ -244,7 +244,8 @@ mod tests {
 
     #[test]
     fn qualified_paths_in_code_are_found() {
-        let text = "fn f() { let x = crate::scene::ui::Theme::default(); bevy_rapier3d::prelude::Collider::ball(1.0); }";
+        let text =
+            "fn f() { let x = crate::scene::ui::Theme::default(); bevy_rapier3d::prelude::Collider::ball(1.0); }";
         let paths = paths_of(text);
         assert!(paths.contains(&"crate::scene::ui::Theme::default".to_owned()));
         assert!(paths.contains(&"bevy_rapier3d::prelude::Collider::ball".to_owned()));
@@ -270,12 +271,15 @@ mod tests {
     #[test]
     fn super_and_self_resolve_against_the_module() {
         let module: Vec<String> = ["logic", "lobby", "tests"].iter().map(|s| (*s).to_owned()).collect();
-        let path = |text: &str| NamedPath {
-            segments: text.split("::").map(str::to_owned).collect(),
-            offset: 0,
-        };
-        assert_eq!(resolve_crate_path(&path("super::LobbySlot"), &module), Some(vec!["logic".into(), "lobby".into(), "LobbySlot".into()]));
-        assert_eq!(resolve_crate_path(&path("super::super::super::scene::x"), &module), Some(vec!["scene".into(), "x".into()]));
+        let path = |text: &str| NamedPath { segments: text.split("::").map(str::to_owned).collect(), offset: 0 };
+        assert_eq!(
+            resolve_crate_path(&path("super::LobbySlot"), &module),
+            Some(vec!["logic".into(), "lobby".into(), "LobbySlot".into()])
+        );
+        assert_eq!(
+            resolve_crate_path(&path("super::super::super::scene::x"), &module),
+            Some(vec!["scene".into(), "x".into()])
+        );
         assert_eq!(resolve_crate_path(&path("crate::sdk::x"), &module), Some(vec!["sdk".into(), "x".into()]));
         assert_eq!(resolve_crate_path(&path("self::a"), &module).map(|p| p.len()), Some(4));
         assert_eq!(resolve_crate_path(&path("bevy::prelude"), &module), None);

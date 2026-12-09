@@ -22,7 +22,9 @@ use crate::sdk::settings::RegisterSettingsSection;
 // Contexts registered below; other layers import actions and contexts from `prelude`.
 use actions::{GameplayInput, HubInput, LoadingInput, MenuInput, TitleInput};
 pub use apply::{InputActionId, apply_action};
-pub use bindings::{gameplay_context, gameplay_prompts, loading_prompts_for, spawn_loading_actions, spawn_title_actions};
+pub use bindings::{
+    gameplay_context, gameplay_prompts, loading_prompts_for, spawn_loading_actions, spawn_title_actions,
+};
 pub use cursor::CursorLock;
 pub use rebind::BindingProfile;
 

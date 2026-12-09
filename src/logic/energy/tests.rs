@@ -12,8 +12,8 @@ use crate::events::messages::world::RegionUnlocked;
 use crate::logic::chemistry::Inventory;
 use crate::logic::time_weather::WeatherBlend;
 use crate::logic::world::test_support::{drain, enter_region, id, send, test_region, world_app};
-use crate::sdk::world::config::{ChemistryConfig, EnergyConfig, OutputModel};
 use crate::sdk::assets::embedded::EmbeddedData;
+use crate::sdk::world::config::{ChemistryConfig, EnergyConfig, OutputModel};
 use crate::sdk::world::manifest::EnergySiteSpec;
 use crate::sdk::world::{EnergySiteKind, ItemId, RegionCatalog, RegionEntry, SiteId, SiteState, UnlockRequirement};
 
@@ -80,7 +80,11 @@ fn repair_power_on_and_unlock_through_the_app() {
     send(&mut app, SiteRepairRequested { site: id("test_dam") });
     app.update();
     let reasons: Vec<SiteRefusal> = drain(&app, &mut refused).iter().map(|r| r.reason).collect();
-    assert_eq!(reasons, [SiteRefusal::MissingItems, SiteRefusal::WrongState(SiteState::Broken)], "repairs are read first");
+    assert_eq!(
+        reasons,
+        [SiteRefusal::MissingItems, SiteRefusal::WrongState(SiteState::Broken)],
+        "repairs are read first"
+    );
 
     let config = app.world().resource::<EnergyConfig>().clone();
     let plan = config.kind(EnergySiteKind::Hydro).expect("hydro").repair.clone();
@@ -110,7 +114,10 @@ fn repair_power_on_and_unlock_through_the_app() {
     assert_eq!(drain(&app, &mut powered).len(), 1);
     assert_eq!(drain(&app, &mut states).iter().map(|fact| fact.to).collect::<Vec<_>>(), [SiteState::Powered]);
     app.update();
-    assert_eq!(drain(&app, &mut unlocked).iter().map(|fact| fact.region.to_string()).collect::<Vec<_>>(), ["next_region"]);
+    assert_eq!(
+        drain(&app, &mut unlocked).iter().map(|fact| fact.region.to_string()).collect::<Vec<_>>(),
+        ["next_region"]
+    );
     assert_eq!(state_of(&app, "test_dam"), Some(SiteState::Powered));
 }
 

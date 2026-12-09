@@ -50,10 +50,7 @@ pub fn plugin(app: &mut App) {
         .add_systems(PostUpdate, (turn_hero, glow_visor).in_set(FrontEndSystems))
         .add_systems(
             Update,
-            (
-                clone_visor_materials,
-                slide_into_environment.run_if(on_message::<HeroDocked>),
-            )
+            (clone_visor_materials, slide_into_environment.run_if(on_message::<HeroDocked>))
                 .in_set(GameSet::Presentation)
                 .run_if(in_state(FrontEnd)),
         );
@@ -73,11 +70,8 @@ pub fn visor_emissive(tuning: &FrontEndTuning, power: f32) -> LinearRgba {
 
 /// Spawns one part under `root` (tagging the visor part).
 pub fn spawn_part(commands: &mut Commands, root: Entity, part: &CharacterPart, visor_part: &str) {
-    let mut entity = commands.spawn((
-        Name::new(part.object_name.clone()),
-        WorldAssetRoot(part.scene.clone()),
-        ChildOf(root),
-    ));
+    let mut entity =
+        commands.spawn((Name::new(part.object_name.clone()), WorldAssetRoot(part.scene.clone()), ChildOf(root)));
     if part.object_name == visor_part {
         entity.insert(VisorPart);
     }

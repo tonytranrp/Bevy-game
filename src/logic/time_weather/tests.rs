@@ -8,10 +8,10 @@ use bevy::window::WindowFocused;
 
 use crate::events::messages::world::{DayPhaseChanged, NewDayStarted, WeatherChanged, WindChanged};
 use crate::logic::world::test_support::{drain, enter_region, test_region, world_app};
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::input::CursorLock;
 use crate::sdk::schedule::GameState;
 use crate::sdk::world::config::{WeatherConfig, WorldClockConfig};
-use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::manifest::WeatherOdds;
 use crate::sdk::world::{DayPhase, RegionId, WeatherKind};
 use crate::utils::math::cast::f64_to_f32;
@@ -92,7 +92,10 @@ fn one_huge_delta_spanning_days_reports_every_crossing_in_order() {
         })
         .collect();
     assert_eq!(days, [1, 2, 3]);
-    let expected_phases: Vec<DayPhase> = (0..3).flat_map(|_| [DayPhase::Dawn, DayPhase::Day, DayPhase::Dusk, DayPhase::Night]).chain([DayPhase::Dawn, DayPhase::Day]).collect();
+    let expected_phases: Vec<DayPhase> = (0..3)
+        .flat_map(|_| [DayPhase::Dawn, DayPhase::Day, DayPhase::Dusk, DayPhase::Night])
+        .chain([DayPhase::Dawn, DayPhase::Day])
+        .collect();
     assert_eq!(phases(&crossings), expected_phases);
     // In time order: day numbers never go back.
     let order: Vec<u64> = crossings
@@ -108,9 +111,7 @@ fn one_huge_delta_spanning_days_reports_every_crossing_in_order() {
 #[test]
 fn clock_runs_in_game_sends_messages_and_pause_freezes_it() {
     let mut app = world_app();
-    app.add_message::<WindowFocused>()
-        .init_resource::<CursorLock>()
-        .add_plugins(crate::logic::state::StatePlugin);
+    app.add_message::<WindowFocused>().init_resource::<CursorLock>().add_plugins(crate::logic::state::StatePlugin);
     let mut config = clock_config();
     config.day_length_secs = 2.0;
     app.insert_resource(config.clone());
@@ -122,7 +123,11 @@ fn clock_runs_in_game_sends_messages_and_pause_freezes_it() {
     for _ in 0..5 {
         app.update();
     }
-    assert_exact_eq!(app.world().resource::<WorldClock>().elapsed_secs, before.elapsed_secs, "outside the game the clock stands");
+    assert_exact_eq!(
+        app.world().resource::<WorldClock>().elapsed_secs,
+        before.elapsed_secs,
+        "outside the game the clock stands"
+    );
 
     enter_region(&mut app, test_region(), "test_spawn");
     let (mut new_days, mut phase_count) = (drain(&app, &mut days), drain(&app, &mut phase_changes).len());
@@ -186,7 +191,13 @@ fn weighted_pick_respects_the_odds() {
 }
 
 /// Plays `secs` of weather in `step` increments; returns the sequence of (time, kind) changes.
-fn play(state: &mut WeatherState, odds: &WeatherOdds, config: &WeatherConfig, secs: f64, step: f64) -> Vec<(f64, WeatherKind)> {
+fn play(
+    state: &mut WeatherState,
+    odds: &WeatherOdds,
+    config: &WeatherConfig,
+    secs: f64,
+    step: f64,
+) -> Vec<(f64, WeatherKind)> {
     let mut now = 0.0;
     let mut sequence = Vec::new();
     while now < secs {
@@ -222,7 +233,8 @@ fn weather_is_deterministic_and_durations_stay_in_bounds() {
         let tuning = config.kind(kind).expect("tuning");
         let duration = state.ends_at_secs - start;
         assert!(
-            duration >= f64::from(tuning.min_duration_secs) - 1e-6 && duration <= f64::from(tuning.max_duration_secs) + 1e-6,
+            duration >= f64::from(tuning.min_duration_secs) - 1e-6
+                && duration <= f64::from(tuning.max_duration_secs) + 1e-6,
             "{kind:?} lasted {duration}"
         );
     }
@@ -304,7 +316,9 @@ fn region_weather_and_wind_in_the_app() {
 
     // Re-entering the same region keeps its weather.
     let kept = app.world().resource::<WeatherState>().clone();
-    app.world_mut().resource_mut::<NextState<crate::sdk::schedule::AppState>>().set(crate::sdk::schedule::AppState::MainMenu);
+    app.world_mut()
+        .resource_mut::<NextState<crate::sdk::schedule::AppState>>()
+        .set(crate::sdk::schedule::AppState::MainMenu);
     app.update();
     enter_region(&mut app, test_region(), "test_spawn");
     assert_eq!(app.world().resource::<WeatherState>().rolls, kept.rolls, "same region: no new draw");

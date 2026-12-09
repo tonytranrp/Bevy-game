@@ -85,10 +85,15 @@ pub fn fog_settings(tuning: &FogTuning, blend: FogBlend, daylight: f32) -> Dista
 }
 
 /// Distance (m) at which `fog` keeps `contrast` of the original colour (green channel).
-#[cfg_attr(not(test), expect(dead_code, reason = "sky toolkit API (CLAUDE.md, Terrain and sky): for the weather driver"))]
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "sky toolkit API (CLAUDE.md, Terrain and sky): for the weather driver")
+)]
 pub fn visibility_of(fog: &DistanceFog, contrast: f32) -> f32 {
     match fog.falloff {
-        FogFalloff::Atmospheric { extinction, .. } if extinction.y > 0.0 => -contrast.clamp(1e-6, 1.0).ln() / extinction.y,
+        FogFalloff::Atmospheric { extinction, .. } if extinction.y > 0.0 => {
+            -contrast.clamp(1e-6, 1.0).ln() / extinction.y
+        }
         _ => f32::INFINITY,
     }
 }
@@ -106,7 +111,12 @@ mod tests {
         let haze = fog_settings(&tuning, FogBlend { haze: 1.0, fog: 0.0 }, 1.0);
         let thick = fog_settings(&tuning, FogBlend { haze: 1.0, fog: 1.0 }, 1.0);
         let half = fog_settings(&tuning, FogBlend { haze: 0.5, fog: 0.0 }, 1.0);
-        let (vc, vh, vf, vhalf) = (visibility_of(&clear, 0.05), visibility_of(&haze, 0.05), visibility_of(&thick, 0.05), visibility_of(&half, 0.05));
+        let (vc, vh, vf, vhalf) = (
+            visibility_of(&clear, 0.05),
+            visibility_of(&haze, 0.05),
+            visibility_of(&thick, 0.05),
+            visibility_of(&half, 0.05),
+        );
         assert!(vc > vhalf && vhalf > vh && vh > vf, "{vc} > {vhalf} > {vh} > {vf}");
         // Thick fog really is thick (the extinction tint stretches the nominal visibility).
         assert!(vf.is_finite() && vf < 2000.0, "{vf}");

@@ -31,7 +31,11 @@ pub struct LightParams {
 
 /// Pure: the sun light for `state`.
 pub fn sun_light(state: &SunState, tuning: &SunTuning) -> LightParams {
-    let curve = ElevationCurve { peak_lux: tuning.peak_illuminance_lux, full_at_deg: tuning.full_at_deg, zero_at_deg: tuning.zero_at_deg };
+    let curve = ElevationCurve {
+        peak_lux: tuning.peak_illuminance_lux,
+        full_at_deg: tuning.full_at_deg,
+        zero_at_deg: tuning.zero_at_deg,
+    };
     let illuminance = curve.illuminance(state.elevation_deg, state.illuminance_scale);
     LightParams {
         rotation: light_rotation(direction_to_body(state.elevation_deg, state.azimuth_deg)),
@@ -42,7 +46,11 @@ pub fn sun_light(state: &SunState, tuning: &SunTuning) -> LightParams {
 
 /// Pure: the moon light for `moon` (dimmed by its phase and the weather `scale`).
 pub fn moon_light(moon: &MoonState, scale: f32, tuning: &MoonTuning) -> LightParams {
-    let curve = ElevationCurve { peak_lux: tuning.full_illuminance_lux, full_at_deg: tuning.full_at_deg, zero_at_deg: tuning.zero_at_deg };
+    let curve = ElevationCurve {
+        peak_lux: tuning.full_illuminance_lux,
+        full_at_deg: tuning.full_at_deg,
+        zero_at_deg: tuning.zero_at_deg,
+    };
     let illuminance = curve.illuminance(moon.elevation_deg, scale) * moon_phase_factor(moon.phase);
     LightParams {
         rotation: light_rotation(direction_to_body(moon.elevation_deg, moon.azimuth_deg)),

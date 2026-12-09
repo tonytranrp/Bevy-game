@@ -34,9 +34,11 @@ impl AssetCollection for SentinelRigAssets {
     fn create(world: &mut World) -> Self {
         let registered = world.contains_resource::<Assets<LegRig>>() && world.contains_resource::<Assets<Gltf>>();
         match world.get_resource::<AssetServer>() {
-            Some(server) if registered => {
-                Self { gltf: server.load(SENTINEL_GLB), left: server.load(LEFT_LEG_JSON), right: server.load(RIGHT_LEG_JSON) }
-            }
+            Some(server) if registered => Self {
+                gltf: server.load(SENTINEL_GLB),
+                left: server.load(LEFT_LEG_JSON),
+                right: server.load(RIGHT_LEG_JSON),
+            },
             _ => {
                 error!("sentinel rig: the glTF or leg rig asset type is not registered; the player keeps its capsule");
                 Self { gltf: Handle::default(), left: Handle::default(), right: Handle::default() }
@@ -77,9 +79,12 @@ mod tests {
     #[test]
     fn collection_starts_typed_loads_of_the_three_files() {
         let mut app = App::new();
-        app.add_plugins((TaskPoolPlugin::default(), AssetPlugin::default())).init_asset::<Gltf>().add_plugins(crate::sdk::animation::rig::asset::plugin);
+        app.add_plugins((TaskPoolPlugin::default(), AssetPlugin::default()))
+            .init_asset::<Gltf>()
+            .add_plugins(crate::sdk::animation::rig::asset::plugin);
         let assets = SentinelRigAssets::create(app.world_mut());
-        let paths: Vec<String> = assets.handles().iter().filter_map(|handle| handle.path().map(ToString::to_string)).collect();
+        let paths: Vec<String> =
+            assets.handles().iter().filter_map(|handle| handle.path().map(ToString::to_string)).collect();
         assert_eq!(paths, [SENTINEL_GLB, LEFT_LEG_JSON, RIGHT_LEG_JSON]);
     }
 }

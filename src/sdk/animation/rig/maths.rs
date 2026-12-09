@@ -103,7 +103,9 @@ impl LinkTable {
 
     /// The swing (degrees) for a knee pose angle (degrees); NaN input gives the first entry's swing.
     pub fn swing_deg(&self, knee_deg: f32) -> f32 {
-        let (Some(&first_key), Some(&last_key), Some(&first_value)) = (self.keys.first(), self.keys.last(), self.values.first()) else {
+        let (Some(&first_key), Some(&last_key), Some(&first_value)) =
+            (self.keys.first(), self.keys.last(), self.values.first())
+        else {
             return 0.0;
         };
         if knee_deg.is_nan() || knee_deg <= first_key {
@@ -112,9 +114,12 @@ impl LinkTable {
         let x = knee_deg.min(last_key);
         // First key >= x; x > first_key, so the index is at least 1.
         let upper = self.keys.partition_point(|&key| key < x);
-        let (Some(&k0), Some(&k1), Some(&v0), Some(&v1)) =
-            (self.keys.get(upper.wrapping_sub(1)), self.keys.get(upper), self.values.get(upper.wrapping_sub(1)), self.values.get(upper))
-        else {
+        let (Some(&k0), Some(&k1), Some(&v0), Some(&v1)) = (
+            self.keys.get(upper.wrapping_sub(1)),
+            self.keys.get(upper),
+            self.values.get(upper.wrapping_sub(1)),
+            self.values.get(upper),
+        ) else {
             return self.values.last().copied().unwrap_or(first_value);
         };
         v0 + (x - k0) / (k1 - k0) * (v1 - v0)

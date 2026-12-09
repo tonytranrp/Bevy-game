@@ -41,7 +41,11 @@ pub fn layer_imports(files: &[SourceFile]) -> Vec<Violation> {
                 out.insert(violation(
                     file,
                     path.offset,
-                    format!("`{}` imports `crate::{}`: {layer} may not import {target}", path.display(), absolute.join("::")),
+                    format!(
+                        "`{}` imports `crate::{}`: {layer} may not import {target}",
+                        path.display(),
+                        absolute.join("::")
+                    ),
                 ));
             }
         }
@@ -125,7 +129,10 @@ pub fn crates_outside_sdk(
                 out.insert(violation(
                     file,
                     path.offset,
-                    format!("uses third-party crate `{first}` (`{}`) outside src/sdk/: wrap it in an sdk module", path.display()),
+                    format!(
+                        "uses third-party crate `{first}` (`{}`) outside src/sdk/: wrap it in an sdk module",
+                        path.display()
+                    ),
                 ));
             }
         }
@@ -163,12 +170,20 @@ pub fn blanket_suppressions(files: &[SourceFile]) -> Vec<Suppression> {
         let tokens = &file.tokens;
         for (i, token) in tokens.iter().enumerate() {
             // Inner attributes: `#` `!` `[` ...
-            if token.is("#") && tokens.get(i + 1).is_some_and(|t| t.is("!")) && tokens.get(i + 2).is_some_and(|t| t.is("[")) {
+            if token.is("#")
+                && tokens.get(i + 1).is_some_and(|t| t.is("!"))
+                && tokens.get(i + 2).is_some_and(|t| t.is("["))
+            {
                 let text = inner_attribute_text(tokens, i + 2);
                 let allow = text.starts_with("allow(") || (text.starts_with("cfg_attr(") && text.contains("allow("));
-                let expect_dead_code = (text.starts_with("expect(") || text.starts_with("cfg_attr(")) && text.contains("expect(dead_code");
+                let expect_dead_code =
+                    (text.starts_with("expect(") || text.starts_with("cfg_attr(")) && text.contains("expect(dead_code");
                 if allow || expect_dead_code {
-                    out.push(Suppression { file: file.rel_path.clone(), line: file.line(token.offset), target: "inner".to_owned() });
+                    out.push(Suppression {
+                        file: file.rel_path.clone(),
+                        line: file.line(token.offset),
+                        target: "inner".to_owned(),
+                    });
                 }
                 continue;
             }
@@ -177,7 +192,8 @@ pub fn blanket_suppressions(files: &[SourceFile]) -> Vec<Suppression> {
             }
             let Some(name) = tokens.get(i + 1).filter(|t| t.is_ident()) else { continue };
             for (hash, text) in attribute_texts_before(tokens, i) {
-                let is_dead_code_expect = text.contains("expect(dead_code") || (text.starts_with("allow(") && text.contains("dead_code"));
+                let is_dead_code_expect =
+                    text.contains("expect(dead_code") || (text.starts_with("allow(") && text.contains("dead_code"));
                 if is_dead_code_expect {
                     out.push(Suppression {
                         file: file.rel_path.clone(),
@@ -214,10 +230,7 @@ fn inner_attribute_text(tokens: &[super::lexer::Token], open: usize) -> String {
 
 /// Rule 4: every directory under `src/` has a `mod.rs`.
 pub fn folders_without_mod_rs(dirs: &[String], files: &[SourceFile]) -> Vec<String> {
-    dirs.iter()
-        .filter(|dir| !files.iter().any(|f| f.rel_path == format!("{dir}/mod.rs")))
-        .cloned()
-        .collect()
+    dirs.iter().filter(|dir| !files.iter().any(|f| f.rel_path == format!("{dir}/mod.rs"))).cloned().collect()
 }
 
 /// System-only names that must not appear in `src/events/` (it holds types and registration).
@@ -239,7 +252,11 @@ pub fn systems_in_events(files: &[SourceFile], allowed: &[(&str, &str)]) -> Vec<
             if allowed.iter().any(|&(f, t)| f == file.rel_path && t == name) {
                 continue;
             }
-            out.push(violation(file, token.offset, format!("`{name}` in src/events/: handlers and systems belong in logic/ or scene/")));
+            out.push(violation(
+                file,
+                token.offset,
+                format!("`{name}` in src/events/: handlers and systems belong in logic/ or scene/"),
+            ));
         }
     }
     out
@@ -252,7 +269,8 @@ pub fn oversized_files(files: &[SourceFile], max_lines: usize) -> Vec<String> {
         .iter()
         .filter_map(|file| {
             let lines = file.counted_lines();
-            (lines > max_lines).then(|| format!("{}: {lines} lines (max {max_lines}): split it by responsibility", file.rel_path))
+            (lines > max_lines)
+                .then(|| format!("{}: {lines} lines (max {max_lines}): split it by responsibility", file.rel_path))
         })
         .collect()
 }
@@ -261,7 +279,10 @@ pub fn oversized_files(files: &[SourceFile], max_lines: usize) -> Vec<String> {
 /// `src/events/triggers/`, with their file.
 pub fn declared_events(files: &[SourceFile]) -> BTreeMap<String, String> {
     let mut events = BTreeMap::new();
-    for file in files.iter().filter(|f| f.rel_path.starts_with("src/events/messages/") || f.rel_path.starts_with("src/events/triggers/")) {
+    for file in files
+        .iter()
+        .filter(|f| f.rel_path.starts_with("src/events/messages/") || f.rel_path.starts_with("src/events/triggers/"))
+    {
         let tokens = &file.tokens;
         for (i, token) in tokens.iter().enumerate() {
             if !token.is("struct") {
@@ -302,7 +323,9 @@ pub fn unused_events(files: &[SourceFile], planned: &[PlannedEvent]) -> Vec<Stri
     for (name, file) in &events {
         let is_planned = planned.iter().any(|p| p.name == name);
         match (used.contains(name), is_planned) {
-            (false, false) => out.push(format!("{name} ({file}) is never sent, read or handled: wire it, delete it, or list it as planned")),
+            (false, false) => out.push(format!(
+                "{name} ({file}) is never sent, read or handled: wire it, delete it, or list it as planned"
+            )),
             (true, true) => out.push(format!("{name} is used now: remove it from the planned events")),
             _ => {}
         }
@@ -347,7 +370,10 @@ mod tests {
 
     #[test]
     fn layer_rule_fails_inside_groups_and_multi_line_uses() {
-        let files = [file("src/sdk/x.rs", "use crate::{\n    utils::ok,\n    events::{\n        messages::app::X,\n    },\n};")];
+        let files = [file(
+            "src/sdk/x.rs",
+            "use crate::{\n    utils::ok,\n    events::{\n        messages::app::X,\n    },\n};",
+        )];
         let violations = layer_imports(&files);
         assert_eq!(violations.len(), 1, "{violations:?}");
         assert!(violations[0].message.contains("sdk may not import events"));
@@ -396,7 +422,10 @@ nix = \"1\"
 
     #[test]
     fn dependency_list_reads_only_the_dependencies_table() {
-        assert_eq!(dependency_crates(CARGO), ["bevy", "bevy_tnua", "bevy_enhanced_input", "fastnoise_lite", "serde", "tempfile"]);
+        assert_eq!(
+            dependency_crates(CARGO),
+            ["bevy", "bevy_tnua", "bevy_enhanced_input", "fastnoise_lite", "serde", "tempfile"]
+        );
         assert_eq!(dev_dependency_crates(CARGO), ["proptest", "tempfile"]);
     }
 
@@ -495,7 +524,10 @@ fn f() {}
             file("src/events/messages/app.rs", "#[derive(Message)] pub struct Res; pub struct Commands2;"),
         ];
         assert_eq!(systems_in_events(&ok, &allowed), []);
-        let bad = [file("src/events/messages/app.rs", "fn handle(q: Query<&Transform>, mut commands: Commands, r: ResMut<X>) {}")];
+        let bad = [file(
+            "src/events/messages/app.rs",
+            "fn handle(q: Query<&Transform>, mut commands: Commands, r: ResMut<X>) {}",
+        )];
         assert_eq!(systems_in_events(&bad, &allowed).len(), 3);
     }
 
@@ -533,10 +565,13 @@ pub struct NotAnEvent;
 pub struct Later { entity: Entity }
 ",
         );
-        let user = file("src/logic/x.rs", "fn f(mut w: MessageWriter<Used>) {}
+        let user = file(
+            "src/logic/x.rs",
+            "fn f(mut w: MessageWriter<Used>) {}
 #[cfg(test)]
 mod tests { fn t(_: Unused) {} }
-");
+",
+        );
         let planned = [PlannedEvent { name: "Later", reason: "test" }];
         let problems = unused_events(&[events.clone(), user.clone()], &planned);
         assert_eq!(problems.len(), 1, "{problems:?}");

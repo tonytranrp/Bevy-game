@@ -1,0 +1,4 @@
+# Formatting for the whole workspace. Run `cargo fmt --all`; CI checks it.
+edition = "2024"
+max_width = 120
+use_small_heuristics = "Max"

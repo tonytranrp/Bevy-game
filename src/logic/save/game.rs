@@ -23,9 +23,12 @@ use super::autosave::AutosaveGate;
 /// over where the body stands: a loaded save's spot still waiting for its region (`ArrivalOverride`), then a
 /// pending arrival placement, then the player's transform.
 pub fn capture_game(world: &mut World) -> GameSaveV1 {
-    let arriving = world.get_resource::<ArrivalOverride>().map(|spot| PlayerSaveV1 { region: spot.region.clone(), at: spot.at.into() });
+    let arriving = world
+        .get_resource::<ArrivalOverride>()
+        .map(|spot| PlayerSaveV1 { region: spot.region.clone(), at: spot.at.into() });
     let region = world.get_resource::<CurrentRegion>().and_then(|current| current.region().cloned());
-    let pending = world.get_resource::<PlayerPlacement>().and_then(|placement| placement.pending.map(|pending| pending.at));
+    let pending =
+        world.get_resource::<PlayerPlacement>().and_then(|placement| placement.pending.map(|pending| pending.at));
     let standing = || {
         let mut players = world.query_filtered::<&Transform, With<Player>>();
         players.iter(world).next().copied()
@@ -49,7 +52,9 @@ pub fn apply_game(world: &mut World, save: &GameSaveV1) {
         gate.loaded = true;
     }
     match &save.player {
-        Some(player) => world.insert_resource(ArrivalOverride { region: player.region.clone(), at: player.at.to_transform() }),
+        Some(player) => {
+            world.insert_resource(ArrivalOverride { region: player.region.clone(), at: player.at.to_transform() });
+        }
         None => {
             world.remove_resource::<ArrivalOverride>();
         }

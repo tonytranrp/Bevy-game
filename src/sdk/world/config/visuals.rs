@@ -48,7 +48,10 @@ pub struct PadLook {
 /// When the player counts as standing on a pad (relative to the pad's origin). Leaving re-arms it only past
 /// `rearm_margin_m` beyond any limit, so standing on the edge does not fire again and again.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
-#[expect(clippy::struct_field_names, reason = "every field is a length: the `_m` unit suffix is the RON files' convention")]
+#[expect(
+    clippy::struct_field_names,
+    reason = "every field is a length: the `_m` unit suffix is the RON files' convention"
+)]
 pub struct PadSensorTuning {
     /// Horizontal reach (m).
     pub radius_m: f32,
@@ -159,7 +162,8 @@ impl EmbeddedData for RegionVisuals {
 
     fn fallback() -> Option<Self> {
         let grey = Finish { color: [0.5, 0.5, 0.5], roughness: 0.6, emissive: [0.0, 0.0, 0.0], emissive_strength: 0.0 };
-        let lit = Finish { color: [0.5, 0.5, 0.5], roughness: 0.6, emissive: [1.0, 1.0, 1.0], emissive_strength: 1000.0 };
+        let lit =
+            Finish { color: [0.5, 0.5, 0.5], roughness: 0.6, emissive: [1.0, 1.0, 1.0], emissive_strength: 1000.0 };
         Some(Self {
             version: Self::VERSION,
             pad: PadLook { radius_m: 1.5, thickness_m: 0.2, locked: grey, unlocked: lit },

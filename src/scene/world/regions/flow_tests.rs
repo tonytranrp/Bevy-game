@@ -38,7 +38,11 @@ fn flow_app() -> App {
     while std::time::Instant::now() < deadline {
         app.update();
         let world = app.world_mut();
-        if world.query::<(&RegionGround, &TerrainBuildProgress)>().iter(world).any(|(ground, progress)| ground.placeholder && progress.collider_ready) {
+        if world
+            .query::<(&RegionGround, &TerrainBuildProgress)>()
+            .iter(world)
+            .any(|(ground, progress)| ground.placeholder && progress.collider_ready)
+        {
             app.update();
             return app;
         }
@@ -50,7 +54,11 @@ fn flow_app() -> App {
 /// The material handle of the only visual with marker `M` under `parent` (or of every one, if `parent` is None).
 fn visual_material<M: Component>(app: &mut App, parent: Option<Entity>) -> Vec<Handle<StandardMaterial>> {
     let mut query = app.world_mut().query_filtered::<(&ChildOf, &MeshMaterial3d<StandardMaterial>), With<M>>();
-    query.iter(app.world()).filter(|(child_of, _)| parent.is_none_or(|parent| child_of.parent() == parent)).map(|(_, material)| material.0.clone()).collect()
+    query
+        .iter(app.world())
+        .filter(|(child_of, _)| parent.is_none_or(|parent| child_of.parent() == parent))
+        .map(|(_, material)| material.0.clone())
+        .collect()
 }
 
 #[test]
@@ -59,7 +67,12 @@ fn repair_then_power_on_lights_the_site_and_unlocks_nothing_new_here() {
     let mut powered = MessageCursor::<SitePoweredOn>::default();
     let mut unlocked = MessageCursor::<RegionUnlocked>::default();
     let assets = app.world().resource::<VisualAssets>().clone();
-    let plan = app.world().resource::<EnergyConfig>().kind(EnergySiteKind::Hydro).map(|tuning| tuning.repair.clone()).expect("hydro tuning");
+    let plan = app
+        .world()
+        .resource::<EnergyConfig>()
+        .kind(EnergySiteKind::Hydro)
+        .map(|tuning| tuning.repair.clone())
+        .expect("hydro tuning");
     let chemistry = app.world().resource::<ChemistryConfig>().clone();
     for cost in &plan.step_cost {
         app.world_mut().resource_mut::<Inventory>().set_count(&cost.item, cost.amount * plan.steps, &chemistry);
@@ -82,7 +95,10 @@ fn repair_then_power_on_lights_the_site_and_unlocks_nothing_new_here() {
     send(&mut app, SitePowerOnRequested { site: id("test_dam") });
     app.update();
     app.update();
-    assert_eq!(drain(&app, &mut powered).iter().map(|fact| fact.site.to_string()).collect::<Vec<_>>(), vec!["test_dam".to_owned()]);
+    assert_eq!(
+        drain(&app, &mut powered).iter().map(|fact| fact.site.to_string()).collect::<Vec<_>>(),
+        vec!["test_dam".to_owned()]
+    );
     assert_eq!(visual_material::<SiteVisual>(&mut app, None), vec![assets.site_material(SiteState::Powered).clone()]);
     assert!(drain(&app, &mut unlocked).is_empty(), "the test dam unlocks no region in the shipped catalog");
 }
@@ -95,7 +111,11 @@ fn gathering_empties_a_node_and_the_clock_brings_it_back() {
     let assets = app.world().resource::<VisualAssets>().clone();
     let (node, at) = {
         let mut nodes = app.world_mut().query::<(Entity, &ResourceNode, &Transform)>();
-        nodes.iter(app.world()).find(|(_, node, _)| node.id.as_str() == "test_quartz_01").map(|(entity, _, at)| (entity, *at)).expect("node")
+        nodes
+            .iter(app.world())
+            .find(|(_, node, _)| node.id.as_str() == "test_quartz_01")
+            .map(|(entity, _, at)| (entity, *at))
+            .expect("node")
     };
     let gatherer = app.world_mut().spawn((Player, at)).id();
     assert_eq!(visual_material::<NodeVisual>(&mut app, Some(node)), vec![assets.node_material(true).clone()]);

@@ -23,7 +23,10 @@ use super::{AccessibilitySettings, CameraSettings};
 
 /// Stored form of the `camera` section.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-#[expect(clippy::struct_excessive_bools, reason = "a flat settings DTO: each bool is one player option, stored and changed by name")]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "a flat settings DTO: each bool is one player option, stored and changed by name"
+)]
 pub struct CameraSectionV1 {
     pub sensitivity_x: f32,
     pub sensitivity_y: f32,
@@ -88,7 +91,9 @@ impl SettingsSection for CameraSection {
     }
 
     fn validate(data: Self::Data, world: &World) -> Result<Self::Data, String> {
-        let (Some(settings), Some(tuning)) = (world.get_resource::<CameraSettings>(), world.get_resource::<CameraTuning>()) else {
+        let (Some(settings), Some(tuning)) =
+            (world.get_resource::<CameraSettings>(), world.get_resource::<CameraTuning>())
+        else {
             return Err("camera settings are not available".to_owned());
         };
         Ok(CameraSectionV1::from_settings(&data.into_settings(*settings).clamped(tuning)))
@@ -104,10 +109,25 @@ impl SettingsSection for CameraSection {
     }
 
     fn set_field(data: &mut Self::Data, field: &str, value: &str) -> Result<(), FieldError> {
-        settings_fields!(data, field, value, [
-            sensitivity_x, sensitivity_y, invert_y, smoothing, fov_deg, default_distance_m, shoulder, auto_recenter,
-            shake_strength, fov_effects, motion_blur, wind_sway,
-        ])
+        settings_fields!(
+            data,
+            field,
+            value,
+            [
+                sensitivity_x,
+                sensitivity_y,
+                invert_y,
+                smoothing,
+                fov_deg,
+                default_distance_m,
+                shoulder,
+                auto_recenter,
+                shake_strength,
+                fov_effects,
+                motion_blur,
+                wind_sway,
+            ]
+        )
     }
 }
 
@@ -126,7 +146,9 @@ impl SettingsSection for AccessibilitySection {
     type Data = AccessibilitySectionV1;
 
     fn capture(world: &World) -> Option<Self::Data> {
-        world.get_resource::<AccessibilitySettings>().map(|settings| AccessibilitySectionV1 { reduced_motion: settings.reduced_motion })
+        world
+            .get_resource::<AccessibilitySettings>()
+            .map(|settings| AccessibilitySectionV1 { reduced_motion: settings.reduced_motion })
     }
 
     fn validate(data: Self::Data, _world: &World) -> Result<Self::Data, String> {
@@ -163,9 +185,10 @@ impl SettingsSection for GraphicsSection {
     type Data = GraphicsSectionV1;
 
     fn capture(world: &World) -> Option<Self::Data> {
-        world
-            .get_resource::<CameraSettings>()
-            .map(|settings| GraphicsSectionV1 { profile: settings.graphics.profile, aa_override: settings.graphics.aa_override })
+        world.get_resource::<CameraSettings>().map(|settings| GraphicsSectionV1 {
+            profile: settings.graphics.profile,
+            aa_override: settings.graphics.aa_override,
+        })
     }
 
     fn validate(data: Self::Data, _world: &World) -> Result<Self::Data, String> {

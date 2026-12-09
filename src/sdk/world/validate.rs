@@ -26,7 +26,10 @@ use super::manifest::RegionManifest;
 
 /// One problem in the world data.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
-#[cfg_attr(not(any(test, feature = "dev")), expect(dead_code, reason = "the whole-world variants come from the dev data check and the tests"))]
+#[cfg_attr(
+    not(any(test, feature = "dev")),
+    expect(dead_code, reason = "the whole-world variants come from the dev data check and the tests")
+)]
 pub enum WorldDataError {
     /// The RON text does not match the schema (also: a malformed id).
     #[error("cannot parse: {0}")]
@@ -201,7 +204,8 @@ fn find_cycle(nodes: impl Iterator<Item = String>, edges: &[(String, String)]) -
             *degree += 1;
         }
     }
-    let mut ready: Vec<String> = in_degree.iter().filter(|(_, degree)| **degree == 0).map(|(node, _)| node.clone()).collect();
+    let mut ready: Vec<String> =
+        in_degree.iter().filter(|(_, degree)| **degree == 0).map(|(node, _)| node.clone()).collect();
     while let Some(done) = ready.pop() {
         for (_, to) in edges.iter().filter(|(from, _)| *from == done) {
             if let Some(degree) = in_degree.get_mut(to) {
@@ -212,17 +216,17 @@ fn find_cycle(nodes: impl Iterator<Item = String>, edges: &[(String, String)]) -
             }
         }
     }
-    in_degree
-        .into_iter()
-        .find(|(_, degree)| *degree > 0)
-        .map(|(region, _)| WorldDataError::UnlockCycle { region })
+    in_degree.into_iter().find(|(_, degree)| *degree > 0).map(|(region, _)| WorldDataError::UnlockCycle { region })
 }
 
 /// Every rule of one manifest on its own (see the module doc).
 pub fn validate_manifest(manifest: &RegionManifest) -> Vec<WorldDataError> {
     let mut errors = Vec::new();
     check_positive(&mut errors, "size_m", manifest.size_m);
-    if !(manifest.height_min_m.is_finite() && manifest.height_max_m.is_finite() && manifest.height_min_m < manifest.height_max_m) {
+    if !(manifest.height_min_m.is_finite()
+        && manifest.height_max_m.is_finite()
+        && manifest.height_min_m < manifest.height_max_m)
+    {
         errors.push(WorldDataError::BadNumber { what: "height_min_m < height_max_m".to_owned() });
     }
 
@@ -242,7 +246,8 @@ pub fn validate_manifest(manifest: &RegionManifest) -> Vec<WorldDataError> {
         let positive = distances.iter().all(|distance| distance.is_finite() && *distance > 0.0);
         let increasing = distances.array_windows().all(|[near, far]| near < far);
         if !(positive && increasing) {
-            errors.push(WorldDataError::BadNumber { what: "terrain.lod_distances_m (positive, increasing)".to_owned() });
+            errors
+                .push(WorldDataError::BadNumber { what: "terrain.lod_distances_m (positive, increasing)".to_owned() });
         }
     }
 
@@ -276,7 +281,11 @@ pub fn validate_manifest(manifest: &RegionManifest) -> Vec<WorldDataError> {
         if let Some(zone) = &point.zone
             && !manifest.zones.iter().any(|spec| spec.id == *zone)
         {
-            errors.push(WorldDataError::UnknownRef { what: "zone", id: zone.to_string(), from: format!("teleport point {}", point.id) });
+            errors.push(WorldDataError::UnknownRef {
+                what: "zone",
+                id: zone.to_string(),
+                from: format!("teleport point {}", point.id),
+            });
         }
     }
     for site in &manifest.energy_sites {
@@ -333,10 +342,14 @@ fn weather_name(kind: super::kinds::WeatherKind) -> &'static str {
 }
 
 /// The catalog against every manifest (see the module doc).
-#[cfg_attr(not(any(test, feature = "dev")), expect(dead_code, reason = "run by the dev data check and the shipped-data tests"))]
+#[cfg_attr(
+    not(any(test, feature = "dev")),
+    expect(dead_code, reason = "run by the dev data check and the shipped-data tests")
+)]
 pub fn validate_world(catalog: &RegionCatalog, manifests: &[&RegionManifest]) -> Vec<WorldDataError> {
     let mut errors = Vec::new();
-    let by_id: HashMap<&str, &RegionManifest> = manifests.iter().map(|manifest| (manifest.id.as_str(), *manifest)).collect();
+    let by_id: HashMap<&str, &RegionManifest> =
+        manifests.iter().map(|manifest| (manifest.id.as_str(), *manifest)).collect();
 
     let mut site_region: HashMap<&str, &str> = HashMap::new();
     for manifest in manifests {
@@ -386,7 +399,11 @@ pub fn validate_content_refs(manifest: &RegionManifest, chemistry: &ChemistryCon
     let mut errors = Vec::new();
     for node in &manifest.resource_nodes {
         if chemistry.node_kind(&node.kind).is_none() {
-            errors.push(WorldDataError::UnknownRef { what: "node kind", id: node.kind.to_string(), from: format!("node {}", node.id) });
+            errors.push(WorldDataError::UnknownRef {
+                what: "node kind",
+                id: node.kind.to_string(),
+                from: format!("node {}", node.id),
+            });
         }
     }
     for station in &manifest.stations {

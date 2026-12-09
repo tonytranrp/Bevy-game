@@ -10,12 +10,7 @@ use crate::sdk::audio::play_cue;
 use crate::sdk::schedule::GameSet;
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(
-        Update,
-        play_requested_cues
-            .in_set(GameSet::Presentation)
-            .run_if(on_message::<SoundCueRequested>),
-    );
+    app.add_systems(Update, play_requested_cues.in_set(GameSet::Presentation).run_if(on_message::<SoundCueRequested>));
 }
 
 fn play_requested_cues(mut requests: MessageReader<SoundCueRequested>) {

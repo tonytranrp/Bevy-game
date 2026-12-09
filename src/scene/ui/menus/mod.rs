@@ -31,7 +31,8 @@ mod tests {
         app.add_message::<MenuClosed>().add_systems(Update, report_closed(MenuId::Pause));
         app.update();
         let mut cursor = MessageCursor::<MenuClosed>::default();
-        let menus: Vec<MenuId> = cursor.read(app.world().resource::<Messages<MenuClosed>>()).map(|closed| closed.menu).collect();
+        let menus: Vec<MenuId> =
+            cursor.read(app.world().resource::<Messages<MenuClosed>>()).map(|closed| closed.menu).collect();
         assert_eq!(menus, [MenuId::Pause]);
     }
 }

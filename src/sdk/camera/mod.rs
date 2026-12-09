@@ -39,9 +39,9 @@ mod golden;
 
 use bevy::prelude::*;
 
+use crate::sdk::assets::embedded::install;
 use crate::sdk::schedule::{GameSet, GameState};
 use crate::sdk::settings::CameraSettings;
-use crate::sdk::assets::embedded::install;
 
 pub use brain::{BlendSpec, CameraBrain, VirtualCamera};
 pub use config::CameraTuning;
@@ -108,8 +108,14 @@ impl Plugin for CameraPlugin {
                 systems::blend_brains.in_set(CameraSet::Blend).run_if(playing.clone()),
                 systems::apply_cameras.in_set(CameraSet::Apply),
                 systems::apply_effects.in_set(CameraSet::Effects).run_if(playing),
-                (systems::clamp_settings, systems::sync_render_profile).chain().before(CameraSet::Apply).in_set(GameSet::Presentation),
-                systems::apply_tuning_changes.run_if(resource_changed::<CameraTuning>).before(CameraSet::Apply).in_set(GameSet::Presentation),
+                (systems::clamp_settings, systems::sync_render_profile)
+                    .chain()
+                    .before(CameraSet::Apply)
+                    .in_set(GameSet::Presentation),
+                systems::apply_tuning_changes
+                    .run_if(resource_changed::<CameraTuning>)
+                    .before(CameraSet::Apply)
+                    .in_set(GameSet::Presentation),
             ),
         );
         #[cfg(feature = "dev")]

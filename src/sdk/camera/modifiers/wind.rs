@@ -6,15 +6,28 @@ use bevy::prelude::*;
 use crate::sdk::camera::config::WindTuning;
 
 /// Pure: the sway rotation at `time_s` for a wind of `speed_mps`.
-#[cfg_attr(not(test), expect(dead_code, reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"))]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "Phase 2/3 camera stub (Design/GAME-Camera.md): pure maths unit-tested now, wired when its feature lands"
+    )
+)]
 pub fn wind_sway(time_s: f32, speed_mps: f32, tuning: &WindTuning, scale: f32) -> Quat {
-    if !(scale > 0.0 && scale.is_finite() && speed_mps.is_finite() && time_s.is_finite()) || tuning.full_speed_mps <= 0.0 {
+    if !(scale > 0.0 && scale.is_finite() && speed_mps.is_finite() && time_s.is_finite())
+        || tuning.full_speed_mps <= 0.0
+    {
         return Quat::IDENTITY;
     }
     let strength = (speed_mps / tuning.full_speed_mps).clamp(0.0, 1.0);
     let phase = time_s * tuning.frequency_hz * std::f32::consts::TAU;
     let angle = tuning.max_angle_deg.to_radians() * strength * scale.min(1.0);
-    Quat::from_euler(EulerRot::YXZ, angle * phase.sin(), angle * 0.5 * (phase * 0.7).cos(), angle * 0.3 * (phase * 1.3).sin())
+    Quat::from_euler(
+        EulerRot::YXZ,
+        angle * phase.sin(),
+        angle * 0.5 * (phase * 0.7).cos(),
+        angle * 0.3 * (phase * 1.3).sin(),
+    )
 }
 
 #[cfg(test)]

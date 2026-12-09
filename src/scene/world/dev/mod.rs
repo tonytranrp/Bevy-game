@@ -75,7 +75,9 @@ pub(super) fn plugin(app: &mut App) {
         app.add_systems(Update, unlock_all_regions.run_if(in_state(AppState::InGame)));
     }
     if let Some(path) = std::env::var_os(SCREENSHOT).filter(|path| !path.is_empty()) {
-        let after = env_number::<f32>(SCREENSHOT_SECS).filter(|secs| secs.is_finite() && *secs >= 0.0).unwrap_or(DEFAULT_SCREENSHOT_SECS);
+        let after = env_number::<f32>(SCREENSHOT_SECS)
+            .filter(|secs| secs.is_finite() && *secs >= 0.0)
+            .unwrap_or(DEFAULT_SCREENSHOT_SECS);
         info!("dev capture: {} after {after} s", path.display());
         app.insert_resource(DevCapture { path: path.into(), after, since_arrival: None, taken: false })
             .add_systems(Update, capture_window.run_if(in_state(AppState::InGame)));
@@ -94,7 +96,10 @@ pub(super) fn plugin(app: &mut App) {
 
 /// `Startup`: the first "Entering the world" arrives in the test region at its entry point.
 fn resume_in_test_region(mut commands: Commands, catalog: Option<Res<RegionCatalog>>) {
-    let Some(entry) = RegionId::new(TEST_REGION).ok().and_then(|region| catalog.as_deref().and_then(|catalog| catalog.region(&region)).cloned()) else {
+    let Some(entry) = RegionId::new(TEST_REGION)
+        .ok()
+        .and_then(|region| catalog.as_deref().and_then(|catalog| catalog.region(&region)).cloned())
+    else {
         error!("dev terrain test: region {TEST_REGION} is not in the catalog");
         return;
     };

@@ -68,10 +68,13 @@ pub fn read_first_valid<T>(
     backups: u32,
     decode: impl Fn(&EnvelopeInfo, &[u8]) -> Result<T, StorageError>,
 ) -> Result<(T, Option<u32>), StorageError> {
-    let attempt = |candidate: &Path| read_one(candidate, kind, max_bytes).and_then(|(info, payload)| decode(&info, &payload));
+    let attempt =
+        |candidate: &Path| read_one(candidate, kind, max_bytes).and_then(|(info, payload)| decode(&info, &payload));
     let main = match attempt(path) {
         Ok(value) => return Ok((value, None)),
-        Err(error @ (StorageError::UnsupportedVersion { .. } | StorageError::Io { .. } | StorageError::NoStorage)) => return Err(error),
+        Err(error @ (StorageError::UnsupportedVersion { .. } | StorageError::Io { .. } | StorageError::NoStorage)) => {
+            return Err(error);
+        }
         Err(error) => error,
     };
     for k in 1..=backups {
@@ -133,7 +136,11 @@ fn stage_current(path: &Path, check: ValidFile, max_bytes: u64, backups: u32) ->
     }
     let aside = corrupt_name(path);
     fs::copy(path, &aside)?;
-    bevy::log::warn!("{} was damaged or written by a newer build; a copy is kept as {}", path.display(), aside.display());
+    bevy::log::warn!(
+        "{} was damaged or written by a newer build; a copy is kept as {}",
+        path.display(),
+        aside.display()
+    );
     Ok(Staged::SetAside)
 }
 
@@ -151,10 +158,18 @@ fn rotate_backups(path: &Path, staged: &Path, backups: u32) -> Result<(), Storag
 
 /// Writes `bytes` to `path` crash-safely, keeping `backups` older versions (see the module doc). `check` and
 /// `max_bytes` decide whether the current file is good enough to become a backup; `max_bytes` also caps `bytes`.
-pub fn write_atomic(path: &Path, bytes: &[u8], check: ValidFile, max_bytes: u64, backups: u32) -> Result<(), StorageError> {
+pub fn write_atomic(
+    path: &Path,
+    bytes: &[u8],
+    check: ValidFile,
+    max_bytes: u64,
+    backups: u32,
+) -> Result<(), StorageError> {
     let size = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
     if size > max_bytes {
-        return Err(StorageError::Corrupt { reason: format!("{size} bytes to write, more than the {max_bytes} allowed") });
+        return Err(StorageError::Corrupt {
+            reason: format!("{size} bytes to write, more than the {max_bytes} allowed"),
+        });
     }
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder)?;
@@ -292,14 +307,28 @@ mod tests {
         write_atomic(&path, &file("old"), game, MAX, 1).expect("write");
         let newer = String::from_utf8_lossy(&file("from the future")).replacen("SENTINELSAVE 1", "SENTINELSAVE 7", 1);
         fs::write(&path, newer.as_bytes()).expect("newer");
-        assert_eq!(read(&path, 1), Err(StorageError::UnsupportedVersion { found: 7, supported: 1 }), "no silent fallback");
-        assert!(matches!(read_first_valid(&path, "game", 8, 0, |_, _| Ok(())), Err(StorageError::Corrupt { .. })), "size limit");
+        assert_eq!(
+            read(&path, 1),
+            Err(StorageError::UnsupportedVersion { found: 7, supported: 1 }),
+            "no silent fallback"
+        );
+        assert!(
+            matches!(read_first_valid(&path, "game", 8, 0, |_, _| Ok(())), Err(StorageError::Corrupt { .. })),
+            "size limit"
+        );
         write_atomic(&path, &file("after downgrade"), game, MAX, 1).expect("write");
-        assert_eq!(fs::read(sibling(&path, ".corrupt-1")).ok(), Some(newer.into_bytes()), "the newer file is kept, not destroyed");
+        assert_eq!(
+            fs::read(sibling(&path, ".corrupt-1")).ok(),
+            Some(newer.into_bytes()),
+            "the newer file is kept, not destroyed"
+        );
         assert!(!backup_path(&path, 1).exists(), "and never became a backup");
 
         let big = file(&"x".repeat(2000));
-        assert!(matches!(write_atomic(&path, &big, game, 1024, 1), Err(StorageError::Corrupt { .. })), "never write what cannot be read");
+        assert!(
+            matches!(write_atomic(&path, &big, game, 1024, 1), Err(StorageError::Corrupt { .. })),
+            "never write what cannot be read"
+        );
         assert_eq!(read(&path, 1), Ok((b"after downgrade".to_vec(), None)), "the slot is unchanged");
     }
 

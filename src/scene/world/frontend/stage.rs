@@ -29,22 +29,13 @@ pub(super) fn spawn_stage(mut commands: Commands) {
     let scoped = DespawnOnExit(FrontEnd);
     commands.spawn((
         Name::new("Front-end key light"),
-        DirectionalLight {
-            illuminance: KEY_ILLUMINANCE,
-            shadow_maps_enabled: true,
-            ..default()
-        },
+        DirectionalLight { illuminance: KEY_ILLUMINANCE, shadow_maps_enabled: true, ..default() },
         Transform::from_translation(KEY_POSITION).looking_at(KEY_TARGET, Vec3::Y),
         scoped.clone(),
     ));
     commands.spawn((
         Name::new("Front-end rim light"),
-        PointLight {
-            color: RIM_COLOR,
-            intensity: RIM_INTENSITY,
-            range: RIM_RANGE,
-            ..default()
-        },
+        PointLight { color: RIM_COLOR, intensity: RIM_INTENSITY, range: RIM_RANGE, ..default() },
         Transform::from_translation(RIM_POSITION),
         scoped.clone(),
     ));

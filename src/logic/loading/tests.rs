@@ -20,12 +20,13 @@ use crate::events::messages::loading::{
     LeaveLoadingRequested, LoadingRetryRequested, LoadingSkipRequested, LoadingStageFailed, LoadingStageRetrying,
     LoadingStageSkipped, LoadingStageStarted, StageFailure,
 };
+use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::assets::plan::{
-    CollectionKey, FailurePolicy, LoadingPlan, LoadingScreenId, LoadingSubject, ScreenExit, ScreenPlan, StageKind, StagePlan,
+    CollectionKey, FailurePolicy, LoadingPlan, LoadingScreenId, LoadingSubject, ScreenExit, ScreenPlan, StageKind,
+    StagePlan,
 };
 use crate::sdk::schedule::{AppState, SchedulePlugin};
 use crate::sdk::settings::AccessibilitySettings;
-use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::{RegionCatalog, RegionLoadTarget};
 use bevy::prelude::*;
 
@@ -57,8 +58,14 @@ fn catalog_stage(id: &str, skippable: bool) -> StagePlan {
 /// A plan with one Boot screen holding `stages`.
 fn plan(stages: Vec<StagePlan>) -> LoadingPlan {
     let mut plan = LoadingPlan::embedded().expect("embedded plan is valid");
-    plan.screens =
-        vec![ScreenPlan { screen: LoadingScreenId::Boot, min_display_secs: 0.0, fade_in_secs: 0.0, fade_out_secs: 0.0, exit: ScreenExit::Fade, stages }];
+    plan.screens = vec![ScreenPlan {
+        screen: LoadingScreenId::Boot,
+        min_display_secs: 0.0,
+        fade_in_secs: 0.0,
+        fade_out_secs: 0.0,
+        exit: ScreenExit::Fade,
+        stages,
+    }];
     plan
 }
 

@@ -54,7 +54,14 @@ impl BoomState {
 /// pushed along `fallback` (flattened; e.g. the camera's backward direction). Moving only
 /// horizontally keeps the result outside the whole capsule whatever the height, so the terrain clamp
 /// that runs afterwards (which only raises the lens) cannot put it back inside.
-pub fn keep_outside_capsule(position: Vec3, feet: Vec3, height_m: f32, radius_m: f32, margin_m: f32, fallback: Vec3) -> Vec3 {
+pub fn keep_outside_capsule(
+    position: Vec3,
+    feet: Vec3,
+    height_m: f32,
+    radius_m: f32,
+    margin_m: f32,
+    fallback: Vec3,
+) -> Vec3 {
     let r = radius_m.max(0.0) + margin_m.max(0.0);
     // The capsule spans feet.y .. feet.y + height; its round ends reach r beyond the axis segment.
     let bottom = feet.y;

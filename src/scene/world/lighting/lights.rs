@@ -5,9 +5,9 @@ use bevy::prelude::*;
 
 use crate::logic::world::RegionArrivalSet;
 use crate::scene::world::levels::test_level::no_region;
+use crate::sdk::assets::embedded;
 use crate::sdk::schedule::AppState;
 use crate::sdk::world::config::FallbackSceneConfig;
-use crate::sdk::assets::embedded;
 
 pub fn plugin(app: &mut App) {
     embedded::install::<FallbackSceneConfig>(app);
@@ -18,7 +18,13 @@ fn spawn_lights(mut commands: Commands, config: Res<FallbackSceneConfig>) {
     let light = config.fallback_light;
     commands.spawn((
         Name::new("Key light"),
-        PointLight { color: Color::srgb_from_array(light.color), intensity: light.intensity_lm, range: light.range_m, shadow_maps_enabled: light.shadows, ..default() },
+        PointLight {
+            color: Color::srgb_from_array(light.color),
+            intensity: light.intensity_lm,
+            range: light.range_m,
+            shadow_maps_enabled: light.shadows,
+            ..default()
+        },
         Transform::from_translation(Vec3::from_array(light.position)),
         DespawnOnExit(AppState::InGame),
     ));

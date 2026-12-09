@@ -66,7 +66,10 @@ impl ModifierRequest {
 
 /// Turns the requests into modifiers. `region_dir` is `assets/Regions/<Region>`.
 /// Missing data files are an error; so is any planned step (none is built yet).
-pub fn resolve_modifiers(region_dir: &Path, requests: &[ModifierRequest]) -> Result<Vec<Box<dyn HeightModifier>>, BakeError> {
+pub fn resolve_modifiers(
+    region_dir: &Path,
+    requests: &[ModifierRequest],
+) -> Result<Vec<Box<dyn HeightModifier>>, BakeError> {
     requests.iter().map(|&request| resolve_modifier(region_dir, request)).collect()
 }
 
@@ -196,7 +199,8 @@ mod tests {
         assert_eq!(values[1], 100);
         assert_eq!(values[129], 3);
         let sidecar: HeightmapLayout =
-            ron::from_str(&std::fs::read_to_string(paths.terrain_dir.join(files::SIDECAR)).expect("sidecar")).expect("parse");
+            ron::from_str(&std::fs::read_to_string(paths.terrain_dir.join(files::SIDECAR)).expect("sidecar"))
+                .expect("parse");
         assert_eq!(sidecar, HeightmapLayout { samples: 129, size_m: 128.0, height_min_m: -10.0, height_max_m: 300.0 });
     }
 
@@ -215,8 +219,11 @@ mod tests {
         assert!(matches!(bake(&paths, &[]), Err(BakeError::MissingInput { .. })));
 
         let (_assets, paths) = setup(129);
-        std::fs::write(paths.source_dir.join(source_files::LAYOUT), "(size_m: 128.0, height_min_m: 5.0, height_max_m: 5.0)")
-            .expect("layout");
+        std::fs::write(
+            paths.source_dir.join(source_files::LAYOUT),
+            "(size_m: 128.0, height_min_m: 5.0, height_max_m: 5.0)",
+        )
+        .expect("layout");
         assert!(matches!(bake(&paths, &[]), Err(BakeError::Layout(_))));
 
         let assets = tempfile::tempdir().expect("temp dir");

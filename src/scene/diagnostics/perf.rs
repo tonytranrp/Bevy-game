@@ -38,10 +38,18 @@ const PERF_RUN: &str = "SENTINEL_PERF_RUN";
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Phase {
     /// Waiting for `TerrainReady` (since this real time).
-    WaitTerrain { since_secs: f32 },
+    WaitTerrain {
+        since_secs: f32,
+    },
     /// At spot `index` of the budget's list, `frames` frames in.
-    Warmup { index: usize, frames: u32 },
-    Sample { index: usize, frames: u32 },
+    Warmup {
+        index: usize,
+        frames: u32,
+    },
+    Sample {
+        index: usize,
+        frames: u32,
+    },
     Finished,
 }
 
@@ -206,7 +214,13 @@ fn drive_run(
     }
 }
 
-fn go_to_spot(run: &mut PerfRun, budget: &PerfBudget, camera: &CameraTuning, index: usize, modes: &mut MessageWriter<CameraModeRequested>) {
+fn go_to_spot(
+    run: &mut PerfRun,
+    budget: &PerfBudget,
+    camera: &CameraTuning,
+    index: usize,
+    modes: &mut MessageWriter<CameraModeRequested>,
+) {
     let Some(&spot) = budget.spots.get(index) else { return };
     let name = camera.spots.get(spot).map_or("?", |spot| spot.name.as_str());
     info!("perf harness: spot {spot} \"{name}\" (warm-up {} frames)", budget.warmup_frames);
@@ -222,7 +236,9 @@ fn fresh_gpu_spans(run: &mut PerfRun, store: &DiagnosticsStore) -> Vec<(String, 
     let mut fresh = Vec::new();
     for diagnostic in store.iter() {
         let path = diagnostic.path().as_str();
-        let Some(span) = path.strip_prefix("render/").and_then(|rest| rest.strip_suffix("/elapsed_gpu")) else { continue };
+        let Some(span) = path.strip_prefix("render/").and_then(|rest| rest.strip_suffix("/elapsed_gpu")) else {
+            continue;
+        };
         let seen = run.seen_gpu.get(path).copied();
         let new: Vec<_> = diagnostic.measurements().filter(|m| seen.is_none_or(|seen| m.time > seen)).collect();
         let Some(latest) = new.iter().map(|m| m.time).max() else { continue };
@@ -236,7 +252,14 @@ fn mark_gpu_seen(run: &mut PerfRun, store: &DiagnosticsStore) {
     let _ = fresh_gpu_spans(run, store);
 }
 
-fn sample_frame(run: &mut PerfRun, budget: &PerfBudget, store: &DiagnosticsStore, clock: &MainThreadClock, index: usize, frame: u32) {
+fn sample_frame(
+    run: &mut PerfRun,
+    budget: &PerfBudget,
+    store: &DiagnosticsStore,
+    clock: &MainThreadClock,
+    index: usize,
+    frame: u32,
+) {
     let frame_ms = store
         .get(&FrameTimeDiagnosticsPlugin::FRAME_TIME)
         .and_then(|diagnostic| diagnostic.measurement())
@@ -349,16 +372,19 @@ fn report(run: &PerfRun, budget: &PerfBudget) {
 fn output_dir() -> PathBuf {
     let target = std::env::var_os("CARGO_TARGET_DIR")
         .map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target"), PathBuf::from);
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |since| since.as_secs());
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_secs());
     target.join("perf").join(stamp.to_string())
 }
 
 fn stats_ron(stats: Option<&SampleStats>) -> String {
     stats.map_or_else(
         || "None".to_owned(),
-        |s| format!("Some((count: {}, mean: {:.3}, p50: {:.3}, p95: {:.3}, p99: {:.3}, max: {:.3}))", s.count, s.mean, s.p50, s.p95, s.p99, s.max),
+        |s| {
+            format!(
+                "Some((count: {}, mean: {:.3}, p50: {:.3}, p95: {:.3}, p99: {:.3}, max: {:.3}))",
+                s.count, s.mean, s.p50, s.p95, s.p99, s.max
+            )
+        },
     )
 }
 
@@ -418,7 +444,11 @@ mod tests {
             frame: stats(frame_ms),
             cpu: stats(&[2.0, 3.0]),
             gpu_total: gpu.and_then(stats),
-            gpu_items: budget.gpu.iter().map(|item| if item.passes.is_empty() { None } else { gpu.and_then(stats) }).collect(),
+            gpu_items: budget
+                .gpu
+                .iter()
+                .map(|item| if item.passes.is_empty() { None } else { gpu.and_then(stats) })
+                .collect(),
         }
     }
 
@@ -446,7 +476,10 @@ mod tests {
         assert!(text.contains("(\"shadows\", Some((count: 2"), "measured GPU item: {text}");
         assert!(text.contains("(\"terrain\", None)"), "item without passes: {text}");
         assert!(text.contains("gpu.shadows @ spot 0"), "verdict line: {text}");
-        assert_eq!(text.matches("PASS").count() + text.matches("FAIL").count() + text.matches("N/A").count(), lines.len());
+        assert_eq!(
+            text.matches("PASS").count() + text.matches("FAIL").count() + text.matches("N/A").count(),
+            lines.len()
+        );
         assert_eq!(text.matches('(').count(), text.matches(')').count(), "balanced");
     }
 

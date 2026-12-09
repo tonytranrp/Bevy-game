@@ -45,7 +45,10 @@ pub fn blended_height(points: &[Vec3], xz: Vec2, power: f32, min: f32, max: f32)
 }
 
 /// Pure: the placeholder heightmap of `manifest` (region size and height range, `tuning.samples` per side).
-pub fn placeholder_heightmap(manifest: &RegionManifest, tuning: PlaceholderGroundTuning) -> Result<Heightmap, HeightmapError> {
+pub fn placeholder_heightmap(
+    manifest: &RegionManifest,
+    tuning: PlaceholderGroundTuning,
+) -> Result<Heightmap, HeightmapError> {
     let layout = HeightmapLayout {
         samples: tuning.samples,
         size_m: manifest.size_m,

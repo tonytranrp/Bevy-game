@@ -42,11 +42,16 @@ pub enum LoadingPhase {
     Loading,
     /// Everything resolved; waiting for the minimum display time.
     Holding,
-    FadingOut { started_at_secs: f32 },
+    FadingOut {
+        started_at_secs: f32,
+    },
     /// Title moment of a hand-off screen: everything is loaded, "PRESS ANY KEY" shows and the
     /// screen waits for a `ContinueRequested`. A request that arrives before the title moment's
     /// input delay (its clip length) is kept in `requested` and acted on when the delay ends.
-    AwaitingContinue { since_secs: f32, requested: bool },
+    AwaitingContinue {
+        since_secs: f32,
+        requested: bool,
+    },
     /// `LeaveLoadingRequested` was sent.
     Leaving,
     /// The plan is invalid; only Quit is possible.
@@ -65,8 +70,13 @@ pub(super) fn plugin(app: &mut App) {
 /// phase and a blocked placeholder stage (Quit only).
 fn begin_loading(
     screen: LoadingScreenId,
-) -> impl FnMut(Commands, Option<Res<LoadingPlan>>, Res<Time<Real>>, MessageWriter<LoadingStarted>, MessageWriter<LoadingStageFailed>)
-{
+) -> impl FnMut(
+    Commands,
+    Option<Res<LoadingPlan>>,
+    Res<Time<Real>>,
+    MessageWriter<LoadingStarted>,
+    MessageWriter<LoadingStageFailed>,
+) {
     move |mut commands, plan, time, mut started, mut failed| {
         let now = time.elapsed_secs();
         let Some(screen_plan) = plan.as_deref().and_then(|plan| plan.screen(screen)) else {
@@ -144,12 +154,7 @@ impl LoadingStageState {
             weight: 0.0,
             kind: StageKind::Stub,
             after: Vec::new(),
-            policy: FailurePolicy {
-                auto_retries: 0,
-                retry_delay_secs: 0.0,
-                stall_timeout_secs: 0.0,
-                skippable: false,
-            },
+            policy: FailurePolicy { auto_retries: 0, retry_delay_secs: 0.0, stall_timeout_secs: 0.0, skippable: false },
             show_in_checklist: false,
             show_item_counts: false,
             status: StageStatus::Blocked(failure),
@@ -267,8 +272,8 @@ mod tests {
     use super::*;
     use crate::events::EventsPlugin;
     use crate::events::messages::loading::{
-        LoadingAssetFailed, LoadingSkipRequested, LoadingStageCompleted, LoadingStageRetrying,
-        LoadingStageSkipped, LoadingStageStarted,
+        LoadingAssetFailed, LoadingSkipRequested, LoadingStageCompleted, LoadingStageRetrying, LoadingStageSkipped,
+        LoadingStageStarted,
     };
     use crate::logic::loading::LoadingPlugin;
     use crate::sdk::assets::handles::character::CharacterManifests;
@@ -346,10 +351,7 @@ mod tests {
     /// All-stub screen: returns (real time of the leave request, leave requests in total).
     fn leave_time(reduced_motion: bool) -> (f32, usize) {
         let plan = boot_plan(
-            vec![
-                stage("a", StageKind::Stub, policy(0, false)),
-                stage("b", StageKind::Stub, policy(0, false)),
-            ],
+            vec![stage("a", StageKind::Stub, policy(0, false)), stage("b", StageKind::Stub, policy(0, false))],
             1.0,
             0.5,
         );
@@ -392,11 +394,7 @@ mod tests {
     #[test]
     fn boot_runs_manifests_stage_to_completion() {
         let plan = boot_plan(
-            vec![stage(
-                "manifests",
-                StageKind::Collections(vec![CollectionKey::CharacterManifests]),
-                policy(0, false),
-            )],
+            vec![stage("manifests", StageKind::Collections(vec![CollectionKey::CharacterManifests]), policy(0, false))],
             0.0,
             0.0,
         );
@@ -431,13 +429,8 @@ mod tests {
         // finish_stage runs at the next sync point (same frame, after the runner).
         app.update();
         assert!(app.world().contains_resource::<CharacterManifests>());
-        let stage_state = app
-            .world_mut()
-            .query::<&LoadingStageState>()
-            .iter(app.world())
-            .next()
-            .cloned()
-            .expect("stage entity");
+        let stage_state =
+            app.world_mut().query::<&LoadingStageState>().iter(app.world()).next().cloned().expect("stage entity");
         assert_eq!(stage_state.status, StageStatus::Completed);
     }
 
@@ -446,14 +439,12 @@ mod tests {
         let plan = boot_plan(vec![stage("broken", StageKind::Stub, policy(1, true))], 0.0, 0.0);
         let mut app = test_app(plan);
         // The stub stage gets a tracked list with one missing file as soon as it exists.
-        app.add_observer(
-            |add: On<Add<LoadingStageState>>, mut commands: Commands, server: Res<AssetServer>| {
-                let handle = server.load::<PartsManifest>("does_not_exist.json").untyped();
-                commands
-                    .entity(add.entity)
-                    .insert((TrackedAssets::from_handles(&server, vec![handle]), TrackedSummary::default()));
-            },
-        );
+        app.add_observer(|add: On<Add<LoadingStageState>>, mut commands: Commands, server: Res<AssetServer>| {
+            let handle = server.load::<PartsManifest>("does_not_exist.json").untyped();
+            commands
+                .entity(add.entity)
+                .insert((TrackedAssets::from_handles(&server, vec![handle]), TrackedSummary::default()));
+        });
         let mut asset_failed = MessageCursor::<LoadingAssetFailed>::default();
         let mut retrying = MessageCursor::<LoadingStageRetrying>::default();
         let mut failed = MessageCursor::<LoadingStageFailed>::default();
@@ -480,10 +471,7 @@ mod tests {
         assert!(failure.can_skip);
         assert_eq!(failure.attempts, 1);
         assert!(
-            matches!(
-                failure.failure,
-                StageFailure::AssetsFailed { failed: 1 } | StageFailure::Stalled { .. }
-            ),
+            matches!(failure.failure, StageFailure::AssetsFailed { failed: 1 } | StageFailure::Stalled { .. }),
             "unexpected failure {:?}",
             failure.failure
         );

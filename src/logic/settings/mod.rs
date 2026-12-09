@@ -53,7 +53,17 @@ impl Plugin for SettingsPersistencePlugin {
             .init_resource::<change::PendingSettingChanges>();
         load::schedule_first(app);
         app.add_systems(load::LoadSettings, load::load_settings)
-            .add_systems(Update, (change::handle_change_setting, change::apply_setting_changes, watch::watch_settings, watch::poll_settings_write).chain().in_set(GameSet::Logic))
+            .add_systems(
+                Update,
+                (
+                    change::handle_change_setting,
+                    change::apply_setting_changes,
+                    watch::watch_settings,
+                    watch::poll_settings_write,
+                )
+                    .chain()
+                    .in_set(GameSet::Logic),
+            )
             .add_systems(Last, watch::flush_on_exit.in_set(OnAppExitSystems));
         #[cfg(feature = "dev")]
         app.add_plugins(dev::plugin);

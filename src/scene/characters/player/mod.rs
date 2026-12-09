@@ -12,7 +12,6 @@ use bevy::prelude::*;
 
 use crate::sdk::animation::rig::RigPlugin;
 
-
 /// Spawning, the Sentinel binding and the rig followers.
 pub fn plugin(app: &mut App) {
     if !app.is_plugin_added::<RigPlugin>() {

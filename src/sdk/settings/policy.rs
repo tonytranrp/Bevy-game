@@ -55,7 +55,13 @@ impl EmbeddedData for SettingsPolicy {
     }
 
     fn fallback() -> Option<Self> {
-        Some(Self { version: Self::VERSION, debounce_secs: 0.5, poll_secs: 0.25, backups: 1, max_file_bytes: 256 * 1024 })
+        Some(Self {
+            version: Self::VERSION,
+            debounce_secs: 0.5,
+            poll_secs: 0.25,
+            backups: 1,
+            max_file_bytes: 256 * 1024,
+        })
     }
 }
 

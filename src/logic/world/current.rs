@@ -88,7 +88,9 @@ pub(super) fn choose_first_region(
         return;
     };
     let resumed = resume.and_then(|resume| {
-        catalog.region(&resume.region).map(|_| PendingRegion { region: resume.region.clone(), point: resume.point.clone() })
+        catalog
+            .region(&resume.region)
+            .map(|_| PendingRegion { region: resume.region.clone(), point: resume.point.clone() })
     });
     let pending = resumed.or_else(|| {
         catalog
@@ -143,13 +145,15 @@ pub(super) fn arrive_in_region(
         return;
     };
     if manifest.id != pending.region {
-        let mismatch = WorldDataError::ManifestMismatch { expected: pending.region.to_string(), found: manifest.id.to_string() };
+        let mismatch =
+            WorldDataError::ManifestMismatch { expected: pending.region.to_string(), found: manifest.id.to_string() };
         error!("{mismatch}");
     }
     for error in chemistry.as_deref().map(|chemistry| validate_content_refs(&manifest, chemistry)).unwrap_or_default() {
         error!("region {}: {error} (that content will not work)", pending.region);
     }
-    let entry_point = catalog.as_deref().and_then(|catalog| catalog.region(&pending.region)).map(|entry| entry.entry_point.clone());
+    let entry_point =
+        catalog.as_deref().and_then(|catalog| catalog.region(&pending.region)).map(|entry| entry.entry_point.clone());
     let spec = manifest
         .point(&pending.point)
         .or_else(|| {
@@ -170,14 +174,19 @@ pub(super) fn arrive_in_region(
         ));
     }
     let at = spec.transform();
-    current.0 = Some(RegionVisit { region: pending.region.clone(), point: spec.id.clone(), manifest: Arc::new(manifest) });
+    current.0 =
+        Some(RegionVisit { region: pending.region.clone(), point: spec.id.clone(), manifest: Arc::new(manifest) });
     info!("entered region {} at {}", pending.region, spec.id);
     entered.write(RegionEntered { region: pending.region.clone(), point: spec.id, at });
 }
 
 /// `OnExit(InGame)`: `RegionLeft`, remember the spot, drop the manifest handle. The scoped entities are
 /// despawned by `sdk::world::scope::despawn_region_scoped` in the same schedule.
-pub(super) fn leave_region(mut commands: Commands, mut current: ResMut<CurrentRegion>, mut left: MessageWriter<RegionLeft>) {
+pub(super) fn leave_region(
+    mut commands: Commands,
+    mut current: ResMut<CurrentRegion>,
+    mut left: MessageWriter<RegionLeft>,
+) {
     let Some(visit) = current.0.take() else {
         return;
     };

@@ -24,12 +24,7 @@ pub struct DisplayTextSystems;
 
 pub fn plugin(app: &mut App) {
     app.configure_sets(PostUpdate, DisplayTextSystems.before(UiSystems::Prepare))
-        .add_systems(
-            PostUpdate,
-            apply_display_font
-                .in_set(DisplayTextSystems)
-                .run_if(resource_exists::<UiFonts>),
-        );
+        .add_systems(PostUpdate, apply_display_font.in_set(DisplayTextSystems).run_if(resource_exists::<UiFonts>));
 }
 
 /// Hidden display-font text; it appears in the display font once `UiFonts` exists.
@@ -40,10 +35,7 @@ pub fn display_text(text: &'static str, px: f32, color: Color) -> impl Bundle {
 /// `TextFont` in Bevy's built-in default font (printable ASCII only) at `px` pixels.
 /// Available on the very first frame, before any font asset has loaded.
 pub fn default_font(px: f32) -> TextFont {
-    TextFont {
-        font_size: FontSize::Px(px),
-        ..default()
-    }
+    TextFont { font_size: FontSize::Px(px), ..default() }
 }
 
 /// True for letters and spaces: the only glyphs the display font has.

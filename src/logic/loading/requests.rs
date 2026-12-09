@@ -77,11 +77,7 @@ pub(super) fn handle_loading_requests(
         commands.queue(apply_skip_fallback(stage.kind.clone()));
         stage.status = StageStatus::Skipped;
         warn!("loading stage {} skipped by the player", stage.id);
-        skipped.write(LoadingStageSkipped {
-            screen: active.screen,
-            stage: request.stage,
-            id: stage.id.clone(),
-        });
+        skipped.write(LoadingStageSkipped { screen: active.screen, stage: request.stage, id: stage.id.clone() });
     }
 }
 

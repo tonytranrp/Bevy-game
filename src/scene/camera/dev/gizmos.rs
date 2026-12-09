@@ -36,7 +36,9 @@ fn draw_camera_gizmos(
     targets: Query<&CameraFramingTarget>,
 ) {
     for (brain, follow) in &brains {
-        let Some(step) = brain.live.and_then(|live| cameras.get(live).ok()).and_then(|camera| camera.step) else { continue };
+        let Some(step) = brain.live.and_then(|live| cameras.get(live).ok()).and_then(|camera| camera.step) else {
+            continue;
+        };
         let pivot = step.frame.pivot;
         // A marker on the lens itself fills the screen with lines: skip the pivot in fixed shots and the
         // wanted lens when nothing pulled it in.
@@ -46,7 +48,11 @@ fn draw_camera_gizmos(
             }
         }
         // The lens itself is inside the camera; show it a little ahead so it is visible from the camera.
-        gizmos.sphere(Isometry3d::from_translation(step.pose.position + step.pose.forward() * LENS_MARK_AHEAD_M), MARK_RADIUS_M * 0.5, GREEN);
+        gizmos.sphere(
+            Isometry3d::from_translation(step.pose.position + step.pose.forward() * LENS_MARK_AHEAD_M),
+            MARK_RADIUS_M * 0.5,
+            GREEN,
+        );
         gizmos.line(pivot, step.wanted_position, WHITE);
         if let Some(hit) = step.hit_m {
             let at = pivot + (step.wanted_position - pivot).normalize_or_zero() * hit;

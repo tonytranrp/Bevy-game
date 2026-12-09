@@ -191,7 +191,12 @@ impl EmbeddedData for WeatherConfig {
                 thresholds_mps: vec![10.0],
                 hysteresis_mps: 0.5,
             },
-            sky: WeatherSkyTuning { haze_from_cloud: 0.5, haze_from_rain: 0.5, fog_from_density: 1.0, cloud_dimming: 0.5 },
+            sky: WeatherSkyTuning {
+                haze_from_cloud: 0.5,
+                haze_from_rain: 0.5,
+                fog_from_density: 1.0,
+                cloud_dimming: 0.5,
+            },
         })
     }
 }

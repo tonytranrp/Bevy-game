@@ -14,10 +14,10 @@ use super::brain::{BlendSpec, CameraBrain, Candidate, VirtualCamera};
 use super::config::CameraTuning;
 use super::input::RigInput;
 use super::modes::CameraModeKind;
-use super::pose::CameraPose;
 use super::modifiers::fov_kick::{FovKick, final_fov};
 use super::modifiers::shake::ShakeState;
 use super::modifiers::{WorldProbe, collide_frame, guard_pose, smooth_frame};
+use super::pose::CameraPose;
 use super::render::{GameCamera, GameRenderProfile, reset_taa_history};
 use crate::sdk::physics::CameraProbe;
 use crate::sdk::settings::{AccessibilitySettings, CameraSettings};
@@ -82,26 +82,46 @@ pub fn cut_motion_blur(shutter_angle: &mut f32, restore: &mut Option<f32>, cut: 
 fn write_view(transform: &mut Mut<Transform>, projection: &mut Mut<Projection>, wanted: Transform, fov_deg: f32) {
     transform.set_if_neq(wanted);
     let fov = fov_deg.to_radians();
-    let changed = matches!(&**projection, Projection::Perspective(perspective) if (perspective.fov - fov).abs() > f32::EPSILON);
+    let changed =
+        matches!(&**projection, Projection::Perspective(perspective) if (perspective.fov - fov).abs() > f32::EPSILON);
     if changed && let Projection::Perspective(perspective) = projection.as_mut() {
         perspective.fov = fov;
     }
 }
 
 /// `Solve`, first: each brain picks its live virtual camera; a new live camera takes over the view.
-pub fn select_live(time: Res<Time>, tuning: Res<CameraTuning>, mut brains: Query<(Entity, &mut CameraBrain)>, mut cameras: Query<(Entity, &mut VirtualCamera)>) {
+pub fn select_live(
+    time: Res<Time>,
+    tuning: Res<CameraTuning>,
+    mut brains: Query<(Entity, &mut CameraBrain)>,
+    mut cameras: Query<(Entity, &mut VirtualCamera)>,
+) {
     let dt = time.delta_secs();
     for (brain_entity, mut brain) in &mut brains {
         let mine: Vec<(Candidate, CameraModeKind, Option<BlendSpec>)> = cameras
             .iter()
             .filter(|(_, camera)| camera.brain == brain_entity)
-            .map(|(entity, camera)| (Candidate { entity, priority: camera.priority, enabled: camera.enabled }, camera.kind(), camera.blend_in))
+            .map(|(entity, camera)| {
+                (
+                    Candidate { entity, priority: camera.priority, enabled: camera.enabled },
+                    camera.kind(),
+                    camera.blend_in,
+                )
+            })
             .collect();
         let candidates: Vec<Candidate> = mine.iter().map(|(candidate, _, _)| *candidate).collect();
         let kind_of = |entity: Entity| mine.iter().find(|(c, _, _)| c.entity == entity).map(|(_, kind, _)| *kind);
-        let blend_in_of = |entity: Entity| mine.iter().find(|(c, _, _)| c.entity == entity).and_then(|(_, _, blend)| *blend);
+        let blend_in_of =
+            |entity: Entity| mine.iter().find(|(c, _, _)| c.entity == entity).and_then(|(_, _, blend)| *blend);
         let previous = brain.output;
-        let selection = brain.select(&candidates, &kind_of, BlendSpec::from_tuning(&tuning.blends), &blend_in_of, tuning.blends.cut_settle_s, dt);
+        let selection = brain.select(
+            &candidates,
+            &kind_of,
+            BlendSpec::from_tuning(&tuning.blends),
+            &blend_in_of,
+            tuning.blends.cut_settle_s,
+            dt,
+        );
         if let Some(entity) = selection.take_over
             && let Ok((_, mut camera)) = cameras.get_mut(entity)
         {
@@ -146,7 +166,13 @@ pub fn solve_cameras(
 }
 
 /// `Modify`: follow smoothing.
-pub fn modify_cameras(tuning: Res<CameraTuning>, settings: Res<CameraSettings>, accessibility: Res<AccessibilitySettings>, brains: Query<&RigInput>, mut cameras: Query<&mut VirtualCamera>) {
+pub fn modify_cameras(
+    tuning: Res<CameraTuning>,
+    settings: Res<CameraSettings>,
+    accessibility: Res<AccessibilitySettings>,
+    brains: Query<&RigInput>,
+    mut cameras: Query<&mut VirtualCamera>,
+) {
     let prefs = settings.view_prefs(&accessibility);
     for mut camera in &mut cameras {
         let Some(output) = camera.solved else { continue };
@@ -192,7 +218,9 @@ pub fn blend_brains(
     let dt = time.delta_secs().min(MAX_CAMERA_DT_S);
     let ground = |xz: Vec2| terrain.height_at(xz);
     for (mut brain, input) in &mut brains {
-        let pose_of = |entity: Option<Entity>| entity.and_then(|e| cameras.get(e).ok()).and_then(|camera| camera.step).map(|step| step.pose);
+        let pose_of = |entity: Option<Entity>| {
+            entity.and_then(|e| cameras.get(e).ok()).and_then(|camera| camera.step).map(|step| step.pose)
+        };
         let live_pose = pose_of(brain.live);
         let from_pose = pose_of(brain.blend.and_then(|blend| blend.from));
         let blending = brain.blend.is_some();
@@ -205,7 +233,14 @@ pub fn blend_brains(
 
 /// `Apply` (runs while paused too): the brain's pose onto the real camera; TAA history reset after cuts.
 pub fn apply_cameras(
-    mut brains: Query<(&mut CameraBrain, &mut CameraEffects, &mut Transform, &mut Projection, Option<&mut TemporalAntiAliasing>, Option<&mut MotionBlur>)>,
+    mut brains: Query<(
+        &mut CameraBrain,
+        &mut CameraEffects,
+        &mut Transform,
+        &mut Projection,
+        Option<&mut TemporalAntiAliasing>,
+        Option<&mut MotionBlur>,
+    )>,
 ) {
     for (mut brain, mut effects, mut transform, mut projection, taa, blur) in &mut brains {
         let Some(pose) = brain.output.filter(CameraPose::is_finite) else { continue };
@@ -236,7 +271,8 @@ pub fn apply_effects(
         let Some(pose) = brain.output else { continue };
         let effects = &mut *effects;
         let (rotation, offset) = effects.shake.step(dt, &tuning.shake, comfort.shake_strength);
-        let sprinting = input.sprint && input.movement.is_moving() && brain.live_kind == Some(CameraModeKind::ThirdPersonOrbit);
+        let sprinting =
+            input.sprint && input.movement.is_moving() && brain.live_kind == Some(CameraModeKind::ThirdPersonOrbit);
         let kick = effects.fov_kick.step(sprinting, comfort.fov_kick_scale, &tuning.fov, dt);
         effects.applied = AppliedEffects { rotation, offset, fov_add_deg: kick };
         let (wanted, fov) = present(&pose, &effects.applied);
@@ -245,9 +281,16 @@ pub fn apply_effects(
 }
 
 /// The profile the settings ask for (preset + overrides + the motion blur comfort switch).
-pub fn wanted_profile(tuning: &CameraTuning, settings: &CameraSettings, accessibility: &AccessibilitySettings) -> GameRenderProfile {
+pub fn wanted_profile(
+    tuning: &CameraTuning,
+    settings: &CameraSettings,
+    accessibility: &AccessibilitySettings,
+) -> GameRenderProfile {
     let kind = settings.graphics.profile;
-    let profile = tuning.profiles.get(kind).with_overrides(settings.graphics.aa_override, settings.comfort(accessibility).motion_blur);
+    let profile = tuning
+        .profiles
+        .get(kind)
+        .with_overrides(settings.graphics.aa_override, settings.comfort(accessibility).motion_blur);
     GameRenderProfile { kind, profile }
 }
 
@@ -285,7 +328,11 @@ pub fn sync_render_profile(
 
 /// Applies a changed `camera.ron` (dev live reload, dev panel) to what was copied at spawn: the lens
 /// planes and the aim camera's blend-in. The player's settings are theirs and are not overwritten.
-pub fn apply_tuning_changes(tuning: Res<CameraTuning>, mut projections: Query<&mut Projection, With<GameCamera>>, mut cameras: Query<&mut VirtualCamera>) {
+pub fn apply_tuning_changes(
+    tuning: Res<CameraTuning>,
+    mut projections: Query<&mut Projection, With<GameCamera>>,
+    mut cameras: Query<&mut VirtualCamera>,
+) {
     for mut projection in &mut projections {
         if let Projection::Perspective(perspective) = projection.as_mut() {
             perspective.near = tuning.lens.near_m;

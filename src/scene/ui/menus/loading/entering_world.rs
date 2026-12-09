@@ -5,8 +5,8 @@
 use bevy::prelude::*;
 
 use crate::events::messages::ui::{MenuId, MenuOpened};
-use crate::scene::ui::menus::report_closed;
 use crate::logic::loading::ascii_only;
+use crate::scene::ui::menus::report_closed;
 use crate::scene::ui::theme::{
     CHIP, CHIP_TEXT, CREAM_BRIGHT, FOREST, FOREST_DEEP, FOREST_TOP, KEYCAP, KEYCAP_TEXT, LEAF_LIGHT, PANEL,
     PANEL_BORDER, PANEL_SHADOW,
@@ -49,8 +49,7 @@ const SHOWN_IN: [AppState; 2] = [AppState::LoadingGame, AppState::LoadingRegion]
 
 pub(super) fn plugin(app: &mut App) {
     for state in SHOWN_IN {
-        app.add_systems(OnEnter(state), open_entering_world)
-            .add_systems(OnExit(state), report_closed(MenuId::Loading));
+        app.add_systems(OnEnter(state), open_entering_world).add_systems(OnExit(state), report_closed(MenuId::Loading));
     }
 }
 
@@ -65,10 +64,7 @@ fn open_entering_world(
     commands.spawn((
         Name::new("Entering the world camera"),
         Camera2d,
-        Camera {
-            clear_color: ClearColorConfig::Custom(FOREST),
-            ..default()
-        },
+        Camera { clear_color: ClearColorConfig::Custom(FOREST), ..default() },
         scoped.clone(),
     ));
 
@@ -176,7 +172,6 @@ fn key_chip(action: &'static str, keys: &str) -> impl Bundle {
         ],
     )
 }
-
 
 #[cfg(test)]
 mod tests {

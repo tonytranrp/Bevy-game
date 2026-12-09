@@ -16,7 +16,11 @@ pub struct FixedShot {
 impl FixedShot {
     /// The frame (FOV from the player's view setting).
     pub fn frame(&self, fov_deg: f32) -> RigFrame {
-        RigFrame::free(self.position, view_rotation(self.yaw_deg.to_radians(), self.pitch_deg.to_radians(), 0.0), fov_deg)
+        RigFrame::free(
+            self.position,
+            view_rotation(self.yaw_deg.to_radians(), self.pitch_deg.to_radians(), 0.0),
+            fov_deg,
+        )
     }
 
     /// Pure: the shot of a config spot. `ground` = terrain height at the spot's X/Z (for
@@ -38,7 +42,13 @@ mod tests {
 
     #[test]
     fn spot_heights_and_direction() {
-        let spot = CameraSpot { name: "a".to_owned(), position: [10.0, 1.7, -4.0], above_ground: true, yaw_deg: 90.0, pitch_deg: 0.0 };
+        let spot = CameraSpot {
+            name: "a".to_owned(),
+            position: [10.0, 1.7, -4.0],
+            above_ground: true,
+            yaw_deg: 90.0,
+            pitch_deg: 0.0,
+        };
         assert_exact_eq!(FixedShot::from_spot(&spot, Some(100.0)).position.y, 101.7);
         assert_exact_eq!(FixedShot::from_spot(&spot, None).position.y, 1.7);
         let absolute = CameraSpot { above_ground: false, ..spot.clone() };

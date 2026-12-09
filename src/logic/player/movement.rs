@@ -12,7 +12,8 @@ use bevy::prelude::*;
 
 use crate::events::messages::player::{MovementMode, MovementModeChanged, PlayerJumped, PlayerLanded};
 use crate::logic::player::components::{
-    CurrentMovementMode, MoveBasis, MoveIntent, Player, PlayerBody, PlayerVelocity, ReportedMotion, WantsCrouch, WantsJump, WantsSprint,
+    CurrentMovementMode, MoveBasis, MoveIntent, Player, PlayerBody, PlayerVelocity, ReportedMotion, WantsCrouch,
+    WantsJump, WantsSprint,
 };
 use crate::sdk::physics::{CharacterCommand, CharacterMotion, ControllerTuning};
 
@@ -57,7 +58,10 @@ pub fn target_speed(tuning: &ControllerTuning, sprint: bool, crouch: bool) -> f3
 }
 
 /// Pure: the movement mode from what the controller reports and what the player asks for.
-#[expect(clippy::fn_params_excessive_bools, reason = "four independent facts of one frame; a struct would only rename them")]
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "four independent facts of one frame; a struct would only rename them"
+)]
 pub fn movement_mode(airborne: bool, crouching: bool, moving: bool, sprint: bool) -> MovementMode {
     match (airborne, crouching, moving, sprint) {
         (true, ..) => MovementMode::Air,
@@ -77,7 +81,16 @@ pub(super) fn drive_movement(
     mut facts: MovementFacts,
 ) {
     let dt = time.delta_secs();
-    for (player, (intent, sprint, mut jump, crouch, basis), body, mut transform, mut current, mut velocity, mut reported) in &mut players {
+    for (
+        player,
+        (intent, sprint, mut jump, crouch, basis),
+        body,
+        mut transform,
+        mut current,
+        mut velocity,
+        mut reported,
+    ) in &mut players
+    {
         let direction = if basis.locked { Vec3::ZERO } else { world_move_direction(intent.0, basis.yaw) };
         let wanted = direction * target_speed(&tuning, sprint.0, crouch.0);
         let moving = direction != Vec3::ZERO;
@@ -145,7 +158,11 @@ mod tests {
         let tuning = ControllerTuning::fallback();
         crate::utils::testing::assert_exact_eq!(target_speed(&tuning, false, false), tuning.walk.walk_speed_mps);
         crate::utils::testing::assert_exact_eq!(target_speed(&tuning, true, false), tuning.walk.sprint_speed_mps);
-        crate::utils::testing::assert_exact_eq!(target_speed(&tuning, true, true), tuning.walk.crouch_speed_mps, "crouch wins");
+        crate::utils::testing::assert_exact_eq!(
+            target_speed(&tuning, true, true),
+            tuning.walk.crouch_speed_mps,
+            "crouch wins"
+        );
         assert_eq!(movement_mode(true, true, true, true), MovementMode::Air);
         assert_eq!(movement_mode(false, true, true, true), MovementMode::Crouch);
         assert_eq!(movement_mode(false, false, false, true), MovementMode::Idle);

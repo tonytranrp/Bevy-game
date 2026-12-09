@@ -91,7 +91,8 @@ impl OrbitState {
     pub fn solve(&mut self, input: &RigInput, tuning: &OrbitTuning, prefs: ViewPrefs) -> ModeOutput {
         let dt = input.dt;
         // Zoom: steps -> metres, kept in range.
-        self.distance_m = (self.distance_m - input.zoom * tuning.zoom_step_m).clamp(tuning.distance_m.min, tuning.distance_m.max);
+        self.distance_m =
+            (self.distance_m - input.zoom * tuning.zoom_step_m).clamp(tuning.distance_m.min, tuning.distance_m.max);
         if !self.distance_m.is_finite() {
             self.distance_m = tuning.distance_m.default;
         }
@@ -240,7 +241,11 @@ mod tests {
         assert!(walking_forward(Vec2::Y, 30.0));
         assert!(walking_forward(Vec2::new(0.4, 1.0), 30.0), "about 22 degrees");
         assert!(!walking_forward(Vec2::new(1.0, 1.0), 30.0), "45 degrees");
-        assert!(!walking_forward(Vec2::X, 30.0) && !walking_forward(Vec2::NEG_Y, 30.0) && !walking_forward(Vec2::ZERO, 30.0));
+        assert!(
+            !walking_forward(Vec2::X, 30.0)
+                && !walking_forward(Vec2::NEG_Y, 30.0)
+                && !walking_forward(Vec2::ZERO, 30.0)
+        );
         assert!(!walking_forward(Vec2::splat(f32::NAN), 30.0));
         // Walking sideways with the body turned to its walk direction: the camera never swings (no spin).
         let mut orbit = OrbitState::new(0.0, -0.2, 3.5, ShoulderSide::Right);
@@ -258,12 +263,20 @@ mod tests {
         // A manual recenter turns no faster than the limit and ends within the tolerance while walking.
         let mut swing = OrbitState::new(1.5, -0.2, 3.5, ShoulderSide::Right);
         let mut last = swing.yaw;
-        swing.solve(&RigInput { recenter: true, movement: MovementState::Walk, move_input: Vec2::Y, dt: 0.1, ..default() }, &t, prefs());
+        swing.solve(
+            &RigInput { recenter: true, movement: MovementState::Walk, move_input: Vec2::Y, dt: 0.1, ..default() },
+            &t,
+            prefs(),
+        );
         for _ in 0..80 {
             let step = (swing.yaw - last).abs();
             assert!(step <= t.recenter_max_rate_deg_s.to_radians() * 0.1 + 1e-5, "{step}");
             last = swing.yaw;
-            swing.solve(&RigInput { movement: MovementState::Walk, move_input: Vec2::Y, dt: 0.1, ..default() }, &t, prefs());
+            swing.solve(
+                &RigInput { movement: MovementState::Walk, move_input: Vec2::Y, dt: 0.1, ..default() },
+                &t,
+                prefs(),
+            );
         }
         assert!(swing.yaw.abs() <= t.recenter_done_deg.to_radians() + 1e-4);
     }

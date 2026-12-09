@@ -108,7 +108,13 @@ pub struct GameRenderProfile {
 }
 
 /// Every game camera: the fixed parts plus [`GameRenderProfile`] (the observer adds the rest).
-pub fn game_camera(kind: RenderProfileKind, profile: &RenderProfile, fov_deg: f32, near_m: f32, far_m: f32) -> impl Bundle {
+pub fn game_camera(
+    kind: RenderProfileKind,
+    profile: &RenderProfile,
+    fov_deg: f32,
+    near_m: f32,
+    far_m: f32,
+) -> impl Bundle {
     (
         GameCamera,
         Camera3d::default(),
@@ -123,13 +129,28 @@ pub fn game_camera(kind: RenderProfileKind, profile: &RenderProfile, fov_deg: f3
 }
 
 /// Observer: (re)applies the preset of a [`GameRenderProfile`] that was inserted.
-pub fn apply_render_profile(insert: On<Insert<GameRenderProfile>>, mut commands: Commands, profiles: Query<&GameRenderProfile>) {
+pub fn apply_render_profile(
+    insert: On<Insert<GameRenderProfile>>,
+    mut commands: Commands,
+    profiles: Query<&GameRenderProfile>,
+) {
     let entity = insert.event().entity;
     let Ok(profile) = profiles.get(entity) else { return };
     let profile = profile.profile;
     let Ok(mut camera) = commands.get_entity(entity) else { return };
     // TAA's required jitter and mip bias go too, or a leftover MipBias(-1) and a frozen jitter stay.
-    camera.try_remove::<(TemporalAntiAliasing, TemporalJitter, MipBias, Smaa, Fxaa, OcclusionCulling, Bloom, MotionBlur, ContactShadows, MotionVectorPrepass)>();
+    camera.try_remove::<(
+        TemporalAntiAliasing,
+        TemporalJitter,
+        MipBias,
+        Smaa,
+        Fxaa,
+        OcclusionCulling,
+        Bloom,
+        MotionBlur,
+        ContactShadows,
+        MotionVectorPrepass,
+    )>();
     camera.try_insert((Msaa::Off, DepthPrepass));
     match profile.aa {
         AntiAliasing::Taa => {
@@ -173,7 +194,14 @@ mod tests {
     use super::*;
 
     fn profile(aa: AntiAliasing) -> RenderProfile {
-        RenderProfile { aa, occlusion_culling: true, bloom: true, motion_blur: false, contact_shadow_steps: 0, shadow_map_size: 2048 }
+        RenderProfile {
+            aa,
+            occlusion_culling: true,
+            bloom: true,
+            motion_blur: false,
+            contact_shadow_steps: 0,
+            shadow_map_size: 2048,
+        }
     }
 
     #[test]
@@ -206,7 +234,10 @@ mod tests {
         app.update();
         let world = app.world();
         assert!(world.get::<TemporalAntiAliasing>(camera).is_some());
-        assert!(world.get::<TemporalJitter>(camera).is_some() && world.get::<MipBias>(camera).is_some(), "TAA's required parts");
+        assert!(
+            world.get::<TemporalJitter>(camera).is_some() && world.get::<MipBias>(camera).is_some(),
+            "TAA's required parts"
+        );
         assert!(world.get::<MotionVectorPrepass>(camera).is_some(), "TAA needs motion vectors");
         assert!(world.get::<DepthPrepass>(camera).is_some());
         assert!(world.get::<OcclusionCulling>(camera).is_some() && world.get::<Bloom>(camera).is_some());
@@ -214,12 +245,20 @@ mod tests {
         assert!(world.get::<Smaa>(camera).is_none());
 
         // Switch to Low-like SMAA without bloom or culling.
-        let low = RenderProfile { aa: AntiAliasing::Smaa, occlusion_culling: false, bloom: false, ..profile(AntiAliasing::Smaa) };
+        let low = RenderProfile {
+            aa: AntiAliasing::Smaa,
+            occlusion_culling: false,
+            bloom: false,
+            ..profile(AntiAliasing::Smaa)
+        };
         app.world_mut().entity_mut(camera).insert(GameRenderProfile { kind: RenderProfileKind::Low, profile: low });
         app.update();
         let world = app.world();
         assert!(world.get::<TemporalAntiAliasing>(camera).is_none());
-        assert!(world.get::<TemporalJitter>(camera).is_none() && world.get::<MipBias>(camera).is_none(), "TAA leftovers removed");
+        assert!(
+            world.get::<TemporalJitter>(camera).is_none() && world.get::<MipBias>(camera).is_none(),
+            "TAA leftovers removed"
+        );
         assert!(world.get::<Smaa>(camera).is_some());
         assert!(world.get::<MotionVectorPrepass>(camera).is_none());
         assert!(world.get::<OcclusionCulling>(camera).is_none() && world.get::<Bloom>(camera).is_none());

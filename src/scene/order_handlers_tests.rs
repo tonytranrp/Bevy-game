@@ -71,7 +71,8 @@ fn readers_of(app: &App, id: ComponentId) -> Vec<String> {
     let mut readers = Vec::new();
     for (_, schedule) in app.world().resource::<Schedules>().iter() {
         #[cfg(feature = "dev")]
-        let loggers = schedule.graph().systems_in_set(crate::events::MessageLogSystems.intern()).cloned().unwrap_or_default();
+        let loggers =
+            schedule.graph().systems_in_set(crate::events::MessageLogSystems.intern()).cloned().unwrap_or_default();
         for (key, system) in schedule.systems_with_access().expect("initialised") {
             #[cfg(feature = "dev")]
             if loggers.contains(&key) {
@@ -113,7 +114,12 @@ fn every_order_has_exactly_one_handler_in_the_built_game() {
         let dev_only_off = DEV_ONLY_ORDERS.contains(&order.name) && !cfg!(feature = "dev");
         let expected = usize::from(!PLANNED_ORDERS.contains(&order.name) && !dev_only_off);
         if handlers.len() != expected {
-            problems.push(format!("{} ({}): {} reader(s), want {expected}: {handlers:?}", order.name, order.area, handlers.len()));
+            problems.push(format!(
+                "{} ({}): {} reader(s), want {expected}: {handlers:?}",
+                order.name,
+                order.area,
+                handlers.len()
+            ));
         }
     }
     for listed in PLANNED_ORDERS.iter().chain(DEV_ONLY_ORDERS) {

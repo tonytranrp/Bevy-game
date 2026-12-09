@@ -132,7 +132,10 @@ pub enum SkyTuningErrorKind {
 
 /// Present (next to the fallback tuning) when the embedded file is invalid.
 #[derive(Resource, Debug, Clone)]
-pub struct SkyTuningError(#[expect(dead_code, reason = "read by the debug inspector and tests; the error is also logged")] pub SkyTuningErrorKind);
+pub struct SkyTuningError(
+    #[expect(dead_code, reason = "read by the debug inspector and tests; the error is also logged")]
+    pub  SkyTuningErrorKind,
+);
 
 fn bad(what: impl Into<String>) -> SkyTuningErrorKind {
     SkyTuningErrorKind::BadValue(what.into())
@@ -179,7 +182,10 @@ impl SkyTuning {
             return Err(bad("sun colour or disk size"));
         }
         let moon = &self.moon;
-        if !(finite(&[moon.full_illuminance_lux, moon.disk_intensity]) && moon.full_illuminance_lux >= 0.0 && moon.disk_intensity >= 0.0) {
+        if !(finite(&[moon.full_illuminance_lux, moon.disk_intensity])
+            && moon.full_illuminance_lux >= 0.0
+            && moon.disk_intensity >= 0.0)
+        {
             return Err(bad("moon illuminance and disk intensity must be finite and non-negative"));
         }
         if !(finite(&[moon.full_at_deg, moon.zero_at_deg]) && moon.full_at_deg > moon.zero_at_deg) {
@@ -257,7 +263,11 @@ impl SkyTuning {
                 ambient_day_nits: 0.0,
                 ambient_night_nits: 0.004,
             },
-            atmosphere: AtmosphereTuning { environment_intensity: 1.0, environment_size: 128, aerial_view_max_distance_m: 32_000.0 },
+            atmosphere: AtmosphereTuning {
+                environment_intensity: 1.0,
+                environment_size: 128,
+                aerial_view_max_distance_m: 32_000.0,
+            },
             shadows: ShadowTuning {
                 cascades: 4,
                 minimum_distance_m: 0.1,
@@ -266,7 +276,12 @@ impl SkyTuning {
                 overlap_proportion: 0.2,
                 map_size: 2048,
             },
-            fog: FogTuning { clear: preset(14_000.0), haze: preset(2_600.0), fog: preset(280.0), night_brightness: 0.02 },
+            fog: FogTuning {
+                clear: preset(14_000.0),
+                haze: preset(2_600.0),
+                fog: preset(280.0),
+                night_brightness: 0.02,
+            },
         }
     }
 }
@@ -284,7 +299,9 @@ impl ShadowTuning {
         if self.cascades > 1 && self.minimum_distance_m >= self.first_cascade_far_bound_m {
             return Err(bad("shadows.minimum_distance_m must be below first_cascade_far_bound_m"));
         }
-        if self.maximum_distance_m <= self.minimum_distance_m || self.maximum_distance_m < self.first_cascade_far_bound_m {
+        if self.maximum_distance_m <= self.minimum_distance_m
+            || self.maximum_distance_m < self.first_cascade_far_bound_m
+        {
             return Err(bad("shadows.maximum_distance_m must exceed the other distances"));
         }
         if !(self.overlap_proportion.is_finite() && (0.0..1.0).contains(&self.overlap_proportion)) {
@@ -358,7 +375,9 @@ pub fn plugin(app: &mut App) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sdk::assets::embedded::testing::{assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid};
+    use crate::sdk::assets::embedded::testing::{
+        assert_broken_text_installs_error_and_fallback, assert_embedded_is_valid,
+    };
 
     #[test]
     fn shared_loader_installs_the_file_or_error_and_fallback() {
@@ -367,7 +386,11 @@ mod tests {
         assert!(message.starts_with("cannot parse sky tuning"), "{message}");
         let mut app = App::new();
         crate::sdk::assets::embedded::install_config_from_text::<SkyTuning>(&mut app, "(");
-        assert_eq!(app.world().get_resource::<SkyTuning>(), Some(&SkyTuning::fallback()), "the fallback is the built-in one");
+        assert_eq!(
+            app.world().get_resource::<SkyTuning>(),
+            Some(&SkyTuning::fallback()),
+            "the fallback is the built-in one"
+        );
     }
 
     fn embedded() -> SkyTuning {

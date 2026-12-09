@@ -81,10 +81,7 @@ impl PresentationTuning {
 impl ScreenPlan {
     fn validate(&self) -> Result<(), PlanError> {
         let screen_name = format!("{:?}", self.screen);
-        if ![self.min_display_secs, self.fade_in_secs, self.fade_out_secs]
-            .into_iter()
-            .all(is_time)
-        {
+        if ![self.min_display_secs, self.fade_in_secs, self.fade_out_secs].into_iter().all(is_time) {
             return Err(PlanError::BadNumber(screen_name));
         }
         if self.exit == ScreenExit::AwaitContinue && self.screen != LoadingScreenId::Boot {
@@ -100,10 +97,7 @@ impl ScreenPlan {
 
         for stage in &self.stages {
             if let Some(after) = stage.after.iter().find(|after| !ids.contains(after.as_str())) {
-                return Err(PlanError::UnknownDependency {
-                    stage: stage.id.clone(),
-                    after: after.clone(),
-                });
+                return Err(PlanError::UnknownDependency { stage: stage.id.clone(), after: after.clone() });
             }
             if !stage.numbers_valid() {
                 return Err(PlanError::BadNumber(stage.id.clone()));
@@ -119,12 +113,7 @@ impl ScreenPlan {
             return Err(PlanError::TwoCountStages(self.screen));
         }
 
-        let enabled_weight: f32 = self
-            .stages
-            .iter()
-            .filter(|stage| stage.enabled)
-            .map(|stage| stage.weight)
-            .sum();
+        let enabled_weight: f32 = self.stages.iter().filter(|stage| stage.enabled).map(|stage| stage.weight).sum();
         if !(enabled_weight.is_finite() && enabled_weight > 0.0) {
             return Err(PlanError::BadNumber(screen_name));
         }
@@ -134,16 +123,9 @@ impl ScreenPlan {
 
     /// Kahn's algorithm over the `after` edges; leftover stages are on a cycle.
     fn check_acyclic(&self) -> Result<(), PlanError> {
-        let mut in_degree: HashMap<&str, usize> = self
-            .stages
-            .iter()
-            .map(|stage| (stage.id.as_str(), stage.after.len()))
-            .collect();
-        let mut ready: Vec<&str> = in_degree
-            .iter()
-            .filter(|(_, degree)| **degree == 0)
-            .map(|(id, _)| *id)
-            .collect();
+        let mut in_degree: HashMap<&str, usize> =
+            self.stages.iter().map(|stage| (stage.id.as_str(), stage.after.len())).collect();
+        let mut ready: Vec<&str> = in_degree.iter().filter(|(_, degree)| **degree == 0).map(|(id, _)| *id).collect();
         let mut visited = 0usize;
         while let Some(done) = ready.pop() {
             visited += 1;

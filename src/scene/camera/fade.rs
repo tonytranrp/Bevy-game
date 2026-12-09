@@ -29,7 +29,8 @@ fn compute_fades(
     for (brain, follow) in &brains {
         let (Some(pose), Ok(target)) = (brain.output, transforms.get(follow.0)) else { continue };
         let pivot = target.translation + Vec3::Y * tuning.orbit.pivot_height_m;
-        let self_alpha = FadeAlpha(self_fade_alpha(pose.position.distance(pivot), tuning.self_fade.start_m, tuning.self_fade.end_m));
+        let self_alpha =
+            FadeAlpha(self_fade_alpha(pose.position.distance(pivot), tuning.self_fade.start_m, tuning.self_fade.end_m));
         if alphas.get(follow.0).ok() != Some(&self_alpha) {
             commands.entity(follow.0).insert(self_alpha);
         }

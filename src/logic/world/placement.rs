@@ -48,7 +48,9 @@ pub struct PlayerPlacement {
 /// Pure: `at` with its height on `ground` plus `clearance` (unchanged without ground).
 pub fn snap_to_ground(at: Transform, ground: Option<f32>, clearance: f32) -> Transform {
     match ground.filter(|height| height.is_finite()) {
-        Some(height) => Transform { translation: Vec3::new(at.translation.x, height + clearance, at.translation.z), ..at },
+        Some(height) => {
+            Transform { translation: Vec3::new(at.translation.x, height + clearance, at.translation.z), ..at }
+        }
         None => at,
     }
 }
@@ -132,12 +134,12 @@ mod tests {
     use bevy::ecs::message::MessageCursor;
 
     use super::*;
-    use crate::sdk::terrain::build::TerrainData;
-    use crate::sdk::terrain::HeightmapLayout;
-    use crate::sdk::terrain::desc::TerrainRoot;
-    use crate::sdk::terrain::Heightmap;
     use crate::logic::world::test_support::{drain, enter_region, send, test_region, world_app};
     use crate::sdk::schedule::AppState;
+    use crate::sdk::terrain::Heightmap;
+    use crate::sdk::terrain::HeightmapLayout;
+    use crate::sdk::terrain::build::TerrainData;
+    use crate::sdk::terrain::desc::TerrainRoot;
     use crate::utils::math::heightfield::ChunkLayout;
     use crate::utils::testing::assert_exact_eq;
 
@@ -145,9 +147,19 @@ mod tests {
     fn spawn_ground(app: &mut App, height: f32, ready: bool) -> Entity {
         let layout = HeightmapLayout { samples: 3, size_m: 1536.0, height_min_m: 0.0, height_max_m: 450.0 };
         let map = Heightmap::new(layout, vec![height; 9]).expect("flat map");
-        let data = TerrainData { map, holes: None, layout: ChunkLayout::new(3, 2).expect("layout"), material: Handle::default() };
+        let data = TerrainData {
+            map,
+            holes: None,
+            layout: ChunkLayout::new(3, 2).expect("layout"),
+            material: Handle::default(),
+        };
         app.world_mut()
-            .spawn((TerrainRoot, data, RegionGround { placeholder: false }, TerrainBuildProgress { meshes_total: 0, meshes_ready: 0, collider_ready: ready }))
+            .spawn((
+                TerrainRoot,
+                data,
+                RegionGround { placeholder: false },
+                TerrainBuildProgress { meshes_total: 0, meshes_ready: 0, collider_ready: ready },
+            ))
             .id()
     }
 
@@ -177,16 +189,24 @@ mod tests {
         let player = app.world_mut().spawn((Player, Transform::default())).id();
         let ground = spawn_ground(&mut app, 42.0, false);
         enter_region(&mut app, test_region(), "test_spawn");
-        let entry = test_region().point(&crate::logic::world::test_support::id("test_spawn")).expect("point").transform();
+        let entry =
+            test_region().point(&crate::logic::world::test_support::id("test_spawn")).expect("point").transform();
 
         app.update();
         assert!(placements(&app, &mut cursor).is_empty(), "waits for the ground collider");
-        app.world_mut().entity_mut(ground).insert(TerrainBuildProgress { meshes_total: 0, meshes_ready: 0, collider_ready: true });
+        app.world_mut().entity_mut(ground).insert(TerrainBuildProgress {
+            meshes_total: 0,
+            meshes_ready: 0,
+            collider_ready: true,
+        });
         app.update();
         let sent = placements(&app, &mut cursor);
         assert_eq!(sent.len(), 1);
         assert_eq!(sent[0].player, player);
-        assert_exact_eq!(sent[0].at.translation, Vec3::new(entry.translation.x, 42.0 + clearance(&app), entry.translation.z));
+        assert_exact_eq!(
+            sent[0].at.translation,
+            Vec3::new(entry.translation.x, 42.0 + clearance(&app), entry.translation.z)
+        );
         assert_eq!(sent[0].at.rotation, entry.rotation);
         for _ in 0..3 {
             app.update();
@@ -206,7 +226,13 @@ mod tests {
 
         // A second arrival before the spawn replaces the pending one.
         let later = Transform::from_xyz(40.0, 160.0, -300.0);
-        send(&mut app, crate::events::messages::world::LocalTeleportCompleted { point: crate::logic::world::test_support::id("test_dam"), at: later });
+        send(
+            &mut app,
+            crate::events::messages::world::LocalTeleportCompleted {
+                point: crate::logic::world::test_support::id("test_dam"),
+                at: later,
+            },
+        );
         app.update();
         assert!(placements(&app, &mut cursor).is_empty());
 
@@ -226,7 +252,8 @@ mod tests {
         let mut cursor = MessageCursor::<PlacePlayerRequested>::default();
         app.world_mut().spawn((Player, Transform::default()));
         enter_region(&mut app, test_region(), "test_spawn");
-        let entry = test_region().point(&crate::logic::world::test_support::id("test_spawn")).expect("point").transform();
+        let entry =
+            test_region().point(&crate::logic::world::test_support::id("test_spawn")).expect("point").transform();
         let mut sent = Vec::new();
         for _ in 0..10 {
             app.update();
@@ -253,14 +280,18 @@ mod tests {
         assert!(app.world().get_resource::<ArrivalOverride>().is_none(), "used once");
 
         // An override for another region is dropped by the next arrival, never used.
-        app.world_mut().insert_resource(ArrivalOverride { region: crate::logic::world::test_support::id("verdant_valley"), at: spot });
+        app.world_mut().insert_resource(ArrivalOverride {
+            region: crate::logic::world::test_support::id("verdant_valley"),
+            at: spot,
+        });
         crate::logic::world::test_support::reenter_region(&mut app, test_region(), "test_spawn");
         app.update();
         assert!(app.world().get_resource::<ArrivalOverride>().is_none(), "stale override dropped");
         let sent = placements(&app, &mut cursor);
         assert!(sent.iter().all(|order| order.at.translation.xz() != spot.translation.xz()), "{sent:?}");
 
-        app.world_mut().resource_mut::<PlayerPlacement>().pending = Some(PendingPlacement { at: spot, queued_at_secs: 0.0 });
+        app.world_mut().resource_mut::<PlayerPlacement>().pending =
+            Some(PendingPlacement { at: spot, queued_at_secs: 0.0 });
         app.world_mut().resource_mut::<NextState<AppState>>().set(AppState::MainMenu);
         app.update();
         assert_eq!(app.world().resource::<PlayerPlacement>().pending, None);
