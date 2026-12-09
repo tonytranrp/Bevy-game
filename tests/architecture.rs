@@ -59,10 +59,8 @@ mod tree {
         ("src/events/mod.rs", "mod messages"),
         ("src/events/mod.rs", "mod triggers"),
         ("src/logic/camera/mod.rs", "mod zones"),
-        ("src/logic/world/mod.rs", "mod persist"),
         ("src/sdk/camera/modes/mod.rs", "mod stubs"),
         ("src/sdk/camera/modifiers/mod.rs", "mod stubs"),
-        ("src/sdk/save/dto/mod.rs", "mod world"),
         ("src/sdk/sky/mod.rs", "inner"),
         ("src/sdk/terrain/mod.rs", "inner"),
         ("src/utils/math/heightfield.rs", "inner"),
@@ -87,11 +85,6 @@ mod tree {
             name: "SpawnPlayerRequested",
             owner: "C / final pass events audit",
             reason: "the player is spawned on state entry today; the order is unused",
-        },
-        PlannedOrder {
-            name: "PlacePlayerRequested",
-            owner: "C",
-            reason: "handled on infra/sentinel (contract C1); remove this entry when that branch merges",
         },
     ];
 
