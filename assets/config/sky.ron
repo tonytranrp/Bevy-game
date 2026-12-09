@@ -56,7 +56,8 @@
     ),
     fog: (
         // DistanceFog on top of the atmosphere. `FogBlend` mixes the presets: clear -> haze by
-        // `haze`, then -> fog by `fog`. Visibility = distance where contrast drops to 1/50;
+        // `haze`, then -> fog by `fog`. Visibility = distance where contrast drops to 5 % (Bevy's
+        // `FogFalloff::from_visibility_colors` uses the revised Koschmieder threshold, 0.05);
         // extinction/inscattering colours tint the absorption and the scattered light.
         clear: (
             visibility_m: 14000.0,

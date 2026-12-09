@@ -1,0 +1,30 @@
+// Player body LOD (sdk/render/character_lod.rs, `CharacterLodTuning`; used by
+// scene/characters/player/lod.rs). Embedded at compile time and validated; an invalid file logs an
+// error and the built-in fallback (the same values) is used.
+//
+// The meshes come from assets/Rig/export/lod/Sentinel_Lod.glb (tools/mesh_lod). Switch distances follow
+// each next level's measured geometric error (lod_spec.ron / the tool's report) so the switch is under
+// ~0.5 px at 1080p with the game camera's 60 deg vertical FOV: one pixel at distance d is
+// 2 tan(30 deg) d / 1080 = 1.07 mm per metre, so a level with error e may show from d = e / 0.53 mm.
+(
+    version: 1,
+    // Near to far: the level `mesh` (a mesh name in the LOD file) shows until the camera is `until_m`
+    // from the model's origin (the hips). The last level's `until_m` is the draw distance of the body.
+    levels: [
+        // Measured errors (mesh_lod, 2026-12-09): LOD1 1.12 mm, LOD2 2.36 mm, LOD3 10.9 mm -> from 2.1 / 4.4 /
+        // 20 m. LOD1 runs to 5 m so the default orbit (~3.5-4.5 m from the hips) sits inside one level.
+        (mesh: "LOD0", until_m: 2.2),
+        (mesh: "LOD1", until_m: 5.0),
+        (mesh: "LOD2", until_m: 20.0),
+        (mesh: "LOD3", until_m: 2000.0),
+    ],
+    // Width of the dithered crossfade around each switch, as a fraction of the switch distance
+    // (both levels draw inside it). 0 = hard switch.
+    crossfade_fraction: 0.1,
+    // The depth-only shadow proxy (a mesh name in the LOD file). The visible levels cast no shadows;
+    // the proxy casts them and is invisible to cameras.
+    shadow_mesh: "Shadow",
+    // Render layer that only shadow-casting lights see (cameras stay on layer 0): the proxy lives there and
+    // every shadow-casting light gets this layer added.
+    shadow_layer: 7,
+)

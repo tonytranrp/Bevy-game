@@ -177,6 +177,8 @@ pub enum CollectionKey {
     RegionManifest,
     /// `handles::sentinel_rig::SentinelRigAssets`: the rigged Sentinel glb + leg rules (owner: agent C, C6).
     SentinelRig,
+    /// `handles::sentinel_lod::SentinelLodAssets`: the Sentinel's LOD levels + shadow proxy (owner: agent P).
+    SentinelLod,
 }
 
 /// What to do when a stage's assets fail or stop progressing.

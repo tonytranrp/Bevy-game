@@ -5,6 +5,11 @@
 //! timestamps), then logs one PASS / FAIL / N/A line per budget item, writes a CSV of every
 //! sampled frame and a RON summary to `<target>/perf/<unix seconds>/`, and exits.
 //!
+//! Content drawn inside the shared passes (terrain, the player body) is measured by ablation: after the
+//! full sample at a spot, each budget item with `ablate` hides its content (`perf_ablation.rs`), waits
+//! `ablation_warmup_frames`, samples the GPU total again and shows it again; the item's cost is
+//! `with - without` (`ablation_cost`). Report and files: `perf_report.rs`.
+//!
 //! Use with `SENTINEL_TERRAIN_TEST=1` and the auto-continue variables, e.g.
 //! `SENTINEL_AUTO_CONTINUE_SECS=1 SENTINEL_AUTO_READY_SECS=1 SENTINEL_TERRAIN_TEST=1
 //! SENTINEL_PERF_RUN=1 cargo run --release --features dev`.
@@ -14,13 +19,14 @@
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
-use std::path::PathBuf;
 use std::time::Instant;
 
 use bevy::diagnostic::{DiagnosticsStore, EntityCountDiagnosticsPlugin, FrameTimeDiagnosticsPlugin};
 use bevy::prelude::*;
 use bevy::render::diagnostic::RenderDiagnosticsPlugin;
 
+use super::perf_ablation::{Content, Hidden, hide, restore};
+use super::perf_report::report;
 use crate::events::messages::app::ResumeRequested;
 use crate::events::messages::camera::CameraModeRequested;
 use crate::sdk::assets::perf_budget::{PerfBudget, PerfBudgetError};
@@ -28,9 +34,8 @@ use crate::sdk::camera::{CameraModeKind, CameraTuning};
 use crate::sdk::schedule::{AppState, GameState};
 use crate::sdk::terrain::TerrainFailed;
 use crate::sdk::terrain::desc::TerrainReady;
-use crate::utils::diagnostics::budget::{BudgetLine, Verdict, sum_matching_spans};
-use crate::utils::diagnostics::stats::{SampleStats, stats};
-use crate::utils::math::cast::u32_to_f32;
+use crate::utils::diagnostics::budget::sum_matching_spans;
+use crate::utils::diagnostics::stats::{SampleStats, ablation_cost, stats};
 
 const PERF_RUN: &str = "SENTINEL_PERF_RUN";
 
@@ -50,6 +55,17 @@ enum Phase {
         index: usize,
         frames: u32,
     },
+    /// Budget item `item`'s content hidden at spot `index`: `frames` into its warm-up, then its samples.
+    AblateWarmup {
+        index: usize,
+        item: usize,
+        frames: u32,
+    },
+    AblateSample {
+        index: usize,
+        item: usize,
+        frames: u32,
+    },
     Finished,
 }
 
@@ -62,30 +78,37 @@ struct SpotSamples {
     gpu_total: Vec<f64>,
     /// One series per budget GPU item.
     gpu_items: Vec<Vec<f64>>,
+    /// GPU totals with each item's ablated content hidden (empty for items without `ablate`).
+    ablated: Vec<Vec<f64>>,
 }
 
 /// Results of one spot.
 #[derive(Debug)]
-struct SpotResult {
-    spot: usize,
-    name: String,
-    entities: f64,
-    meshes: usize,
-    frame: Option<SampleStats>,
-    cpu: Option<SampleStats>,
-    gpu_total: Option<SampleStats>,
-    gpu_items: Vec<Option<SampleStats>>,
+pub(super) struct SpotResult {
+    /// Fixed spot number or `orbit`.
+    pub(super) spot: String,
+    pub(super) name: String,
+    pub(super) entities: f64,
+    pub(super) meshes: usize,
+    pub(super) frame: Option<SampleStats>,
+    pub(super) cpu: Option<SampleStats>,
+    pub(super) gpu_total: Option<SampleStats>,
+    pub(super) gpu_items: Vec<Option<SampleStats>>,
 }
 
 /// The harness state (present only when `SENTINEL_PERF_RUN=1`).
 #[derive(Resource, Debug)]
-struct PerfRun {
+pub(super) struct PerfRun {
     phase: Phase,
     samples: SpotSamples,
-    results: Vec<SpotResult>,
-    csv: String,
+    pub(super) results: Vec<SpotResult>,
+    pub(super) csv: String,
     /// Time of the last GPU measurement used, per diagnostic path (each is counted once).
     seen_gpu: HashMap<String, Instant>,
+    /// Content hidden by the running ablation (restored after it).
+    hidden: Vec<Hidden>,
+    /// A spot whose samples are complete (finished by `drive_run`).
+    done_spot: Option<usize>,
 }
 
 /// Main-thread time of the last complete update.
@@ -148,11 +171,15 @@ fn begin_run(
         results: Vec::new(),
         csv: String::from("spot,frame,frame_ms,cpu_main_ms,gpu_total_ms\n"),
         seen_gpu: HashMap::new(),
+        hidden: Vec::new(),
+        done_spot: None,
     });
 }
 
 /// The harness state machine (one step per frame).
 fn drive_run(
+    mut commands: Commands,
+    content: Content,
     time: Res<Time<Real>>,
     budget: Option<Res<PerfBudget>>,
     camera: Res<CameraTuning>,
@@ -188,7 +215,11 @@ fn drive_run(
         }
         Phase::Warmup { index, frames } => {
             run.phase = if frames + 1 >= budget.warmup_frames {
-                run.samples = SpotSamples { gpu_items: vec![Vec::new(); budget.gpu.len()], ..default() };
+                run.samples = SpotSamples {
+                    gpu_items: vec![Vec::new(); budget.gpu.len()],
+                    ablated: vec![Vec::new(); budget.gpu.len()],
+                    ..default()
+                };
                 mark_gpu_seen(&mut run, &store);
                 Phase::Sample { index, frames: 0 }
             } else {
@@ -198,20 +229,72 @@ fn drive_run(
         Phase::Sample { index, frames } => {
             sample_frame(&mut run, &budget, &store, &clock, index, frames);
             if frames + 1 >= budget.sample_frames {
-                finish_spot(&mut run, &budget, &camera, &store, &meshes, index);
-                if index + 1 < budget.spots.len() {
-                    go_to_spot(&mut run, &budget, &camera, index + 1, &mut modes);
-                } else {
-                    report(&run, &budget);
-                    run.phase = Phase::Finished;
-                    exit.write(AppExit::Success);
-                }
+                next_ablation(&mut commands, &content, &mut run, &budget, index, 0);
             } else {
                 run.phase = Phase::Sample { index, frames: frames + 1 };
             }
         }
+        Phase::AblateWarmup { index, item, frames } => {
+            run.phase = if frames + 1 >= budget.ablation_warmup_frames {
+                mark_gpu_seen(&mut run, &store);
+                Phase::AblateSample { index, item, frames: 0 }
+            } else {
+                Phase::AblateWarmup { index, item, frames: frames + 1 }
+            };
+        }
+        Phase::AblateSample { index, item, frames } => {
+            let gpu = fresh_gpu_spans(&mut run, &store);
+            if let (Some(ms), Some(series)) = (
+                sum_matching_spans(gpu.iter().map(|(span, ms)| (span.as_str(), *ms)), &[]),
+                run.samples.ablated.get_mut(item),
+            ) {
+                series.push(ms);
+            }
+            if frames + 1 >= budget.sample_frames {
+                restore(&mut commands, std::mem::take(&mut run.hidden));
+                next_ablation(&mut commands, &content, &mut run, &budget, index, item + 1);
+            } else {
+                run.phase = Phase::AblateSample { index, item, frames: frames + 1 };
+            }
+        }
         Phase::Finished => {}
     }
+    // `next_ablation` marks a spot as done once its last ablation (or the full sample) is over.
+    if let Some(done) = run.done_spot.take() {
+        finish_spot(&mut run, &budget, &camera, &store, &meshes, done);
+        if done + 1 < budget.visit_count() {
+            go_to_spot(&mut run, &budget, &camera, done + 1, &mut modes);
+        } else {
+            report(&run, &budget);
+            run.phase = Phase::Finished;
+            exit.write(AppExit::Success);
+        }
+    }
+}
+
+/// Starts the next ablation of spot `index` from budget item `from` (hides its content), or marks the spot
+/// done when no item is left.
+fn next_ablation(
+    commands: &mut Commands,
+    content: &Content,
+    run: &mut PerfRun,
+    budget: &PerfBudget,
+    index: usize,
+    from: usize,
+) {
+    for (item, gpu_item) in budget.gpu.iter().enumerate().skip(from) {
+        let Some(group) = gpu_item.ablate else { continue };
+        let hidden = hide(commands, content, group);
+        if hidden.is_empty() {
+            info!("perf harness: nothing to hide for gpu.{} ({group:?}), not measured", gpu_item.name);
+            continue;
+        }
+        info!("perf harness: gpu.{}: {} {group:?} entities hidden", gpu_item.name, hidden.len());
+        run.hidden = hidden;
+        run.phase = Phase::AblateWarmup { index, item, frames: 0 };
+        return;
+    }
+    run.done_spot = Some(index);
 }
 
 fn go_to_spot(
@@ -221,11 +304,25 @@ fn go_to_spot(
     index: usize,
     modes: &mut MessageWriter<CameraModeRequested>,
 ) {
-    let Some(&spot) = budget.spots.get(index) else { return };
-    let name = camera.spots.get(spot).map_or("?", |spot| spot.name.as_str());
-    info!("perf harness: spot {spot} \"{name}\" (warm-up {} frames)", budget.warmup_frames);
-    modes.write(CameraModeRequested { mode: CameraModeKind::Fixed, spot: Some(spot) });
+    if index >= budget.visit_count() {
+        return;
+    }
+    let (label, name) = spot_label(budget, camera, index);
+    info!("perf harness: spot {label} \"{name}\" (warm-up {} frames)", budget.warmup_frames);
+    let request = match budget.fixed_spot(index) {
+        Some(spot) => CameraModeRequested { mode: CameraModeKind::Fixed, spot: Some(spot) },
+        None => CameraModeRequested { mode: CameraModeKind::ThirdPersonOrbit, spot: None },
+    };
+    modes.write(request);
     run.phase = Phase::Warmup { index, frames: 0 };
+}
+
+/// `(label, name)` of visit `index`: a fixed spot's number and name, or the orbit camera.
+fn spot_label(budget: &PerfBudget, camera: &CameraTuning, index: usize) -> (String, String) {
+    match budget.fixed_spot(index) {
+        Some(spot) => (spot.to_string(), camera.spots.get(spot).map_or_else(|| "?".to_owned(), |s| s.name.clone())),
+        None => ("orbit".to_owned(), "gameplay orbit camera behind the player".to_owned()),
+    }
 }
 
 /// GPU pass times measured since the last call: `(span path, ms)` of every `render/<span>/elapsed_gpu`
@@ -283,7 +380,7 @@ fn sample_frame(
             series.push(sum_matching_spans(spans(), &item.passes).unwrap_or(0.0));
         }
     }
-    let spot = budget.spots.get(index).copied().unwrap_or_default();
+    let spot = budget.fixed_spot(index).map_or_else(|| "orbit".to_owned(), |spot| spot.to_string());
     let cell = |value: Option<f64>| value.map_or(String::new(), |value| format!("{value:.3}"));
     let _ = writeln!(run.csv, "{spot},{frame},{},{},{}", cell(frame_ms), cell(clock.last_ms), cell(gpu_total));
 }
@@ -296,197 +393,30 @@ fn finish_spot(
     meshes: &Assets<Mesh>,
     index: usize,
 ) {
-    let spot = budget.spots.get(index).copied().unwrap_or_default();
+    let (spot, name) = spot_label(budget, camera, index);
     let entities = store
         .get(&EntityCountDiagnosticsPlugin::ENTITY_COUNT)
         .and_then(bevy::diagnostic::Diagnostic::value)
         .unwrap_or(0.0);
     let samples = std::mem::take(&mut run.samples);
+    let full = stats(&samples.gpu_total);
     run.results.push(SpotResult {
         spot,
-        name: camera.spots.get(spot).map_or_else(|| "?".to_owned(), |spot| spot.name.clone()),
+        name,
         entities,
         meshes: meshes.len(),
         frame: stats(&samples.frame),
         cpu: stats(&samples.cpu),
-        gpu_total: stats(&samples.gpu_total),
-        gpu_items: samples.gpu_items.iter().map(|series| stats(series)).collect(),
+        gpu_total: full,
+        gpu_items: budget
+            .gpu
+            .iter()
+            .zip(&samples.gpu_items)
+            .zip(&samples.ablated)
+            .map(|((item, series), ablated)| match item.ablate {
+                Some(_) => full.as_ref().zip(stats(ablated)).map(|(with, without)| ablation_cost(with, &without)),
+                None => stats(series),
+            })
+            .collect(),
     });
-}
-
-/// Every budget line of every spot.
-fn budget_lines(results: &[SpotResult], budget: &PerfBudget) -> Vec<BudgetLine> {
-    let mut lines = Vec::new();
-    for result in results {
-        let spot = format!("spot {}", result.spot);
-        let mut push = |name: &str, stats: Option<&SampleStats>, statistic, limit: f32| {
-            lines.push(BudgetLine {
-                name: name.to_owned(),
-                spot: spot.clone(),
-                statistic,
-                limit: f64::from(limit),
-                verdict: Verdict::judge(stats, statistic, f64::from(limit)),
-            });
-        };
-        push("frame", result.frame.as_ref(), budget.frame.statistic.statistic(), budget.frame.limit_ms);
-        push("cpu_main", result.cpu.as_ref(), budget.cpu_main.statistic.statistic(), budget.cpu_main.limit_ms);
-        push("gpu_total", result.gpu_total.as_ref(), budget.gpu_total.statistic.statistic(), budget.gpu_total.limit_ms);
-        for (item, stats) in budget.gpu.iter().zip(&result.gpu_items) {
-            push(&format!("gpu.{}", item.name), stats.as_ref(), budget.gpu_total.statistic.statistic(), item.limit_ms);
-        }
-    }
-    lines
-}
-
-/// Logs the verdicts and writes `perf.csv` and `summary.ron`.
-fn report(run: &PerfRun, budget: &PerfBudget) {
-    let lines = budget_lines(&run.results, budget);
-    for line in &lines {
-        if line.verdict.is_fail() {
-            warn!("perf: {line}");
-        } else {
-            info!("perf: {line}");
-        }
-    }
-    let failed = lines.iter().filter(|line| line.verdict.is_fail()).count();
-    let not_measured = lines.iter().filter(|line| line.verdict == Verdict::NotMeasured).count();
-    info!(
-        "perf: {} lines, {failed} FAIL, {not_measured} N/A (GPU split + headroom = {:.1} ms)",
-        lines.len(),
-        budget.gpu_split_total_ms()
-    );
-
-    let dir = output_dir();
-    if let Err(error) = std::fs::create_dir_all(&dir)
-        .and_then(|()| std::fs::write(dir.join("perf.csv"), &run.csv))
-        .and_then(|()| std::fs::write(dir.join("summary.ron"), summary_ron(&run.results, &lines, budget)))
-    {
-        error!("perf harness: cannot write {}: {error}", dir.display());
-    } else {
-        info!("perf harness: wrote {}", dir.display());
-    }
-}
-
-/// `<target>/perf/<unix seconds>`: `CARGO_TARGET_DIR` when set (shared build folder), else
-/// `target/` of the crate.
-fn output_dir() -> PathBuf {
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target"), PathBuf::from);
-    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_secs());
-    target.join("perf").join(stamp.to_string())
-}
-
-fn stats_ron(stats: Option<&SampleStats>) -> String {
-    stats.map_or_else(
-        || "None".to_owned(),
-        |s| {
-            format!(
-                "Some((count: {}, mean: {:.3}, p50: {:.3}, p95: {:.3}, p99: {:.3}, max: {:.3}))",
-                s.count, s.mean, s.p50, s.p95, s.p99, s.max
-            )
-        },
-    )
-}
-
-/// The summary as RON text (written by hand: `scene` does not use serde).
-fn summary_ron(results: &[SpotResult], lines: &[BudgetLine], budget: &PerfBudget) -> String {
-    let mut out = String::from("(\n    spots: [\n");
-    for result in results {
-        let _ = writeln!(
-            out,
-            "        (spot: {}, name: {:?}, entities: {:.0}, meshes: {}, frame_ms: {}, cpu_main_ms: {}, gpu_total_ms: {}, gpu_items_ms: [{}]),",
-            result.spot,
-            result.name,
-            result.entities,
-            result.meshes,
-            stats_ron(result.frame.as_ref()),
-            stats_ron(result.cpu.as_ref()),
-            stats_ron(result.gpu_total.as_ref()),
-            budget
-                .gpu
-                .iter()
-                .zip(&result.gpu_items)
-                .map(|(item, stats)| format!("({:?}, {})", item.name, stats_ron(stats.as_ref())))
-                .collect::<Vec<_>>()
-                .join(", ")
-        );
-    }
-    out.push_str("    ],\n    verdicts: [\n");
-    for line in lines {
-        let _ = writeln!(out, "        {:?},", line.to_string());
-    }
-    let _ = write!(
-        out,
-        "    ],\n    warmup_frames: {},\n    sample_frames: {},\n    seconds_per_spot_at_60fps: {:.1},\n)\n",
-        budget.warmup_frames,
-        budget.sample_frames,
-        u32_to_f32(budget.warmup_frames + budget.sample_frames) / 60.0
-    );
-    out
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::sdk::assets::embedded::EmbeddedConfig;
-
-    fn budget() -> PerfBudget {
-        PerfBudget::parse_config(PerfBudget::config_text()).expect("embedded budget")
-    }
-
-    fn result(frame_ms: &[f64], gpu: Option<&[f64]>) -> SpotResult {
-        let budget = budget();
-        SpotResult {
-            spot: 0,
-            name: "valley".into(),
-            entities: 1234.0,
-            meshes: 56,
-            frame: stats(frame_ms),
-            cpu: stats(&[2.0, 3.0]),
-            gpu_total: gpu.and_then(stats),
-            gpu_items: budget
-                .gpu
-                .iter()
-                .map(|item| if item.passes.is_empty() { None } else { gpu.and_then(stats) })
-                .collect(),
-        }
-    }
-
-    #[test]
-    fn budget_lines_judge_every_item_and_mark_missing_gpu_as_not_measured() {
-        let budget = budget();
-        let lines = budget_lines(&[result(&[10.0, 12.0, 30.0], None)], &budget);
-        assert_eq!(lines.len(), 3 + budget.gpu.len(), "frame, cpu, gpu total and each GPU item");
-        let by_name = |name: &str| lines.iter().find(|line| line.name == name).map(|line| line.verdict);
-        assert!(matches!(by_name("frame"), Some(Verdict::Fail { .. })), "p95 of 10/12/30 ms exceeds 16.6 ms");
-        assert!(matches!(by_name("cpu_main"), Some(Verdict::Pass { .. })));
-        assert_eq!(by_name("gpu_total"), Some(Verdict::NotMeasured), "no GPU timings: never a pass");
-        assert_eq!(by_name("gpu.terrain"), Some(Verdict::NotMeasured));
-    }
-
-    #[test]
-    fn summary_is_ron_with_every_spot_and_verdict() {
-        let budget = budget();
-        let results = [result(&[8.0, 9.0], Some(&[5.0, 6.0]))];
-        let lines = budget_lines(&results, &budget);
-        let text = summary_ron(&results, &lines, &budget);
-        assert!(text.starts_with("(\n    spots: ["));
-        assert!(text.contains("name: \"valley\""));
-        assert!(text.contains("frame_ms: Some((count: 2"));
-        assert!(text.contains("(\"shadows\", Some((count: 2"), "measured GPU item: {text}");
-        assert!(text.contains("(\"terrain\", None)"), "item without passes: {text}");
-        assert!(text.contains("gpu.shadows @ spot 0"), "verdict line: {text}");
-        assert_eq!(
-            text.matches("PASS").count() + text.matches("FAIL").count() + text.matches("N/A").count(),
-            lines.len()
-        );
-        assert_eq!(text.matches('(').count(), text.matches(')').count(), "balanced");
-    }
-
-    #[test]
-    fn output_goes_under_target_perf() {
-        let dir = output_dir();
-        let parent = dir.parent().expect("perf folder");
-        assert!(parent.ends_with("perf"), "{}", dir.display());
-    }
 }

@@ -176,8 +176,14 @@ pub fn droplets(
                                 let (c0, r0) = ((tx * TILE).saturating_sub(reach), (ty * TILE).saturating_sub(reach));
                                 let (c1, r1) = (((tx + 1) * TILE + reach).min(n), ((ty + 1) * TILE + reach).min(n));
                                 let (w, h) = (c1 - c0, r1 - r0);
-                                let mut local =
-                                    Local { origin: (c0, r0), w, h, heights: vec![0.0; w * h], original: Vec::new(), mask: vec![0.0; w * h] };
+                                let mut local = Local {
+                                    origin: (c0, r0),
+                                    w,
+                                    h,
+                                    heights: vec![0.0; w * h],
+                                    original: Vec::new(),
+                                    mask: vec![0.0; w * h],
+                                };
                                 for r in 0..h {
                                     for c in 0..w {
                                         local.heights[r * w + c] = snapshot[(r0 + r) * n + c0 + c] / scale;

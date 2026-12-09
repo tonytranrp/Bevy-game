@@ -69,6 +69,14 @@ pub struct TerrainSection {
     /// LOD hand-over distances (m, increasing); `None` = the terrain tuning's (`assets/config/terrain.ron`).
     #[serde(default)]
     pub lod_distances_m: Option<[f32; 3]>,
+    /// The two RGBA splat maps of the 8-layer material (relative to `assets/`, linear, mesh UV space), as
+    /// written by `terrain_bake generate-verdant`; `None` = procedural height / slope bands.
+    #[serde(default)]
+    pub splat_maps: Option<[String; 2]>,
+    /// The region's water surfaces (`sdk::water`, relative to `assets/`), e.g.
+    /// `Regions/VerdantValley/water.ron`; `None` = no water.
+    #[serde(default)]
+    pub water: Option<String>,
 }
 
 fn yes() -> bool {

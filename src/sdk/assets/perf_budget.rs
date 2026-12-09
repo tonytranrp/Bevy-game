@@ -43,6 +43,15 @@ pub struct Limit {
     pub limit_ms: f32,
 }
 
+/// Content the harness can hide to measure what it costs (ablation).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize)]
+pub enum ContentGroup {
+    /// Every terrain root (chunks, LODs; their shadows included).
+    Terrain,
+    /// The player's body (Sentinel levels + shadow proxy, or the capsule).
+    PlayerBody,
+}
+
 /// One item of the GPU split.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct GpuItem {
@@ -51,6 +60,10 @@ pub struct GpuItem {
     pub limit_ms: f32,
     /// Substrings of render pass names that make up this item (empty = not measurable by pass).
     pub passes: Vec<String>,
+    /// Content drawn inside the shared passes, measured by hiding it: cost = GPU total with it - without it
+    /// (same spot, same frames count). Exclusive with `passes`.
+    #[serde(default)]
+    pub ablate: Option<ContentGroup>,
 }
 
 /// The whole budget.
@@ -72,6 +85,16 @@ pub struct PerfBudget {
     pub gpu: Vec<GpuItem>,
     /// Planned GPU headroom (reported).
     pub gpu_headroom_ms: f32,
+    /// Also measure the gameplay orbit camera (behind the player) after the fixed spots.
+    #[serde(default)]
+    pub orbit_spot: bool,
+    /// Frames to wait after hiding / showing content for an ablation before sampling again.
+    #[serde(default = "default_ablation_warmup")]
+    pub ablation_warmup_frames: u32,
+}
+
+fn default_ablation_warmup() -> u32 {
+    30
 }
 
 /// Why the budget file was rejected.
@@ -101,6 +124,16 @@ fn positive_ms(value: f32) -> bool {
 }
 
 impl PerfBudget {
+    /// Camera positions to visit: the fixed spots, then the orbit camera when asked.
+    pub fn visit_count(&self) -> usize {
+        self.spots.len() + usize::from(self.orbit_spot)
+    }
+
+    /// The fixed spot of visit `index` (`None` = the orbit camera, or out of range).
+    pub fn fixed_spot(&self, index: usize) -> Option<usize> {
+        self.spots.get(index).copied()
+    }
+
     /// Every rule. Pure.
     pub fn validate(&self) -> Result<(), PerfBudgetErrorKind> {
         if self.version != VERSION {
@@ -130,6 +163,9 @@ impl PerfBudget {
             }
             if !positive_ms(item.limit_ms) || item.passes.iter().any(String::is_empty) {
                 return Err(bad(format!("gpu.{}: limit in (0, 1000], no empty pass names", item.name)));
+            }
+            if item.ablate.is_some() && !item.passes.is_empty() {
+                return Err(bad(format!("gpu.{}: ablate and passes are exclusive", item.name)));
             }
         }
         if !(self.gpu_headroom_ms.is_finite() && self.gpu_headroom_ms >= 0.0) {
@@ -189,6 +225,9 @@ mod tests {
         assert!((budget.gpu_split_total_ms() - 16.6).abs() < 1e-3, "{}", budget.gpu_split_total_ms());
         assert_eq!(budget.gpu.len(), 7);
         assert!(budget.gpu.iter().any(|item| item.name == "shadows" && (item.limit_ms - 3.0).abs() < 1e-4));
+        let ablated = |name: &str| budget.gpu.iter().find(|item| item.name == name).and_then(|item| item.ablate);
+        assert_eq!(ablated("terrain"), Some(ContentGroup::Terrain));
+        assert_eq!(ablated("structures_props_characters"), Some(ContentGroup::PlayerBody));
     }
 
     #[test]
@@ -213,6 +252,10 @@ mod tests {
             ("must be a-z", |b| b.gpu[0].name = "Shadows!".into()),
             ("no empty pass names", |b| b.gpu[0].passes.push(String::new())),
             ("gpu_headroom_ms", |b| b.gpu_headroom_ms = -0.5),
+            ("exclusive", |b| {
+                b.gpu[0].ablate = Some(ContentGroup::Terrain);
+                b.gpu[0].passes = vec!["shadow".into()];
+            }),
         ];
         for (reason, case) in cases {
             let mut budget = base.clone();

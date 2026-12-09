@@ -48,12 +48,38 @@ pub fn stats(samples: &[f64]) -> Option<SampleStats> {
     })
 }
 
+/// What hiding some content saved: statistic by statistic, `with - without`, clamped at 0 (an ablation
+/// cost; percentiles of two runs subtract only approximately, so read p50 and mean first). The count is
+/// the smaller of the two.
+pub fn ablation_cost(with: &SampleStats, without: &SampleStats) -> SampleStats {
+    let cost = |a: f64, b: f64| (a - b).max(0.0);
+    SampleStats {
+        count: with.count.min(without.count),
+        min: cost(with.min, without.min),
+        mean: cost(with.mean, without.mean),
+        max: cost(with.max, without.max),
+        p50: cost(with.p50, without.p50),
+        p95: cost(with.p95, without.p95),
+        p99: cost(with.p99, without.p99),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use proptest::prelude::*;
 
     use super::*;
     use crate::utils::testing::assert_exact_eq;
+
+    #[test]
+    fn ablation_cost_subtracts_and_never_goes_negative() {
+        let with = stats(&[10.0, 11.0, 12.0]).expect("stats");
+        let without = stats(&[7.0, 8.0, 13.0, 14.0]).expect("stats");
+        let cost = ablation_cost(&with, &without);
+        assert_exact_eq!(cost.min, 3.0);
+        assert_exact_eq!(cost.max, 0.0);
+        assert_eq!(cost.count, 3);
+    }
 
     #[test]
     fn percentiles_by_nearest_rank() {

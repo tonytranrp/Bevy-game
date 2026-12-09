@@ -156,6 +156,16 @@
                     failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 60.0, skippable: true),
                 ),
                 (
+                    // The Sentinel's LOD levels + shadow proxy (tools/mesh_lod output; owner: agent P). Skipped
+                    // or failed = the base model's own meshes show (full detail, no shadow proxy).
+                    id: "sentinel_lod",
+                    label: "Sentinel detail",
+                    headline: "Waking the Sentinel",
+                    kind: Collections([SentinelLod]),
+                    weight: 2.0,
+                    failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 60.0, skippable: true),
+                ),
+                (
                     id: "level",
                     label: "Level",
                     headline: "Building the level",

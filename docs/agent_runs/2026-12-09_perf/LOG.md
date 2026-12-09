@@ -179,3 +179,29 @@ switchback road <= 10 %, routes <= 40 deg, determinism by hash on one machine):
 - region.ron: lake_water_01 moved to the west shore (32, -446) on the trail, pine_resin_02 to (-330, -385) next
   to the trail, verdant_dam to the crest (272, 235, -378); every resource node's y = the terrain's (report);
   `terrain.splat_maps` + `terrain.water` added. FSL 231 lives in the recipe and the generated water.ron.
+
+## Session 2 (resumed after the swap-induced stop)
+
+- New board rule: one bevy_game cargo at a time (locks/build). Commits: P1 d41d276 (tool + LOD file),
+  P5 tool + data ef99a4f (gated with tool clippy/tests only; no game code). Erosion write-back fixed (untouched
+  cells no longer rewritten through the height scale; found by `masked_cells_are_not_eroded`), hash now
+  22072475b6ab742a. Game code (P2/P3/P4/P4b/P5 wiring/P8) gated under the lock next.
+- Water mesh code rewritten without slice indexing (the crate denies `indexing_slicing` warnings via -D).
+- P6 contract agreed (F ANSWER 16:32): StageKind::TerrainBuild reports progress (resets the stall timer),
+  its retry branch respawns the build (nothing to reload); dispatch spots in stages.rs / logic/loading claimed
+  after F's commits land.
+
+## Runtime proof P2 / P3 (dev exe built in the 17:44 gate, TestRegion, default orbit camera, captures LOOKED at)
+
+- Log: `sentinel_lod` stage 2.4 s (the base `sentinel_rig` 11.7 s); "4 LOD levels + 1 shadow proxy bound to 100
+  joints; 306 base meshes hidden". One body visible (the proxy is never drawn by the camera), its shadow on the
+  ground to the left of it (proxy on layer 7 drawn into the sun's cascades).
+- `captures/p2_p3_lod_off_lod3_fade50_fade20.png` (same spot, ~4 m orbit): base meshes (`SENTINEL_PLAYER_LOD=off`)
+  vs LOD3 forced (0.6 %, 15 k triangles) look nearly identical at this distance (LOD3 slightly softer plates);
+  `SENTINEL_FORCE_PLAYER_FADE=0.5`: an even screen door, background shows through every hole (depth prepass
+  cut the same holes, no black or sky-coloured holes); 0.2: sparse dots, body nearly gone.
+- `captures/p3_shadow_stays_fade20_vs_base.png`: the body's shadow is the same at fade 0.2 (proxy) and with
+  the base meshes (their own shadows).
+- dev perf log lines at the orbit spot (LOD auto, terrain still building in the first seconds): gpu top-level
+  sum 6.5-10.2 ms, main_opaque 2.0-3.2 ms, per_view_shadow_pass 1.3-2.1 ms, early prepass 0.5-0.7 ms (debug
+  exe, machine busy compiling; the harness numbers follow in P4).

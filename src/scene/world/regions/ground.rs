@@ -5,6 +5,7 @@
 //! - If that terrain fails (the heightmap is not baked yet, is a Git LFS pointer, or is unusable) the root is
 //!   replaced by the PLACEHOLDER ground (`placeholder.rs`): `warn!` plus a notification. The game still reaches
 //!   its region: no panic, no endless loading screen, never an empty world.
+//! - Water: the manifest's `terrain.water` file as `WaterSurfaces` (lakes, rivers; `sdk::water`).
 //! - Sky: one `Sky` (atmosphere, sun, moon); the game camera picks it up by itself (`scene/camera/spawn.rs`).
 //!   The sun follows the world clock and the region's latitude (`logic/time_weather/sky.rs`).
 
@@ -15,10 +16,25 @@ use crate::events::messages::world::RegionEntered;
 use crate::logic::world::CurrentRegion;
 use crate::sdk::sky::Sky;
 use crate::sdk::terrain::{Heightmap, TerrainDesc, TerrainFailed};
+use crate::sdk::water::WaterSurfaces;
 use crate::sdk::world::{RegionCatalog, RegionGround, RegionManifest, RegionScoped};
 
 use super::placeholder::placeholder_heightmap;
 use crate::sdk::world::config::RegionVisuals;
+
+/// The manifest's splat maps, loaded linear (they are weights, not colours); none when it names none.
+pub fn splat_maps(manifest: &RegionManifest, server: &AssetServer) -> [Option<Handle<Image>>; 2] {
+    let load = |path: &String| -> Handle<Image> {
+        server
+            .load_builder()
+            .with_settings(|settings: &mut bevy::image::ImageLoaderSettings| settings.is_srgb = false)
+            .load(path.clone())
+    };
+    match &manifest.terrain.splat_maps {
+        Some([first, second]) => [Some(load(first)), Some(load(second))],
+        None => [None, None],
+    }
+}
 
 /// The terrain description of a manifest (the heightmap handle comes from the caller).
 pub fn terrain_desc(manifest: &RegionManifest, heightmap: Handle<Heightmap>) -> TerrainDesc {
@@ -48,13 +64,22 @@ pub(super) fn present_region(
     };
     let manifest = &visit.manifest;
     let heightmap: Handle<Heightmap> = server.load(manifest.terrain.heightmap.clone());
+    let mut desc = terrain_desc(manifest, heightmap);
+    desc.textures.splat_maps = splat_maps(manifest, &server);
     commands.spawn((
         Name::new(format!("Terrain {}", visit.region)),
-        terrain_desc(manifest, heightmap),
+        desc,
         RegionGround { placeholder: false },
         RegionScoped(visit.region.clone()),
     ));
     commands.spawn((Name::new(format!("Sky {}", visit.region)), Sky, RegionScoped(visit.region.clone())));
+    if let Some(path) = &manifest.terrain.water {
+        commands.spawn((
+            Name::new(format!("Water {}", visit.region)),
+            WaterSurfaces { data: server.load(path.clone()) },
+            RegionScoped(visit.region.clone()),
+        ));
+    }
 }
 
 /// A failed region ground is replaced by the placeholder (once; a failed placeholder is only reported).

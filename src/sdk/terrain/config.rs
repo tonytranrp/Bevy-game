@@ -74,8 +74,35 @@ pub struct TerrainTuning {
     pub upload_budget_bytes_per_frame: u32,
     /// Mesh tasks in flight per terrain (1..=64).
     pub max_tasks_in_flight: u32,
+    /// Per-chunk hand-over distances from each LOD's measured geometric error (`None` = the fixed
+    /// `lod_distances_m` for every chunk).
+    #[serde(default)]
+    pub screen_error: Option<ScreenErrorTuning>,
     /// Splat material.
     pub material: MaterialTuning,
+}
+
+/// Screen-space error target: a LOD may show once its geometric error projects to at most `max_error_px`
+/// on a `screen_height_px` tall screen with a `vfov_deg` vertical field of view.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct ScreenErrorTuning {
+    pub max_error_px: f32,
+    pub screen_height_px: f32,
+    pub vfov_deg: f32,
+    /// No hand-over closer than this (m from the chunk centre; keep LOD 0 on the chunk under the camera).
+    pub min_distance_m: f32,
+}
+
+impl ScreenErrorTuning {
+    /// Metres of geometric error that project to one pixel at one metre.
+    pub fn pixel_m_per_m(&self) -> f32 {
+        2.0 * (self.vfov_deg.to_radians() * 0.5).tan() / self.screen_height_px
+    }
+
+    /// Pure: the camera distance (m) from which an error of `error_m` is at most `max_error_px`.
+    pub fn distance_for_error(&self, error_m: f32) -> f32 {
+        error_m / (self.pixel_m_per_m() * self.max_error_px)
+    }
 }
 
 /// Why the terrain tuning was rejected.
@@ -165,6 +192,18 @@ impl TerrainTuning {
         if !(1..=64).contains(&self.max_tasks_in_flight) {
             return Err(bad("max_tasks_in_flight must be 1..=64"));
         }
+        if let Some(sse) = self.screen_error {
+            let ok = sse.max_error_px > 0.0
+                && sse.screen_height_px >= 1.0
+                && (1.0..=170.0).contains(&sse.vfov_deg)
+                && sse.min_distance_m.is_finite()
+                && sse.min_distance_m >= 0.0;
+            if !ok {
+                return Err(bad(
+                    "screen_error: max_error_px > 0, screen_height_px >= 1, vfov_deg 1..=170, min_distance_m >= 0",
+                ));
+            }
+        }
         self.material.validate()
     }
 
@@ -180,6 +219,7 @@ impl TerrainTuning {
             skirt_depth_m: 2.0,
             upload_budget_bytes_per_frame: 4 * 1024 * 1024,
             max_tasks_in_flight: 4,
+            screen_error: None,
             material: MaterialTuning {
                 triplanar_slope_deg: (32.0, 48.0),
                 height_blend_depth: 0.0,

@@ -15,7 +15,7 @@ use std::ops::Range;
 use bevy::camera::visibility::VisibilityRange;
 use bevy::prelude::*;
 
-use super::config::LOD_COUNT;
+use super::config::{LOD_COUNT, ScreenErrorTuning};
 use super::heightmap::Heightmap;
 use crate::utils::math::heightfield::ChunkLayout;
 
@@ -56,6 +56,26 @@ pub fn lod_ranges(distances: [f32; LOD_COUNT - 1], margin: f32) -> [VisibilityRa
         }
     };
     std::array::from_fn(|level| VisibilityRange { start_margin: start(level), end_margin: end(level), use_aabb: false })
+}
+
+/// Pure: one chunk's hand-over distances from its LOD errors (`errors[l]` = error of LOD `l + 1`, m): each
+/// LOD shows from where its error projects within the target, measured to the chunk's nearest point
+/// (`half_diagonal_m` added, distances are to the chunk centre), never before `min_distance_m` and always at
+/// least `margin + 1` m after the previous hand-over (the crossfade rule needs increasing distances).
+pub fn chunk_lod_distances(
+    errors: [f32; LOD_COUNT - 1],
+    target: &ScreenErrorTuning,
+    margin: f32,
+    half_diagonal_m: f32,
+) -> [f32; LOD_COUNT - 1] {
+    let mut previous = 0.0f32;
+    errors.map(|error| {
+        let wanted = target.distance_for_error(error.max(0.0)) + half_diagonal_m;
+        let distance =
+            wanted.max(target.min_distance_m).max(previous + margin.max(0.0) + 1.0).min(FAR_DISTANCE_M * 0.5);
+        previous = distance;
+        distance
+    })
 }
 
 /// Which LOD is fully visible at `distance` (ignoring crossfades): the first level whose
@@ -127,6 +147,20 @@ mod tests {
         assert_exact_eq!(ranges[LOD_COUNT - 1].end_margin, FAR_DISTANCE_M..FAR_DISTANCE_M);
         assert_eq!(usize::from(lod_for_distance(distances, f32::NAN)), LOD_COUNT - 1);
         assert_eq!(lod_for_distance(distances, -1.0), 0);
+    }
+
+    #[test]
+    fn per_chunk_distances_follow_the_error() {
+        let target =
+            ScreenErrorTuning { max_error_px: 1.0, screen_height_px: 1440.0, vfov_deg: 60.0, min_distance_m: 100.0 };
+        // 1 px at 1 m = 2 tan(30 deg) / 1440 = 0.802 mm: 0.19 m of error is fine from ~237 m (+ the half diagonal).
+        let rough = chunk_lod_distances([0.19, 0.38, 0.72], &target, 0.0, 90.5);
+        assert!((rough[0] - (0.19 / 0.000_801_875 + 90.5)).abs() < 1.0, "{rough:?}");
+        assert!(rough[0] < rough[1] && rough[1] < rough[2]);
+        let flat = chunk_lod_distances([0.0, 0.0, 0.01], &target, 0.0, 90.5);
+        assert_exact_eq!(flat[0], 100.0);
+        assert_exact_eq!(flat[1], 101.0);
+        assert!(flat[2] > flat[1]);
     }
 
     #[test]
