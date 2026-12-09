@@ -282,6 +282,7 @@ pub fn write_atomic(
 
 /// Clears a copied read-only flag (Windows only: on Unix the folder decides about renames, and clearing the flag
 /// there would make the file writable for everyone).
+#[cfg_attr(not(windows), expect(clippy::unnecessary_wraps, reason = "fallible on Windows only; one signature"))]
 fn writable(path: &Path) -> Result<(), StorageError> {
     #[cfg(windows)]
     {
