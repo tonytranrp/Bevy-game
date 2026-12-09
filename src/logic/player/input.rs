@@ -3,9 +3,10 @@
 use bevy::prelude::*;
 use bevy_enhanced_input::prelude::*;
 
-use crate::logic::player::components::{CameraIntent, CameraPresses, LookIntent, MoveIntent, Player, WantsSprint};
+use crate::logic::player::components::{CameraIntent, CameraPresses, LookIntent, MoveIntent, Player, WantsCrouch, WantsJump, WantsSprint};
 #[cfg(feature = "dev")]
 use crate::sdk::input::DevFreeCam;
+use crate::sdk::input::actions::{Crouch, Jump};
 use crate::sdk::input::{Aim, GameplayInput, Look, Move, Recenter, Sprint, SwitchShoulder, Zoom};
 
 type IntentQuery<'w, 's> = Query<
@@ -17,6 +18,8 @@ type IntentQuery<'w, 's> = Query<
         &'static mut LookIntent,
         &'static mut WantsSprint,
         &'static mut CameraIntent,
+        &'static mut WantsJump,
+        &'static mut WantsCrouch,
     ),
     With<Player>,
 >;
@@ -33,6 +36,9 @@ pub(super) struct GameplayActions<'w, 's> {
     recenters: Query<'w, 's, &'static ActionEvents, With<Action<Recenter>>>,
     shoulders: Query<'w, 's, &'static ActionEvents, With<Action<SwitchShoulder>>>,
     aims: Query<'w, 's, &'static Action<Aim>>,
+    // Jump: held value plus the press edge (latched until the movement rule passes it on).
+    jumps: Query<'w, 's, (&'static Action<Jump>, &'static ActionEvents)>,
+    crouches: Query<'w, 's, &'static Action<Crouch>>,
     #[cfg(feature = "dev")]
     free: Query<'w, 's, &'static ActionEvents, With<Action<DevFreeCam>>>,
 }
@@ -44,10 +50,14 @@ pub fn just_started(events: Option<&ActionEvents>) -> bool {
 
 pub(super) fn read_gameplay_actions(mut players: IntentQuery, actions_of: GameplayActions) {
     let a = &actions_of;
-    for (actions, mut move_intent, mut look_intent, mut sprint, mut camera) in &mut players {
+    for (actions, mut move_intent, mut look_intent, mut sprint, mut camera, mut jump, mut crouch) in &mut players {
         move_intent.0 = a.moves.iter_many(actions).matched().next().map_or(Vec2::ZERO, |v| **v);
         look_intent.0 = a.looks.iter_many(actions).matched().next().map_or(Vec2::ZERO, |v| **v);
         sprint.0 = a.sprints.iter_many(actions).matched().next().is_some_and(|v| **v);
+        let jump_action = a.jumps.iter_many(actions).matched().next();
+        jump.held = jump_action.is_some_and(|(value, _)| **value);
+        jump.pressed |= just_started(jump_action.map(|(_, events)| events));
+        crouch.0 = a.crouches.iter_many(actions).matched().next().is_some_and(|v| **v);
         #[cfg(feature = "dev")]
         let toggle_free_camera = just_started(a.free.iter_many(actions).matched().next());
         #[cfg(not(feature = "dev"))]

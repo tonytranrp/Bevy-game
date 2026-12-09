@@ -1,0 +1,58 @@
+// Character controller tuning (bevy-tnua over Rapier; schema src/sdk/physics/config.rs). Embedded at compile
+// time and validated: an invalid file logs every error and the built-in fallback is used.
+// Units: metres, seconds, degrees, m/s, m/s^2 unless a name says otherwise. Owner: agent C.
+(
+    version: 1,
+    // Rapier and Tnua run in FixedUpdate at this rate; the player's visible transform is interpolated.
+    physics: (hz: 60.0, substeps: 1, gravity_mps2: 9.81),
+    // The body. Feet at the player's origin; the capsule floats `step_height_m` above the ground (the
+    // spring climbs anything lower), its top at `height_m`. Radius and height match the camera's target
+    // capsule (camera.ron collision.target_*: 0.4 / 1.8; the Sentinel measures 1.857 m to the hood top).
+    body: (
+        radius_m: 0.4,
+        height_m: 1.8,
+        step_height_m: 0.3,
+        // Ground probe: a disc this fraction of the radius, cast down from the body centre (ledges).
+        sensor_radius_fraction: 0.9,
+        mass_kg: 120.0,
+        // The shown feet follow the controller's ground distance with this half-life (steps, crouch,
+        // landing dips stay smooth).
+        feet_follow_half_life_s: 0.04,
+    ),
+    walk: (
+        walk_speed_mps: 4.0,
+        sprint_speed_mps: 7.5,
+        crouch_speed_mps: 1.6,
+        acceleration_mps2: 40.0,
+        air_acceleration_mps2: 10.0,
+        // Above this ground angle the body slides off.
+        max_slope_deg: 45.0,
+        // Tnua's floating spring (strength per metre of offset, dampening 0..2).
+        spring_strength: 400.0,
+        spring_dampening: 1.2,
+        // The spring still pulls the body down to the ground this far above the float height.
+        cling_distance_m: 0.4,
+        coyote_time_s: 0.15,
+        free_fall_extra_gravity_mps2: 20.0,
+    ),
+    jump: (
+        // Apex height of the body centre above its standing height, button held.
+        height_m: 1.1,
+        // Released early: extra gravity shortens the jump (hold to jump higher).
+        shorten_extra_gravity_mps2: 40.0,
+        fall_extra_gravity_mps2: 15.0,
+        // Tnua's snappy-jump extras (extra gravity during take-off / near the apex, compensated by a stronger
+        // start). Non-zero values overshoot `height_m` at a 60 Hz step (measured +17 % with Tnua's defaults).
+        takeoff_extra_gravity_mps2: 0.0,
+        peak_prevention_extra_gravity_mps2: 0.0,
+        // A press this long before touching down still jumps.
+        input_buffer_s: 0.2,
+    ),
+    crouch: (
+        // How far the body sinks (must stay below step_height_m so the capsule does not touch the ground).
+        sink_m: 0.2,
+    ),
+    // After a spawn or a placement the body is held still until ground is found below it within
+    // probe_m (an async terrain may still be building), at most timeout_s.
+    settle: (probe_m: 60.0, timeout_s: 25.0),
+)

@@ -200,6 +200,51 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 - Tests: pure + proptest per mode/modifier, headless app tests `logic/camera/tests.rs`, replay goldens
   `src/sdk/camera/golden.rs` vs `tests/camera_golden/*.ron` (`CAMERA_GOLDEN_UPDATE=1` regenerates on purpose).
 
+## Player and the Sentinel (`logic/player`, `logic/character`, `sdk/physics`, `sdk/animation`, `scene/characters/player`)
+
+- Two entities: the **player** (`logic::player::Player`: feet + yaw, intents, what the camera follows and
+  `PlayerView` reads) and its **physics body** (`PlayerBody(entity)` link; `sdk::physics::controller`:
+  bevy-tnua 0.33 floating capsule over Rapier, all rotations locked, own group `PLAYER_BODY`, invisible to
+  the camera probe). Rapier + Tnua run in `FixedUpdate` at `controller.ron` `physics.hz` (60);
+  `logic/player/body.rs` moves the player to the body interpolated (`overstep_fraction`) minus a smoothed feet
+  offset (ground distance while grounded, float height in the air). Facing (`logic/camera/facing.rs`) writes
+  the player's yaw; the body never turns.
+- Gameplay writes `CharacterCommand` (velocity m/s, jump held / latched press, crouch) in `GameSet::Logic`
+  (`logic/player/movement.rs`); the fixed steps feed Tnua and write `CharacterMotion` (grounded, crouching,
+  velocity, ground proximity, jump / landing counters). Facts: `MovementModeChanged` (Idle, Walk, Sprint,
+  Crouch, Air), `PlayerJumped`, `PlayerLanded` (once each, from the counters). A player without a body walks
+  kinematically (headless camera tests).
+- `PlacePlayerRequested` (contract C1) has one handler, `logic/player/body.rs::handle_place_requests`
+  (`PostUpdate`, before propagation): player transform (yaw only), body teleport, zero velocity / forces, a
+  fresh controller, `PlayerPlaced`; unknown entities: `warn!`. After a spawn or a placement the body is held
+  still (`SettleHold`) until ground is found below it (async terrain) or `settle.timeout_s`.
+- The rigged Sentinel: stage `sentinel_rig` ("Entering the world", `sdk/assets/handles/sentinel_rig.rs`:
+  `Rig/export/Sentinel_Rig.glb` + the two leg JSONs, loaded as validated `LegRig` assets by
+  `sdk/animation/rig/asset.rs`). `scene/characters/player/spawn.rs` spawns the glTF scene under the player
+  (`character.ron` `model`: raised 0.9514 m, turned 180 degrees); `sentinel.rs` binds it on
+  `WorldInstanceReady` (missing bones -> error, instance removed, the capsule stays) and builds the graph
+  (`sdk/animation/sentinel.rs`: body clips masked off the arms, relaxed arm poses masked to each arm,
+  footstep event-only clips). Every clip keys all 100 bones; the clips start at key 1 (1/24 s), so clip time
+  is driven by seeks over each loop's keys (no hold frame).
+- Blend rule: `sdk/animation/locomotion.rs` (pure; idle / walk / run by speed, phase-locked cycles at
+  `speed / stride` capped at `max_playback`, air with cancelled root drop, landing by impact speed, crouch);
+  state in `logic/character/animation` (`CharacterAnimation` on the player), applied by
+  `scene/characters/player/sentinel.rs`. Strides and contacts measured by `tests/rig_golden/measure_clips.py`.
+- Rig followers (`sdk/animation/rig/follow.rs`, `PostUpdate` after `AnimationSystems`, before propagation):
+  knee link from the knee through the JSON table, helpers = k x source, root height cancel. Maths ported from
+  `tools/part-viewer/leg_rig.html` (`rig/maths.rs`); golden test `rig/golden.rs` vs `tests/rig_golden/leg_cycles.ron`
+  (re-extract with `python -I -B tests/rig_golden/extract.py` after a rig export; no LFS needed by tests).
+- Self fade: `scene/characters/player/fade.rs` hides the body when the camera's `FadeAlpha` drops below
+  `self_fade.hide_below` (hysteresis); a dithered material is the planned upgrade.
+- Configs (embedded, validated, `DataError<T>` + fallback): `assets/config/controller.ron` (`ControllerTuning`:
+  physics rate, capsule, speeds, jump, crouch, settle) and `assets/config/character.ron` (`CharacterTuning`).
+- Dev (`--features dev`, `scene/characters/player/dev.rs`): `SENTINEL_AUTOWALK=idle:2,walk:3,sprint:2,jump:1,...`,
+  `SENTINEL_PLAYER_AT=<x>,<z>` (place on the terrain), `SENTINEL_SCREENSHOTS=<s>,..` (+ `SENTINEL_SCREENSHOT_DIR`),
+  `SENTINEL_EXIT_AFTER_SECS=<s>`, `SENTINEL_CAPSULE_ONLY=1`.
+- Tests: `sdk/physics/controller_tests.rs` (settle, acceleration, slopes, steps, jump apex, landing once,
+  placement, bumpy heightfield proptest), `logic/player/tests.rs` (C1 handler, facts), rig maths proptests,
+  golden, follower ordering, locomotion proptests.
+
 ## Libraries (Cargo.toml)
 
 Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<area>/`.

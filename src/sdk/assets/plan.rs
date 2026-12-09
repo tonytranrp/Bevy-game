@@ -171,6 +171,8 @@ pub enum CollectionKey {
     RegionCatalog,
     /// `handles::region::LoadedRegion`: the target region's manifest.
     RegionManifest,
+    /// `handles::sentinel_rig::SentinelRigAssets`: the rigged Sentinel glb + leg rules (owner: agent C, C6).
+    SentinelRig,
 }
 
 /// What to do when a stage's assets fail or stop progressing.

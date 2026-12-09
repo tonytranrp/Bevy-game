@@ -146,6 +146,16 @@
                     failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: false),
                 ),
                 (
+                    // The rigged Sentinel (glb ~155 MB + leg rules; owner: agent C). Skipped or failed = the
+                    // player keeps its capsule body.
+                    id: "sentinel_rig",
+                    label: "Sentinel",
+                    headline: "Waking the Sentinel",
+                    kind: Collections([SentinelRig]),
+                    weight: 4.0,
+                    failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 60.0, skippable: true),
+                ),
+                (
                     id: "level",
                     label: "Level",
                     headline: "Building the level",
