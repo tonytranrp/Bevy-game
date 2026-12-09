@@ -162,8 +162,8 @@ pub struct Suppression {
     pub target: String,
 }
 
-/// Rule 3: blanket lint suppressions: every `#![allow(...)]`, every `#![expect(dead_code ...)]`
-/// and every `expect(dead_code)` (also through `cfg_attr`) on a `mod` item.
+/// Rule 3: blanket lint suppressions: every `#![allow(...)]`, every `#![expect(dead_code ...)]`,
+/// and on a `mod` item every `allow(...)` and every `expect(dead_code)` (also through `cfg_attr`).
 pub fn blanket_suppressions(files: &[SourceFile]) -> Vec<Suppression> {
     let mut out = Vec::new();
     for file in files {
@@ -192,9 +192,9 @@ pub fn blanket_suppressions(files: &[SourceFile]) -> Vec<Suppression> {
             }
             let Some(name) = tokens.get(i + 1).filter(|t| t.is_ident()) else { continue };
             for (hash, text) in attribute_texts_before(tokens, i) {
-                let is_dead_code_expect =
-                    text.contains("expect(dead_code") || (text.starts_with("allow(") && text.contains("dead_code"));
-                if is_dead_code_expect {
+                // Any `allow` on a module (also through `cfg_attr`) silences the whole module, like `#![allow]`.
+                let allow = text.starts_with("allow(") || (text.starts_with("cfg_attr(") && text.contains("allow("));
+                if allow || text.contains("expect(dead_code") {
                     out.push(Suppression {
                         file: file.rel_path.clone(),
                         line: file.line(tokens[hash].offset),
@@ -488,6 +488,18 @@ nix = \"1\"
         let targets: Vec<&str> = found.iter().map(|s| s.target.as_str()).collect();
         assert_eq!(targets, ["inner", "mod a", "mod b"]);
         assert_eq!(found[1].line, 2);
+    }
+
+    #[test]
+    fn suppression_rule_finds_any_allow_on_a_mod_item() {
+        // An outer `allow` on a `mod` item silences the whole module exactly like an inner `#![allow]`.
+        let text = "#[allow(clippy::pedantic)]\nmod a;\n\
+                    #[cfg_attr(feature = \"x\", allow(unused))]\npub mod b;\n\
+                    #[expect(clippy::module_inception, reason = \"y\")]\nmod c;\n\
+                    #[allow(unused)]\nfn item_level_is_left_to_clippy() {}\n";
+        let found = blanket_suppressions(&[file("src/sdk/x.rs", text)]);
+        let targets: Vec<&str> = found.iter().map(|s| s.target.as_str()).collect();
+        assert_eq!(targets, ["mod a", "mod b"]);
     }
 
     #[test]
