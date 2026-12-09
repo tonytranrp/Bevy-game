@@ -1,15 +1,11 @@
 //! Autosaves (`save.ron`): every `autosave_interval_secs` of game time while playing (pause does not count),
 //! and right after each region arrival when `autosave_on_region_entry` is on, except the very first arrival of
-//! a session that did not load a save: launching the game and pressing Play starts a new game, and an instant
-//! autosave would overwrite the previous session's autosave before the player did anything. Both send an
-//! ordinary `SaveGameRequested` for the autosave slot, so they follow the same rules and facts as a manual save.
-//!
-//! Known limit: a new game's interval autosave still rotates the previous session's autosave into the slot's
-//! backups (`backups` in `save.ron`); a "new game / continue" choice in the menu should settle this.
+//! a new game (nothing happened yet, so it would only take a slot). Both send `AutosaveRequested`: the slot is
+//! chosen by `slots.rs` and is never one holding another game, so a new game never destroys an older save.
 
 use bevy::prelude::*;
 
-use crate::events::messages::save::SaveGameRequested;
+use crate::events::messages::save::AutosaveRequested;
 use crate::events::messages::world::RegionEntered;
 
 use crate::sdk::save::SavePolicy;
@@ -32,7 +28,7 @@ pub(super) fn autosave_on_interval(
     time: Res<Time<Virtual>>,
     policy: Res<SavePolicy>,
     mut clock: ResMut<AutosaveClock>,
-    mut requests: MessageWriter<SaveGameRequested>,
+    mut requests: MessageWriter<AutosaveRequested>,
 ) {
     if policy.autosave_interval_secs <= 0.0 {
         return;
@@ -40,7 +36,7 @@ pub(super) fn autosave_on_interval(
     clock.0 += time.delta_secs();
     if clock.0 >= policy.autosave_interval_secs {
         clock.0 = 0.0;
-        requests.write(SaveGameRequested { slot: policy.autosave_slot });
+        requests.write(AutosaveRequested);
     }
 }
 
@@ -50,7 +46,7 @@ pub(super) fn autosave_on_entry(
     policy: Res<SavePolicy>,
     mut clock: ResMut<AutosaveClock>,
     mut gate: ResMut<AutosaveGate>,
-    mut requests: MessageWriter<SaveGameRequested>,
+    mut requests: MessageWriter<AutosaveRequested>,
 ) {
     if entered.read().count() == 0 {
         return;
@@ -59,6 +55,6 @@ pub(super) fn autosave_on_entry(
     gate.arrivals = gate.arrivals.saturating_add(1);
     let fresh_start = gate.arrivals == 1 && !gate.loaded;
     if policy.autosave_on_region_entry && !fresh_start {
-        requests.write(SaveGameRequested { slot: policy.autosave_slot });
+        requests.write(AutosaveRequested);
     }
 }

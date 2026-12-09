@@ -49,6 +49,9 @@ fn presentation_app() -> App {
 /// A shipped manifest whose heightmap file does not exist (the "not baked yet" case).
 fn unbaked(mut manifest: RegionManifest) -> RegionManifest {
     manifest.terrain.heightmap = "Regions/TestRegion/terrain/not_baked.r16".to_owned();
+    // Nothing generated: no splat maps, no water surfaces either.
+    manifest.terrain.splat_maps = None;
+    manifest.terrain.water = None;
     manifest
 }
 

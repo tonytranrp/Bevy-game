@@ -64,7 +64,8 @@ impl WorldClock {
 
     /// The calendar day (with its fraction) for the sun path.
     pub fn day_of_year(&self, config: &WorldClockConfig) -> f64 {
-        let day = (u64::from(config.start_day_of_year) + self.day) % u64::from(DAYS_PER_YEAR);
+        let year = u64::from(DAYS_PER_YEAR);
+        let day = (u64::from(config.start_day_of_year) % year + self.day % year) % year;
         u64_to_f64(day) + self.fraction
     }
 
@@ -90,17 +91,18 @@ impl WorldClock {
         while u64_to_f64(k) <= whole_days {
             let base = u64_to_f64(k);
             if k > 0 && base > start && base <= end {
-                crossings.push(ClockCrossing::NewDay { day: self.day + k });
+                crossings.push(ClockCrossing::NewDay { day: self.day.saturating_add(k) });
             }
             for (threshold, phase) in config.phases.starts() {
                 let at = base + threshold;
                 if at > start && at <= end {
-                    crossings.push(ClockCrossing::Phase { phase, day: self.day + k });
+                    crossings.push(ClockCrossing::Phase { phase, day: self.day.saturating_add(k) });
                 }
             }
             k += 1;
         }
-        self.day += f64_to_u64_saturating(whole_days);
+        // Saturating: a day count near `u64::MAX` (only a hand-made save; validation refuses it) stops there.
+        self.day = self.day.saturating_add(f64_to_u64_saturating(whole_days));
         self.fraction = (end - whole_days).clamp(0.0, 1.0 - f64::EPSILON);
         self.elapsed_secs += secs;
         self.delta_secs = secs;

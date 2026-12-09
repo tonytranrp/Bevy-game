@@ -37,6 +37,8 @@ pub struct LoadingStageState {
     pub status: StageStatus,
     /// Automatic attempts used since the last manual retry.
     pub attempts: u32,
+    /// Stalls so far (never reset): each doubles the stall timeout (`policy::stall_timeout`).
+    pub stalls: u32,
     /// 0.0..=1.0 for this stage.
     pub fraction: f32,
     /// Real time the stage first started (for `LoadingStageCompleted::secs`).
@@ -88,6 +90,7 @@ impl LoadingStageState {
             show_item_counts: plan.show_item_counts,
             status: StageStatus::Pending,
             attempts: 0,
+            stalls: 0,
             fraction: 0.0,
             started_at_secs: None,
             resumed_at_secs: None,
@@ -322,8 +325,10 @@ fn follow_assets(
     }
     let last_change = summary.map_or(0.0, |summary| summary.last_change_secs);
     let running_since = stage.resumed_at_secs.unwrap_or(now);
-    if policy::is_stalled(last_change, running_since, now, &stage.policy) {
-        return Outcome::Failed(StageFailure::Stalled { secs: stage.policy.stall_timeout_secs });
+    let timeout = policy::stall_timeout(&stage.policy, stage.stalls);
+    if policy::is_stalled(last_change, running_since, now, timeout) {
+        stage.stalls = stage.stalls.saturating_add(1);
+        return Outcome::Failed(StageFailure::Stalled { secs: timeout });
     }
     Outcome::Continue
 }

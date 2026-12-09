@@ -6,6 +6,9 @@
 //! - `SENTINEL_AUTO_LOAD_SLOT=<n>`: on the first region arrival, load slot `n` (once).
 //! - `SENTINEL_AUTO_EXIT_SECS=<s>`: quit `s` real seconds after the first region arrival, once no save or load is
 //!   running.
+//! - `SENTINEL_CONTINUE=1`: "Play = continue the newest save" as in release builds (`slots.rs`). Without it a dev
+//!   run always starts a new game at the start region (automated runs stay reproducible); its autosaves still
+//!   never touch another game's slot.
 //!
 //! Every `GameSaved` / `GameLoaded` logs a one-line world summary (clock, weather, unlocks, sites, inventory,
 //! player spot) so two runs can be compared.
@@ -28,6 +31,7 @@ const SAVE_SLOT: &str = "SENTINEL_AUTO_SAVE_SLOT";
 const SAVE_SECS: &str = "SENTINEL_AUTO_SAVE_SECS";
 const LOAD_SLOT: &str = "SENTINEL_AUTO_LOAD_SLOT";
 const EXIT_SECS: &str = "SENTINEL_AUTO_EXIT_SECS";
+const CONTINUE: &str = "SENTINEL_CONTINUE";
 /// Default delay of the automatic save (real seconds after the first arrival).
 const DEFAULT_SAVE_SECS: f32 = 5.0;
 
@@ -57,6 +61,10 @@ pub(super) fn plugin(app: &mut App) {
     };
     if dev.save.is_some() || dev.load.is_some() || dev.exit_after.is_some() {
         info!("dev saves: {dev:?}");
+    }
+    let continue_wanted = env_number::<u8>(CONTINUE) == Some(1);
+    if let Some(mut session) = app.world_mut().get_resource_mut::<super::slots::SaveSession>() {
+        session.continue_pending = continue_wanted;
     }
     // Before the save orders are handled, so an automatic load is never raced by the arrival autosave.
     app.insert_resource(dev)

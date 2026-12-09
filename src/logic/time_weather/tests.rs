@@ -338,3 +338,65 @@ fn wind_bands_need_hysteresis_to_move() {
     let south = blowing_towards(0.0);
     assert!((south - Vec2::new(0.0, 1.0)).length() < 1e-5, "a north wind blows south (+z)");
 }
+
+/// F7: a weather end far in the past (a hand-edited save, or f64 rounding at huge times) never hangs the frame.
+#[test]
+fn weather_catch_up_is_bounded() {
+    let config = WeatherConfig::embedded().expect("weather config");
+    let all = odds(&WeatherKind::ALL.map(|kind| (kind, 1.0)));
+    let only_fog = odds(&[(WeatherKind::Fog, 1.0)]);
+    for (ends_at, now, odds) in
+        [(-1e300, 0.0, &all), (0.0, 1e300, &all), (-1e12, 1e12, &all), (0.0, 1e9, &all), (0.0, 1e9, &only_fog)]
+    {
+        let mut state = WeatherState::new_game(3);
+        state.ends_at_secs = ends_at;
+        let changes = state.advance_to(now, odds, &config);
+        assert!(state.ends_at_secs > now, "caught up: ends {} now {now}", state.ends_at_secs);
+        assert!(changes.len() <= super::weather::MAX_ROLLS_PER_ADVANCE + 1, "{}", changes.len());
+    }
+}
+
+/// F7: a day count near the top of `u64` never overflows (debug builds would panic).
+#[test]
+fn huge_day_counts_saturate() {
+    let config = clock_config();
+    let mut clock = WorldClock::new_game(&config);
+    clock.day = u64::MAX - 1;
+    let crossings = clock.advance(config.day_length_secs * 3.5, &config);
+    assert_eq!(clock.day, u64::MAX);
+    assert!(!crossings.is_empty());
+    let day_of_year = clock.day_of_year(&config);
+    assert!(day_of_year.is_finite() && day_of_year >= 0.0);
+}
+
+/// F6: a loaded save shows its weather at once: no blend from calm skies, no drying of a wet ground.
+#[test]
+fn a_loaded_storm_shows_at_once() {
+    use crate::logic::world::persist::{capture, restore};
+
+    let mut app = world_app();
+    app.update();
+    enter_region(&mut app, test_region(), "test_spawn");
+    let storm = app.world().resource::<WeatherConfig>().kind(WeatherKind::Storm).expect("storm tuning").targets;
+    {
+        let world = app.world_mut();
+        let now = world.resource::<WorldClock>().elapsed_secs;
+        let mut weather = world.resource_mut::<WeatherState>();
+        weather.current = WeatherKind::Storm;
+        weather.ends_at_secs = now + 1000.0;
+        weather.blend_from = storm;
+        world.resource_mut::<WeatherBlend>().wetness = 0.9;
+    }
+    let saved = capture(app.world());
+
+    let mut fresh = world_app();
+    fresh.update();
+    restore(fresh.world_mut(), &saved);
+    let blend = *fresh.world().resource::<WeatherBlend>();
+    assert!((blend.rain - storm.rain).abs() < 1e-4, "right after the load: {blend:?}");
+    enter_region(&mut fresh, test_region(), "test_spawn");
+    let blend = *fresh.world().resource::<WeatherBlend>();
+    assert!((blend.rain - storm.rain).abs() < 1e-4, "after arriving: {blend:?} vs {storm:?}");
+    assert!((blend.cloud_cover - storm.cloud_cover).abs() < 1e-4, "{blend:?}");
+    assert!(blend.wetness >= 0.9 - 1e-4, "the ground stays wet: {blend:?}");
+}

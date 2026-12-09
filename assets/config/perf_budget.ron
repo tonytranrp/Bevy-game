@@ -12,6 +12,8 @@
     terrain_timeout_secs: 180.0,
     // Fixed camera spots of assets/config/camera.ron `spots` to visit, in order.
     spots: [0, 1, 2, 3],
+    // Then the gameplay orbit camera behind the player (default distance), where the body is biggest.
+    orbit_spot: true,
     // Whole frame: 60 fps.
     frame: (statistic: P95, limit_ms: 16.6),
     // Main-thread CPU time of one main-world update (First .. Last): "CPU main thread under 8 ms".
@@ -19,17 +21,21 @@
     // Sum of every top-level GPU pass (needs GPU timestamps: Vulkan / DX12).
     gpu_total: (statistic: P95, limit_ms: 16.6),
     // The GPU split of the plan. `passes`: substrings of Bevy render pass names whose GPU times
-    // add up to the item. Items without passes (content inside the main passes) cannot be split
-    // by pass and are reported as N/A until they get their own passes or markers.
+    // add up to the item. `ablate`: content drawn inside the shared passes, measured by hiding it at
+    // the same spot (cost = GPU total with - without; its shadows included). Items with neither are
+    // reported as N/A until their content exists.
     gpu: [
         (name: "shadows", limit_ms: 3.0, passes: ["shadow"]),
-        (name: "terrain", limit_ms: 1.5, passes: []),
+        (name: "terrain", limit_ms: 1.5, passes: [], ablate: Some(Terrain)),
         (name: "grass_trees_rocks", limit_ms: 4.5, passes: []),
-        (name: "structures_props_characters", limit_ms: 2.5, passes: []),
+        // Characters only so far (the player body, its shadow proxy included); structures and props later.
+        (name: "structures_props_characters", limit_ms: 2.5, passes: [], ablate: Some(PlayerBody)),
         (name: "water", limit_ms: 1.0, passes: []),
         (name: "sky_fog_volumetrics", limit_ms: 1.5, passes: ["atmosphere", "sky", "fog", "volumetric"]),
         (name: "post_and_ui", limit_ms: 1.5, passes: ["tonemap", "bloom", "taa", "smaa", "fxaa", "upscal", "ui", "dof", "contrast"]),
     ],
     // Planned headroom of the 16.6 ms GPU frame (reported, not measured).
     gpu_headroom_ms: 1.1,
+    // Frames to settle after hiding / showing ablated content before sampling.
+    ablation_warmup_frames: 30,
 )

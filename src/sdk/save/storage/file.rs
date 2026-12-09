@@ -7,16 +7,28 @@
 //!    and read it back to compare;
 //! 3. stage the current `<file>`: if it passes the caller's validity check (a game save: a valid envelope with
 //!    a decodable payload of a supported version; the settings file: parsable settings) it is copied to
-//!    `<file>.bak.tmp`; if it is damaged or from a newer build it is copied aside as `<file>.corrupt-<n>` (kept for
+//!    `<file>.bak.tmp` and that copy is synced (`sync_all`) before anything is renamed; if it is damaged or from a newer build it is copied aside as `<file>.corrupt-<n>` (kept for
 //!    support, never made a backup, so it cannot push a good backup out); if it cannot be read at all (locked,
 //!    no permission) the write stops here and nothing changes;
 //! 4. `std::fs::rename(<file>.tmp, <file>)`, which replaces the target in one step. On Windows (Rust 1.97) that is
 //!    `MoveFileExW(MOVEFILE_REPLACE_EXISTING)` (falling back to `FileRenameInfoEx` with POSIX semantics), a
-//!    same-volume metadata operation; on Unix `rename(2)`, atomic by POSIX, after which the folder is synced.
+//!    same-volume metadata operation; on Unix `rename(2)`, atomic by POSIX. The folder is then synced (below).
 //!    If the rename fails (e.g. the file is held open by another program) the staged copy is dropped and the
 //!    backups are untouched;
-//! 5. only then rotate the backups: `<file>.bak<k>` -> `<file>.bak<k+1>` (the oldest falls off) and the staged
-//!    copy becomes `<file>.bak1`.
+//! 5. only then rotate the backups: `<file>.bak<k>` -> `<file>.bak<k+1>` and the staged copy becomes
+//!    `<file>.bak1`. Only the run of valid backups in front of the first gap moves: a missing backup is a gap, a
+//!    damaged one (or one from a newer build) is set aside as `<file>.corrupt-<n>` and becomes the gap, so a
+//!    damaged backup never moves over a good older one. Without a gap the oldest falls off.
+//!
+//! After the rotation the folder is synced again.
+//!
+//! Durability (what survives a power loss), honestly: file contents are flushed with `File::sync_all`
+//! (`fsync` / `FlushFileBuffers`) before they are renamed into place, so a renamed file is never empty or
+//! half-written. Renames are made durable with [`sync_folder`]: on Unix `fsync` of the folder; on Windows
+//! `FlushFileBuffers` on a folder handle (opened with `FILE_FLAG_BACKUP_SEMANTICS` and write access; NTFS also
+//! journals renames on its own). Both are best effort: a platform or file system that refuses only logs at debug
+//! level, the data is still written. A crash between two renames of the rotation can cost one backup, never the
+//! committed main file.
 //!
 //! Leftover `.tmp` / `.bak.tmp` files from a crash are never read and are overwritten by the next write.
 //! [`read_first_valid`] reads the file (size-limited), checks the envelope and the caller's decoding and, when the
@@ -132,6 +144,14 @@ fn stage_current(path: &Path, check: ValidFile, max_bytes: u64, backups: u32) ->
         }
         let staged = sibling(path, ".bak.tmp");
         fs::copy(path, &staged)?;
+        // A read-only current file (the player or a sync tool set it) copies its flag: on Windows that would make
+        // the staged copy impossible to sync, and the backup it becomes impossible to replace later.
+        writable(&staged)?;
+        // The copy must be on disk before the rotation renames it over an older backup.
+        if let Err(error) = sync_file(&staged) {
+            let _ = fs::remove_file(&staged);
+            return Err(error);
+        }
         return Ok(Staged::Backup(staged));
     }
     let aside = corrupt_name(path);
@@ -144,17 +164,71 @@ fn stage_current(path: &Path, check: ValidFile, max_bytes: u64, backups: u32) ->
     Ok(Staged::SetAside)
 }
 
-/// Step 5 of the module doc.
-fn rotate_backups(path: &Path, staged: &Path, backups: u32) -> Result<(), StorageError> {
-    for k in (1..backups).rev() {
-        let from = backup_path(path, k);
-        if from.exists() {
-            fs::rename(&from, backup_path(path, k + 1))?;
+/// The first backup index (1-based, at most `backups`) that is free for the rotation: missing, or damaged (then
+/// set aside first). `backups` when every backup is valid (the oldest falls off).
+fn first_gap(path: &Path, check: ValidFile, max_bytes: u64, backups: u32) -> Result<u32, StorageError> {
+    for k in 1..=backups {
+        let backup = backup_path(path, k);
+        match read_limited(&backup, max_bytes) {
+            Err(StorageError::NotFound) => return Ok(k),
+            Ok(bytes) if check(&bytes) => {}
+            Ok(_) | Err(StorageError::Corrupt { .. }) => {
+                let aside = set_aside(&backup)?;
+                bevy::log::warn!("{} was damaged; kept as {}", backup.display(), aside.display());
+                return Ok(k);
+            }
+            Err(error) => return Err(error),
         }
+    }
+    Ok(backups)
+}
+
+/// Step 5 of the module doc.
+fn rotate_backups(
+    path: &Path,
+    staged: &Path,
+    check: ValidFile,
+    max_bytes: u64,
+    backups: u32,
+) -> Result<(), StorageError> {
+    let gap = first_gap(path, check, max_bytes, backups)?;
+    for k in (1..gap).rev() {
+        fs::rename(backup_path(path, k), backup_path(path, k + 1))?;
+        crash_point(Step::Rotated(k));
     }
     fs::rename(staged, backup_path(path, 1))?;
     Ok(())
 }
+
+/// The points of [`write_atomic`] a test can stop it at (see `crash_point`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Step {
+    /// `.tmp` written and synced.
+    TmpWritten,
+    /// The current file staged (`.bak.tmp` or `.corrupt-<n>`).
+    Staged,
+    /// `.tmp` renamed over the file.
+    Committed,
+    /// `.bak<k>` moved to `.bak<k+1>`.
+    Rotated(u32),
+    /// The staged copy became `.bak1`.
+    Done,
+}
+
+#[cfg(test)]
+thread_local! {
+    /// The step at which [`write_atomic`] stops dead on this thread (tests: a crash or power cut there).
+    pub(super) static CRASH_AT: std::cell::Cell<Option<Step>> = const { std::cell::Cell::new(None) };
+}
+
+/// Tests: unwinds out of the writer at the chosen step, leaving the files exactly as a crash would.
+#[cfg(test)]
+fn crash_point(step: Step) {
+    assert!(CRASH_AT.with(std::cell::Cell::get) != Some(step), "simulated crash at {step:?}");
+}
+
+#[cfg(not(test))]
+fn crash_point(_step: Step) {}
 
 /// Writes `bytes` to `path` crash-safely, keeping `backups` older versions (see the module doc). `check` and
 /// `max_bytes` decide whether the current file is good enough to become a backup; `max_bytes` also caps `bytes`.
@@ -184,7 +258,9 @@ pub fn write_atomic(
     if fs::read(&tmp)? != bytes {
         return Err(StorageError::Corrupt { reason: "the written file reads back differently".to_owned() });
     }
+    crash_point(Step::TmpWritten);
     let staged = stage_current(path, check, max_bytes, backups)?;
+    crash_point(Step::Staged);
     if let Err(error) = fs::rename(&tmp, path) {
         if let Staged::Backup(copy) = &staged {
             let _ = fs::remove_file(copy);
@@ -192,159 +268,68 @@ pub fn write_atomic(
         return Err(error.into());
     }
     sync_folder(path);
+    crash_point(Step::Committed);
     if let Staged::Backup(copy) = staged {
         // The new file is committed; a failed rotation only costs a backup, so it is logged, not returned.
-        if let Err(error) = rotate_backups(path, &copy, backups) {
+        if let Err(error) = rotate_backups(path, &copy, check, max_bytes, backups) {
             bevy::log::warn!("{}: backups not rotated: {error}", path.display());
         }
+        sync_folder(path);
     }
+    crash_point(Step::Done);
     Ok(())
 }
 
-/// Makes the rename durable where the platform needs it (Unix: fsync the folder). Best effort.
-fn sync_folder(path: &Path) {
-    #[cfg(unix)]
-    if let Some(folder) = path.parent()
-        && let Ok(handle) = fs::File::open(folder)
+/// Clears a copied read-only flag (Windows only: on Unix the folder decides about renames, and clearing the flag
+/// there would make the file writable for everyone).
+fn writable(path: &Path) -> Result<(), StorageError> {
+    #[cfg(windows)]
     {
-        let _ = handle.sync_all();
+        let mut permissions = fs::metadata(path)?.permissions();
+        if permissions.readonly() {
+            #[expect(clippy::permissions_set_readonly_false, reason = "Windows: only clears the read-only attribute")]
+            permissions.set_readonly(false);
+            fs::set_permissions(path, permissions)?;
+        }
     }
-    #[cfg(not(unix))]
+    #[cfg(not(windows))]
     let _ = path;
+    Ok(())
 }
 
-#[cfg(test)]
-mod tests {
-    use super::super::envelope::seal;
-    use super::*;
+/// Flushes a file's contents to the disk (write access is needed for `FlushFileBuffers` on Windows).
+pub fn sync_file(path: &Path) -> Result<(), StorageError> {
+    fs::OpenOptions::new().write(true).open(path)?.sync_all()?;
+    Ok(())
+}
 
-    const MAX: u64 = 1 << 20;
-
-    fn file(payload: &str) -> Vec<u8> {
-        seal("game", 1, "0.1.0", payload.as_bytes())
+/// Flushes the folder holding `path`, so renames inside it survive a power loss (see the module doc).
+pub fn sync_folder_of(path: &Path) -> Result<(), StorageError> {
+    let Some(folder) = path.parent().filter(|folder| !folder.as_os_str().is_empty()) else {
+        return Ok(());
+    };
+    #[cfg(unix)]
+    fs::File::open(folder)?.sync_all()?;
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        /// `FILE_FLAG_BACKUP_SEMANTICS`: needed to open a folder handle.
+        const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
+        fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+            .open(folder)?
+            .sync_all()?;
     }
+    #[cfg(not(any(unix, windows)))]
+    let _ = folder;
+    Ok(())
+}
 
-    fn game(bytes: &[u8]) -> bool {
-        open(bytes, "game").is_ok()
-    }
-
-    /// The payload and the backup used, through the generic reader.
-    fn read(path: &Path, backups: u32) -> Result<(Vec<u8>, Option<u32>), StorageError> {
-        read_first_valid(path, "game", MAX, backups, |_, payload| Ok(payload.to_vec()))
-    }
-
-    fn payload(path: &Path) -> Vec<u8> {
-        read_one(path, "game", MAX).map(|(_, payload)| payload).unwrap_or_default()
-    }
-
-    #[test]
-    fn writes_replace_and_rotate_backups() {
-        let dir = tempfile::tempdir().expect("temp dir");
-        let path = dir.path().join("saves").join("slot_0.sav");
-        assert_eq!(read(&path, 2), Err(StorageError::NotFound));
-        for generation in 1..=4 {
-            write_atomic(&path, &file(&format!("gen {generation}")), game, MAX, 2).expect("write");
-        }
-        assert_eq!(read(&path, 2), Ok((b"gen 4".to_vec(), None)));
-        assert_eq!(payload(&backup_path(&path, 1)), b"gen 3");
-        assert_eq!(payload(&backup_path(&path, 2)), b"gen 2");
-        assert!(!backup_path(&path, 3).exists(), "only two backups are kept");
-        assert!(!sibling(&path, ".tmp").exists() && !sibling(&path, ".bak.tmp").exists());
-    }
-
-    #[test]
-    fn a_crash_leftover_tmp_is_ignored() {
-        let dir = tempfile::tempdir().expect("temp dir");
-        let path = dir.path().join("slot_1.sav");
-        write_atomic(&path, &file("good"), game, MAX, 1).expect("write");
-        // A crash in the middle of the next save: a half-written temp file stays behind.
-        let half = file("newer progress");
-        fs::write(sibling(&path, ".tmp"), half.get(..half.len() / 2).expect("half")).expect("leftover");
-        fs::write(sibling(&path, ".bak.tmp"), b"half a backup").expect("leftover");
-        assert_eq!(read(&path, 1), Ok((b"good".to_vec(), None)), "the previous save still loads");
-        write_atomic(&path, &file("next"), game, MAX, 1).expect("the next save overwrites the leftovers");
-        assert_eq!(read(&path, 1), Ok((b"next".to_vec(), None)));
-        assert_eq!(payload(&backup_path(&path, 1)), b"good");
-    }
-
-    #[test]
-    fn damage_falls_back_to_a_backup_and_is_never_rotated_in() {
-        let dir = tempfile::tempdir().expect("temp dir");
-        let path = dir.path().join("slot_2.sav");
-        write_atomic(&path, &file("old"), game, MAX, 1).expect("write");
-        write_atomic(&path, &file("new"), game, MAX, 1).expect("write");
-        let mut bytes = fs::read(&path).expect("read");
-        if let Some(last) = bytes.last_mut() {
-            *last ^= 0x20;
-        }
-        fs::write(&path, &bytes).expect("damage");
-        assert_eq!(read(&path, 1), Ok((b"old".to_vec(), Some(1))));
-        assert!(matches!(read(&path, 0), Err(StorageError::Corrupt { .. })), "without backups the damage is reported");
-
-        // The next save keeps the good backup and keeps a copy of the damaged file for support.
-        write_atomic(&path, &file("fresh"), game, MAX, 1).expect("write");
-        assert_eq!(payload(&backup_path(&path, 1)), b"old");
-        assert_eq!(fs::read(sibling(&path, ".corrupt-1")).ok(), Some(bytes), "damaged file kept for support");
-        assert_eq!(read(&path, 1), Ok((b"fresh".to_vec(), None)));
-    }
-
-    #[test]
-    fn a_payload_that_does_not_decode_falls_back_too() {
-        let dir = tempfile::tempdir().expect("temp dir");
-        let path = dir.path().join("slot_5.sav");
-        write_atomic(&path, &file("good"), game, MAX, 1).expect("write");
-        write_atomic(&path, &file("bad payload"), game, MAX, 1).expect("write");
-        let decoded = read_first_valid(&path, "game", MAX, 1, |_, payload| {
-            if payload == b"good" { Ok("decoded") } else { Err(StorageError::Corrupt { reason: "bad".to_owned() }) }
-        });
-        assert_eq!(decoded, Ok(("decoded", Some(1))));
-    }
-
-    #[test]
-    fn newer_and_oversized_files() {
-        let dir = tempfile::tempdir().expect("temp dir");
-        let path = dir.path().join("slot_3.sav");
-        write_atomic(&path, &file("old"), game, MAX, 1).expect("write");
-        let newer = String::from_utf8_lossy(&file("from the future")).replacen("SENTINELSAVE 1", "SENTINELSAVE 7", 1);
-        fs::write(&path, newer.as_bytes()).expect("newer");
-        assert_eq!(
-            read(&path, 1),
-            Err(StorageError::UnsupportedVersion { found: 7, supported: 1 }),
-            "no silent fallback"
-        );
-        assert!(
-            matches!(read_first_valid(&path, "game", 8, 0, |_, _| Ok(())), Err(StorageError::Corrupt { .. })),
-            "size limit"
-        );
-        write_atomic(&path, &file("after downgrade"), game, MAX, 1).expect("write");
-        assert_eq!(
-            fs::read(sibling(&path, ".corrupt-1")).ok(),
-            Some(newer.into_bytes()),
-            "the newer file is kept, not destroyed"
-        );
-        assert!(!backup_path(&path, 1).exists(), "and never became a backup");
-
-        let big = file(&"x".repeat(2000));
-        assert!(
-            matches!(write_atomic(&path, &big, game, 1024, 1), Err(StorageError::Corrupt { .. })),
-            "never write what cannot be read"
-        );
-        assert_eq!(read(&path, 1), Ok((b"after downgrade".to_vec(), None)), "the slot is unchanged");
-    }
-
-    #[test]
-    fn a_failed_commit_changes_nothing() {
-        let dir = tempfile::tempdir().expect("temp dir");
-        let path = dir.path().join("slot_4.sav");
-        write_atomic(&path, &file("one"), game, MAX, 2).expect("write");
-        write_atomic(&path, &file("two"), game, MAX, 2).expect("write");
-        // The current file cannot be read (a folder in its place stands in for a file locked by another program):
-        // the write stops before anything moves.
-        let blocked = dir.path().join("slot_blocked.sav");
-        fs::create_dir_all(&blocked).expect("folder");
-        assert!(write_atomic(&blocked, &file("never"), game, MAX, 2).is_err());
-        assert!(!backup_path(&blocked, 1).exists() && !sibling(&blocked, ".bak.tmp").exists());
-        assert_eq!(read(&path, 2), Ok((b"two".to_vec(), None)));
-        assert_eq!(payload(&backup_path(&path, 1)), b"one");
+/// [`sync_folder_of`], best effort (a refusal is logged at debug level only).
+fn sync_folder(path: &Path) {
+    if let Err(error) = sync_folder_of(path) {
+        bevy::log::debug!("{}: folder not synced: {error}", path.display());
     }
 }

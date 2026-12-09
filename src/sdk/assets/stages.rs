@@ -6,7 +6,7 @@
 
 use std::collections::HashSet;
 
-use bevy::asset::AssetPath;
+use bevy::asset::{AssetPath, LoadState};
 use bevy::prelude::*;
 use bevy_asset_loader::{asset_collection::AssetCollection, dynamic_asset::DynamicAssets};
 
@@ -17,6 +17,7 @@ use crate::sdk::assets::handles::{
     game::GameAssets,
     menu::MenuSceneAssets,
     region::{check_region_catalog, insert_loaded_region, request_region_manifest},
+    sentinel_lod::SentinelLodAssets,
     sentinel_rig::SentinelRigAssets,
     ui::UiFonts,
     visor::VisorMask,
@@ -85,6 +86,7 @@ pub fn finish_stage(kind: StageKind) -> impl Command {
                 CollectionKey::RegionCatalog => {}
                 CollectionKey::RegionManifest => insert_loaded_region(world),
                 CollectionKey::SentinelRig => insert_collection::<SentinelRigAssets>(world),
+                CollectionKey::SentinelLod => insert_collection::<SentinelLodAssets>(world),
             }
         }
     }
@@ -119,10 +121,12 @@ pub fn apply_skip_fallback(kind: StageKind) -> impl Command {
     }
 }
 
-/// Asks the asset server to load every failed item of `stage` again. The root file
-/// of each failed path is reloaded (a glTF reload also re-requests its failed
-/// dependencies, e.g. a texture). The items go back to `Loading`.
-pub fn retry_failed_items(stage: Entity) -> impl Command {
+/// Asks the asset server to load every unfinished item of `stage` again: the failed ones and the ones whose own
+/// file never finished loading (a stalled stage has no failed item: a hung loader is restarted). The root file of
+/// each path is reloaded (a forced load: a new load task even while the old one still runs; a glTF reload also
+/// re-requests its failed dependencies, e.g. a texture). An item whose file loaded and that only waits for its
+/// dependencies is left alone (reloading it would only throw that work away). The items go back to `Loading`.
+pub fn retry_unfinished_items(stage: Entity) -> impl Command {
     move |world: &mut World| {
         let Some(server) = world.get_resource::<AssetServer>().cloned() else {
             return;
@@ -137,7 +141,8 @@ pub fn retry_failed_items(stage: Entity) -> impl Command {
         let mut reloaded: HashSet<String> = HashSet::new();
         let mut failures_now = Vec::new();
         for (index, item) in tracked.0.iter_mut().enumerate() {
-            if !matches!(item.status, ItemStatus::Failed(_)) {
+            let file_loaded = matches!(server.get_load_state(item.handle.id()), Some(LoadState::Loaded));
+            if item.status == ItemStatus::Loaded || (item.status == ItemStatus::Loading && file_loaded) {
                 continue;
             }
             if let Some(error) = failure_of(&server, item.handle.id()) {
@@ -175,6 +180,7 @@ fn load_collections(world: &mut World, keys: &[CollectionKey]) -> Result<Tracked
                 request_region_manifest(world)?.0.into_iter().map(|item| item.handle).collect()
             }
             CollectionKey::SentinelRig => typed_handles::<SentinelRigAssets>(world),
+            CollectionKey::SentinelLod => typed_handles::<SentinelLodAssets>(world),
         });
     }
     Ok(TrackedAssets::from_handles(&server, handles))
@@ -268,12 +274,79 @@ mod tests {
         panic!("{what}: not reached within {max_updates} updates");
     }
 
+    /// An asset whose first load never finishes (a hung loader or a dead IO thread); later loads succeed.
+    #[derive(Asset, TypePath, Debug)]
+    struct Stuck;
+
+    #[derive(TypePath, Default)]
+    struct StuckLoader {
+        attempts: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+    }
+
+    impl bevy::asset::AssetLoader for StuckLoader {
+        type Asset = Stuck;
+        type Settings = ();
+        type Error = std::io::Error;
+
+        async fn load(
+            &self,
+            _reader: &mut dyn bevy::asset::io::Reader,
+            _settings: &Self::Settings,
+            _load_context: &mut bevy::asset::LoadContext<'_>,
+        ) -> Result<Self::Asset, Self::Error> {
+            if self.attempts.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 0 {
+                std::future::pending::<()>().await;
+            }
+            Ok(Stuck)
+        }
+
+        fn extensions(&self) -> &[&str] {
+            &["stuck"]
+        }
+    }
+
+    /// F4: retrying a stalled stage restarts the items still loading (a stall has no failed item), so a load
+    /// that hung can finish on the retry.
+    #[test]
+    fn retry_restarts_a_stalled_load() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        std::fs::write(dir.path().join("hung.stuck"), b"x").expect("write");
+        let loader = StuckLoader::default();
+        let attempts = loader.attempts.clone();
+        let mut app = App::new();
+        app.add_plugins((TaskPoolPlugin::default(), test_asset_plugin(&dir), TimePlugin))
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(100)))
+            .init_asset::<Stuck>()
+            .register_asset_loader(loader)
+            .add_plugins(tracking::plugin);
+        let server = app.world().resource::<AssetServer>().clone();
+        let handle: Handle<Stuck> = server.load("hung.stuck");
+        let tracked = TrackedAssets::from_handles(&server, vec![handle.untyped()]);
+        let stage = app.world_mut().spawn((tracked, TrackedSummary::default())).id();
+
+        let started = attempts.clone();
+        update_until(&mut app, 100_000, "first attempt started", move |_| {
+            started.load(std::sync::atomic::Ordering::SeqCst) >= 1
+        });
+        for _ in 0..20 {
+            app.update();
+        }
+        assert_eq!(item_status(app.world(), stage), ItemStatus::Loading, "stalled: nothing failed, nothing loads");
+
+        app.world_mut().commands().queue(retry_unfinished_items(stage));
+        app.world_mut().flush();
+        update_until(&mut app, 100_000, "loaded after the retry", |world| {
+            item_status(world, stage) == ItemStatus::Loaded
+        });
+        assert_eq!(attempts.load(std::sync::atomic::Ordering::SeqCst), 2, "the retry started a second load");
+    }
+
     fn item_status(world: &World, stage: Entity) -> ItemStatus {
         world.get::<TrackedAssets>(stage).expect("tracked").0.first().expect("one item").status.clone()
     }
 
     /// PLAN R1: a glTF whose texture is missing fails (as a dependency failure of the
-    /// root glTF); after the texture appears, `retry_failed_items` must bring it to
+    /// root glTF); after the texture appears, `retry_unfinished_items` must bring it to
     /// `Loaded`. Also pins down why parts track the root and not `#Scene0`.
     #[test]
     fn retry_reloads_failed_dependency() {
@@ -313,7 +386,7 @@ mod tests {
         );
 
         std::fs::write(dir.path().join("tex.jpg"), real_texture()).expect("write texture");
-        app.world_mut().commands().queue(retry_failed_items(stage));
+        app.world_mut().commands().queue(retry_unfinished_items(stage));
         app.world_mut().flush();
         assert_eq!(item_status(app.world(), stage), ItemStatus::Loading);
 
@@ -343,14 +416,14 @@ mod tests {
         update_until(&mut app, 100_000, "first failure", failed);
 
         // Retry while still missing: fails again (fresh error), not stuck in Loading.
-        app.world_mut().commands().queue(retry_failed_items(stage));
+        app.world_mut().commands().queue(retry_unfinished_items(stage));
         app.world_mut().flush();
         update_until(&mut app, 100_000, "second failure", failed);
         assert!(app.world().get::<TrackedAssets>(stage).expect("tracked").0[0].newly_failed);
 
         std::fs::write(dir.path().join("spec.json"), r#"{ "format": "cape-cloth-spec", "version": 1 }"#)
             .expect("write spec");
-        app.world_mut().commands().queue(retry_failed_items(stage));
+        app.world_mut().commands().queue(retry_unfinished_items(stage));
         app.world_mut().flush();
         update_until(&mut app, 100_000, "loaded after retry", |world| item_status(world, stage) == ItemStatus::Loaded);
         let summary = app.world().get::<TrackedSummary>(stage).expect("summary");

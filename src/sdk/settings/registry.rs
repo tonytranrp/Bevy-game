@@ -80,6 +80,14 @@ pub trait SettingsSection: 'static {
     /// Sets one field from RON text (use [`settings_fields!`]).
     fn set_field(data: &mut Self::Data, field: &str, value: &str) -> Result<(), FieldError>;
 
+    /// After `validate` refused loaded data: the part that can still be used, with a short note of what was
+    /// left out (none by default: the whole section falls back to the defaults). The stored section is written
+    /// back unchanged either way until the player changes it.
+    fn salvage(data: Self::Data, world: &World) -> Option<(Self::Data, String)> {
+        let _ = (data, world);
+        None
+    }
+
     /// Upgrades the RON text of an older `version` to the current one (none by default).
     fn migrate(version: u32, text: &str) -> Result<String, String> {
         let _ = text;
@@ -96,6 +104,8 @@ pub enum SectionLoad {
     Newer,
     /// Unusable (parse, migration or validation error): not applied, the live defaults stay.
     Rejected(String),
+    /// Refused as a whole, but a valid part was applied (`SettingsSection::salvage`); the reason says what.
+    Salvaged(String),
 }
 
 /// A section, type-erased (see [`SettingsSection`]).
@@ -171,12 +181,25 @@ fn load_with<S: SettingsSection>(
     if version > S::VERSION {
         return SectionLoad::Newer;
     }
-    match decode::<S>(version, text).and_then(|data| S::validate(data, world)) {
-        Ok(data) => {
-            apply(world, data);
-            SectionLoad::Applied
+    let data = match decode::<S>(version, text) {
+        Ok(data) => data,
+        Err(reason) => return SectionLoad::Rejected(reason),
+    };
+    let reason = match S::validate(data.clone(), world) {
+        Ok(valid) => {
+            apply(world, valid);
+            return SectionLoad::Applied;
         }
-        Err(reason) => SectionLoad::Rejected(reason),
+        Err(reason) => reason,
+    };
+    let part = S::salvage(data, world)
+        .and_then(|(part, left_out)| S::validate(part, world).ok().map(|valid| (valid, left_out)));
+    match part {
+        Some((valid, left_out)) => {
+            apply(world, valid);
+            SectionLoad::Salvaged(format!("{reason}; the rest is used, left out: {left_out}"))
+        }
+        None => SectionLoad::Rejected(reason),
     }
 }
 

@@ -58,7 +58,7 @@ pub struct TrackedSummary {
 }
 
 /// Failures that were already reported when a retry was requested
-/// (`stages::retry_failed_items`), per item index.
+/// (`stages::retry_unfinished_items`), per item index.
 ///
 /// The asset server resets a retried asset's state asynchronously, so for a frame or
 /// two it may still report the old failure. An item whose failure is the very same

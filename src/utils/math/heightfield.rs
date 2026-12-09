@@ -272,6 +272,26 @@ pub fn lod_vertices(chunk_cells: u32, stride: u32) -> u32 {
     chunk_cells / stride.max(1) + 1
 }
 
+/// Geometric error of a LOD: the largest vertical distance between the full-resolution samples of a chunk
+/// (`cells` cells from sample `first`) and the surface of the same chunk meshed every `stride` samples with
+/// the mesh's triangle split ([`cell_height`]). 0 for stride 1 (or a stride that does not divide `cells`).
+pub fn lod_interior_error(heights: &[f32], samples: u32, first: (u32, u32), cells: u32, stride: u32) -> f32 {
+    if stride <= 1 || cells < stride || !cells.is_multiple_of(stride) {
+        return 0.0;
+    }
+    let at = |c: u32, r: u32| sample_clamped(heights, samples, i64::from(first.0 + c), i64::from(first.1 + r));
+    let mut worst = 0.0f32;
+    for r in 0..=cells {
+        for c in 0..=cells {
+            let (cc, rr) = (((c / stride) * stride).min(cells - stride), ((r / stride) * stride).min(cells - stride));
+            let corners = [at(cc, rr), at(cc + stride, rr), at(cc, rr + stride), at(cc + stride, rr + stride)];
+            let (fx, fz) = (u32_to_f32(c - cc) / u32_to_f32(stride), u32_to_f32(r - rr) / u32_to_f32(stride));
+            worst = worst.max((cell_height(corners, fx, fz) - at(c, r)).abs());
+        }
+    }
+    worst
+}
+
 /// Largest vertical error along one chunk edge between the full-resolution samples and the
 /// straight segments of every stride in `strides` (the crack a coarse LOD can open). `edge`
 /// yields the edge's full-resolution heights in order.
@@ -398,6 +418,21 @@ mod tests {
             let (cx, cz) = layout.chunk_coord(index).expect("in range");
             assert_eq!(layout.chunk_index(cx, cz), Some(index));
         }
+    }
+
+    #[test]
+    fn lod_interior_error_is_zero_on_planes_and_sees_a_bump() {
+        let samples = 17u32;
+        let plane: Vec<f32> =
+            (0..samples * samples).map(|i| u32_to_f32(i % samples) * 0.5 + u32_to_f32(i / samples)).collect();
+        for stride in [1, 2, 4, 8] {
+            assert!(lod_interior_error(&plane, samples, (0, 0), 16, stride) < 1e-4, "stride {stride}");
+        }
+        let mut bumped = plane.clone();
+        bumped[(5 * samples + 5) as usize] += 3.0; // an odd sample: dropped by every coarse LOD
+        assert!((lod_interior_error(&bumped, samples, (0, 0), 16, 2) - 3.0).abs() < 1e-4);
+        assert!(lod_interior_error(&bumped, samples, (0, 0), 16, 1) < 1e-6);
+        assert!(lod_interior_error(&bumped, samples, (8, 8), 8, 2) < 1e-4, "the bump is outside that chunk");
     }
 
     #[test]
