@@ -293,3 +293,15 @@ bug). Caveats: a dev-profile build (our crate opt-level 1) with `--features dev`
 render), the shared machine busy with two other agents' builds, vsync/present unknown, the GPU of this machine is not
 necessarily the plan's RTX 3060 class. The numbers show the harness works end to end; they are not the budget verdict
 for the game (that needs a release build on the target PC, after the merge, with the Sentinel).
+
+## Final state
+
+- Commits: A1 `0d34112`, A2 `be872d5`, A5 + A10 `64f1b0b`, A3/A4/A6/A7/A8/A9 + review fixes `1536952`,
+  perf measurement fix `8ddc015`, this log.
+- Gates on `1536952` (`8ddc015` only changes the dev-only `scene/diagnostics/perf.rs`):
+  clippy default exit 0; clippy dev exit 0 (also on `8ddc015`); `cargo test` 402 + 60 passed (second run; the first
+  run had the one flaky pre-existing test); `cargo test --features dev` 410 + 60 passed (also on `8ddc015`);
+  tools clippy exit 0 and tests 0 / 5 / 28 passed.
+- Flaky `sdk::assets::stages::tests::retry_reloads_failed_dependency`: 4 isolated runs after the failure all passed.
+- REPORT.md: the harness does not let a sub-agent write report files, so the report is my final reply to COORD
+  (COORD may save it as `docs/agent_runs/2026-12-08_foundation/REPORT.md`).
