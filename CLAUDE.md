@@ -49,11 +49,12 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `messages/chemistry.rs` (orders `GatherRequested`, `RefineRequested`; facts incl. `InventoryChanged`),
   `triggers/world.rs` (`TeleportPadEntered`, `ResourceNodeDepleted`, `ResourceNodeRespawned`),
   `messages/save.rs` (orders `SaveGameRequested`, `LoadGameRequested`; facts `GameSaved`, `GameLoaded`,
-  `SaveRefused`, `LoadRefused`), `messages/settings.rs` (order `ChangeSetting`; facts `SettingsChanged`,
+  `SaveRefused`, `LoadRefused`), `messages/settings.rs` (order `ChangeSettingRequested`; facts `SettingsChanged`,
   `SettingRefused`, `SettingsFileProblem`, `SettingsSaveFailed`). Every refused order sends a `...Refused` fact
   with a reason (`Display` = short player text; `scene/world/feedback.rs` turns them into `ShowNotification`
-  toasts). Each order's handler is named in its module doc and in
-  `logic/world/tests.rs::every_world_order_has_exactly_one_handler`.
+  toasts). Each order's handler is named in its module doc; `scene/order_handlers_tests.rs` builds the
+  whole game headless, walks every schedule's system access and fails unless each `...Requested` in the
+  `EventCatalog` has exactly one reader system (planned orders excepted).
 
 ## Input
 
@@ -67,9 +68,9 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `LookIntent`, `WantsSprint`, `CameraIntent` (zoom, aim, recenter, shoulder)) or requests (`PauseRequested`).
 - Mouse lock: set `sdk::input::CursorLock.wanted`; `sdk/input/cursor.rs` applies it, releases on focus loss,
   re-locks only on a click.
-- Code outside `sdk` imports the input vocabulary from `sdk::input::prelude` (`Start`, `ActionOf`, `Binding`,
-  `Bindings`, the game's contexts/actions, `binding_label`, `CursorLock`), never `bevy_enhanced_input` directly
-  (`tests/architecture.rs` enforces it; the one exception is `logic/player/input.rs` until the final pass).
+- Code outside `sdk` imports the input vocabulary from `sdk::input::prelude` (`Start`, `Action`, `ActionEvents`,
+  `Actions`, `ActionOf`, `Binding`, `Bindings`, the game's contexts/actions, `binding_label`, `CursorLock`), never
+  `bevy_enhanced_input` directly (`tests/architecture.rs` enforces it, no exceptions).
 - Rebinding (`sdk/input/rebind.rs`, `apply.rs`; handler `logic/input`): button actions have stable ids
   (`gameplay.jump`, `menu.back`, `hub.ready`, `loading.retry`, ...; table `bindings::button_actions`) and the
   `BindingProfile` resource (action id -> bindings, serde RON, version 1, `validate`). Order
@@ -77,8 +78,11 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   "clear:gamepad" }` -> `BindingsChanged`, or `RebindRefused { reason }` (unknown action, axis action not
   rebindable yet, bad text, conflict in the same context, last binding of a required action). Action entities
   carry `InputActionId`; newly spawned actions get the active profile. Prompts: `gameplay_prompts(&profile)`,
-  `loading_prompts_for(&profile)`; the HUD hint reads the live binding entities. Persisting the profile = final
-  pass (`input_bindings` settings section).
+  `loading_prompts_for(&profile)`; the HUD hint reads the live binding entities. Saved in the settings file as
+  section `input_bindings` (`sdk/input/settings.rs`: only actions that differ from the defaults; a bad id or binding
+  refuses the section with a warning + `SettingsFileProblem`, defaults stay; loading rebinds live actions).
+- Active device: `sdk/input/devices` keeps `ActiveInputDevice` (keyboard/mouse vs gamepad button; sticks ignored);
+  `logic/input` sends `InputDeviceChanged` when it switches.
 
 ## States and pause
 
@@ -203,12 +207,12 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   then the newest good `settings.ron.bak<k>` (rewritten as the main file) or the defaults; a file that exists but
   cannot be read -> defaults and no writes this session. Saved debounced (`settings.ron` policy) with the
   crash-safe writer, compared against the file's own text (no needless writes), flushed on exit.
-  `ChangeSetting { key: "<section>.<field>", value: <RON literal> }`: one handler (`logic/settings/change.rs`),
+  `ChangeSettingRequested { key: "<section>.<field>", value: <RON literal> }`: one handler (`logic/settings/change.rs`),
   out-of-range values refused (`SettingRefused`), the write then sends `SettingsChanged`.
 - Dev (`logic/save/dev.rs`): `SENTINEL_AUTO_SAVE_SLOT=<n>` (+ `SENTINEL_AUTO_SAVE_SECS`, default 5),
   `SENTINEL_AUTO_LOAD_SLOT=<n>` (on the first arrival), `SENTINEL_AUTO_EXIT_SECS=<s>`; every save/load logs a world
   summary line ("dev saves: ...") for comparing runs. `logic/settings/dev.rs`: `SENTINEL_CHANGE_SETTING=<key>=<value>`
-  (one `ChangeSetting` on the first frame) and a "dev settings: ..." log at start and after each save.
+  (one `ChangeSettingRequested` on the first frame) and a "dev settings: ..." log at start and after each save.
   `scene/world/dev`: `SENTINEL_SCREENSHOT=<file.png>` (+ `SENTINEL_SCREENSHOT_SECS`) captures the window once after
   the first arrival (no input into the window needed).
 
@@ -370,9 +374,11 @@ Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<ar
   `EmbeddedData` / `DataError<T>` / `install` for world data). Tuning structs need serde, so they live in `sdk`
   (e.g. `sdk/assets/{ui_tuning,lobby_tuning,perf_budget}.rs`), never in `logic`/`scene`.
 - `tests/architecture.rs` (`cargo test --test architecture`) guards: layer imports, third-party crates only in
-  `src/sdk/` (test code may use `[dev-dependencies]`), no `#![allow]` / module-level `expect(dead_code)` beyond the
-  listed legacy ones, `mod.rs` in every folder, no systems in `src/events/`, files <= 600 lines, every
-  `...Requested` has a `MessageReader` in `logic`/`scene` or is listed as planned. Its exception lists are exact.
+  `src/sdk/` (test code may use `[dev-dependencies]`), no `#![allow]` / module-level `expect(dead_code)` at all (use
+  item-level `#[expect(dead_code, reason)]` for deliberate planned API), `mod.rs` in every folder, no systems in
+  `src/events/`, files <= 600 lines, every event type sent/read/handled outside `src/events/` or listed as planned.
+  Its exception lists are exact. "Exactly one handler per order" is checked on the built game by
+  `src/scene/order_handlers_tests.rs` (system access of `Messages<T>`).
 - CI (`.github/workflows/ci.yml`) runs without Git LFS data: a test that needs an LFS binary must skip with
   `utils::testing::lfs_asset_available(path)`.
 - Run `cargo clippy` and `cargo build` before committing (`cargo clippy --features dev` for dev-only code).

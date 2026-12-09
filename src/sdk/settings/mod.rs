@@ -7,7 +7,7 @@
 //! - `persist.rs`: the settings file format (plain RON, unknown sections preserved).
 //! - `policy.rs`: `assets/config/settings.ron` (debounce, backups, size limit).
 //!
-//! Loading at startup, debounced saving and the `ChangeSetting` order live in `logic/settings`. Bevy's own
+//! Loading at startup, debounced saving and the `ChangeSettingRequested` order live in `logic/settings`. Bevy's own
 //! `SettingsPlugin` is not used: the registry keeps stable keys and versions per section, preserves unknown
 //! sections and writes through the crash-safe save storage.
 

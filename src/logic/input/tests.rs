@@ -147,3 +147,21 @@ fn actions_spawned_later_get_the_active_profile() {
         assert!(bound.contains(&key(KeyCode::KeyF)) && !bound.contains(&key(KeyCode::Space)), "{bound:?}");
     }
 }
+
+#[test]
+fn a_device_switch_is_reported_once_and_the_start_value_is_not() {
+    use crate::events::messages::input::InputDeviceChanged;
+    use crate::sdk::input::devices::{ActiveInputDevice, InputDevice};
+    let mut app = rebind_app();
+    app.init_resource::<ActiveInputDevice>();
+    let mut changes = MessageCursor::<InputDeviceChanged>::default();
+    app.update();
+    assert!(drain(&app, &mut changes).is_empty(), "the first value is not a change");
+    app.world_mut().resource_mut::<ActiveInputDevice>().0 = InputDevice::Gamepad;
+    app.update();
+    app.update();
+    assert_eq!(drain(&app, &mut changes).iter().map(|c| c.device).collect::<Vec<_>>(), [InputDevice::Gamepad]);
+    app.world_mut().resource_mut::<ActiveInputDevice>().0 = InputDevice::KeyboardMouse;
+    app.update();
+    assert_eq!(drain(&app, &mut changes).iter().map(|c| c.device).collect::<Vec<_>>(), [InputDevice::KeyboardMouse]);
+}

@@ -257,90 +257,59 @@ pub fn oversized_files(files: &[SourceFile], max_lines: usize) -> Vec<String> {
         .collect()
 }
 
-/// Order types (`pub struct ...Requested`) declared in `src/events/messages/`, with their file.
-pub fn declared_orders(files: &[SourceFile]) -> BTreeMap<String, String> {
-    let mut orders = BTreeMap::new();
-    for file in files.iter().filter(|f| f.rel_path.starts_with("src/events/messages/")) {
-        for (i, token) in file.tokens.iter().enumerate() {
+/// Event types (`Message`, `Event`, `EntityEvent` structs) declared in `src/events/messages/` and
+/// `src/events/triggers/`, with their file.
+pub fn declared_events(files: &[SourceFile]) -> BTreeMap<String, String> {
+    let mut events = BTreeMap::new();
+    for file in files.iter().filter(|f| f.rel_path.starts_with("src/events/messages/") || f.rel_path.starts_with("src/events/triggers/")) {
+        let tokens = &file.tokens;
+        for (i, token) in tokens.iter().enumerate() {
             if !token.is("struct") {
                 continue;
             }
-            let Some(name) = file.tokens.get(i + 1) else { continue };
-            if name.text.ends_with("Requested") {
-                orders.insert(name.text.clone(), file.rel_path.clone());
+            let Some(name) = tokens.get(i + 1).filter(|t| t.is_ident()) else { continue };
+            let derives = attribute_texts_before(tokens, i);
+            let is_event = derives
+                .iter()
+                .any(|(_, text)| text.starts_with("derive(") && (text.contains("Message") || text.contains("Event")));
+            if is_event {
+                events.insert(name.text.clone(), file.rel_path.clone());
             }
         }
     }
-    orders
+    events
 }
 
-/// Message types read with `MessageReader<..., T>` in non-test code under `src/logic/` and
-/// `src/scene/`: the last generic argument's last path segment.
-pub fn handled_messages(files: &[SourceFile]) -> BTreeSet<String> {
-    let mut handled = BTreeSet::new();
-    for file in files.iter().filter(|f| f.rel_path.starts_with("src/logic/") || f.rel_path.starts_with("src/scene/")) {
-        let tokens = &file.tokens;
-        for (i, token) in tokens.iter().enumerate() {
-            if !token.is("MessageReader") || !tokens.get(i + 1).is_some_and(|t| t.is("<")) || file.is_test_at(token.offset) {
-                continue;
-            }
-            // Collect the generic arguments up to the matching `>`; one slot per argument
-            // holding its last top-level identifier (lifetimes, a trailing comma leave the
-            // message type as the last filled slot).
-            let mut depth = 0usize;
-            let mut slots: Vec<Option<String>> = vec![None];
-            for t in tokens.iter().skip(i + 1) {
-                match t.text.as_str() {
-                    "<" => depth += 1,
-                    ">" => {
-                        depth = depth.saturating_sub(1);
-                        if depth == 0 {
-                            break;
-                        }
-                    }
-                    "," if depth == 1 => slots.push(None),
-                    _ if t.is_ident() && depth == 1 => {
-                        if let Some(slot) = slots.last_mut() {
-                            *slot = Some(t.text.clone());
-                        }
-                    }
-                    _ => {}
-                }
-            }
-            if let Some(name) = slots.into_iter().rev().flatten().next() {
-                handled.insert(name);
-            }
-        }
-    }
-    handled
-}
-
-/// A planned order: declared now, handled later.
-pub struct PlannedOrder {
+/// A declared event nothing uses yet, with the reason it stays.
+pub struct PlannedEvent {
     pub name: &'static str,
-    pub owner: &'static str,
     pub reason: &'static str,
 }
 
-/// Rule 7: every declared order has a reader in logic/scene or is in the planned list; and
-/// every planned entry is still declared and still unhandled (the list stays exact).
-pub fn orders_without_handlers(files: &[SourceFile], planned: &[PlannedOrder]) -> Vec<String> {
-    let orders = declared_orders(files);
-    let handled = handled_messages(files);
-    let mut out = Vec::new();
-    for (order, file) in &orders {
-        let is_planned = planned.iter().any(|p| p.name == order);
-        let is_handled = handled.contains(order);
-        if !is_handled && !is_planned {
-            out.push(format!("{order} ({file}) has no MessageReader handler in logic/ or scene/ and is not in the planned list"));
+/// Rule 7: every declared event is named in non-test code outside `src/events/` (sent, read or
+/// handled), or is listed as planned; planned entries must still be declared and still unused.
+pub fn unused_events(files: &[SourceFile], planned: &[PlannedEvent]) -> Vec<String> {
+    let events = declared_events(files);
+    let mut used = BTreeSet::new();
+    for file in files.iter().filter(|f| !f.rel_path.starts_with("src/events/")) {
+        for token in file.tokens.iter().filter(|t| t.is_ident() && !file.is_test_at(t.offset)) {
+            if events.contains_key(&token.text) {
+                used.insert(token.text.clone());
+            }
         }
-        if is_handled && is_planned {
-            out.push(format!("{order} is handled now: remove it from the planned list"));
+    }
+    let mut out = Vec::new();
+    for (name, file) in &events {
+        let is_planned = planned.iter().any(|p| p.name == name);
+        match (used.contains(name), is_planned) {
+            (false, false) => out.push(format!("{name} ({file}) is never sent, read or handled: wire it, delete it, or list it as planned")),
+            (true, true) => out.push(format!("{name} is used now: remove it from the planned events")),
+            _ => {}
         }
     }
     for p in planned {
-        if !orders.contains_key(p.name) {
-            out.push(format!("planned order {} is not declared in src/events/messages/: remove it from the list", p.name));
+        if !events.contains_key(p.name) {
+            out.push(format!("planned event {} is not declared: remove it from the list", p.name));
         }
     }
     out
@@ -550,48 +519,29 @@ fn f() {}
 
     // --- rule 7 -------------------------------------------------------------------------
 
-    const PLANNED: [PlannedOrder; 1] = [PlannedOrder { name: "LaterRequested", owner: "A", reason: "test" }];
-
-    fn order_files(handler: &str) -> Vec<SourceFile> {
-        vec![
-            file("src/events/messages/app.rs", "#[derive(Message)]\npub struct PauseRequested;\npub struct LaterRequested { pub x: u8 }\n"),
-            file("src/logic/state/pause.rs", handler),
-        ]
-    }
-
     #[test]
-    fn order_rule_passes_with_a_handler_or_a_planned_entry() {
-        let files = order_files("fn h(mut r: MessageReader<'_, '_, messages::app::PauseRequested>) {}");
-        assert_eq!(orders_without_handlers(&files, &PLANNED), Vec::<String>::new());
-    }
-
-    #[test]
-    fn order_rule_fails_without_a_handler() {
-        let files = order_files("fn h() {}");
-        let problems = orders_without_handlers(&files, &PLANNED);
+    fn event_rule_finds_unused_and_stale_planned_events() {
+        let events = file(
+            "src/events/messages/app.rs",
+            "#[derive(Message, Debug)]
+pub struct Used;
+#[derive(Message)]
+pub struct Unused;
+             #[derive(Debug)]
+pub struct NotAnEvent;
+#[derive(EntityEvent)]
+pub struct Later { entity: Entity }
+",
+        );
+        let user = file("src/logic/x.rs", "fn f(mut w: MessageWriter<Used>) {}
+#[cfg(test)]
+mod tests { fn t(_: Unused) {} }
+");
+        let planned = [PlannedEvent { name: "Later", reason: "test" }];
+        let problems = unused_events(&[events.clone(), user.clone()], &planned);
         assert_eq!(problems.len(), 1, "{problems:?}");
-        assert!(problems[0].starts_with("PauseRequested"));
-    }
-
-    #[test]
-    fn order_rule_ignores_readers_in_test_code() {
-        let files = order_files("#[cfg(test)]\nmod tests {\n    fn h(mut r: MessageReader<PauseRequested>) {}\n}\n");
-        assert_eq!(orders_without_handlers(&files, &PLANNED).len(), 1);
-    }
-
-    #[test]
-    fn order_rule_fails_for_stale_planned_entries() {
-        let files = order_files("fn h(a: MessageReader<PauseRequested>, b: MessageReader<LaterRequested>) {}");
-        let problems = orders_without_handlers(&files, &PLANNED);
-        assert_eq!(problems, ["LaterRequested is handled now: remove it from the planned list"]);
-        let missing = [PlannedOrder { name: "GoneRequested", owner: "A", reason: "test" }];
-        let files = order_files("fn h(a: MessageReader<PauseRequested>, b: MessageReader<LaterRequested>) {}");
-        assert_eq!(orders_without_handlers(&files, &missing).len(), 1);
-    }
-
-    #[test]
-    fn multi_line_readers_count() {
-        let files = order_files("fn h(\n    mut r: MessageReader<\n        PauseRequested,\n    >,\n) {}");
-        assert_eq!(handled_messages(&files).into_iter().collect::<Vec<_>>(), ["PauseRequested"]);
+        assert!(problems[0].starts_with("Unused"), "test-only use does not count: {problems:?}");
+        let stale = [PlannedEvent { name: "Used", reason: "test" }, PlannedEvent { name: "Gone", reason: "test" }];
+        assert_eq!(unused_events(&[events, user], &stale).len(), 4, "Unused + Later + Used stale + Gone missing");
     }
 }

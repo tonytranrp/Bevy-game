@@ -18,6 +18,7 @@ pub struct QuitRequested;
 
 /// Fact: the app state changed.
 #[derive(Message, Debug, Clone, Copy)]
+#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
 pub struct AppStateChanged {
     pub from: Option<AppState>,
     pub to: Option<AppState>,
@@ -25,6 +26,7 @@ pub struct AppStateChanged {
 
 /// Fact: the game is now paused (game time frozen, gameplay input off).
 #[derive(Message, Debug, Clone, Copy)]
+#[cfg_attr(not(test), expect(dead_code, reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"))]
 pub struct GamePaused {
     pub from: GameState,
 }

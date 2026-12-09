@@ -7,8 +7,8 @@
 //!   writes `CameraSettings.graphics`; the game registers it with an apply that goes through the
 //!   `CameraProfileRequested` order instead (`logic/settings`).
 //!
-//! The stored forms (`...V1`) are flat (`ChangeSetting` keys are `<section>.<field>`), plain data, enums by
-//! variant name. Their field names are file and `ChangeSetting` identities: never rename one that shipped.
+//! The stored forms (`...V1`) are flat (`ChangeSettingRequested` keys are `<section>.<field>`), plain data, enums by
+//! variant name. Their field names are file and `ChangeSettingRequested` identities: never rename one that shipped.
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
