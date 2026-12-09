@@ -214,18 +214,19 @@ fn go_to_spot(run: &mut PerfRun, budget: &PerfBudget, camera: &CameraTuning, ind
 }
 
 /// GPU pass times measured since the last call: `(span path, ms)` of every `render/<span>/elapsed_gpu`
-/// diagnostic with a new measurement.
+/// diagnostic, summing every new measurement of a path. A pass recorded several times in one frame
+/// (one span per shadow cascade or per view, same path) adds one measurement each; reading only the
+/// latest would count just one of them.
 fn fresh_gpu_spans(run: &mut PerfRun, store: &DiagnosticsStore) -> Vec<(String, f64)> {
     let mut fresh = Vec::new();
     for diagnostic in store.iter() {
         let path = diagnostic.path().as_str();
         let Some(span) = path.strip_prefix("render/").and_then(|rest| rest.strip_suffix("/elapsed_gpu")) else { continue };
-        let Some(measurement) = diagnostic.measurement() else { continue };
-        if run.seen_gpu.get(path).is_some_and(|seen| *seen >= measurement.time) {
-            continue;
-        }
-        run.seen_gpu.insert(path.to_owned(), measurement.time);
-        fresh.push((span.to_owned(), measurement.value));
+        let seen = run.seen_gpu.get(path).copied();
+        let new: Vec<_> = diagnostic.measurements().filter(|m| seen.is_none_or(|seen| m.time > seen)).collect();
+        let Some(latest) = new.iter().map(|m| m.time).max() else { continue };
+        run.seen_gpu.insert(path.to_owned(), latest);
+        fresh.push((span.to_owned(), new.iter().map(|m| m.value).sum()));
     }
     fresh
 }

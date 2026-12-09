@@ -250,3 +250,46 @@ Untested paths: error-panel close reporting, lobby fallback, quit from all state
   heavy machine load; it passed in the two earlier runs today). Re-run + 5 isolated runs below.
 - tools: clippy mesh_lod / visor_mask / terrain_bake exit 0; tests 0 / 5 / 28 passed, 0 failed.
 - A5 numbers: Cargo.lock 795 -> 692 packages (-103). Commit `64f1b0b`.
+- `cargo test` re-run on the same tree (`1536952`): bevy_game 402 passed, 0 failed; architecture 60 passed, 0 failed.
+  So `retry_reloads_failed_dependency` is flaky under machine load (failed 1 of 4 full runs today, all others
+  passed); 5 isolated re-runs below. Not changed by me; recorded as a follow-up.
+
+## A9 perf harness run 1 (TestRegion, game lock 17:18-17:20, dev profile = our crate opt-level 1, deps opt-level 3)
+
+Command: `BEVY_ASSET_ROOT=<worktree> SENTINEL_AUTO_CONTINUE_SECS=1 SENTINEL_AUTO_READY_SECS=1 SENTINEL_TERRAIN_TEST=1
+SENTINEL_PERF_RUN=1` on a private copy of `target/debug/bevy_game.exe` (so other agents' link steps are not blocked).
+Flow seen in the log: boot -> lobby -> game, terrain built (144 chunks x 4 LODs) and ready in 5 s, then spots 0-3 of
+camera.ron with 120 warm-up + 600 sampled frames each, summary written to
+`<shared target>/perf/1796786433/{perf.csv,summary.ron}`, AppExit (exit code 0). Player = capsule (C's Sentinel not
+on this branch). Results (p95):
+
+| spot | frame ms | CPU main ms | GPU total ms | shadows | sky/fog | post+UI | entities | meshes |
+|---|---|---|---|---|---|---|---|---|
+| 0 valley overview | 63.2 FAIL | 8.73 FAIL | 13.25 PASS | 0.10* | 2.04 FAIL | 1.65 FAIL | 1552 | 726 |
+| 1 plateau rim | 55.2 FAIL | 9.11 FAIL | 10.17 PASS | 0.10* | 2.07 FAIL | 1.54 FAIL | 1552 | 726 |
+| 2 valley floor | 65.6 FAIL | 9.11 FAIL | 11.67 PASS | 0.11* | 2.32 FAIL | 1.59 FAIL | 1552 | 726 |
+| 3 high ridge | 73.7 FAIL | 9.46 FAIL | 14.49 PASS | 0.11* | 2.77 FAIL | 1.82 FAIL | 1552 | 726 |
+
+40 lines: 16 FAIL, 16 N/A (terrain / foliage / structures / water have no pass of their own), 8 PASS.
+(*) The shadow figure was implausibly low next to B's dev log (`per_view_shadow_pass` 1-2 ms): the harness read only
+the LATEST measurement of each span path per frame, but a pass recorded several times per frame (cascades / views)
+adds several measurements with the same path. Fixed (sum every new measurement of a path); re-run below.
+Frame time (40-75 ms) is far above GPU (10-15 ms) + main-thread CPU (5-9 ms): the rest is render-world CPU
+(extraction / prepare / graph encoding) and present, in a non-release build; a release-profile run is the real gate.
+
+## A9 perf harness run 2 (after the per-path measurement fix; game lock 17:32-17:34; exit 0)
+
+Output `<shared target>/perf/1796787292/{perf.csv,summary.ron}`. p95 values (ms):
+
+| spot | frame | CPU main | GPU total | shadows (3.0) | sky/fog (1.5) | post+UI (1.5) | entities | meshes |
+|---|---|---|---|---|---|---|---|---|
+| 0 valley overview | 69.7 FAIL | 9.63 FAIL | 16.84 FAIL | 1.95 PASS | 2.32 FAIL | 1.77 FAIL | 1552 | 726 |
+| 1 plateau rim | 55.8 FAIL | 9.38 FAIL | 13.53 PASS | 2.47 PASS | 2.16 FAIL | 1.63 FAIL | 1552 | 726 |
+| 2 valley floor | 68.5 FAIL | 10.02 FAIL | 17.15 FAIL | 3.56 FAIL | 2.67 FAIL | 1.70 FAIL | 1552 | 726 |
+| 3 high ridge | 64.7 FAIL | 9.13 FAIL | 15.85 PASS | 1.72 PASS | 2.56 FAIL | 1.74 FAIL | 1552 | 726 |
+
+40 lines: 19 FAIL, 5 PASS, 16 N/A. Shadows now 1.7-3.6 ms (matches the 1-2 ms+ of B's per-pass dev log; run 1 was the
+bug). Caveats: a dev-profile build (our crate opt-level 1) with `--features dev` (egui, event logging, physics debug
+render), the shared machine busy with two other agents' builds, vsync/present unknown, the GPU of this machine is not
+necessarily the plan's RTX 3060 class. The numbers show the harness works end to end; they are not the budget verdict
+for the game (that needs a release build on the target PC, after the merge, with the Sentinel).
