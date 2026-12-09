@@ -214,6 +214,27 @@ mod tests {
             prop_assert!(open(&damaged, "game").is_err(), "flip at {index} accepted");
         }
 
+        /// Arbitrary bytes never panic the reader (they are refused, or are a valid envelope by luck).
+        #[test]
+        fn arbitrary_bytes_never_panic(bytes in prop::collection::vec(any::<u8>(), 0..600)) {
+            let _ = open(&bytes, "game");
+        }
+
+        /// A header-shaped prefix with arbitrary text after it never panics either (the parser's edge cases).
+        #[test]
+        fn arbitrary_headers_never_panic(tail in "[ -~\n]{0,300}") {
+            let text = format!("SENTINELSAVE 1\n{tail}");
+            let _ = open(text.as_bytes(), "game");
+        }
+
+        /// A file cut anywhere (a half-written file) is refused, never read as a shorter valid one.
+        #[test]
+        fn a_cut_file_is_always_refused(payload in prop::collection::vec(any::<u8>(), 0..300), at in any::<prop::sample::Index>()) {
+            let bytes = seal("game", 1, "0.1.0", &payload);
+            let cut = at.index(bytes.len());
+            prop_assert!(open(bytes.get(..cut).unwrap_or_default(), "game").is_err(), "cut at {} accepted", cut);
+        }
+
         #[test]
         fn any_payload_round_trips(payload in prop::collection::vec(any::<u8>(), 0..2000), version in 0u32..100) {
             let bytes = seal("settings", version, "9.9.9", &payload);

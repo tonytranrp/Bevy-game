@@ -180,9 +180,11 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   payload length, FNV-1a 64 checksum) + RON payload; reads check size, magic, versions, length, checksum, kind ->
   typed `StorageError` (`NotFound`, `Corrupt { reason }`, `UnsupportedVersion { found, supported }`, `Io { kind }`,
   `NoStorage`). Writes (`file.rs`): size limit, `<file>.tmp` + flush + `sync_all` + read-back, stage the current
-  file (valid -> `.bak.tmp`; damaged or newer -> a copy kept as `<file>.corrupt-<n>`, never a backup; unreadable
-  -> stop), `std::fs::rename` over the target (Windows: `MoveFileExW(REPLACE_EXISTING)`), THEN rotate
-  `<file>.bak1..N` (a failed commit leaves the backups untouched). Reads (`read_first_valid`) fall back to the
+  file (valid -> `.bak.tmp` + `sync_all`; damaged or newer -> a copy kept as `<file>.corrupt-<n>`, never a backup;
+  unreadable -> stop), `std::fs::rename` over the target (Windows: `MoveFileExW(REPLACE_EXISTING)`), folder sync
+  (Unix fsync; Windows `FlushFileBuffers` on a folder handle; best effort), THEN rotate `<file>.bak1..N` (a failed
+  commit leaves the backups untouched; only the valid run before the first gap shifts, a damaged backup is set
+  aside, never moved over a good one). Reads (`read_first_valid`) fall back to the
   newest backup that decodes, never past a newer-version file. Payload migrations: ordered text->text steps
   (`migrate.rs`). Blocking: run on `IoTaskPool`.
 - Paths (`paths.rs`): `SaveRoot` = `dirs::data_local_dir()/Sentinel/saves/slot_<n>.sav`, `SettingsRoot` =

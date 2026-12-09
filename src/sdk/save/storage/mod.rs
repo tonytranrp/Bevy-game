@@ -14,6 +14,8 @@ pub mod checksum;
 pub mod envelope;
 pub mod error;
 pub mod file;
+#[cfg(test)]
+mod file_tests;
 pub mod migrate;
 pub mod paths;
 
