@@ -194,8 +194,8 @@ mod tests {
     }
 
     fn arbitrary_world() -> impl Strategy<Value = WorldSaveV1> {
-        (any::<u64>(), 0.0f64..1.0, 0.0f64..1e7, any::<u64>(), 0u64..1000, 0usize..7, 0.0f32..=1.0).prop_map(
-            |(day, fraction, elapsed, seed, rolls, kind, wetness)| WorldSaveV1 {
+        (0..=super::super::world::MAX_DAY, 0.0f64..1.0, 0.0f64..1e7, any::<u64>(), 0u64..1000, 0usize..7, 0.0f32..=1.0)
+            .prop_map(|(day, fraction, elapsed, seed, rolls, kind, wetness)| WorldSaveV1 {
                 clock: ClockV1 { day, fraction, elapsed_secs: elapsed },
                 weather: WeatherV1 {
                     seed,
@@ -205,8 +205,7 @@ mod tests {
                     wetness,
                 },
                 ..sample()
-            },
-        )
+            })
     }
 
     proptest! {

@@ -17,6 +17,15 @@ use crate::sdk::world::{
 /// The newest world save version this build writes.
 pub const WORLD_SAVE_VERSION: u32 = 1;
 
+/// Largest saved game time (seconds, about 31 700 years): far beyond any real game, small enough that adding a
+/// frame or a weather duration still changes the number (f64 keeps ~0.1 ms there).
+pub const MAX_ELAPSED_SECS: f64 = 1e12;
+/// Largest saved day count (keeps every day sum far from `u64::MAX`).
+pub const MAX_DAY: u64 = 1_000_000_000;
+/// Farthest a saved weather end may lie from the saved game time, either way (seconds, about 115 days; every
+/// weather lasts much less, and a save is taken after the weather caught up).
+pub const MAX_WEATHER_SPAN_SECS: f64 = 1e7;
+
 /// Version 1 of the world save.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct WorldSaveV1 {
@@ -212,11 +221,15 @@ pub fn validate(save: &WorldSaveV1) -> Vec<SaveError> {
     unique("station", save.refine_jobs.iter().map(|job| format!("{}/{}", job.region, job.station)).collect());
 
     let clock = &save.clock;
-    if !((0.0..1.0).contains(&clock.fraction) && clock.elapsed_secs.is_finite() && clock.elapsed_secs >= 0.0) {
+    if !((0.0..1.0).contains(&clock.fraction)
+        && (0.0..=MAX_ELAPSED_SECS).contains(&clock.elapsed_secs)
+        && clock.day <= MAX_DAY)
+    {
         errors.push(SaveError::BadNumber("clock".to_owned()));
     }
     let weather = &save.weather;
-    if !(weather.ends_at_secs.is_finite() && (0.0..=1.0).contains(&weather.wetness)) {
+    let span = (clock.elapsed_secs - MAX_WEATHER_SPAN_SECS)..=(clock.elapsed_secs + MAX_WEATHER_SPAN_SECS);
+    if !(span.contains(&weather.ends_at_secs) && (0.0..=1.0).contains(&weather.wetness)) {
         errors.push(SaveError::BadNumber("weather".to_owned()));
     }
     for site in &save.sites {
@@ -322,5 +335,26 @@ pub(crate) mod tests {
         let mut job = sample();
         job.refine_jobs[0].remaining_secs = f32::NAN;
         assert!(matches!(validate(&job)[0], SaveError::BadNumber(_)));
+    }
+
+    /// F7: times that would hang the weather loop or overflow the day counters are refused.
+    #[test]
+    fn absurd_times_are_refused() {
+        let clock = |change: fn(&mut WorldSaveV1)| {
+            let mut save = sample();
+            change(&mut save);
+            validate(&save)
+        };
+        let bad_clock = vec![SaveError::BadNumber("clock".to_owned())];
+        let bad_weather = vec![SaveError::BadNumber("weather".to_owned())];
+        assert_eq!(clock(|save| save.clock.day = u64::MAX), bad_clock);
+        assert_eq!(clock(|save| save.clock.day = MAX_DAY + 1), bad_clock);
+        assert_eq!(clock(|save| save.clock.elapsed_secs = 1e300), [bad_clock.clone(), bad_weather.clone()].concat());
+        assert_eq!(clock(|save| save.clock.elapsed_secs = f64::INFINITY).first(), bad_clock.first());
+        assert_eq!(clock(|save| save.weather.ends_at_secs = -1e300), bad_weather);
+        assert_eq!(clock(|save| save.weather.ends_at_secs = 1e300), bad_weather);
+        assert_eq!(clock(|save| save.weather.ends_at_secs = f64::NAN), bad_weather);
+        assert!(clock(|save| save.clock.day = MAX_DAY).is_empty());
+        assert!(clock(|save| save.weather.ends_at_secs = save.clock.elapsed_secs + 3600.0).is_empty());
     }
 }
