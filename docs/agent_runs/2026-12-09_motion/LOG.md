@@ -183,3 +183,52 @@ Worktree `Bevy game-worktrees/motion`, branch `phase2/motion`, from 65f4d9f. Tim
   clippy default + dev re-run after the last lint fix (indexing in the LM column).
 - author_cycles.py now clamps the swing knee at -2 deg (the committed clips still dip to -6 deg in swing; they get
   the fix with the next re-author / re-export, not worth a 163 MB LFS blob alone).
+
+## Commits
+
+- d3fe68e: M1-M7 + safety fix (combined; gates in the commit body).
+- 19a28e0: merge of infra/integration (P's LOD / dithered fade, F's fixes). Conflicts CLAUDE.md, player/mod.rs; P's
+  fade.rs test adapted to the new SentinelNodes. Gates: clippy default + dev clean; test dev 630 + 57; test 621 + 57.
+
+## M8 traversal, step 1: step-up and mantles (04_traversal_and_climbing.md s2.2, s3.2, s4.1, s7.3)
+
+- sdk/physics/traversal.rs: `TraversalProbe` (sphere sweeps with impact geometry, capsule overlap; ground-probe
+  groups so the body never blocks its own probes), `find_ledge` (wall probe at 0.4 / 0.9 / 1.4 / 1.9 m, sphere
+  r 0.2, reach 0.4 + 0.6 m; top probe r 0.15 coming down 0.3 m behind the face; top slope <= 35 deg; headroom
+  sweep over the body at the top height; standing room for the standing capsule, else the crouched one), and
+  `MantleMotion` driven in FixedUpdate (Prepare set): Tnua off, gravity off, the centre moves up first (55 % of
+  the time) then in over the lip (smoothstep on each leg), then the controller takes over standing on the top.
+- logic/player/traversal.rs: context jump: walking into 0.3-0.6 m steps up (0.25 s); Jump at 0.6-1.2 m mantles
+  low (0.55 s), 1.2-2.2 m high (1.1 s, heavy); above 2.2 m a plain jump. `JumpLatch` keeps the held jump from
+  firing when the mantle ends. Facts `MantleStarted { kind, height_m }`, `MantleFinished`. Runs before movement.
+- Not yet: air mantle / ledge hang, vault, climb + stamina, slide, landing tiers by drop height, animation for
+  the mantle (the body shows the air / land poses meanwhile).
+
+## Doc 06 game-feel numbers (COORD decision 21:01)
+
+- Shaping: start 22 m/s^2 (0 -> 4.0 in 0.18 s), run -> sprint 9 (0.28 s), braking 26 for every gait (stop from
+  4 m/s in 0.15 s), turning 20 across. Supersedes the first 01-s12.4 values (2.5-3.6 / 3.0-5.5 / 6). The lean layer
+  (M6) clamps the shown lean at 15 / 20 deg, which these accelerations reach (doc 06 s3 item 2).
+- Coyote: Tnua coyote 0.15 -> 0.12 s, plus the distance cut `min(0.12, 0.45 m / speed)`: the controller now reports
+  `CharacterMotion.unsupported_s` (time since Tnua's walk basis last stood on something) and gameplay sets
+  `CharacterCommand.jump_blocked` past the cut (a buffered press survives it). Jump buffer 0.2 -> 0.12 s.
+- Sticks: move dead zone 0.15, look 0.12 + x^2 response (approximates doc 06's S-curve; consts in
+  sdk/input/bindings.rs, player settings for them still planned). Dead zones stay per axis (BEI binds X and Y
+  separately), not radial.
+- Move basis hold: after `CameraCutHappened` or while the brain blends / has a cut pending, the walk basis keeps
+  the pre-cut yaw until the stick drops below 0.1 or turns more than 8 deg (`MoveBasis.hold`, logic/camera/facing.rs).
+- Not done from doc 06: one shared discrete-input buffer (only jump exists), facing spring (turn rate 540 deg/s
+  kept), pivot clip on reversals, 2-frame stick debounce for stop clips (no stop clips yet).
+
+## review_phase3 (M items)
+
+- R3-2 (high): the shaping started each frame from the body's velocity, which only changes on 60 Hz fixed steps,
+  so above 60 fps the acceleration shrank by 60 / fps. Now it integrates its own last command
+  (`shaping_base`): the real velocity is used only when it is more than `shaping.resync_mps` (1.0) away (wall,
+  landing, push). Test `shaping_does_not_depend_on_the_frame_rate` simulates 30 / 60 / 144 / 240 fps frames over
+  60 Hz body updates: all reach 4 m/s in 0.18 +- 0.04 s.
+- R3-4: dust puffs DespawnOnExit(InGame) + age_puffs only while Playing (F's exact diff, identical lines).
+- R3-5: tuning moved to RON: `shaping.free_heading_mps`, `shaping.resync_mps`, `slope.sample_spacing_m`
+  (controller.ron); `gaze.aim_point_m` 30, `follow_aim_point_m` 10, `glance_point_m` 5 (character.ron); the
+  gaze "moving" test now uses `locomotion.idle_to_walk_mps.1` (0.4) like the clips (was 0.5).
+- Test fix: walking_jumping_and_landing expects ~3.5 m in the first second (22 m/s^2 start).

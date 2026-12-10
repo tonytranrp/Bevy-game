@@ -372,7 +372,13 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 - Movement (`logic/player/movement.rs`): gaits walk 1.5 (walk toggle `gameplay.walk` / stick tilt < 0.5), run 4.0
   (default), sprint 6.5, crouch 1.6 (`controller.ron`); the command is shaped from the body's actual velocity
   (`shaping`: per-gait acceleration / deceleration, 6 m/s^2 turn limit; Tnua itself tracks it). Fall speed capped at
-  `physics.max_fall_speed_mps` + CCD on the body. Footsteps: `scene/characters/player/footsteps.rs` (dust puff
+  `physics.max_fall_speed_mps` + CCD on the body. Doc 06 feel: shaping 22 start / 9 sprint-up / 26 brake / 20 turn
+  m/s^2, coyote `min(0.12 s, 0.45 m / speed)` (`CharacterMotion.unsupported_s` -> `CharacterCommand.jump_blocked`),
+  jump buffer 0.12 s, stick dead zones 0.15 move / 0.12 + x^2 look, `MoveBasis.hold` keeps the walk basis across
+  camera cuts / blends until the stick turns > 8 deg or is released. Traversal (`sdk/physics/traversal.rs` probes +
+  `MantleMotion`, rules `logic/player/traversal.rs`, doc 04): walking into a 0.3-0.6 m step steps up, Jump at a
+  0.6-1.2 / 1.2-2.2 m ledge mantles low / high (facts `MantleStarted`, `MantleFinished`; `JumpLatch`); landings carry
+  `drop_height_m` + `LandingTier` (light landings show only the dip). Footsteps: `scene/characters/player/footsteps.rs` (dust puff
   placeholder per contact, ground-kind hook).
 - Self fade: `scene/characters/player/fade.rs` swaps the body's meshes to their dithered twins
   (`sdk/render/materials/dither_fade.rs`, WESL `assets/shaders/character/dither_fade*.wesl`, screen door in colour

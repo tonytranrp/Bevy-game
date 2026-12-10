@@ -16,6 +16,7 @@ pub mod movement;
 pub mod query;
 #[cfg(test)]
 mod tests;
+pub mod traversal;
 mod view;
 
 use bevy::transform::TransformSystems;
@@ -57,7 +58,11 @@ impl Plugin for PlayerPlugin {
             )
             .add_systems(
                 Update,
-                movement::drive_movement.in_set(PlayerMovementSet).in_set(GameSet::Logic).run_if(playing),
+                (traversal::start_mantles, movement::drive_movement)
+                    .chain()
+                    .in_set(PlayerMovementSet)
+                    .in_set(GameSet::Logic)
+                    .run_if(playing),
             )
             .add_systems(Update, view::update_view.after(CameraSet::Effects).in_set(GameSet::Presentation))
             .add_systems(PostUpdate, body::handle_place_requests.in_set(PlayerPlacementSet));

@@ -16,7 +16,7 @@
 
 use bevy::prelude::*;
 
-use crate::events::messages::player::{MovementMode, MovementModeChanged, PlayerJumped, PlayerLanded};
+use crate::events::messages::player::{LandingTier, MovementMode, MovementModeChanged, PlayerJumped, PlayerLanded};
 use crate::logic::player::components::{
     CurrentMovementMode, MoveBasis, MoveIntent, Player, PlayerBody, PlayerVelocity, ReportedMotion, WantsCrouch,
     WantsJump, WantsSprint, WantsWalk,
@@ -24,16 +24,12 @@ use crate::logic::player::components::{
 use crate::sdk::physics::{CharacterCommand, CharacterMotion, ControllerTuning};
 use crate::sdk::terrain::TerrainQuery;
 
-/// The ground normal under the feet, averaged over 3 x 3 terrain samples this far apart (m): the raw triangle
-/// normal flickers at cell seams (traversal research s3.5).
-const SLOPE_SAMPLE_SPACING_M: f32 = 1.0;
-
-/// The smoothed terrain normal at `feet` (up when there is no terrain there).
-fn ground_normal(terrain: &TerrainQuery, feet: Vec3) -> Vec3 {
+/// The smoothed terrain normal at `feet` (up when there is no terrain there): 3 x 3 samples `spacing` apart.
+fn ground_normal(terrain: &TerrainQuery, feet: Vec3, spacing: f32) -> Vec3 {
     let mut sum = Vec3::ZERO;
     for dx in [-1.0, 0.0, 1.0] {
         for dz in [-1.0, 0.0, 1.0] {
-            let at = feet.xz() + Vec2::new(dx, dz) * SLOPE_SAMPLE_SPACING_M;
+            let at = feet.xz() + Vec2::new(dx, dz) * spacing;
             sum += terrain.normal_at(at).unwrap_or(Vec3::Y);
         }
     }
@@ -52,6 +48,7 @@ type MoverQuery<'w, 's> = Query<
             &'static WantsCrouch,
             &'static MoveBasis,
             &'static WantsWalk,
+            Has<super::traversal::JumpLatch>,
         ),
         Option<&'static PlayerBody>,
         &'static mut Transform,
@@ -122,9 +119,6 @@ pub fn wanted_velocity(tuning: &ControllerTuning, gait: Gait, direction: Vec3, w
     direction / tilt * speed
 }
 
-/// Below this speed (m/s) the shaping does not hold a heading (turning on the spot is free).
-const FREE_HEADING_MPS: f32 = 0.3;
-
 /// Pure: the next commanded planar velocity from the current one toward `wanted` in `dt` seconds (see the
 /// module doc): along the current velocity at most the acceleration of the wanted gait (speeding up) or the
 /// deceleration of the current speed's gait (slowing down), across it at most the turn acceleration.
@@ -151,7 +145,7 @@ pub fn shape_velocity(current: Vec3, wanted: Vec3, tuning: &ControllerTuning, dt
         shaping.walk_decel_mps2
     };
     // Near rest the heading is free: straight toward the wanted velocity (a standing body turns on the spot).
-    let Some(along) = current.try_normalize().filter(|_| speed > FREE_HEADING_MPS) else {
+    let Some(along) = current.try_normalize().filter(|_| speed > shaping.free_heading_mps) else {
         let rate = if wanted_speed > speed { accel } else { decel };
         return current + (wanted - current).clamp_length_max(rate * dt);
     };
@@ -161,6 +155,14 @@ pub fn shape_velocity(current: Vec3, wanted: Vec3, tuning: &ControllerTuning, dt
     let new_along = speed + change.clamp(-rate * dt, rate * dt);
     let across = (wanted - along * wanted_along).clamp_length_max(shaping.turn_accel_mps2 * dt);
     along * new_along + across
+}
+
+/// Pure: where this frame's shaping starts: the last command (the body only changes on fixed steps, so
+/// shaping from it would make the acceleration depend on the frame rate, `review_phase3` R3-2), unless the body's
+/// real velocity is more than `resync_mps` away from it (a wall, a landing, a push): then the real velocity.
+pub fn shaping_base(previous: Vec3, actual: Vec3, tuning: &ControllerTuning) -> Vec3 {
+    let (previous, actual) = (previous.with_y(0.0), actual.with_y(0.0));
+    if previous.is_finite() && previous.distance(actual) <= tuning.shaping.resync_mps { previous } else { actual }
 }
 
 /// Pure: the uphill angle (degrees; negative downhill) of walking along `direction` on ground with `normal`.
@@ -184,6 +186,30 @@ pub fn slope_factor(uphill: f32, tuning: &ControllerTuning) -> (f32, bool) {
         s.scramble_factor
     };
     (factor, uphill.is_nan() || uphill <= s.no_sprint_deg)
+}
+
+/// Pure: the coyote time at a planar speed: `min(coyote_time_s, coyote_distance_m / speed)` (doc 06 s2.3).
+pub fn coyote_s(speed: f32, tuning: &ControllerTuning) -> f32 {
+    let walk = &tuning.walk;
+    if speed.is_finite() && speed > 0.0 {
+        walk.coyote_time_s.min(walk.coyote_distance_m / speed)
+    } else {
+        walk.coyote_time_s
+    }
+}
+
+/// Drop heights (m) where each landing tier starts (traversal research s3.4).
+const LANDING_TIERS_M: [(f32, LandingTier); 5] = [
+    (1.3, LandingTier::Medium),
+    (2.5, LandingTier::Heavy),
+    (4.5, LandingTier::Hard),
+    (8.0, LandingTier::Damaging),
+    (20.0, LandingTier::Critical),
+];
+
+/// Pure: a landing's tier from its drop height.
+pub fn landing_tier(drop_m: f32) -> LandingTier {
+    LANDING_TIERS_M.iter().rev().find(|(from, _)| drop_m >= *from).map_or(LandingTier::Light, |(_, tier)| *tier)
 }
 
 /// Pure: the movement mode from what the controller reports and the gait asked for.
@@ -210,7 +236,7 @@ pub(super) fn drive_movement(
     let dt = time.delta_secs();
     for (
         player,
-        (intent, sprint, mut jump, crouch, basis, walk),
+        (intent, sprint, mut jump, crouch, basis, walk, latched),
         body,
         mut transform,
         mut current,
@@ -219,23 +245,31 @@ pub(super) fn drive_movement(
     ) in &mut players
     {
         let direction = if basis.locked { Vec3::ZERO } else { world_move_direction(intent.0, basis.yaw) };
-        let (slope, sprint_allowed) =
-            slope_factor(uphill_deg(ground_normal(&terrain, transform.translation), direction), &tuning);
+        let (slope, sprint_allowed) = slope_factor(
+            uphill_deg(ground_normal(&terrain, transform.translation, tuning.slope.sample_spacing_m), direction),
+            &tuning,
+        );
         let gait = gait(&tuning, sprint.0 && sprint_allowed, crouch.0, walk.0, direction.length());
         let wanted = wanted_velocity(&tuning, gait, direction, walk.0) * slope;
         let moving = direction != Vec3::ZERO;
         let mode = if let Some((mut command, motion)) = body.and_then(|body| bodies.get_mut(body.0).ok()) {
-            // Shaped from what the body really does (a wall that stops it also stops the ramp); in the air the
-            // controller's air acceleration rules, and the command is the plain wish.
+            // Shaped from the last command, or from what the body really does when that is far off (a wall that
+            // stops it also stops the ramp); in the air the controller's air acceleration rules, and the command
+            // is the plain wish.
             let commanded = if motion.grounded && !motion.held {
-                shape_velocity(motion.velocity, wanted, &tuning, dt)
+                shape_velocity(shaping_base(command.velocity, motion.velocity, &tuning), wanted, &tuning, dt)
             } else {
                 wanted
             };
             let next = CharacterCommand {
                 velocity: commanded,
-                jump_held: jump.held && !basis.locked,
-                jump_pressed: command.jump_pressed || (jump.pressed && !basis.locked),
+                // A mantle's jump (still held) never jumps when the mantle ends: `JumpLatch` until released.
+                jump_held: jump.held && !basis.locked && !latched,
+                jump_pressed: command.jump_pressed || (jump.pressed && !basis.locked && !latched),
+                // Off a ledge: Tnua's coyote time also ends once the body has covered coyote_distance_m.
+                jump_blocked: latched
+                    || (motion.grounded
+                        && motion.unsupported_s > coyote_s(motion.velocity.with_y(0.0).length(), &tuning)),
                 crouch: crouch.0 && !basis.locked,
                 ..*command
             };
@@ -266,7 +300,12 @@ fn report_counts(player: Entity, motion: &CharacterMotion, reported: &mut Report
         facts.jumped.write(PlayerJumped { player });
     }
     for _ in reported.landings..motion.landings {
-        facts.landed.write(PlayerLanded { player, impact_speed: motion.last_landing_speed });
+        facts.landed.write(PlayerLanded {
+            player,
+            impact_speed: motion.last_landing_speed,
+            drop_height_m: motion.last_drop_m,
+            tier: landing_tier(motion.last_drop_m),
+        });
     }
     let counts = ReportedMotion { jumps: motion.jumps, landings: motion.landings };
     if *reported != counts {
@@ -289,6 +328,41 @@ mod tests {
         assert!((world_move_direction(Vec2::new(3.0, 4.0), 0.0).length() - 1.0).abs() < 1e-6);
         assert_eq!(world_move_direction(Vec2::splat(f32::NAN), 0.0), Vec3::ZERO);
         assert_eq!(world_move_direction(Vec2::ZERO, 1.0), Vec3::ZERO);
+    }
+
+    /// `review_phase3` R3-2: the body's velocity only changes on 60 Hz fixed steps; frames at 30, 60, 144 and
+    /// 240 Hz must all reach 4 m/s from rest in the same 0.18 s.
+    #[test]
+    fn shaping_does_not_depend_on_the_frame_rate() {
+        let t = ControllerTuning::fallback();
+        let wanted = Vec3::NEG_Z * 4.0;
+        for fps in [30.0_f32, 60.0, 144.0, 240.0] {
+            let (frame, step) = (1.0 / fps, 1.0 / 60.0);
+            let (mut command, mut body, mut time, mut next_step) = (Vec3::ZERO, Vec3::ZERO, 0.0_f32, step);
+            while body.length() < 3.999 && time < 2.0 {
+                command = shape_velocity(shaping_base(command, body, &t), wanted, &t, frame);
+                time += frame;
+                // Fixed steps up to this frame's time: Tnua reaches the command within a step.
+                while next_step <= time + 1e-6 {
+                    body = command;
+                    next_step += step;
+                }
+            }
+            assert!((time - 0.18).abs() < 0.04, "{fps} fps: {time}");
+        }
+        // A wall stops the body: the shaping restarts from the real velocity.
+        crate::utils::testing::assert_exact_eq!(shaping_base(Vec3::X * 4.0, Vec3::ZERO, &t), Vec3::ZERO);
+    }
+
+    #[test]
+    fn landing_tiers_by_drop_height() {
+        assert_eq!(landing_tier(1.1), LandingTier::Light, "the robot's own jump");
+        assert_eq!(landing_tier(2.0), LandingTier::Medium);
+        assert_eq!(landing_tier(3.0), LandingTier::Heavy);
+        assert_eq!(landing_tier(6.0), LandingTier::Hard);
+        assert_eq!(landing_tier(12.0), LandingTier::Damaging);
+        assert_eq!(landing_tier(25.0), LandingTier::Critical);
+        assert_eq!(landing_tier(f32::NAN), LandingTier::Light);
     }
 
     #[test]
@@ -346,32 +420,37 @@ mod tests {
     #[test]
     fn shaping_takes_the_research_times() {
         let t = ControllerTuning::fallback();
-        // 0 -> 4.0 m/s at 3.6 m/s^2: 1.11 s; 0 -> 1.5 at 2.5: 0.6 s; 4.0 -> 6.5 at 2.0: 1.25 s.
+        // Doc 06 s3: 0 -> 4.0 m/s at 22 m/s^2: 0.18 s; 0 -> 1.5: 0.07 s; 4.0 -> 6.5 at 9: 0.28 s.
         let (run, _) = time_to(&t, Vec3::ZERO, Vec3::NEG_Z * 4.0, |v| v.length() >= 3.999);
-        assert!((run - 1.11).abs() < 0.03, "{run}");
+        assert!((run - 0.18).abs() < 0.03, "{run}");
         let (walk, _) = time_to(&t, Vec3::ZERO, Vec3::NEG_Z * 1.5, |v| v.length() >= 1.499);
-        assert!((walk - 0.6).abs() < 0.03, "{walk}");
+        assert!((walk - 0.07).abs() < 0.03, "{walk}");
         let (sprint, _) = time_to(&t, Vec3::NEG_Z * 4.0, Vec3::NEG_Z * 6.5, |v| v.length() >= 6.499);
-        assert!((sprint - 1.25).abs() < 0.03, "{sprint}");
-        // Stopping from a run: 4.0 -> 1.5 at the run's 5.5, the rest at the walk's 3.0 m/s^2: 0.95 s, about 2.3
-        // steps at the run's cadence (s5.2: 2-3 steps).
+        assert!((sprint - 0.28).abs() < 0.03, "{sprint}");
+        crate::utils::testing::assert_exact_eq!(coyote_s(1.5, &t), 0.12);
+        assert!((coyote_s(6.5, &t) - 0.45 / 6.5).abs() < 1e-6, "0.07 s at a sprint");
+        crate::utils::testing::assert_exact_eq!(coyote_s(0.0, &t), 0.12);
+        // Stopping from a run at 26 m/s^2: 0.15 s.
         let (stop, _) = time_to(&t, Vec3::NEG_Z * 4.0, Vec3::ZERO, |v| v.length() <= 1e-3);
-        assert!((stop - 0.95).abs() < 0.05, "{stop}");
+        assert!((stop - 0.154).abs() < 0.03, "{stop}");
     }
 
     #[test]
     fn turning_is_limited_across_the_velocity() {
         let t = ControllerTuning::fallback();
-        // Running north, the stick turns east: the heading turns at about a / v = 6 / 4 rad/s = 86 deg/s.
+        // Running north, the stick turns east: across at most 20 m/s^2, along braking at 26 m/s^2.
         let mut v = Vec3::NEG_Z * 4.0;
         let dt = 1.0 / 60.0;
-        for _ in 0..30 {
+        for _ in 0..6 {
             v = shape_velocity(v, Vec3::X * 4.0, &t, dt);
         }
-        // Across: 6 m/s^2 x 0.5 s = 3 m/s; along: braking at 5.5 m/s^2 from 4 to ~1.25: a ~60 deg turn at ~3.2 m/s.
+        // After 0.1 s: across 2 m/s, along 4 - 2.6 = 1.4 m/s: ~55 deg.
         let turned = v.angle_between(Vec3::NEG_Z).to_degrees();
-        assert!((50.0..72.0).contains(&turned), "half a second of a 90 deg stick turn: {turned}");
-        assert!(v.length() > 2.5, "keeps most of the speed through the turn: {}", v.length());
+        assert!((40.0..60.0).contains(&turned), "0.1 s of a 90 deg stick turn: {turned}");
+        for _ in 0..24 {
+            v = shape_velocity(v, Vec3::X * 4.0, &t, dt);
+        }
+        assert!((v - Vec3::X * 4.0).length() < 0.05, "settled on the new heading in 0.5 s: {v}");
         // Any input: finite, never faster than the wish allows plus one step.
         assert_eq!(shape_velocity(Vec3::NAN, Vec3::X, &t, dt), Vec3::X);
         assert_eq!(shape_velocity(Vec3::X, Vec3::X * 2.0, &t, 0.0), Vec3::X * 2.0);

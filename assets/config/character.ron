@@ -125,6 +125,11 @@
         camera_front_deg: 50.0,
         follow_aim_deg: 20.0,
         walk_fixation_m: 6.0,
+        // Look-at points: along the aim (30 m), along the camera's view when it leads the head (10 m), idle
+        // glances (5 m to the side).
+        aim_point_m: 30.0,
+        follow_aim_point_m: 10.0,
+        glance_point_m: 5.0,
         // The visor's height above the soles (Body_Head spans 1.61-1.86 m).
         eye_height_m: 1.75,
         sprint_fade_mps: (5.0, 6.5),

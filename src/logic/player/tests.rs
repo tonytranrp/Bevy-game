@@ -158,12 +158,12 @@ fn walking_jumping_and_landing_through_the_controller() {
     let mut landed = MessageCursor::<PlayerLanded>::default();
     run(&mut app, 1.0);
     let _ = drain(&app, &mut landed);
-    // Run north (camera yaw 0) for a second: the shaped start (0 -> 4 m/s at 3.6 m/s^2, controller.ron
-    // shaping) covers about 0.5 x 3.6 x 1^2 = 1.8 m.
+    // Run north (camera yaw 0) for a second: the shaped start (0 -> 4 m/s at 22 m/s^2 in 0.18 s, controller.ron
+    // shaping) covers about 0.36 + 4 x 0.82 = 3.6 m (a little less: the body follows the command).
     app.world_mut().get_mut::<MoveIntent>(player).expect("intent").0 = Vec2::Y;
     run(&mut app, 1.0);
     let z = feet(&app, player).translation.z;
-    assert!((-2.3..-1.3).contains(&z), "ran about 1.8 m north: {z}");
+    assert!((-3.9..-3.1).contains(&z), "ran about 3.5 m north: {z}");
     // Jump while walking: one jump, one landing, the air mode in between.
     // Messages live two updates: collect them every frame.
     let (mut jumps, mut landings, mut changes) = (Vec::new(), Vec::new(), Vec::new());
@@ -182,4 +182,35 @@ fn walking_jumping_and_landing_through_the_controller() {
     assert!(landings[0].impact_speed > 1.0);
     assert!(changes.contains(&MovementMode::Run) && changes.contains(&MovementMode::Air), "{changes:?}");
     assert_eq!(changes.last(), Some(&MovementMode::Run), "back to running: {changes:?}");
+}
+
+/// The context jump (traversal research s2.2): Jump in front of a 1 m block mantles onto it instead of jumping,
+/// reports `MantleStarted` (low) and `MantleFinished`, and the still-held jump does not fire on exit.
+#[test]
+fn jump_at_a_one_metre_ledge_mantles_onto_it() {
+    use crate::events::messages::traversal::{MantleFinished, MantleKind, MantleStarted};
+    let mut app = app();
+    // Block 1 m tall, its near face 0.8 m north of the feet.
+    app.world_mut()
+        .spawn((crate::sdk::physics::wall_collider(Vec3::new(2.0, 0.5, 1.0)), Transform::from_xyz(0.0, 0.5, -1.8)));
+    let (player, _) = player_bundle(app.world_mut(), Vec3::ZERO);
+    let mut started = MessageCursor::<MantleStarted>::default();
+    let mut finished = MessageCursor::<MantleFinished>::default();
+    let mut jumped = MessageCursor::<PlayerJumped>::default();
+    run(&mut app, 1.0);
+    *app.world_mut().get_mut::<WantsJump>(player).expect("jump") = WantsJump { held: true, pressed: true };
+    let (mut starts, mut ends, mut jumps) = (Vec::new(), Vec::new(), 0);
+    for _ in 0..90 {
+        app.update();
+        starts.extend(drain(&app, &mut started));
+        ends.extend(drain(&app, &mut finished));
+        jumps += drain(&app, &mut jumped).len();
+    }
+    assert_eq!(starts.len(), 1, "{starts:?}");
+    assert_eq!(starts[0].kind, MantleKind::Low);
+    assert!((starts[0].height_m - 1.0).abs() < 0.05, "{:?}", starts[0]);
+    assert_eq!(ends.len(), 1, "{ends:?}");
+    assert_eq!(jumps, 0, "the held jump that started the mantle never jumps");
+    let feet = feet(&app, player).translation;
+    assert!((feet.y - 1.0).abs() < 0.15 && feet.z < -0.8, "on the block: {feet}");
 }
