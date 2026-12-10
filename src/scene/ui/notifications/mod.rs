@@ -91,6 +91,7 @@ fn spawn_column(state: AppState) -> impl Fn(Commands, Res<UiTuning>) {
         commands.spawn((
             Name::new("Notifications"),
             ToastColumn,
+            crate::scene::ui::scale::UiScaleRoot,
             Node {
                 position_type: PositionType::Absolute,
                 top: px(n.top_px),

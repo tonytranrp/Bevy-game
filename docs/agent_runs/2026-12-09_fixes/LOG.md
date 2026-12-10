@@ -212,3 +212,22 @@ Cargo: `CARGO_TARGET_DIR=<main checkout>/target`, `CARGO_BUILD_JOBS=6`.
 - Memory: the default `cargo test` (bin + test rustc at once) hit "LLVM ERROR: out of memory" twice with
   Blender + other agents running (commit free 2.3 GB). New gates_lean.sh: unit tests (`--bins`) and the
   architecture test as separate commands (one bevy_game rustc at a time).
+
+## 2026-12-10T02:45 COORD round 4 (merged infra/integration 062f91d = fast-forward)
+- 6. review_phase3.md (board folder, written by a read-only reviewer subagent, checked): R3-1 high P (the
+  `region_terrain` stage needs a loaded region: the invalid-catalog skip path stalls again once 0f02828 meets
+  feb7632; flow_save_app must filter TerrainBuild), R3-2 high M (speed shaping: frame dt on 60 Hz body velocity),
+  R3-3/4/5 low. DONE posted.
+- 1. Dust puffs: exact two-line fix posted to M (ASK); F does it only if M is silent for ~60 min.
+- 2. Accessibility: `reduce_flashing` + `ui_scale` (0.75..=2.0) in `AccessibilitySettings` and the
+  `accessibility` section (serde defaults: old files load; out-of-range ui_scale refused). `scene/ui/scale.rs`:
+  `UiScaleRoot` on the toast column, the HUD and the pause menu scales every TextFont below it from its designed
+  px (remembered in `BaseFontPx`, never compounded). `scene/ui/frontend/flash.rs`: with reduce_flashing the
+  glow pulse keeps 25 % of its swing and the visor ramps over 1.2 s (targets remembered from the frames the
+  clips changed the driver, so the ramp finishes after a clip ends).
+- 3. Pause SETTINGS panel: `sdk/settings/fields.rs` lists the flat sections' fields from the registry's
+  capture text (no section named), cycles bools / steps numbers by 10 %; rows with TOGGLE or - / + send ONE
+  ChangeSettingRequested (observer on `Activate`). Test: a_cycle_sends_one_request_and_a_refusal_toasts.
+- 4. Pause SAVE GAME panel: one row per slot from `SlotDirectory` (SlotOwner::Game now carries the region): short
+  game id / "this game", region name, "5 min ago"; SAVE -> SaveGameRequested { slot }. Tests: pure lines +
+  a_save_button_sends_one_save_for_its_slot.

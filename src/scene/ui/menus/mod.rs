@@ -7,6 +7,8 @@
 pub mod hub;
 pub mod loading;
 pub mod pause;
+pub mod pause_saves;
+pub mod pause_settings;
 
 use bevy::prelude::*;
 

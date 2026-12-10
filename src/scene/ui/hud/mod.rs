@@ -28,6 +28,7 @@ pub fn plugin(app: &mut App) {
 fn spawn_hud(mut commands: Commands, tuning: Res<UiTuning>) {
     commands.spawn((
         Name::new("HUD"),
+        crate::scene::ui::scale::UiScaleRoot,
         HudRoot,
         Node { width: percent(100), height: percent(100), ..default() },
         DespawnOnExit(AppState::InGame),

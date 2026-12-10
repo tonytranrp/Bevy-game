@@ -117,7 +117,7 @@ pub fn settings_save_failed_text(failed: &SettingsSaveFailed) -> String {
 
 /// The save and settings facts turned into toasts.
 #[derive(SystemParam)]
-pub(super) struct Persistence<'w, 's> {
+pub struct Persistence<'w, 's> {
     saved: MessageReader<'w, 's, GameSaved>,
     save_refused: MessageReader<'w, 's, SaveRefused>,
     autosave_refused: MessageReader<'w, 's, AutosaveRefused>,
@@ -132,7 +132,7 @@ pub(super) struct Persistence<'w, 's> {
 }
 
 /// One toast per save or settings fact.
-pub(super) fn notify_persistence(
+pub fn notify_persistence(
     mut facts: Persistence,
     visuals: Res<RegionVisuals>,
     mut notes: MessageWriter<ShowNotification>,

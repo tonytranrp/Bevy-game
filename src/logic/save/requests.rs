@@ -37,7 +37,7 @@ use crate::sdk::save::storage::envelope::open;
 use crate::sdk::save::storage::file::{read_first_valid, write_atomic};
 use crate::sdk::save::storage::{SaveRoot, StorageError};
 use crate::sdk::schedule::AppState;
-use crate::sdk::world::RegionCatalog;
+use crate::sdk::world::{RegionCatalog, RegionId};
 
 use super::game::{apply_game, capture_game, unknown_region};
 use super::slots::{SaveSession, SlotDirectory, autosave_slot};
@@ -67,6 +67,8 @@ struct Accepted {
 struct Queued {
     slot: u32,
     game_id: GameId,
+    /// Where the player was (the slot list shows it).
+    region: Option<RegionId>,
     guard: Option<GameId>,
     autosave: bool,
     bytes: Vec<u8>,
@@ -76,6 +78,7 @@ struct Queued {
 struct WriteJob {
     slot: u32,
     game_id: GameId,
+    region: Option<RegionId>,
     autosave: bool,
     task: Task<Result<u64, SaveRefusal>>,
 }
@@ -233,7 +236,14 @@ pub(super) fn start_saves(world: &mut World) {
             Ok(bytes) => {
                 if let Some(mut jobs) = world.get_resource_mut::<SaveJobs>() {
                     for Accepted { slot, guard, autosave } in accepted {
-                        let entry = Queued { slot, game_id: save.game_id, guard, autosave, bytes: bytes.clone() };
+                        let entry = Queued {
+                            slot,
+                            game_id: save.game_id,
+                            region: save.player.as_ref().map(|player| player.region.clone()),
+                            guard,
+                            autosave,
+                            bytes: bytes.clone(),
+                        };
                         match jobs.queued.iter_mut().find(|queued| queued.slot == slot) {
                             // The newest bytes win; a manual save in the queue keeps the slot unguarded.
                             Some(queued) => {
@@ -272,7 +282,7 @@ pub(super) fn start_saves(world: &mut World) {
     else {
         return;
     };
-    for Queued { slot, game_id, guard, autosave, bytes } in ready {
+    for Queued { slot, game_id, region, guard, autosave, bytes } in ready {
         let Some(path) = root.slot_path(slot) else {
             world.write_message(SaveRefused { slot, reason: SaveRefusal::Storage(StorageError::NoStorage) });
             continue;
@@ -280,7 +290,7 @@ pub(super) fn start_saves(world: &mut World) {
         let (max_bytes, backups) = (policy.max_file_bytes, policy.backups);
         let task = IoTaskPool::get().spawn(async move { commit(&path, &bytes, guard, max_bytes, backups) });
         if let Some(mut jobs) = world.get_resource_mut::<SaveJobs>() {
-            jobs.writing.push(WriteJob { slot, game_id, autosave, task });
+            jobs.writing.push(WriteJob { slot, game_id, region, autosave, task });
         }
     }
 }
@@ -302,12 +312,13 @@ pub(super) fn poll_saves(
             index += 1;
             continue;
         };
-        let (slot, game_id, autosave) = (job.slot, job.game_id, job.autosave);
+        let (slot, game_id, autosave, region) = (job.slot, job.game_id, job.autosave, job.region.clone());
         jobs.writing.swap_remove(index);
         match result {
             Ok(bytes) => {
                 info!("game saved to slot {slot} ({bytes} bytes)");
-                directory.record(slot, SlotOwner::Game { game_id, saved_at: Some(std::time::SystemTime::now()) });
+                directory
+                    .record(slot, SlotOwner::Game { game_id, saved_at: Some(std::time::SystemTime::now()), region });
                 saved.write(GameSaved { slot, bytes });
             }
             Err(reason) => {

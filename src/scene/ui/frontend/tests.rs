@@ -35,7 +35,7 @@ fn test_app(reduced_motion: bool) -> App {
     app.add_plugins((TaskPoolPlugin::default(), AssetPlugin::default(), StatesPlugin, TimePlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(FRAME))
         .add_plugins((SchedulePlugin, EventsPlugin, AnimationPlugin))
-        .insert_resource(AccessibilitySettings { reduced_motion })
+        .insert_resource(AccessibilitySettings { reduced_motion, ..Default::default() })
         .insert_resource(FrontEndTuning::parse(embedded_text()).expect("valid tuning"))
         .add_plugins((super::plugin, fade::plugin));
     app

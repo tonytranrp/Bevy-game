@@ -13,6 +13,7 @@
 
 pub mod accessibility;
 pub mod camera;
+pub mod fields;
 pub mod persist;
 pub mod policy;
 pub mod registry;
