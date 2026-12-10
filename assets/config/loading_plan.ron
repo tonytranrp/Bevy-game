@@ -148,14 +148,16 @@
                     failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: true),
                 ),
                 (
-                    // The start region's terrain, built behind this screen (owner: agent P).
+                    // The start region's terrain, built behind this screen (owner: agent P). Nothing to build without
+                    // a loaded region (completes at once); skippable like the other region stages here: a skip
+                    // arrives and the normal arrival path builds (or replaces) the ground.
                     id: "region_terrain",
                     label: "Terrain",
                     headline: "Shaping {region}",
                     kind: TerrainBuild,
                     weight: 4.0,
                     after: ["region_manifest"],
-                    failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: false),
+                    failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: true),
                 ),
                 (
                     // The rigged Sentinel (glb ~155 MB + leg rules; owner: agent C). Skipped or failed = the

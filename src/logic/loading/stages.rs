@@ -347,8 +347,9 @@ fn follow_terrain(
     prebuilt: &PrebuiltRoots,
     now: f32,
 ) -> Outcome {
-    match gate.observe(prebuilt.status(), now) {
-        GateState::Ready => return Outcome::Completed { items: 0 },
+    let status = prebuilt.status(gate.region.as_deref());
+    match gate.observe(status, now) {
+        GateState::Nothing | GateState::Ready => return Outcome::Completed { items: 0 },
         GateState::Failed => {
             warn!("loading stage {}: the terrain build failed; the arrival uses the placeholder ground", stage.id);
             return Outcome::Completed { items: 0 };

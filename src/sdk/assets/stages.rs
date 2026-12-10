@@ -46,11 +46,7 @@ pub fn start_stage(stage: Entity, kind: StageKind, now_secs: f32) -> impl Comman
                 Ok(None)
             }
             StageKind::TerrainBuild => {
-                // The region scene spawns the ground (`GroundPrebuildRequested`); the gate follows it.
-                world.insert_resource(GroundPrebuildRequested);
-                if let Ok(mut entity) = world.get_entity_mut(stage) {
-                    entity.insert(TerrainBuildGate::new(now_secs));
-                }
+                start_terrain_gate(world, stage, now_secs);
                 Ok(None)
             }
             StageKind::Stub => Ok(None),
@@ -70,6 +66,21 @@ pub fn start_stage(stage: Entity, kind: StageKind, now_secs: f32) -> impl Comman
                 entity.insert(StageStartError(reason));
             }
         }
+    }
+}
+
+/// A `TerrainBuild` stage: when the target region's manifest is loaded, asks the region scene for its ground
+/// (`GroundPrebuildRequested`) and follows it; with no loaded region (e.g. an invalid catalog skipped into the
+/// fallback level) the gate has nothing to build and the stage completes at once.
+fn start_terrain_gate(world: &mut World, stage: Entity, now_secs: f32) {
+    let region = crate::sdk::assets::handles::region::loaded_target_region(world);
+    if region.is_some() {
+        world.insert_resource(GroundPrebuildRequested);
+    } else {
+        info!("terrain stage: no region is loaded, nothing to build");
+    }
+    if let Ok(mut entity) = world.get_entity_mut(stage) {
+        entity.insert(TerrainBuildGate::new(region.map(|region| region.to_string()), now_secs));
     }
 }
 
@@ -141,10 +152,7 @@ pub fn retry_unfinished_items(stage: Entity) -> impl Command {
         // A terrain stage has nothing to reload: build the ground again (the scene replaces the old root).
         if world.get_entity(stage).is_ok_and(|entity| entity.contains::<TerrainBuildGate>()) {
             let now = world.get_resource::<Time<Real>>().map_or(0.0, Time::elapsed_secs);
-            world.insert_resource(GroundPrebuildRequested);
-            if let Ok(mut entity) = world.get_entity_mut(stage) {
-                entity.insert(TerrainBuildGate::new(now));
-            }
+            start_terrain_gate(world, stage, now);
             return;
         }
         let Some(server) = world.get_resource::<AssetServer>().cloned() else {

@@ -1,7 +1,8 @@
 //! Terrain built during a loading screen (loading stage kind `TerrainBuild`).
 //!
-//! The stage start inserts a [`TerrainBuildGate`] on the stage entity and the [`GroundPrebuildRequested`]
-//! resource; the region scene answers it by spawning the target region's ground root with
+//! The stage start inserts a [`TerrainBuildGate`] on the stage entity and, when a region is loaded, the
+//! [`GroundPrebuildRequested`] resource (no region, e.g. an invalid catalog skipped into the fallback level =
+//! nothing to build: the stage completes at once); the region scene answers it by spawning the target region's ground root with
 //! [`PrebuiltGround`] (the normal `TerrainDesc` build then runs while the loading screen shows). The loading
 //! runner follows the root with [`TerrainBuildGate::observe`]: progress from [`TerrainBuildProgress`] (each
 //! change resets the stall timer), done on `TerrainReady`, and a failed build also completes the stage
@@ -26,8 +27,11 @@ pub struct PrebuiltGround {
 }
 
 /// On a `TerrainBuild` loading stage: what it has seen of the build.
-#[derive(Component, Debug, Clone, Copy, PartialEq)]
+#[derive(Component, Debug, Clone, PartialEq)]
 pub struct TerrainBuildGate {
+    /// The region whose ground is built; `None` = nothing to build (no region is loaded, e.g. an invalid
+    /// catalog skipped into the fallback level): the stage completes at once.
+    pub region: Option<String>,
     pub started_at_secs: f32,
     /// Meshes ready at the last observation (progress changes reset the stall timer).
     pub last_ready: u32,
@@ -40,6 +44,8 @@ pub struct TerrainBuildGate {
 pub enum GateState {
     /// No prebuilt root yet (the scene answers the request next frame).
     Waiting,
+    /// No region is loaded: nothing to build.
+    Nothing,
     /// Building: fraction 0..1, and whether it moved since the last observation.
     Building {
         fraction: f32,
@@ -50,12 +56,16 @@ pub enum GateState {
 }
 
 impl TerrainBuildGate {
-    pub fn new(now_secs: f32) -> Self {
-        Self { started_at_secs: now_secs, last_ready: 0, last_change_secs: now_secs }
+    /// A gate following the ground of `region` (`None` = nothing to build).
+    pub fn new(region: Option<String>, now_secs: f32) -> Self {
+        Self { region, started_at_secs: now_secs, last_ready: 0, last_change_secs: now_secs }
     }
 
-    /// Pure-ish: the state of the prebuilt root (`None` = none spawned yet) at `now_secs`.
+    /// Pure-ish: the state of the region's prebuilt root (`None` = none spawned yet) at `now_secs`.
     pub fn observe(&mut self, root: Option<(Option<&TerrainBuildProgress>, bool, bool)>, now_secs: f32) -> GateState {
+        if self.region.is_none() {
+            return GateState::Nothing;
+        }
         let Some((progress, ready, failed)) = root else { return GateState::Waiting };
         if failed {
             return GateState::Failed;
@@ -83,15 +93,19 @@ pub struct PrebuiltRoots<'w, 's> {
     roots: Query<
         'w,
         's,
-        (Option<&'static TerrainBuildProgress>, Has<TerrainReady>, Has<TerrainFailed>),
-        With<PrebuiltGround>,
+        (&'static PrebuiltGround, Option<&'static TerrainBuildProgress>, Has<TerrainReady>, Has<TerrainFailed>),
     >,
 }
 
 impl PrebuiltRoots<'_, '_> {
-    /// The first prebuilt root's status, as [`TerrainBuildGate::observe`] wants it.
-    pub fn status(&self) -> Option<(Option<&TerrainBuildProgress>, bool, bool)> {
-        self.roots.iter().next()
+    /// The status of `region`'s prebuilt root (a stale root of another region never counts), as
+    /// [`TerrainBuildGate::observe`] wants it.
+    pub fn status(&self, region: Option<&str>) -> Option<(Option<&TerrainBuildProgress>, bool, bool)> {
+        let region = region?;
+        self.roots
+            .iter()
+            .find(|(ground, ..)| ground.region == region)
+            .map(|(_, progress, ready, failed)| (progress, ready, failed))
     }
 }
 
@@ -101,7 +115,8 @@ mod tests {
 
     #[test]
     fn gate_follows_the_build() {
-        let mut gate = TerrainBuildGate::new(0.0);
+        assert_eq!(TerrainBuildGate::new(None, 0.0).observe(None, 1.0), GateState::Nothing, "no region: done at once");
+        let mut gate = TerrainBuildGate::new(Some("valley".to_owned()), 0.0);
         assert_eq!(gate.observe(None, 1.0), GateState::Waiting);
         let mut progress = TerrainBuildProgress { meshes_total: 100, meshes_ready: 50, collider_ready: false };
         match gate.observe(Some((Some(&progress), false, false)), 2.0) {
