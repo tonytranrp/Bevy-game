@@ -30,7 +30,7 @@ pub use current::CurrentRegion;
 pub use placement::PlayerPlacement;
 pub use unlocks::{PointDirectory, UnlockState};
 
-use crate::sdk::schedule::{AppState, WorldSet};
+use crate::sdk::schedule::{AppState, GameState, WorldSet};
 use crate::sdk::world::scope::despawn_region_scoped;
 
 /// `OnEnter(AppState::InGame)`: the arrival in the pending region (`CurrentRegion` set, `RegionEntered` sent).
@@ -72,8 +72,9 @@ impl Plugin for WorldRulesPlugin {
                     travel::handle_local_teleports,
                     travel::handle_travel_requests,
                     placement::queue_arrivals,
-                    (grounding::ground_region_content, placement::send_pending_placement)
-                        .run_if(in_state(AppState::InGame)),
+                    grounding::ground_region_content.run_if(in_state(AppState::InGame)),
+                    // Its ground wait counts real time: paused, the arrival waits instead of timing out.
+                    placement::send_pending_placement.run_if(in_state(GameState::Playing)),
                 )
                     .chain()
                     .in_set(WorldSet::Travel),

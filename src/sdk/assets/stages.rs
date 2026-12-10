@@ -95,7 +95,8 @@ pub fn finish_stage(kind: StageKind) -> impl Command {
 /// Puts a safe replacement in place when the player skips a stage:
 /// fonts -> the built-in default font, menu scene -> empty, cloth -> none (consumers
 /// use `Option<Res<ClothAssets>>`), parts -> only the parts that did not fail.
-/// Manifests, game assets and the region stages are not skippable (plan), so they get nothing; the visor
+/// Manifests and game assets are not skippable (plan); the region stages get nothing either (no region = the
+/// fallback level of `scene/world/levels`); the visor
 /// mask gets nothing either (no `VisorMask` resource = the visor does not glow).
 pub fn apply_skip_fallback(kind: StageKind) -> impl Command {
     move |world: &mut World| match &kind {

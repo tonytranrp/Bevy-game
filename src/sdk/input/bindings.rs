@@ -13,7 +13,7 @@ use bevy_enhanced_input::prelude::*;
 #[cfg(feature = "dev")]
 use super::actions::DevFreeCam;
 use super::actions::{
-    Aim, Continue, Crouch, GameplayInput, HubBack, HubConfirm, HubInput, Jump, LoadingBack, LoadingConfirm,
+    Aim, Continue, Crouch, GameplayInput, HubBack, HubConfirm, HubInput, HubNewGame, Jump, LoadingBack, LoadingConfirm,
     LoadingInput, LoadingSkip, Look, MenuBack, MenuInput, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput,
     WalkToggle, Zoom,
 };
@@ -104,6 +104,8 @@ pub const HUB_READY: ButtonAction =
     button("hub.ready", "Ready", "hub", &[key(KeyCode::Enter), key(KeyCode::Space), pad(GamepadButton::South)]);
 pub const HUB_CANCEL: ButtonAction =
     button("hub.cancel", "Cancel", "hub", &[key(KeyCode::Escape), pad(GamepadButton::East)]);
+pub const HUB_NEW_GAME: ButtonAction =
+    button("hub.new_game", "New game", "hub", &[key(KeyCode::KeyN), pad(GamepadButton::West)]);
 pub const LOADING_RETRY: ButtonAction =
     button("loading.retry", "Retry", "loading", &[key(KeyCode::Enter), pad(GamepadButton::South)]);
 pub const LOADING_SKIP: ButtonAction =
@@ -126,6 +128,7 @@ const BUTTON_ACTIONS: &[ButtonAction] = &[
     MENU_BACK,
     HUB_READY,
     HUB_CANCEL,
+    HUB_NEW_GAME,
     LOADING_RETRY,
     LOADING_SKIP,
     LOADING_QUIT,
@@ -242,6 +245,7 @@ pub fn spawn_menu_actions(commands: &mut Commands, context: Entity) {
 pub fn spawn_hub_actions(commands: &mut Commands, context: Entity) {
     spawn_button::<HubInput, HubConfirm>(commands, context, &HUB_READY, Press::default());
     spawn_button::<HubInput, HubBack>(commands, context, &HUB_CANCEL, Press::default());
+    spawn_button::<HubInput, HubNewGame>(commands, context, &HUB_NEW_GAME, Press::default());
 }
 
 /// Spawns the title moment action on `context` (a `TitleInput` entity): any key, mouse button

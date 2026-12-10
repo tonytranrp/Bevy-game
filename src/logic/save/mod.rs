@@ -76,7 +76,8 @@ impl Plugin for SavePlugin {
                     .in_set(GameSet::Logic)
                     .after(WorldSet::Travel),
             );
-        app.add_systems(Last, requests::finish_saves_on_exit.in_set(OnAppExitSystems));
+        app.add_systems(Last, requests::finish_saves_on_exit.in_set(OnAppExitSystems))
+            .add_observer(new_game::new_game_input);
         #[cfg(feature = "dev")]
         app.add_plugins(dev::plugin);
     }

@@ -178,3 +178,98 @@ fn play_waits_for_the_continue_decision() {
     assert_eq!(region_of(&next).as_deref(), Some("verdant_valley"), "the continued game, not a new one");
     assert_eq!(next.world().resource::<SaveSession>().continued_from, Some(2));
 }
+
+/// The ridge pad's entity in the current region.
+fn pad(app: &mut App, point: &str) -> Option<Entity> {
+    use crate::logic::world::current::TeleportPad;
+    app.world_mut()
+        .query::<(Entity, &TeleportPad)>()
+        .iter(app.world())
+        .find(|(_, pad)| pad.point.as_str() == point)
+        .map(|(entity, _)| entity)
+}
+
+/// Unlocks and teleport pads across saves in two regions: unlock the ridge in the test region and save; travel,
+/// save again in Verdant Valley; then load each save in turn: each one brings back its own unlocks, its region
+/// (through the loading screen), its pads, and a local teleport to an unlocked point works after the load.
+#[test]
+fn unlocks_and_pads_survive_saves_in_each_region() {
+    use crate::events::messages::world::{LocalTeleportCompleted, LocalTeleportRequested};
+    use crate::events::triggers::world::TeleportPadEntered;
+
+    let dir = tempfile::tempdir().expect("temp dir");
+    let mut app = flow_save_app(dir.path());
+    app.world_mut().spawn((Player, Transform::default()));
+    enter_region(&mut app, test_region(), "test_spawn");
+    let ridge = pad(&mut app, "test_ridge_top").expect("ridge pad");
+    app.world_mut().trigger(TeleportPadEntered { entity: ridge, by: ridge });
+    app.update();
+    let ridge_unlocked =
+        |app: &App| app.world().resource::<UnlockState>().is_point_unlocked(&id("test_region"), &id("test_ridge_top"));
+    assert!(ridge_unlocked(&app));
+    send(&mut app, SaveGameRequested { slot: 1 });
+    run_until(&mut app, "saved in the test region", idle);
+
+    send(&mut app, RegionTravelRequested { region: id("verdant_valley"), point: id("valley_mouth") });
+    run_until(&mut app, "in Verdant Valley", |app| in_region(app, "verdant_valley"));
+    let valley_unlocks = app.world().resource::<UnlockState>().clone();
+    send(&mut app, SaveGameRequested { slot: 2 });
+    run_until(&mut app, "saved in Verdant Valley", idle);
+
+    // Forget the ridge, then load the test-region save: back in the test region, the ridge unlocked again.
+    app.world_mut().resource_mut::<UnlockState>().points.clear();
+    send(&mut app, LoadGameRequested { slot: 1 });
+    run_until(&mut app, "loaded into the test region", |app| in_region(app, "test_region"));
+    assert!(ridge_unlocked(&app), "the unlock came back with the save");
+    assert!(pad(&mut app, "test_ridge_top").is_some(), "the region's pads are spawned again");
+    assert!(pad(&mut app, "valley_mouth").is_none(), "no pad of the other region");
+    let mut completed = MessageCursor::<LocalTeleportCompleted>::default();
+    send(&mut app, LocalTeleportRequested { point: id("test_ridge_top") });
+    app.update();
+    assert_eq!(drain(&app, &mut completed).len(), 1, "a local teleport to the restored unlock works");
+
+    // The Verdant Valley save brings back exactly its own unlocks.
+    send(&mut app, LoadGameRequested { slot: 2 });
+    run_until(&mut app, "loaded into Verdant Valley", |app| in_region(app, "verdant_valley"));
+    assert_eq!(*app.world().resource::<UnlockState>(), valley_unlocks);
+    assert!(pad(&mut app, "valley_mouth").is_some());
+}
+
+/// Without a region catalog (an invalid `regions.ron`), "Entering the world" must still be passable: the region
+/// stages block, the player skips them and arrives in the game without a region (the scene then shows the
+/// fallback level, `scene/world/levels/test_level.rs`) instead of being left with Quit only.
+#[test]
+fn an_invalid_catalog_can_be_skipped_into_the_fallback_level() {
+    use crate::events::messages::loading::LoadingSkipRequested;
+    use crate::logic::loading::{LoadingStageState, StageStatus};
+
+    let dir = tempfile::tempdir().expect("temp dir");
+    let mut app = flow_save_app(dir.path());
+    app.world_mut().remove_resource::<RegionCatalog>();
+    app.world_mut().resource_mut::<NextState<AppState>>().set(AppState::LoadingGame);
+    let mut skipped = Vec::new();
+    for _ in 0..20_000 {
+        app.update();
+        let blocked: Vec<(Entity, String, bool)> = app
+            .world_mut()
+            .query::<(Entity, &LoadingStageState)>()
+            .iter(app.world())
+            .filter(|(_, stage)| matches!(stage.status, StageStatus::Blocked(_)))
+            .map(|(entity, stage)| (entity, stage.id.clone(), stage.policy.skippable))
+            .collect();
+        for (stage, id, skippable) in blocked {
+            assert!(skippable, "stage {id} is blocked and cannot be skipped: the player can only quit");
+            if !skipped.contains(&id) {
+                skipped.push(id);
+            }
+            send(&mut app, LoadingSkipRequested { stage });
+        }
+        if app_state(&app) == AppState::InGame {
+            break;
+        }
+        std::thread::yield_now();
+    }
+    assert_eq!(app_state(&app), AppState::InGame, "skipped {skipped:?}");
+    assert!(skipped.iter().any(|id| id == "region_catalog"), "{skipped:?}");
+    assert_eq!(region_of(&app), None, "no region: the fallback level shows");
+}

@@ -189,3 +189,26 @@ Cargo: `CARGO_TARGET_DIR=<main checkout>/target`, `CARGO_BUILD_JOBS=6`.
   was at 594 of the 600-line limit).
 - Settings toast spam (R11): each retry of a failed settings write (F3) toasted; now one toast until a write
   works again (feedback.rs).
+
+## 2026-12-10T00:47 COORD round 3 (merged infra/integration c98c815 = fast-forward)
+1. Target dirs: C: has 24 GB free and the shared target is 33 GB, so a per-worktree target (~10+ GB) would cross
+   the 15 GB floor: F stays on the shared target with the R8 touch workaround; proposal + correction posted.
+   Hub capture: `SENTINEL_HUB_SCREENSHOT=<file>` (+ `_SECS`, `_EXIT=1`) in hub.rs (dev): capture N s after
+   HubIntro::Ready (the region capture only works after an arrival).
+2. Keyboard / gamepad for NEW GAME: the UI has no focus navigation anywhere (buttons are mouse; the lobby is
+   driven by context actions), so the consistent fix is an action: `hub.new_game` (HubNewGame; N / pad West,
+   rebindable, hub context) -> observer -> NewGameRequested; the hint line names it while NEW GAME shows.
+3. Travel sweep (e2e): unlocks_and_pads_survive_saves_in_each_region (ridge pad unlocked + save in the test
+   region, save in Verdant Valley, load each: own unlocks, pads respawned, local teleport works).
+   an_invalid_catalog_can_be_skipped_into_the_fallback_level -> finding R12: with an invalid regions.ron the
+   EnteringWorld region stages were unskippable and blocked: Quit only, although CLAUDE.md promises the fallback
+   level. Fix: EnteringWorld region_catalog / region_manifest skippable (skip = no region = fallback level);
+   EnteringRegion stays unskippable (plan test: "a region cannot load half").
+4. Audit: no unwrap/expect/panic outside test code (clippy denies them; the only macros are in cfg(test)
+   modules). State scope (Explore agent + checks): gated to GameState::Playing: tick_clock, update_sun,
+   advance_weather, update_wind, drive_sky, update_site_outputs, respawn_nodes, complete_refine_jobs,
+   send_pending_placement (real-time ground wait), sense_pads (could unlock a point while paused). Reported to M:
+   footstep puffs (no DespawnOnExit, age_puffs ungated) in M's footsteps.rs.
+- Memory: the default `cargo test` (bin + test rustc at once) hit "LLVM ERROR: out of memory" twice with
+  Blender + other agents running (commit free 2.3 GB). New gates_lean.sh: unit tests (`--bins`) and the
+  architecture test as separate commands (one bevy_game rustc at a time).
