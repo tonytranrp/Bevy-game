@@ -86,7 +86,7 @@ differ by up to 2x where nothing changed, so read these as orders of magnitude, 
 | GPU item | Budget | Measured (p95, range over spots) | Notes |
 |---|---|---|---|
 | Shadows | 3.0 | 1.0-4.4 | over budget only at the orbit spot with the full-detail body (LOD off) |
-| Terrain | 1.5 | 3.7-8.0 (TestRegion), 5.9-10.1 (Verdant Valley) | **worst offender**, with or without splat maps: 144 chunks in 4 shadow cascades + prepass + an 8-layer shader with per-layer noise; split per pass next |
+| Terrain | 1.5 | 3.7-8.0 (TestRegion), 5.9-10.1 (Verdant Valley) | **worst offender**: the 1 px @ 1440p rule keeps LOD 0 out to ~1.6 km on the eroded 1 m grid (~4.7 M triangles per pass). Shadows now come from lowered LOD 1 proxies (shadow-pass time 4.3-5.3 -> 2.2 ms where rough terrain fills the view, noisy); a 2 px rule or a percentile error metric would cut the visible passes too |
 | Characters (player) | 2.5 | 2.4 (LODs) / 3.1 (LODs off) at 4 m | LODs + 5.4 k shadow proxy save ~2 ms of body + shadow at the default camera |
 | Sky, fog | 1.5 | 0.8-2.5 | |
 | Post + UI | 1.5 | 0.3-1.4 | |

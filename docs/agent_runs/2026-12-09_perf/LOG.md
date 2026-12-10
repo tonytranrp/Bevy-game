@@ -305,3 +305,20 @@ Captures: `captures/vv_home_base_noon.jpg` (pad clearing, stations, splat terrai
 `captures/vv_dam_lake_noon.jpg` (lake surface ripples, shore grass). Visual issues seen: grass blades much darker
 than the ground (MEADOW colours under this exposure; tune with `GrassFieldOverrides` tint or another preset), and
 near-vertical cut walls along the reservoir's north shore (lake basin carving; P5 tuning).
+
+## Worst offender: terrain (bca429a, terrain shadow proxies)
+
+Root cause found offline (python over the baked Verdant heightmap): with `screen_error` 1 px @ 1440p / 60 deg the
+per-chunk LOD 1 hand-over has a median of **1.6 km** (max-error metric; p95 metric 350 m), so practically every
+chunk draws LOD 0 (129 x 129): ~4.7 M terrain triangles in the prepass, the main pass and each of the 4 cascades.
+2 px would give 840 m, 4 px 470 m, 8 px 280 m (the old fixed 240 m). Kept COORD's 1 px rule for the visible
+surface and took the shadow passes off it: visible LODs `NotShadowCaster`, per chunk a LOD 1 shadow proxy lowered
+by its worst error on shadow-only layer 7 (a quarter of the triangles; never above the surface, so no acne).
+
+Re-measured (dev build, `target/perf/1796883640`; agent R had Blender rendering during the run, so ablations are
+noise again: terrain ablation 15.9 / 7.7 / 0.0 / 1.9 / 0.9 ms). The direct shadow-pass timings (pass sums, not
+ablations) at the spots where rough terrain fills the view: spot 1 4.30 -> 2.24 ms, spot 2 5.32 -> 2.18 ms;
+spot 0 2.72 -> 3.39, orbit 1.76 -> 2.40 (noise of +-0.7 ms). Capture at the home base unchanged (no shadow acne,
+player shadow intact). Not yet a clean number: needs a quiet GPU. Further options if terrain stays over budget:
+a 2 px rule (halves the LOD 0 radius), or an RMS/percentile error metric instead of the max (sharp road and erosion
+edges dominate the max).
