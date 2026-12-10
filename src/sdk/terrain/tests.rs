@@ -268,6 +268,7 @@ fn scheduling_helpers() {
         lod,
         stride: 1,
         origin: Vec3::new(x, 0.0, 0.0),
+        shadow: false,
     };
     let mut jobs = vec![job(0, 5.0), job(3, 100.0), job(0, 1.0), job(3, 2.0), job(1, 0.0)];
     order_jobs(&mut jobs, Some(Vec2::ZERO));
@@ -307,14 +308,24 @@ fn terrain_builds_with_bounded_tasks() {
     assert!(peak >= 1);
     let world = app.world_mut();
     let progress = *world.get::<TerrainBuildProgress>(root).expect("progress");
-    assert_eq!(progress.meshes_total, 16);
-    assert_eq!(progress.meshes_ready, 16);
+    // 4 chunks x 4 LODs + one shadow proxy each.
+    assert_eq!(progress.meshes_total, 20);
+    assert_eq!(progress.meshes_ready, 20);
     assert!(progress.is_complete() && (progress.fraction() - 1.0).abs() < 1e-6);
     assert!(world.get::<bevy_rapier3d::prelude::Collider>(root).is_some());
     assert!(world.get::<TerrainBuild>(root).is_none());
     let chunks = world.query::<&TerrainChunk>().iter(world).count();
     let lods = world.query::<(&TerrainLod, &Mesh3d, &ChildOf)>().iter(world).count();
     assert_eq!((chunks, lods), (4, 16));
+    // Visible LODs cast no shadows; the proxies (shadow-only layer) do.
+    let casting =
+        world.query_filtered::<(), (With<TerrainLod>, Without<bevy::light::NotShadowCaster>)>().iter(world).count();
+    let proxies = world
+        .query_filtered::<&bevy::camera::visibility::RenderLayers, With<super::build::TerrainShadowProxy>>()
+        .iter(world)
+        .filter(|layers| layers.intersects(&bevy::camera::visibility::RenderLayers::layer(7)))
+        .count();
+    assert_eq!((casting, proxies), (0, 4));
 }
 
 #[test]
@@ -406,5 +417,56 @@ fn skirt_vertices_copy_their_surface_vertex() {
                 assert_exact_eq!(mesh.uvs[first + k], mesh.uvs[top]);
             }
         }
+    }
+}
+
+/// Review R2-1: a splat map that cannot load must not hide the terrain. The build waits for the textures, then
+/// drops the failed ones (procedural bands), marks the root and still finishes.
+#[test]
+fn failed_splat_maps_fall_back_to_the_procedural_bands() {
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, AssetPlugin::default(), TerrainPlugin)).init_asset::<Mesh>().init_asset::<Image>();
+    let map = app.world_mut().resource_mut::<Assets<Heightmap>>().add(rough_map(129, 128.0));
+    let loaded = app.world_mut().resource_mut::<Assets<Image>>().add(Image::default());
+    let missing: Handle<Image> = app.world().resource::<AssetServer>().load("terrain/no_such_splat.png");
+    let mut desc = TerrainDesc::new(map);
+    desc.textures.splat_maps = [Some(loaded), Some(missing)];
+    let root = app.world_mut().spawn(desc).id();
+    let mut ready = false;
+    for _ in 0..20_000 {
+        app.update();
+        if app.world().get::<TerrainReady>(root).is_some() {
+            ready = true;
+            break;
+        }
+        std::thread::yield_now();
+    }
+    assert!(ready, "the terrain still builds");
+    let fallback = app.world().get::<super::prepare::TerrainTextureFallback>(root).expect("marked");
+    assert_eq!(fallback.0, ["splat maps"]);
+}
+
+/// The shadow proxy is the coarse LOD lowered by that LOD's worst interior error (so it never rises above the
+/// full surface it stands for), with the same vertex layout.
+#[test]
+fn shadow_proxy_is_the_coarse_lod_lowered_by_its_error() {
+    let map = rough_map(129, 128.0);
+    let layout = ChunkLayout::new(129, 128).expect("layout");
+    let input = super::mesh::ChunkBuildInput {
+        map: map.clone(),
+        holes: None,
+        layout,
+        strides: [1, 2, 4, 8],
+        skirt_base_m: 2.0,
+    };
+    let origin = chunk_origin(&map, layout, UVec2::ZERO);
+    let lod = super::mesh::build_chunk_mesh(&input, UVec2::ZERO, 4, origin);
+    let proxy = super::mesh::build_shadow_proxy(&input, UVec2::ZERO, 4, origin);
+    let error = crate::utils::math::heightfield::lod_interior_error(map.heights(), 129, (0, 0), 128, 4);
+    assert!(error > 0.0, "a rough map has an error at stride 4");
+    assert_eq!((proxy.positions.len(), proxy.indices.len()), (lod.positions.len(), lod.indices.len()));
+    for (p, l) in proxy.positions.iter().zip(&lod.positions) {
+        assert!((l[1] - p[1] - error).abs() < 1e-4);
+        assert_exact_eq!([p[0], p[2]], [l[0], l[2]]);
     }
 }

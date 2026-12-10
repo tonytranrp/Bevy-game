@@ -152,6 +152,9 @@ pub enum StageKind {
         /// Give up waiting (and complete with a warning) after this many seconds.
         max_wait_secs: f32,
     },
+    /// Build the target region's terrain behind the loading screen (`sdk::terrain::prebuild`): done when the
+    /// ground is ready (a failed build also completes: the arrival shows the placeholder ground).
+    TerrainBuild,
     /// Planned stage with nothing to do yet: completes immediately.
     Stub,
 }

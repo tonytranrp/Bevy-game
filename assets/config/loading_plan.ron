@@ -148,6 +148,16 @@
                     failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: true),
                 ),
                 (
+                    // The start region's terrain, built behind this screen (owner: agent P).
+                    id: "region_terrain",
+                    label: "Terrain",
+                    headline: "Shaping {region}",
+                    kind: TerrainBuild,
+                    weight: 4.0,
+                    after: ["region_manifest"],
+                    failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: false),
+                ),
+                (
                     // The rigged Sentinel (glb ~155 MB + leg rules; owner: agent C). Skipped or failed = the
                     // player keeps its capsule body.
                     id: "sentinel_rig",
@@ -218,13 +228,14 @@
                 // Extension points (planned, disabled): each gets its own CollectionKey reading the
                 // loaded manifest (sdk/assets/handles/region.rs) when its system exists.
                 (
+                    // The region's terrain, built behind this screen (owner: agent P); the player then arrives on
+                    // ready ground. A failed build completes too (placeholder ground on arrival).
                     id: "terrain",
                     label: "Terrain",
                     headline: "Shaping {region}",
-                    kind: Stub,
+                    kind: TerrainBuild,
                     weight: 4.0,
                     after: ["manifest"],
-                    enabled: false,
                     failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: false),
                 ),
                 (

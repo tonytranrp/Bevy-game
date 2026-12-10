@@ -1,0 +1,10 @@
+// Foliage tuning (sdk/foliage, `FoliageTuning`). Embedded at compile time and validated; an invalid file
+// logs an error and the region has no grass (nothing else depends on it).
+(
+    version: 1,
+    // A bevy_grass 0.20 preset (`GrassStyle::preset` name): the valley floor and slopes.
+    grass_preset: "MEADOW",
+    // bevy_grass quality tier (GrassSettings): Competitive, Low, Medium, High (RTX 3060 class, the
+    // budget machine of 06_tech_plan.md), Ultra.
+    tier: High,
+)

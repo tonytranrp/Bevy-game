@@ -124,11 +124,12 @@ pub fn river_mesh(points: &[[f32; 4]], widen: f32) -> Mesh {
         if i > 0 {
             along += ((p[0] - prev[0]).powi(2) + (p[1] - prev[1]).powi(2)).sqrt();
         }
-        let v = along / p[3].max(1e-3);
+        // UVs in metres: u across the ribbon, v = distance along the centreline (monotonic downstream; the shader
+        // scrolls river ripples along +v).
         positions.push([p[0] + lx * half, p[2], p[1] + lz * half]);
         positions.push([p[0] - lx * half, p[2], p[1] - lz * half]);
-        uvs.push([0.0, v]);
-        uvs.push([1.0, v]);
+        uvs.push([0.0, along]);
+        uvs.push([half * 2.0, along]);
         if i > 0 {
             let base = index_u32(i * 2);
             indices.extend([base - 2, base, base - 1, base - 1, base, base + 1]);
@@ -184,5 +185,14 @@ mod tests {
         assert!(up_facing(&positions, indices));
         let width = Vec3::from(positions[0]).distance(Vec3::from(positions[1]));
         assert!((width - 12.0).abs() < 1e-3, "{width}");
+        // Review R2-5: v is the distance downstream (monotonic even where the river widens), u metres across.
+        let uvs = match mesh.attribute(Mesh::ATTRIBUTE_UV_0) {
+            Some(bevy::mesh::VertexAttributeValues::Float32x2(uvs)) => uvs.clone(),
+            _ => panic!("uvs"),
+        };
+        let v: Vec<f32> = uvs.iter().step_by(2).map(|uv| uv[1]).collect();
+        assert!(v.windows(2).all(|pair| pair[1] > pair[0]), "{v:?}");
+        assert!((v[2] - (20.0 + 500.0f32.sqrt())).abs() < 1e-3);
+        assert!((uvs[5][0] - 14.4).abs() < 1e-3, "u spans the ribbon width in metres");
     }
 }

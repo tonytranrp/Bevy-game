@@ -27,7 +27,7 @@
     gpu: [
         (name: "shadows", limit_ms: 3.0, passes: ["shadow"]),
         (name: "terrain", limit_ms: 1.5, passes: [], ablate: Some(Terrain)),
-        (name: "grass_trees_rocks", limit_ms: 4.5, passes: []),
+        (name: "grass_trees_rocks", limit_ms: 4.5, passes: [], ablate: Some(Foliage)),
         // Characters only so far (the player body, its shadow proxy included); structures and props later.
         (name: "structures_props_characters", limit_ms: 2.5, passes: [], ablate: Some(PlayerBody)),
         (name: "water", limit_ms: 1.0, passes: []),

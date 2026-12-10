@@ -38,6 +38,9 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 ron = "0.12.3"
 
+# Grass on terrain (GPU-built blades) -> src/sdk/foliage. 0.20.6 needs Bevy 0.20 / rustc 1.97.1.
+bevy_grass = "0.20.6"
+
 # Planned, not dependencies until their system is built (removed 2026-12-08, unused):
 # audio bevy_seedling 0.9 (sdk/audio), particles bevy_hanabi 0.20 (sdk/render/vfx.rs),
 # outlines bevy_mod_outline 0.14, navigation vleue_navigator 0.17. Re-check Bevy support first.

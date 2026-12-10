@@ -1,25 +1,26 @@
 //! The build pipeline, in [`TerrainSystems`] (`Update`), chained:
 //!
-//! 1. [`begin_terrain_builds`]: once the heightmap is loaded, validates the descriptor,
-//!    inserts [`TerrainData`], spawns the chunk entities, queues one job per chunk LOD and
-//!    starts the collider task.
+//! 1. [`begin_terrain_builds`]: once the heightmap and the descriptor's textures are loaded (failed textures
+//!    dropped, `prepare.rs`), validates the descriptor, inserts [`TerrainData`], spawns the chunk entities,
+//!    queues one job per chunk LOD and starts the collider and LOD-range tasks.
 //! 2. [`start_mesh_tasks`]: keeps at most `max_tasks_in_flight` mesh tasks per terrain on the
 //!    `AsyncComputeTaskPool`.
-//! 3. [`poll_terrain_tasks`]: collects finished meshes and inserts the collider.
-//! 4. [`upload_chunk_meshes`]: adds finished meshes to `Assets<Mesh>` within
+//! 3. [`poll_terrain_tasks`]: collects finished meshes and the LOD ranges, inserts the collider.
+//! 4. [`upload_chunk_meshes`]: once the LOD ranges are in, adds finished meshes to `Assets<Mesh>` within
 //!    `upload_budget_bytes_per_frame` (shared by all terrains, at least one per frame) and
 //!    spawns the LOD entities; inserts [`TerrainReady`] when done.
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 
-use bevy::camera::visibility::VisibilityRange;
+use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
 use bevy::tasks::futures::check_ready;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use bevy_rapier3d::prelude::Collider;
 
-use super::chunk::{TerrainChunk, TerrainLod, chunk_lod_distances, chunk_origin, lod_ranges};
+use super::chunk::{TerrainChunk, TerrainLod, chunk_origin};
 use super::collider::{TerrainColliderError, heightfield_collider};
 use super::config::{LOD_COUNT, TerrainTuning, validate_layers};
 use super::desc::{TerrainBuildProgress, TerrainDesc, TerrainFailed, TerrainReady, TerrainRoot};
@@ -27,10 +28,31 @@ use super::heightmap::Heightmap;
 use super::holes::HoleMask;
 use super::material::{TerrainMaterial, terrain_material};
 use super::mesh::{
-    ChunkBuildInput, ChunkJob, ChunkMeshData, UploadBudget, build_chunk_mesh, free_task_slots, order_jobs,
+    ChunkBuildInput, ChunkJob, ChunkMeshData, UploadBudget, build_chunk_mesh, build_shadow_proxy, free_task_slots,
+    order_jobs,
 };
-use crate::utils::math::cast::u32_to_f32;
-use crate::utils::math::heightfield::{ChunkLayout, lod_interior_error};
+use super::prepare::{TerrainTextureFallback, chunk_ranges, settle_textures, texture_state};
+use crate::utils::math::heightfield::ChunkLayout;
+
+/// A chunk's shadow-only caster (`TerrainTuning::shadow_proxy`).
+#[derive(Component, Debug, Clone, Copy)]
+pub struct TerrainShadowProxy;
+
+/// Directional lights also render the shadow-proxy layer (cameras never do), so proxies cast and stay unseen.
+pub fn add_shadow_layer_to_lights(
+    mut commands: Commands,
+    tuning: Res<TerrainTuning>,
+    lights: Query<(Entity, Option<&RenderLayers>), With<DirectionalLight>>,
+) {
+    let Some(proxy) = tuning.shadow_proxy else { return };
+    let layer = usize::from(proxy.layer);
+    for (light, layers) in &lights {
+        let layers = layers.cloned().unwrap_or_default();
+        if !layers.intersects(&RenderLayers::layer(layer)) {
+            commands.entity(light).insert(layers.with(layer));
+        }
+    }
+}
 
 /// The terrain build systems (in `Update`). Order game systems that need a ready terrain
 /// after this set, or simply wait for [`TerrainReady`].
@@ -62,8 +84,9 @@ pub struct TerrainBuild {
     running: Vec<(ChunkJob, Task<ChunkMeshData>)>,
     finished: VecDeque<(ChunkJob, ChunkMeshData)>,
     collider: Option<Task<Result<Collider, TerrainColliderError>>>,
-    /// Every chunk's LOD ranges (per chunk when the tuning has a screen-error target).
-    ranges: HashMap<UVec2, [VisibilityRange; LOD_COUNT]>,
+    /// Every chunk's LOD ranges (per chunk when the tuning has a screen-error target); computed on a task.
+    ranges: Option<HashMap<UVec2, [VisibilityRange; LOD_COUNT]>>,
+    ranges_task: Option<Task<HashMap<UVec2, [VisibilityRange; LOD_COUNT]>>>,
     max_in_flight: u32,
 }
 
@@ -87,7 +110,7 @@ impl TerrainBuild {
 pub fn plugin(app: &mut App) {
     app.add_systems(
         Update,
-        (begin_terrain_builds, start_mesh_tasks, poll_terrain_tasks, upload_chunk_meshes)
+        (add_shadow_layer_to_lights, begin_terrain_builds, start_mesh_tasks, poll_terrain_tasks, upload_chunk_meshes)
             .chain()
             .in_set(TerrainSystems),
     );
@@ -132,6 +155,7 @@ pub fn begin_terrain_builds(
     server: Res<AssetServer>,
     maps: Res<Assets<Heightmap>>,
     materials: Option<ResMut<Assets<TerrainMaterial>>>,
+    images: Option<Res<Assets<Image>>>,
     cameras: Query<&GlobalTransform, With<Camera3d>>,
     roots: Query<(Entity, &TerrainDesc, &GlobalTransform), NotStarted>,
 ) {
@@ -153,11 +177,21 @@ pub fn begin_terrain_builds(
                 continue;
             }
         };
+        // Then the textures: a bound image that never loads would hide every chunk (the material never prepares).
+        let Some((textures, dropped)) =
+            settle_textures(&desc.textures, |handle| texture_state(&server, images.as_deref(), handle))
+        else {
+            continue;
+        };
+        if !dropped.is_empty() {
+            warn!("terrain {root}: {} failed to load; built without them", dropped.join(", "));
+            commands.entity(root).insert(TerrainTextureFallback(dropped));
+        }
 
         let layers = desc.layers.as_deref().unwrap_or(&tuning.material.layers);
         let origin = root_transform.translation();
         let material = materials.as_mut().map_or_else(Handle::default, |assets| {
-            assets.add(terrain_material(&tuning.material, layers, &desc.textures, origin, map.size_m()))
+            assets.add(terrain_material(&tuning.material, layers, &textures, origin, map.size_m()))
         });
 
         let strides = tuning.lod_strides();
@@ -170,7 +204,6 @@ pub fn begin_terrain_builds(
         });
 
         let mut jobs = Vec::with_capacity(layout.chunk_count() as usize * LOD_COUNT);
-        let mut ranges = HashMap::new();
         for index in 0..layout.chunk_count() {
             let Some((cx, cz)) = layout.chunk_coord(index) else { continue };
             let coord = UVec2::new(cx, cz);
@@ -184,23 +217,21 @@ pub fn begin_terrain_builds(
                 ))
                 .id();
             for (lod, &stride) in (0u8..).zip(strides.iter()) {
-                jobs.push(ChunkJob { chunk, coord, lod, stride, origin: chunk_origin });
+                jobs.push(ChunkJob { chunk, coord, lod, stride, origin: chunk_origin, shadow: false });
             }
-            let distances = match (desc.lod_distances_m, tuning.screen_error) {
-                (None, Some(target)) => {
-                    let first = layout.chunk_first_sample(cx, cz);
-                    let errors: [f32; LOD_COUNT - 1] = std::array::from_fn(|level| {
-                        let stride = strides.get(level + 1).copied().unwrap_or(1);
-                        lod_interior_error(map.heights(), map.samples(), first, layout.chunk_cells, stride)
-                    });
-                    let half_diagonal =
-                        u32_to_f32(layout.chunk_cells) * map.spacing() * std::f32::consts::FRAC_1_SQRT_2;
-                    chunk_lod_distances(errors, &target, tuning.crossfade_margin_m, half_diagonal)
-                }
-                (fixed, _) => fixed.unwrap_or(tuning.lod_distances_m),
-            };
-            ranges.insert(coord, lod_ranges(distances, tuning.crossfade_margin_m));
+            if let Some(proxy) = tuning.shadow_proxy {
+                let stride = strides.get(usize::from(proxy.lod)).copied().unwrap_or(1);
+                jobs.push(ChunkJob { chunk, coord, lod: proxy.lod, stride, origin: chunk_origin, shadow: true });
+            }
         }
+        let target = if desc.lod_distances_m.is_none() { tuning.screen_error } else { None };
+        let fixed = desc.lod_distances_m.unwrap_or(tuning.lod_distances_m);
+        let margin = tuning.crossfade_margin_m;
+        let ranges_task = {
+            let input = input.clone();
+            AsyncComputeTaskPool::get()
+                .spawn(async move { chunk_ranges(&input.map, layout, strides, target, fixed, margin) })
+        };
         let focus = cameras
             .iter()
             .next()
@@ -226,7 +257,8 @@ pub fn begin_terrain_builds(
                 running: Vec::new(),
                 finished: VecDeque::new(),
                 collider,
-                ranges,
+                ranges: None,
+                ranges_task: Some(ranges_task),
                 max_in_flight: tuning.max_tasks_in_flight,
             },
             TerrainBuildProgress { meshes_total, meshes_ready: 0, collider_ready: !desc.collider },
@@ -241,8 +273,13 @@ pub fn start_mesh_tasks(mut builds: Query<&mut TerrainBuild>) {
         for _ in 0..slots {
             let Some(job) = build.pending.pop_front() else { break };
             let input = build.input.clone();
-            let task = AsyncComputeTaskPool::get()
-                .spawn(async move { build_chunk_mesh(&input, job.coord, job.stride, job.origin) });
+            let task = AsyncComputeTaskPool::get().spawn(async move {
+                if job.shadow {
+                    build_shadow_proxy(&input, job.coord, job.stride, job.origin)
+                } else {
+                    build_chunk_mesh(&input, job.coord, job.stride, job.origin)
+                }
+            });
             build.running.push((job, task));
         }
     }
@@ -263,6 +300,12 @@ pub fn poll_terrain_tasks(
             } else {
                 index += 1;
             }
+        }
+        if let Some(task) = build.ranges_task.as_mut()
+            && let Some(ranges) = check_ready(task)
+        {
+            build.ranges_task = None;
+            build.ranges = Some(ranges);
         }
         if let Some(task) = build.collider.as_mut()
             && let Some(result) = check_ready(task)
@@ -291,7 +334,10 @@ pub fn upload_chunk_meshes(
 ) {
     let mut budget = UploadBudget::new(tuning.upload_budget_bytes_per_frame as usize);
     for (root, data, mut build, mut progress) in &mut builds {
-        while let Some((_, front)) = build.finished.front() {
+        // Meshes wait for their LOD ranges (computed on a task, `prepare.rs`).
+        while build.ranges.is_some()
+            && let Some((_, front)) = build.finished.front()
+        {
             if !budget.admit(front.byte_len()) {
                 break;
             }
@@ -304,11 +350,29 @@ pub fn upload_chunk_meshes(
                     continue;
                 }
             };
-            let Some(range) = build.ranges.get(&job.coord).and_then(|ranges| ranges.get(job.lod as usize)).cloned()
+            if job.shadow {
+                let layer = tuning.shadow_proxy.map_or(0, |proxy| usize::from(proxy.layer));
+                commands.spawn((
+                    Name::new("Shadow proxy"),
+                    TerrainShadowProxy,
+                    Mesh3d(meshes.add(mesh)),
+                    MeshMaterial3d(data.material.clone()),
+                    RenderLayers::layer(layer),
+                    Transform::default(),
+                    ChildOf(job.chunk),
+                ));
+                continue;
+            }
+            let Some(range) = build
+                .ranges
+                .as_ref()
+                .and_then(|ranges| ranges.get(&job.coord))
+                .and_then(|r| r.get(job.lod as usize))
+                .cloned()
             else {
                 continue;
             };
-            commands.spawn((
+            let mut lod = commands.spawn((
                 Name::new(format!("LOD {}", job.lod)),
                 TerrainLod { level: job.lod },
                 Mesh3d(meshes.add(mesh)),
@@ -317,10 +381,14 @@ pub fn upload_chunk_meshes(
                 Transform::default(),
                 ChildOf(job.chunk),
             ));
+            if tuning.shadow_proxy.is_some() {
+                lod.insert(NotShadowCaster);
+            }
         }
         let idle = build.pending.is_empty()
             && build.running.is_empty()
             && build.finished.is_empty()
+            && build.ranges_task.is_none()
             && build.collider.is_none();
         if idle && progress.is_complete() {
             info!("terrain {root}: ready ({} meshes)", progress.meshes_ready);

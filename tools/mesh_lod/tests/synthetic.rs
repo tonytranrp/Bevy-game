@@ -163,6 +163,7 @@ fn spec(keep_animations: bool) -> LodSpec {
                 permissive: false,
                 lock_borders: None,
                 attribute_scale: 1.0,
+                prune: false,
             },
             LevelSpec {
                 name: "LOD1".to_owned(),
@@ -171,6 +172,7 @@ fn spec(keep_animations: bool) -> LodSpec {
                 permissive: false,
                 lock_borders: None,
                 attribute_scale: 1.0,
+                prune: false,
             },
             LevelSpec {
                 name: "LOD2".to_owned(),
@@ -179,9 +181,16 @@ fn spec(keep_animations: bool) -> LodSpec {
                 permissive: false,
                 lock_borders: None,
                 attribute_scale: 1.0,
+                prune: false,
             },
         ],
-        shadow: Some(ShadowSpec { name: "Shadow".to_owned(), ratio: 0.1, max_error_m: 0.1, keep_normals: false }),
+        shadow: Some(ShadowSpec {
+            name: "Shadow".to_owned(),
+            ratio: 0.1,
+            max_error_m: 0.1,
+            keep_normals: false,
+            sloppy: false,
+        }),
         merge: true,
         keep_animations,
         lock_borders: true,

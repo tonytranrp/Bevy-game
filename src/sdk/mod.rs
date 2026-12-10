@@ -32,7 +32,7 @@ impl Plugin for SdkPlugin {
             settings::GameSettingsPlugin,
         ));
         app.add_plugins(world::WorldDataPlugin);
-        app.add_plugins((terrain::TerrainPlugin, sky::SkyPlugin, water::WaterPlugin));
+        app.add_plugins((terrain::TerrainPlugin, sky::SkyPlugin, water::WaterPlugin, foliage::FoliagePlugin));
         app.add_plugins((physics::PhysicsPlugin, camera::CameraPlugin));
     }
 }

@@ -242,6 +242,27 @@ pub struct ChunkJob {
     pub stride: u32,
     /// Chunk origin, terrain-local.
     pub origin: Vec3,
+    /// A shadow proxy (shadow-only copy lowered by its error), not a visible LOD.
+    pub shadow: bool,
+}
+
+/// Pure: a shadow proxy of chunk `coord` at `stride`: the LOD mesh lowered by that LOD's worst interior error,
+/// so the coarse caster always lies on or below the finer visible surface (no self-shadowing acne from the
+/// coarse geometry; ridges still cast).
+pub fn build_shadow_proxy(input: &ChunkBuildInput, coord: UVec2, stride: u32, origin: Vec3) -> ChunkMeshData {
+    let mut data = build_chunk_mesh(input, coord, stride, origin);
+    let first = input.layout.chunk_first_sample(coord.x, coord.y);
+    let drop = crate::utils::math::heightfield::lod_interior_error(
+        input.map.heights(),
+        input.map.samples(),
+        first,
+        input.layout.chunk_cells,
+        stride,
+    );
+    for position in &mut data.positions {
+        position[1] -= drop;
+    }
+    data
 }
 
 /// Pure: build order. Coarse LODs first (the whole terrain appears early), then finer

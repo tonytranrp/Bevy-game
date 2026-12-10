@@ -64,7 +64,7 @@ impl CharacterLodTuning {
         let level = |mesh: &str, until_m: f32| LodLevelTuning { mesh: mesh.to_owned(), until_m };
         Self {
             version: VERSION,
-            levels: vec![level("LOD0", 2.2), level("LOD1", 5.0), level("LOD2", 20.0), level("LOD3", 2000.0)],
+            levels: vec![level("LOD0", 2.5), level("LOD1", 6.0), level("LOD2", 15.0), level("LOD3", 2000.0)],
             crossfade_fraction: 0.1,
             shadow_mesh: "Shadow".to_owned(),
             shadow_layer: 7,
@@ -206,8 +206,8 @@ mod tests {
         for pair in ranges.windows(2) {
             assert_eq!(pair[0].end_margin, pair[1].start_margin, "crossfade needs equal margins");
         }
-        // 2.2 m switch, 10 % crossfade -> 2.09 .. 2.31 m.
-        assert!((ranges[0].end_margin.start - 2.09).abs() < 1e-5 && (ranges[0].end_margin.end - 2.31).abs() < 1e-5);
+        // 2.5 m switch, 10 % crossfade -> 2.375 .. 2.625 m.
+        assert!((ranges[0].end_margin.start - 2.375).abs() < 1e-5 && (ranges[0].end_margin.end - 2.625).abs() < 1e-5);
         assert_eq!(ranges[3].end_margin, 2000.0..2000.0);
         // Exactly one level is fully shown at any distance outside the margins.
         for distance in [0.5f32, 3.5, 10.0, 500.0] {
