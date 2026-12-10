@@ -1,0 +1,14 @@
+// Foliage tuning (sdk/foliage, `FoliageTuning`). Embedded at compile time and validated; an invalid file
+// logs an error and the region has no grass (nothing else depends on it).
+(
+    version: 1,
+    // A bevy_grass 0.20 preset (`GrassStyle::preset` name): the valley floor and slopes.
+    grass_preset: "MEADOW",
+    // bevy_grass quality tier (GrassSettings): Competitive, Low, Medium, High (RTX 3060 class, the
+    // budget machine of 06_tech_plan.md), Ultra.
+    tier: High,
+    // Blade colours (sRGB) over the preset's, matched to the terrain's grass layer (terrain.ron "grass"
+    // (0.22, 0.31, 0.12)): MEADOW's near-black roots (0.06, 0.13, 0.03) with 0.6 occlusion read as a dark
+    // carpet over the lighter ground at noon. Roots at the ground colour, tips a little lighter.
+    blade: Some((root: (0.20, 0.29, 0.10), tip: (0.42, 0.55, 0.18), root_occlusion: 0.25)),
+)

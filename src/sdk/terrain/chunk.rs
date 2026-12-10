@@ -151,8 +151,13 @@ mod tests {
 
     #[test]
     fn per_chunk_distances_follow_the_error() {
-        let target =
-            ScreenErrorTuning { max_error_px: 1.0, screen_height_px: 1440.0, vfov_deg: 60.0, min_distance_m: 100.0 };
+        let target = ScreenErrorTuning {
+            max_error_px: 1.0,
+            screen_height_px: 1440.0,
+            vfov_deg: 60.0,
+            min_distance_m: 100.0,
+            error_quantile: 1.0,
+        };
         // 1 px at 1 m = 2 tan(30 deg) / 1440 = 0.802 mm: 0.19 m of error is fine from ~237 m (+ the half diagonal).
         let rough = chunk_lod_distances([0.19, 0.38, 0.72], &target, 0.0, 90.5);
         assert!((rough[0] - (0.19 / 0.000_801_875 + 90.5)).abs() < 1.0, "{rough:?}");

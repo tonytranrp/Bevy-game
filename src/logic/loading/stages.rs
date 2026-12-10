@@ -14,6 +14,7 @@ use crate::sdk::assets::plan::{FailurePolicy, LoadingScreenId, StageKind, StageP
 use crate::sdk::assets::stages::{StageStartError, finish_stage, start_stage};
 use crate::sdk::assets::tracking::{ItemStatus, TrackedAssets, TrackedSummary};
 use crate::sdk::render::warmup::{GateResult, PipelineGate, RenderPipelineStatus};
+use crate::sdk::terrain::prebuild::{GateState, PrebuiltRoots, TerrainBuildGate};
 
 use super::policy::{self, FailureOutcome};
 use super::run::{ActiveLoading, LoadingPhase};
@@ -193,11 +194,13 @@ pub(super) fn update_running_stages(
         Option<&TrackedSummary>,
         Option<&StageStartError>,
         Option<&mut PipelineGate>,
+        Option<&mut TerrainBuildGate>,
     )>,
+    prebuilt: PrebuiltRoots,
     mut out: StageWriters,
 ) {
     let now = time.elapsed_secs();
-    for (entity, mut stage, tracked, summary, start_error, gate) in &mut stages {
+    for (entity, mut stage, tracked, summary, start_error, gate, terrain) in &mut stages {
         if stage.status != StageStatus::Running {
             continue;
         }
@@ -209,6 +212,8 @@ pub(super) fn update_running_stages(
             follow_assets(&mut stage, &tracked, summary, now)
         } else if let Some(mut gate) = gate {
             follow_pipelines(&mut stage, &mut gate, pipelines.as_deref(), now)
+        } else if let Some(mut terrain) = terrain {
+            follow_terrain(&mut stage, &mut terrain, &prebuilt, now)
         } else if stage.kind == StageKind::Stub {
             Outcome::Completed { items: 0 }
         } else {
@@ -327,6 +332,37 @@ fn follow_assets(
     let running_since = stage.resumed_at_secs.unwrap_or(now);
     let timeout = policy::stall_timeout(&stage.policy, stage.stalls);
     if policy::is_stalled(last_change, running_since, now, timeout) {
+        stage.stalls = stage.stalls.saturating_add(1);
+        return Outcome::Failed(StageFailure::Stalled { secs: timeout });
+    }
+    Outcome::Continue
+}
+
+/// Terrain built behind the screen (`sdk::terrain::prebuild`): progress from the build (every new mesh resets
+/// the stall timer), done when the ground is ready. A failed build completes too, with a warning: the
+/// arrival replaces it by the placeholder ground, as without this stage.
+fn follow_terrain(
+    stage: &mut Mut<LoadingStageState>,
+    gate: &mut Mut<TerrainBuildGate>,
+    prebuilt: &PrebuiltRoots,
+    now: f32,
+) -> Outcome {
+    let status = prebuilt.status(gate.region.as_deref());
+    match gate.observe(status, now) {
+        GateState::Nothing | GateState::Ready => return Outcome::Completed { items: 0 },
+        GateState::Failed => {
+            warn!("loading stage {}: the terrain build failed; the arrival uses the placeholder ground", stage.id);
+            return Outcome::Completed { items: 0 };
+        }
+        GateState::Building { fraction, .. } => {
+            let fraction = fraction.max(stage.fraction);
+            stage.reborrow().map_unchanged(|stage| &mut stage.fraction).set_if_neq(fraction);
+        }
+        GateState::Waiting => {}
+    }
+    let running_since = stage.resumed_at_secs.unwrap_or(now);
+    let timeout = policy::stall_timeout(&stage.policy, stage.stalls);
+    if policy::is_stalled(gate.last_change_secs, running_since, now, timeout) {
         stage.stalls = stage.stalls.saturating_add(1);
         return Outcome::Failed(StageFailure::Stalled { secs: timeout });
     }

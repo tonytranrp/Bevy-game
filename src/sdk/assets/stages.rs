@@ -25,6 +25,7 @@ use crate::sdk::assets::handles::{
 use crate::sdk::assets::plan::{CollectionKey, StageKind};
 use crate::sdk::assets::tracking::{ItemStatus, RetriedFailures, TrackedAssets, TrackedSummary, failure_of};
 use crate::sdk::render::warmup::{PipelineGate, RenderPipelineStatus};
+use crate::sdk::terrain::prebuild::{GroundPrebuildRequested, TerrainBuildGate};
 
 /// Inserted on a stage entity when it cannot start (logic turns it into `MissingInput`).
 #[derive(Component, Debug, Clone)]
@@ -44,6 +45,10 @@ pub fn start_stage(stage: Entity, kind: StageKind, now_secs: f32) -> impl Comman
                 }
                 Ok(None)
             }
+            StageKind::TerrainBuild => {
+                start_terrain_gate(world, stage, now_secs);
+                Ok(None)
+            }
             StageKind::Stub => Ok(None),
         };
         let Ok(mut entity) = world.get_entity_mut(stage) else {
@@ -61,6 +66,21 @@ pub fn start_stage(stage: Entity, kind: StageKind, now_secs: f32) -> impl Comman
                 entity.insert(StageStartError(reason));
             }
         }
+    }
+}
+
+/// A `TerrainBuild` stage: when the target region's manifest is loaded, asks the region scene for its ground
+/// (`GroundPrebuildRequested`) and follows it; with no loaded region (e.g. an invalid catalog skipped into the
+/// fallback level) the gate has nothing to build and the stage completes at once.
+fn start_terrain_gate(world: &mut World, stage: Entity, now_secs: f32) {
+    let region = crate::sdk::assets::handles::region::loaded_target_region(world);
+    if region.is_some() {
+        world.insert_resource(GroundPrebuildRequested);
+    } else {
+        info!("terrain stage: no region is loaded, nothing to build");
+    }
+    if let Ok(mut entity) = world.get_entity_mut(stage) {
+        entity.insert(TerrainBuildGate::new(region.map(|region| region.to_string()), now_secs));
     }
 }
 
@@ -118,7 +138,7 @@ pub fn apply_skip_fallback(kind: StageKind) -> impl Command {
             }
         }
         StageKind::CharacterParts => keep_unfailed_parts(world),
-        StageKind::PipelineWarmup { .. } | StageKind::Stub => {}
+        StageKind::PipelineWarmup { .. } | StageKind::TerrainBuild | StageKind::Stub => {}
     }
 }
 
@@ -129,6 +149,12 @@ pub fn apply_skip_fallback(kind: StageKind) -> impl Command {
 /// dependencies is left alone (reloading it would only throw that work away). The items go back to `Loading`.
 pub fn retry_unfinished_items(stage: Entity) -> impl Command {
     move |world: &mut World| {
+        // A terrain stage has nothing to reload: build the ground again (the scene replaces the old root).
+        if world.get_entity(stage).is_ok_and(|entity| entity.contains::<TerrainBuildGate>()) {
+            let now = world.get_resource::<Time<Real>>().map_or(0.0, Time::elapsed_secs);
+            start_terrain_gate(world, stage, now);
+            return;
+        }
         let Some(server) = world.get_resource::<AssetServer>().cloned() else {
             return;
         };

@@ -21,11 +21,17 @@
     // Mesh build tasks on the async compute pool at once (per terrain).
     max_tasks_in_flight: 8,
     // Per-chunk hand-overs from each LOD's measured geometric error (sdk/terrain/chunk.rs `chunk_lod_distances`):
-    // a LOD shows once its error projects to <= 1 px at 1440p with a 60 deg vertical FOV
+    // a LOD shows once its error projects to <= max_error_px at 1440p with a 60 deg vertical FOV
     // (Design/Research/02_human_vision_and_camera.md), never closer than min_distance_m (the chunk under
     // the camera keeps LOD 0) and never closer than the previous hand-over. Flat chunks switch early,
     // rough ones late; lod_distances_m above are then only the fallback when this is removed.
-    screen_error: Some((max_error_px: 1.0, screen_height_px: 1440.0, vfov_deg: 60.0, min_distance_m: 100.0)),
+    // COORD 2026-12-10: 2 px (1 px kept LOD 0 out to ~1.6 km on the eroded 1 m grid: ~4.7 M triangles a pass).
+    screen_error: Some((max_error_px: 2.0, screen_height_px: 1440.0, vfov_deg: 60.0, min_distance_m: 100.0, error_quantile: 1.0)),
+    // Sun shadows from LOD 1 of every chunk (a quarter of LOD 0's triangles), lowered by its own worst error and
+    // drawn only into shadow maps (render layer 7, the shadow-only layer the player's proxy uses too). On rough
+    // terrain the 1 px rule above keeps LOD 0 out to ~1.5 km, so the visible LODs would put ~4.7 M triangles into
+    // each of the 4 cascades (perf LOG, P4: terrain was the worst GPU item at 6-10 ms).
+    shadow_proxy: Some((lod: 1, layer: 7)),
     material: (
         // Slope range over which texture projection blends from top-down to triplanar.
         triplanar_slope_deg: (32.0, 48.0),

@@ -18,9 +18,7 @@
 #[path = "cast.rs"]
 pub mod cast;
 
-#[cfg(test)]
-use cast::f32_to_u32_saturating;
-use cast::{f32_to_i64_saturating, u32_to_f32, usize_to_f32};
+use cast::{f32_to_i64_saturating, f32_to_u32_saturating, u32_to_f32, usize_to_f32};
 
 /// A square height grid: `samples` per side over `size_m` metres.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -276,20 +274,47 @@ pub fn lod_vertices(chunk_cells: u32, stride: u32) -> u32 {
 /// (`cells` cells from sample `first`) and the surface of the same chunk meshed every `stride` samples with
 /// the mesh's triangle split ([`cell_height`]). 0 for stride 1 (or a stride that does not divide `cells`).
 pub fn lod_interior_error(heights: &[f32], samples: u32, first: (u32, u32), cells: u32, stride: u32) -> f32 {
-    if stride <= 1 || cells < stride || !cells.is_multiple_of(stride) {
+    lod_interior_errors(heights, samples, first, cells, stride).into_iter().fold(0.0f32, f32::max)
+}
+
+/// [`lod_interior_error`] at quantile `q` (0..=1) of the chunk's samples instead of the largest: `q` = 0.95
+/// ignores the sharpest 5 % (road cuts, erosion channels) that dominate the maximum. `q >= 1` = the maximum.
+pub fn lod_interior_error_quantile(
+    heights: &[f32],
+    samples: u32,
+    first: (u32, u32),
+    cells: u32,
+    stride: u32,
+    q: f32,
+) -> f32 {
+    let mut errors = lod_interior_errors(heights, samples, first, cells, stride);
+    if errors.is_empty() {
         return 0.0;
     }
+    let last = errors.len() - 1;
+    let rank = f32_to_u32_saturating((q.clamp(0.0, 1.0) * usize_to_f32(last)).round());
+    let index = usize::try_from(rank).unwrap_or(last).min(last);
+    let (_, value, _) = errors.select_nth_unstable_by(index, f32::total_cmp);
+    *value
+}
+
+/// Every full-resolution sample's vertical distance to the chunk meshed every `stride` samples (empty for
+/// stride 1 or a stride that does not divide `cells`).
+fn lod_interior_errors(heights: &[f32], samples: u32, first: (u32, u32), cells: u32, stride: u32) -> Vec<f32> {
+    if stride <= 1 || cells < stride || !cells.is_multiple_of(stride) {
+        return Vec::new();
+    }
     let at = |c: u32, r: u32| sample_clamped(heights, samples, i64::from(first.0 + c), i64::from(first.1 + r));
-    let mut worst = 0.0f32;
+    let mut errors = Vec::with_capacity(usize::try_from((cells + 1) * (cells + 1)).unwrap_or(0));
     for r in 0..=cells {
         for c in 0..=cells {
             let (cc, rr) = (((c / stride) * stride).min(cells - stride), ((r / stride) * stride).min(cells - stride));
             let corners = [at(cc, rr), at(cc + stride, rr), at(cc, rr + stride), at(cc + stride, rr + stride)];
             let (fx, fz) = (u32_to_f32(c - cc) / u32_to_f32(stride), u32_to_f32(r - rr) / u32_to_f32(stride));
-            worst = worst.max((cell_height(corners, fx, fz) - at(c, r)).abs());
+            errors.push((cell_height(corners, fx, fz) - at(c, r)).abs());
         }
     }
-    worst
+    errors
 }
 
 /// Largest vertical error along one chunk edge between the full-resolution samples and the
@@ -433,6 +458,9 @@ mod tests {
         assert!((lod_interior_error(&bumped, samples, (0, 0), 16, 2) - 3.0).abs() < 1e-4);
         assert!(lod_interior_error(&bumped, samples, (0, 0), 16, 1) < 1e-6);
         assert!(lod_interior_error(&bumped, samples, (8, 8), 8, 2) < 1e-4, "the bump is outside that chunk");
+        // One bumped sample of 289: the 95th percentile ignores it, the maximum (q = 1) sees it.
+        assert!(lod_interior_error_quantile(&bumped, samples, (0, 0), 16, 2, 0.95) < 1e-4);
+        assert!((lod_interior_error_quantile(&bumped, samples, (0, 0), 16, 2, 1.0) - 3.0).abs() < 1e-4);
     }
 
     #[test]

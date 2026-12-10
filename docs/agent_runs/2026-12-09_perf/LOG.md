@@ -205,3 +205,149 @@ switchback road <= 10 %, routes <= 40 deg, determinism by hash on one machine):
 - dev perf log lines at the orbit spot (LOD auto, terrain still building in the first seconds): gpu top-level
   sum 6.5-10.2 ms, main_opaque 2.0-3.2 ms, per_view_shadow_pass 1.3-2.1 ms, early prepass 0.5-0.7 ms (debug
   exe, machine busy compiling; the harness numbers follow in P4).
+
+## P5 v4 recipe tuning (research target: 5-15 % of cells > 45 deg)
+
+border band 120 -> 200 m, mountain amplitude 140 -> 120 m, ridge sharpness 1.6 -> 2.0, mountain mask
+(60, 220) -> (90, 260) m of wall: 19.2 % -> **14.3 %** steeper than 45 deg, walkable 1.64 -> 1.81 km2, erosion
+mean change 0.89 m (max 64 m); pads flat, river rises 0, lake leaks 0, roads unchanged (11 % / 15 %).
+pine_resin_02 moved beside the lookout trail (-352, -360) (it sat on a ridge cut off by > 40 deg slopes).
+Hash 866bad16d0085668. Preview `verdant_v4.png` looked at: gentler borders, no boxy artefacts.
+
+## Session 3 (after COORD merged phase2/perf + phase2/fixes into infra/integration 50601c1)
+
+- Merged infra/integration into phase2/perf (merge, WIP stashed around it).
+- COORD decision (doc 07) LOD re-target: lod_spec.ron ratios 3.2 / 1.12 / 0.36 / 0.11 %, LOD2 prune, shadow via the
+  sloppy simplifier (new `ShadowSpec.sloppy`, `LevelSpec.prune` in mesh_lod). Result: LOD0 80,313 tris (2.2 mm),
+  LOD1 28,098 (4.3 mm), LOD2 9,009 (30 mm), LOD3 4,595 (100 mm; seam-preserving simplifier floors here, 2.5-3 k
+  would need sloppy, which tears the skinned parts apart - kept 4.6 k), Shadow 5,380 (42 mm). glb 46.2 -> 17.9 MB.
+  player_lod.ron switches 2.5 / 6 / 15 m (COORD bands).
+- P6 TerrainBuild stage: `sdk/terrain/prebuild.rs` (GroundPrebuildRequested, PrebuiltGround, TerrainBuildGate,
+  PrebuiltRoots), scene `prebuild_ground` + `present_region` reuse, runner `follow_terrain` (stall timer reset per
+  mesh; failed build completes with a warning = placeholder on arrival), retry branch rebuilds the ground.
+  Decision: a failed terrain does not block loading (the arrival path already has a good placeholder fallback).
+  An abandoned prebuilt root is dropped on entering the main menu (`drop_prebuilt_ground`).
+
+## Review fixes (COORD review_phase2.md)
+
+- R2-1 (medium): `sdk/terrain/prepare.rs`: the build waits until every descriptor texture (splat maps, arrays) is
+  loaded; failed ones are dropped (one failed splat map drops both -> procedural bands; arrays -> flat colours),
+  `warn!` + `TerrainTextureFallback` on the root -> toast (`scene/world/regions/ground.rs::toast_texture_fallback`).
+  With P6 the ground (and its splat decode) builds behind the loading screen, so arrival never shows a
+  texture-less or invisible terrain. Test `failed_splat_maps_fall_back_to_the_procedural_bands` + pure test.
+- R2-4: per-chunk LOD errors moved off the main thread (one `AsyncComputeTaskPool` task per terrain,
+  `prepare::chunk_ranges`); uploads wait for the ranges; the hand-over uses the 3D half diagonal
+  (horizontal half diagonal hypot half the chunk relief, `chunk_relief`).
+- R2-5: river ribbon UVs in metres (u across, v = arc length downstream, strictly monotonic); the shader scrolls
+  river ripples in (u, v) along +v (rivers are generated dam -> mouth), lakes stay in world x-z.
+- R2-6: LOD file is 9 textures (deduped by mesh_lod); the base `Sentinel_Rig.glb` still has 153 textures over
+  9 images and is M's file (assets/Rig/**): HEADS-UP to M to run `mesh_lod dedupe` on its next export (tool is on
+  integration). Not changed by P (ownership).
+
+## P4 perf harness, dev build (2026-12-10 02:38 UTC, TestRegion, LOD auto)
+
+Conditions (honest): dev profile (opt-level 1 game code), 1280 x 720 window, RTX 4070 Laptop (8 GB) shared with
+M's Blender (2 processes, ~3.5 GB VRAM in use before the run) and other agents' cargo builds, so CPU/frame
+numbers are not representative (frame p95 72-89 ms, cpu_main 19-23 ms); GPU pass timings are GPU-side.
+Output `target/perf/1796870859/{perf.csv,summary.ron}`. p95 ms:
+
+| spot | gpu_total | shadows | terrain (ablation) | player body (ablation) | sky/fog | post+UI |
+|---|---|---|---|---|---|---|
+| 0 valley overview | 15.40 | 2.41 | **6.77** | 1.49 | 1.63 | 0.69 |
+| 1 plateau rim | 13.64 | 2.04 | **5.96** | 0.71 | 1.62 | 0.69 |
+| 2 valley floor | 12.55 | 2.61 | 3.68 | 0.00 | 1.81 | 0.72 |
+| 3 high ridge | 16.40 | 2.25 | **7.95** | 0.00 | 2.00 | 0.82 |
+| orbit (4 m) | 15.94 | 3.05 | 5.45 | 2.37 | 2.47 | 1.42 |
+
+Budget fails in P's area: terrain 3.7-8.0 ms vs 1.5 (worst offender), shadows 3.05 at the orbit (limit 3.0),
+sky/fog 1.6-2.5 vs 1.5. TestRegion has no splat maps: its terrain runs the procedural branch (about 20 value-noise
+evaluations per pixel: per-layer border jitter, per-layer height noise, macro/micro fbm) on top of triplanar
+weights. First LOD-off run died with "DeviceLost: Out of memory" while loading (VRAM shared with Blender; the base
+glb's 153 decoded textures, review R2-6).
+
+LOD-off rerun (02:50 UTC, `target/perf/<second dir>`), same spots, p95 ms:
+
+| spot | gpu_total | shadows | terrain (abl.) | player body (abl.) | sky/fog | post+UI |
+|---|---|---|---|---|---|---|
+| 0 | 10.99 | 2.96 | 3.03 | 0.00 | 1.02 | 0.44 |
+| 1 | 9.02 | 1.36 | 5.33 | 3.24 | 1.11 | 0.47 |
+| 2 | 5.56 | 1.24 | 0.00 | 0.00 | 0.76 | 0.32 |
+| 3 | 9.55 | 0.97 | 1.89 | 0.04 | 0.93 | 0.40 |
+| orbit | 10.65 | 4.38 | 0.00 | 3.05 | 0.85 | 0.35 |
+
+Verdict: on this shared machine the two runs differ by up to 2x at spots where the body is not even visible
+(spot 2 gpu_total 12.55 vs 5.56, terrain ablation 3.68 vs 0.00), so the GPU is being shared (Blender viewport,
+other agents' runs, laptop clocks) and ablation differences below ~3 ms are noise. The only consistent signal is at
+the orbit spot, where LODs are on in run 1: body 2.37 vs 3.05 ms and shadows 3.05 vs 4.38 ms (LOD + 5.4 k shadow
+proxy vs the 2.5 M-triangle base), i.e. ~2 ms saved at the default camera, within the noise caveat. A trustworthy
+baseline needs a quiet machine (no Blender, no parallel builds) and a release build; not possible while three agents
+share it. Not claimed as the P4 release baseline.
+
+## P4 Verdant Valley harness (05:00 UTC, dev build at 24e0815, noon, LOD auto; `target/perf/1796879462`)
+
+| spot | gpu_total | shadows | terrain (abl.) | grass (abl.) | player (abl.) | sky/fog | post+UI |
+|---|---|---|---|---|---|---|---|
+| 0 | 20.96 | 2.72 | **5.87** | 0.61 | 1.29 | 1.85 | 1.13 |
+| 1 | 18.66 | 4.30 | **10.12** | 0.00 | 0.00 | 1.85 | 1.07 |
+| 2 | 18.89 | 5.32 | **9.07** | 0.30 | 0.00 | 1.79 | 1.21 |
+| 3 | (68.84, GPU saturated by something else: every ablation 50+ ms, discarded) |
+| orbit | 13.30 | 1.76 | 0.56 | 0.00 | 0.00 | 2.49 | 1.31 |
+
+- Terrain stays the worst offender with baked splat maps too (5.9-10 ms where it fills the view), so the cost is not
+  only TestRegion's procedural branch: 144 chunks x 4 cascades of shadow casters + depth prepass + an 8-layer
+  fragment shader with per-layer value noise (no albedo arrays yet). Next step: split main / prepass / shadow for
+  terrain alone (hide per pass) before changing anything; candidates: terrain casting only into the near cascades
+  (far ridges via fog), shared noise for all layers, a coarser LOD bias for shadow views.
+- Grass (bevy_grass MEADOW, High tier): 0-0.6 ms; cheap at these spots (the near field is small, far grass fades).
+- Water: no ablation group yet (N/A); the lake is in view only at the dam.
+- Spot 3 run was disturbed (frame 240 ms, cpu 126 ms): discarded.
+Captures: `captures/vv_home_base_noon.jpg` (pad clearing, stations, splat terrain, sun shadow),
+`captures/vv_dam_lake_noon.jpg` (lake surface ripples, shore grass). Visual issues seen: grass blades much darker
+than the ground (MEADOW colours under this exposure; tune with `GrassFieldOverrides` tint or another preset), and
+near-vertical cut walls along the reservoir's north shore (lake basin carving; P5 tuning).
+
+## Worst offender: terrain (bca429a, terrain shadow proxies)
+
+Root cause found offline (python over the baked Verdant heightmap): with `screen_error` 1 px @ 1440p / 60 deg the
+per-chunk LOD 1 hand-over has a median of **1.6 km** (max-error metric; p95 metric 350 m), so practically every
+chunk draws LOD 0 (129 x 129): ~4.7 M terrain triangles in the prepass, the main pass and each of the 4 cascades.
+2 px would give 840 m, 4 px 470 m, 8 px 280 m (the old fixed 240 m). Kept COORD's 1 px rule for the visible
+surface and took the shadow passes off it: visible LODs `NotShadowCaster`, per chunk a LOD 1 shadow proxy lowered
+by its worst error on shadow-only layer 7 (a quarter of the triangles; never above the surface, so no acne).
+
+Re-measured (dev build, `target/perf/1796883640`; agent R had Blender rendering during the run, so ablations are
+noise again: terrain ablation 15.9 / 7.7 / 0.0 / 1.9 / 0.9 ms). The direct shadow-pass timings (pass sums, not
+ablations) at the spots where rough terrain fills the view: spot 1 4.30 -> 2.24 ms, spot 2 5.32 -> 2.18 ms;
+spot 0 2.72 -> 3.39, orbit 1.76 -> 2.40 (noise of +-0.7 ms). Capture at the home base unchanged (no shadow acne,
+player shadow intact). Not yet a clean number: needs a quiet GPU. Further options if terrain stays over budget:
+a 2 px rule (halves the LOD 0 radius), or an RMS/percentile error metric instead of the max (sharp road and erosion
+edges dominate the max).
+
+## Round 3 (after merging infra/integration 9a0fa01)
+
+- R3-1 (F's review, merge blocker): the TerrainBuild stage now starts with the target region only when that
+  region's manifest is loaded AND is the current load target (`handles::region::loaded_target_region`); otherwise
+  (invalid catalog skipped into the fallback level, skipped manifest) the gate has nothing to build and the stage
+  completes at once (info log). Prebuilt-root status is matched by region (a stale root never completes a stage).
+  `region_terrain` is skippable like the other "Entering the world" region stages. Tests: loading
+  `terrain_build_stage_without_a_region_completes_at_once`; the e2e `an_invalid_catalog_can_be_skipped_into_the_fallback_level`
+  runs through the stage unchanged (fallback level reached); e2e `flow_save_app` answers ground requests with a
+  ready root (stand-in for the region scene), so every e2e flow also runs through the stage.
+- Terrain rule (COORD): `screen_error` 2 px @ 1440p; new `error_quantile` (1 = max, 0.95 = p95;
+  `heightfield::lod_interior_error_quantile`); dev `SENTINEL_TERRAIN_SSE=<px>[,<q>]` for the comparison captures.
+- Reservoir banks: recipe `lake.bank_max_deg` 35 / `bank_reach_m` 60: `water::bank` caps ground near the shore and
+  `water::limit_banks` (after erosion, lowers only; eases to 80 deg away from the shore and near the dam) removes
+  the cut walls. Report `lake_bank_max_deg` (3-40 m outside the shore, away from the dam) 65 -> **37.7 deg** (hard
+  limit 40); 14.0 % of cells > 45 deg (was 14.3), walkable 1.81 km2, roads unchanged, leaks 0, hash ae1531c1a4605f21;
+  lake_water_01 y 245.5 -> 242.1.
+- Pad glow: placeholder glow strengths were in "physical" thousands but StandardMaterial's default
+  emissive_exposure_weight 0 adds emissive after exposure, so 8000 = 8000 x white (the flare). Now screen units:
+  pad 0.9, sites 0.3-1.2, nodes 0.8.
+- Water ablation group (`ContentGroup::Water`, perf_budget water item).
+- Visor glow in game (doc 07): `player_lod.ron` `visor` (materials ["Material.001"] = the LOD material whose base
+  colour is Body/textures/Image_0.jpg, verified byte-identical in the LOD glb), emissive 4 x (1, 0.1, 0.06), exposure
+  weight 0.15, mask texture from the `visor_glow` stage.
+- Grass: foliage.ron `blade` colours (root = terrain grass layer, tip lighter, occlusion 0.25) over MEADOW; dev
+  `SENTINEL_GRASS_BLADE` for before/after captures.
+- Sentinel_Lod.glb regenerated for the d3fe68e rig export (the stale-LOD test failed after the merge).
+- R2-6: rig busy (R, pelvis round 3): dedupe command posted to R, not run.

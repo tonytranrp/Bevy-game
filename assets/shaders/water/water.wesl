@@ -24,7 +24,7 @@ struct Water {
     foam: vec4<f32>,
     // x = absorption depth (m), y = foam band (m), z = ripple scale (1/m), w = ripple strength.
     params: vec4<f32>,
-    // xy = flow (m/s along UV v for rivers, 0 for lakes), z = ripple speed, w = min alpha.
+    // y = flow (m/s downstream along UV v for rivers, 0 for lakes), z = ripple speed, w = min alpha.
     flow: vec4<f32>,
 };
 
@@ -51,9 +51,18 @@ fn fragment(vertex_output: VertexOutput, @builtin(front_facing) is_front: bool) 
 
     let t = globals.time * water.flow.z;
     let scale = water.params.z;
-    let flow_offset = vec2<f32>(0.0, globals.time) * water.flow.xy;
-    let p1 = world.xz * scale + vec2<f32>(t, t * 0.7) + flow_offset * scale;
-    let p2 = world.xz * scale * 2.3 - vec2<f32>(t * 0.6, -t * 0.9) + flow_offset * scale * 1.7;
+    // Lakes: ripples in world x-z. Rivers: in the ribbon's own metres (u across, v downstream along the
+    // centreline), the pattern travelling downstream (+v) at the flow speed, whatever way the river turns.
+    var base = world.xz;
+    var flow_offset = vec2<f32>(0.0, 0.0);
+@if(VERTEX_UVS_A) {
+    if (water.flow.y != 0.0) {
+        base = in.uv;
+        flow_offset = vec2<f32>(0.0, globals.time * water.flow.y);
+    }
+}
+    let p1 = (base - flow_offset) * scale + vec2<f32>(t, t * 0.7);
+    let p2 = (base - flow_offset * 1.3) * scale * 2.3 - vec2<f32>(t * 0.6, -t * 0.9);
     let g = noise_gradient(p1) + 0.5 * noise_gradient(p2);
     let n = normalize(vec3<f32>(-g.x * water.params.w, 1.0, -g.y * water.params.w));
     pbr_input.N = n;

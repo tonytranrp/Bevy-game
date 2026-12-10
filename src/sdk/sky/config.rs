@@ -256,7 +256,7 @@ impl SkyTuning {
                 shadows: false,
             },
             exposure: ExposureTuning {
-                day_ev100: 13.5,
+                day_ev100: 14.5,
                 night_ev100: -1.5,
                 day_at_deg: 8.0,
                 night_at_deg: -14.0,

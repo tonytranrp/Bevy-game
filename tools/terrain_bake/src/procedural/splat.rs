@@ -75,6 +75,19 @@ pub fn to_bytes(w: &[f32; 8]) -> [u8; 8] {
     out
 }
 
+/// No grass this close to a pad's centre (teleport pads, the home base stations stand there); full density from
+/// `PAD_CLEARING_M + PAD_CLEARING_EDGE_M`.
+pub const PAD_CLEARING_M: f32 = 8.0;
+pub const PAD_CLEARING_EDGE_M: f32 = 4.0;
+
+/// Pure: grass density factor 0..1 at `p` from the pads' clearings.
+pub fn pad_clearing(recipe: &Recipe, p: [f32; 2]) -> f32 {
+    recipe.pads.iter().fold(1.0f32, |factor, pad| {
+        let d = super::geom::dist(pad.at, p);
+        factor.min(smoothstep(PAD_CLEARING_M, PAD_CLEARING_M + PAD_CLEARING_EDGE_M, d))
+    })
+}
+
 /// The two RGBA8 splat images and the RGBA8 grass density, row-major like the heightmap.
 pub struct Splat {
     pub splat_0: Vec<u8>,
@@ -101,7 +114,9 @@ pub fn splat(shape: Shape, heights: &[f32], recipe: &Recipe, skeleton: &Skeleton
         out.splat_0[i * 4..i * 4 + 4].copy_from_slice(&texel[0..4]);
         out.splat_1[i * 4..i * 4 + 4].copy_from_slice(&texel[4..8]);
         let lake = polygon_sdf(&recipe.lake.shore, shape.world(i % n, i / n)) < 0.0;
-        out.grass_density[i * 4] = if lake { 0 } else { texel[GRASS].saturating_add(texel[DRY_GRASS] / 2) };
+        let clearing = pad_clearing(recipe, shape.world(i % n, i / n));
+        let density = f32::from(texel[GRASS].saturating_add(texel[DRY_GRASS] / 2)) * clearing;
+        out.grass_density[i * 4] = if lake { 0 } else { density.round().clamp(0.0, 255.0) as u8 };
         // Dry grass is shorter: 0.6 height where it dominates.
         out.grass_density[i * 4 + 1] = 255 - (u16::from(texel[DRY_GRASS]) * 2 / 5).min(255) as u8;
     }
@@ -129,5 +144,14 @@ mod tests {
         assert!(steep[ROCK] > 200, "{steep:?}");
         let flat = to_bytes(&weights(&recipe, &skeleton, [-100.0, 100.0], 60.0, 2.0, 0.0));
         assert!(flat[GRASS] > 200, "{flat:?}");
+    }
+
+    #[test]
+    fn pads_are_cleared_of_grass() {
+        let recipe = crate::procedural::recipe::tests::small_recipe();
+        let pad = recipe.pads.first().expect("a pad").at;
+        assert!(pad_clearing(&recipe, pad) < 1e-6, "no grass on the pad centre");
+        let far = [pad[0] + PAD_CLEARING_M + PAD_CLEARING_EDGE_M + 1.0, pad[1]];
+        assert!((pad_clearing(&recipe, far) - 1.0).abs() < 1e-6);
     }
 }

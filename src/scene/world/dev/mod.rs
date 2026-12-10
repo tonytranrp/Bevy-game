@@ -17,6 +17,10 @@
 //! - `SENTINEL_SCREENSHOT=<file.png>` (+ `SENTINEL_SCREENSHOT_SECS=<s>`, default 4): one window capture `s` real
 //!   seconds after the first region arrival, once the region ground is built (or after 3 x `s` at the latest).
 //!   For runtime checks without touching the game window.
+//! - `SENTINEL_TERRAIN_SSE=<px>[,<quantile>]`: overrides `terrain.ron` `screen_error` (pixel target and the
+//!   error quantile, e.g. `2,0.95`) for terrain built after start-up, to compare LOD rules in captures.
+//! - `SENTINEL_GRASS_BLADE=<r,g,b,r,g,b,occlusion>`: overrides `foliage.ron` `blade` (root, tip, root occlusion)
+//!   for grass spawned after start-up, to compare colours in captures.
 //! - `SENTINEL_INSPECTION_SPOT=<n>`: now an alias of `SENTINEL_CAMERA_SPOT=<n>`: the camera's `Fixed`
 //!   mode at spot `n` of `camera.ron` `spots` (`logic/camera/dev.rs`).
 
@@ -31,12 +35,16 @@ use crate::events::messages::world::{RegionEntered, RegionUnlockRequested};
 use crate::logic::time_weather::ClockRate;
 use crate::logic::time_weather::sky::TimeOfDayOverride;
 use crate::logic::world::current::ResumeRegion;
+use crate::sdk::foliage::grass::{BladeColors, FoliageTuning};
 use crate::sdk::schedule::AppState;
+use crate::sdk::terrain::config::TerrainTuning;
 use crate::sdk::terrain::desc::TerrainReady;
 use crate::sdk::world::{RegionCatalog, RegionGround, RegionId};
 
 const TERRAIN_TEST: &str = "SENTINEL_TERRAIN_TEST";
 const TIME_OF_DAY: &str = "SENTINEL_TIME_OF_DAY";
+const TERRAIN_SSE: &str = "SENTINEL_TERRAIN_SSE";
+const GRASS_BLADE: &str = "SENTINEL_GRASS_BLADE";
 const TIME_SCALE: &str = "SENTINEL_TIME_SCALE";
 const UNLOCK_ALL: &str = "SENTINEL_UNLOCK_ALL";
 const SCREENSHOT: &str = "SENTINEL_SCREENSHOT";
@@ -62,6 +70,31 @@ fn env_number<T: std::str::FromStr>(name: &str) -> Option<T> {
 }
 
 pub(super) fn plugin(app: &mut App) {
+    if let Some(text) = std::env::var(TERRAIN_SSE).ok().filter(|text| !text.trim().is_empty()) {
+        let numbers: Vec<f32> = text.split(',').filter_map(|part| part.trim().parse().ok()).collect();
+        app.add_systems(Startup, move |tuning: Option<ResMut<TerrainTuning>>| {
+            let Some(mut tuning) = tuning else { return };
+            let Some(sse) = tuning.screen_error.as_mut() else { return };
+            if let Some(px) = numbers.first().copied().filter(|px| px.is_finite() && *px > 0.0) {
+                sse.max_error_px = px;
+            }
+            if let Some(q) = numbers.get(1).copied().filter(|q| (0.5..=1.0).contains(q)) {
+                sse.error_quantile = q;
+            }
+            info!("dev terrain: screen error {} px at quantile {}", sse.max_error_px, sse.error_quantile);
+        });
+    }
+    if let Ok(text) = std::env::var(GRASS_BLADE) {
+        let n: Vec<f32> = text.split(',').filter_map(|part| part.trim().parse().ok()).collect();
+        if let [r0, g0, b0, r1, g1, b1, occlusion] = n.as_slice() {
+            let blade = BladeColors { root: [*r0, *g0, *b0], tip: [*r1, *g1, *b1], root_occlusion: *occlusion };
+            app.add_systems(Startup, move |tuning: Option<ResMut<FoliageTuning>>| {
+                let Some(mut tuning) = tuning else { return };
+                tuning.blade = Some(blade);
+                info!("dev grass: blade colours {blade:?}");
+            });
+        }
+    }
     if let Some(hours) = env_number::<f32>(TIME_OF_DAY).filter(|h| h.is_finite()) {
         info!("dev sky: time of day frozen at {hours} h");
         app.insert_resource(TimeOfDayOverride { hours });

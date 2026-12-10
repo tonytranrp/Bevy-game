@@ -1159,6 +1159,7 @@ dependencies = [
  "bevy_common_assets",
  "bevy_egui",
  "bevy_enhanced_input",
+ "bevy_grass",
  "bevy_prng",
  "bevy_rapier3d",
  "dirs",
@@ -1290,6 +1291,18 @@ dependencies = [
  "thiserror 2.0.21",
  "tracing",
  "wgpu-types",
+]
+
+[[package]]
+name = "bevy_grass"
+version = "0.20.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "54ff7d7dec21b801fc3a147e4005448b6c011d7142045d9e57af8e4ed1929b07"
+dependencies = [
+ "bevy",
+ "bytemuck",
+ "ron",
+ "serde",
 ]
 
 [[package]]

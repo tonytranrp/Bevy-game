@@ -40,6 +40,21 @@ pub struct Lake {
     pub shelf_m: f32,
     /// Ground just outside the shore is kept at least this high above the FSL (closed shoreline).
     pub freeboard_m: f32,
+    /// Steepest bank (deg) from the shore up to `bank_reach_m`: higher ground there is cut down to this slope
+    /// (no vertical walls where the basin was carved into the valley floor); faded out over the next
+    /// `bank_reach_m`. 90 = off.
+    #[serde(default = "default_bank_deg")]
+    pub bank_max_deg: f32,
+    #[serde(default = "default_bank_reach")]
+    pub bank_reach_m: f32,
+}
+
+fn default_bank_deg() -> f32 {
+    90.0
+}
+
+fn default_bank_reach() -> f32 {
+    60.0
 }
 
 /// The dam (built from terrain until a dam mesh exists): a rock bar across the valley with a flat crest.
@@ -315,6 +330,8 @@ pub(crate) mod tests {
                 depth_m: 12.0,
                 shelf_m: 8.0,
                 freeboard_m: 1.0,
+                bank_max_deg: 35.0,
+                bank_reach_m: 20.0,
             },
             dam: Dam {
                 axis: [[-40.0, -10.0], [40.0, -10.0]],

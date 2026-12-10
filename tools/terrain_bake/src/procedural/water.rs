@@ -22,7 +22,88 @@ pub fn lake(recipe: &Recipe, p: P2, h: f32) -> f32 {
         // Outside: a ring at least FSL + freeboard, rising 0.3 m per m, fading out by 60 m.
         let ring = lake.fsl_m + lake.freeboard_m + 0.3 * sdf;
         let weight = 1.0 - smoothstep(30.0, 60.0, sdf);
-        h.max(lerp(h, ring, weight))
+        let h = h.max(lerp(h, ring, weight));
+        bank(lake, sdf, h)
+    }
+}
+
+/// Pure: ground `sdf` m outside the shore cut down to the bank slope (no cliff where the basin was carved
+/// into higher ground); full strength up to `bank_reach_m`, faded out over the next `bank_reach_m`.
+pub fn bank(lake: &super::recipe::Lake, sdf: f32, h: f32) -> f32 {
+    if lake.bank_max_deg >= 90.0 || sdf <= 0.0 {
+        return h;
+    }
+    let cap = lake.fsl_m + lake.freeboard_m + lake.bank_max_deg.to_radians().tan() * sdf;
+    if h <= cap {
+        return h;
+    }
+    let weight = 1.0 - smoothstep(lake.bank_reach_m, 2.0 * lake.bank_reach_m, sdf);
+    lerp(h, cap, weight)
+}
+
+/// Slope limiter for the lake banks (after erosion): ground within `2 x bank_reach_m` outside the shore is only
+/// ever LOWERED until no cell stands above a lower neighbour by more than the allowed slope: `bank_max_deg` up
+/// to `bank_reach_m`, easing to 80 deg at `2 x bank_reach_m` and near the dam (its faces are walls on purpose),
+/// so the cut never ends in a wall. Sweeps until nothing moves (bounded).
+pub fn limit_banks(shape: super::field::Shape, heights: &mut [f32], recipe: &Recipe) {
+    let lake = &recipe.lake;
+    if lake.bank_max_deg >= 90.0 {
+        return;
+    }
+    let n = shape.samples;
+    let spacing = shape.spacing();
+    let [dam_a, dam_b] = recipe.dam.axis;
+    let reach = lake.bank_reach_m;
+    // Allowed rise per metre for each cell (0 = not limited).
+    let mut limit = vec![0.0f32; n * n];
+    super::field::par_fill(shape, &mut limit, |_, _, p| {
+        let sdf = polygon_sdf(&lake.shore, p);
+        if sdf <= 0.0 || sdf >= 2.0 * reach {
+            return 0.0;
+        }
+        // Eases to 80 deg far from the shore and near the dam (no wall where the limiter stops).
+        let dam_d = segment_closest(dam_a, dam_b, p).1;
+        let abutment = recipe.dam.abutment_m;
+        let near_dam = 1.0 - smoothstep(abutment + 10.0, abutment + 50.0, dam_d);
+        let fade = smoothstep(reach, 2.0 * reach, sdf).max(near_dam);
+        lerp(lake.bank_max_deg, 80.0, fade).to_radians().tan()
+    });
+    let steps: [(i64, i64, f32); 8] = [
+        (-1, 0, 1.0),
+        (1, 0, 1.0),
+        (0, -1, 1.0),
+        (0, 1, 1.0),
+        (-1, -1, 1.414),
+        (1, -1, 1.414),
+        (-1, 1, 1.414),
+        (1, 1, 1.414),
+    ];
+    for _ in 0..200 {
+        let mut moved = false;
+        for r in 0..n {
+            for c in 0..n {
+                let i = r * n + c;
+                let k = limit[i];
+                if k <= 0.0 {
+                    continue;
+                }
+                let mut cap = heights[i];
+                for (dc, dr, d) in steps {
+                    let (nc, nr) = (c as i64 + dc, r as i64 + dr);
+                    if nc < 0 || nr < 0 || nc as usize >= n || nr as usize >= n {
+                        continue;
+                    }
+                    cap = cap.min(heights[nr as usize * n + nc as usize] + k * d * spacing);
+                }
+                if cap < heights[i] - 1e-3 {
+                    heights[i] = cap;
+                    moved = true;
+                }
+            }
+        }
+        if !moved {
+            break;
+        }
     }
 }
 

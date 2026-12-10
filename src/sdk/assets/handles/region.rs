@@ -54,6 +54,15 @@ pub fn request_region_manifest(world: &mut World) -> Result<TrackedAssets, Strin
     Ok(TrackedAssets::from_handles(&server, vec![handle.untyped()]))
 }
 
+/// The region whose manifest is loaded AND is the current load target (a stale [`LoadedRegion`] of an earlier
+/// visit, or a skipped manifest stage, gives `None`).
+pub fn loaded_target_region(world: &World) -> Option<RegionId> {
+    let (target, _) = target_manifest_path(world).ok()?;
+    let loaded = world.get_resource::<LoadedRegion>()?;
+    let manifests = world.get_resource::<Assets<RegionManifest>>()?;
+    (loaded.region == target && manifests.contains(loaded.manifest.id())).then_some(target)
+}
+
 /// Inserts [`LoadedRegion`] once the manifest stage completed (the asset server returns the same handle).
 pub fn insert_loaded_region(world: &mut World) {
     let Ok((region, path)) = target_manifest_path(world) else {

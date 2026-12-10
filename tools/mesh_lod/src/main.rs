@@ -82,6 +82,7 @@ fn generic_spec(args: &[String]) -> Result<LodSpec, String> {
             permissive: false,
             lock_borders: None,
             attribute_scale: 1.0,
+            prune: false,
         })
         .collect();
     Ok(LodSpec {
@@ -93,6 +94,7 @@ fn generic_spec(args: &[String]) -> Result<LodSpec, String> {
             ratio,
             max_error_m: 0.02,
             keep_normals: false,
+            sloppy: false,
         }),
         merge,
         keep_animations: animations,

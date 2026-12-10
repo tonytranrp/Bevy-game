@@ -33,6 +33,23 @@ pub struct CharacterLodTuning {
     pub crossfade_fraction: f32,
     pub shadow_mesh: String,
     pub shadow_layer: usize,
+    /// The visor glow of the in-game body (research doc 07): LOD-file materials whose base colour is the
+    /// original head atlas get the visor mask as emissive texture. `None` = no glow.
+    #[serde(default)]
+    pub visor: Option<VisorGlowTuning>,
+}
+
+/// In-game visor glow: `color x strength`, masked by `Body/textures/Image_0_visor_mask.png`.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct VisorGlowTuning {
+    /// Material names in the LOD file that use the original head atlas (the mask's UV space).
+    pub materials: Vec<String>,
+    /// Linear-ish sRGB 0..1.
+    pub color: [f32; 3],
+    /// Emissive strength (screen units at exposure weight 0; doc 07: 3-5).
+    pub strength: f32,
+    /// How much the camera exposure scales the glow (0 = not at all, 1 = fully; doc 07: 0.15).
+    pub exposure_weight: f32,
 }
 
 /// Why the file was rejected.
@@ -64,10 +81,16 @@ impl CharacterLodTuning {
         let level = |mesh: &str, until_m: f32| LodLevelTuning { mesh: mesh.to_owned(), until_m };
         Self {
             version: VERSION,
-            levels: vec![level("LOD0", 2.2), level("LOD1", 5.0), level("LOD2", 20.0), level("LOD3", 2000.0)],
+            levels: vec![level("LOD0", 2.5), level("LOD1", 6.0), level("LOD2", 15.0), level("LOD3", 2000.0)],
             crossfade_fraction: 0.1,
             shadow_mesh: "Shadow".to_owned(),
             shadow_layer: 7,
+            visor: Some(VisorGlowTuning {
+                materials: vec!["Material.001".to_owned()],
+                color: [1.0, 0.1, 0.06],
+                strength: 4.0,
+                exposure_weight: 0.15,
+            }),
         }
     }
 
@@ -96,6 +119,15 @@ impl CharacterLodTuning {
         }
         if self.shadow_mesh.is_empty() || self.levels.iter().any(|level| level.mesh == self.shadow_mesh) {
             return bad(format!("shadow_mesh {:?} must be non-empty and not a level", self.shadow_mesh));
+        }
+        if let Some(visor) = &self.visor {
+            let ok = visor.strength.is_finite()
+                && visor.strength >= 0.0
+                && (0.0..=1.0).contains(&visor.exposure_weight)
+                && visor.color.iter().all(|c| (0.0..=1.0).contains(c));
+            if !ok {
+                return bad("visor: strength >= 0, exposure_weight 0..=1, color 0..=1".to_owned());
+            }
         }
         if !(1..=MAX_LAYER).contains(&self.shadow_layer) {
             return bad(format!(
@@ -206,8 +238,8 @@ mod tests {
         for pair in ranges.windows(2) {
             assert_eq!(pair[0].end_margin, pair[1].start_margin, "crossfade needs equal margins");
         }
-        // 2.2 m switch, 10 % crossfade -> 2.09 .. 2.31 m.
-        assert!((ranges[0].end_margin.start - 2.09).abs() < 1e-5 && (ranges[0].end_margin.end - 2.31).abs() < 1e-5);
+        // 2.5 m switch, 10 % crossfade -> 2.375 .. 2.625 m.
+        assert!((ranges[0].end_margin.start - 2.375).abs() < 1e-5 && (ranges[0].end_margin.end - 2.625).abs() < 1e-5);
         assert_eq!(ranges[3].end_margin, 2000.0..2000.0);
         // Exactly one level is fully shown at any distance outside the margins.
         for distance in [0.5f32, 3.5, 10.0, 500.0] {

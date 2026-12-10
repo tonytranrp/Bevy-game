@@ -31,11 +31,11 @@
     mountains: (
         frequency: 0.0020833, // 1/480
         octaves: 5,
-        amplitude_m: 140.0,
-        sharpness: 1.6,
-        mask_m: (60.0, 220.0),
+        amplitude_m: 120.0,
+        sharpness: 2.0,
+        mask_m: (90.0, 260.0),
         border_min_m: 160.0,
-        border_band_m: 120.0,
+        border_band_m: 200.0,
         outlet_x: (-180.0, 120.0),
         warp_frequency: 0.0014286, // 1/700
         warp_m: 80.0,
@@ -76,6 +76,10 @@
         depth_m: 30.0,
         shelf_m: 45.0,
         freeboard_m: 1.0,
+        // No cliff where the basin is carved into the higher north floor: <= 35 deg up to 60 m from the
+        // shore (routes stay <= 40 deg), faded out over the next 60 m.
+        bank_max_deg: 35.0,
+        bank_reach_m: 60.0,
     ),
     dam: (
         axis: ((165.0, -385.0), (380.0, -385.0)),

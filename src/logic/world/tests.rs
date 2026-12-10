@@ -290,9 +290,13 @@ fn leaving_despawns_the_region_and_remembers_the_spot() {
 }
 
 /// The real loading runner and flow handler around the world rules. The shipped plan, except that Boot
-/// (not under test) has one stub stage instead of the character assets.
+/// (not under test) has one stub stage instead of the character assets, and no terrain stages (the region
+/// scene that builds the ground is not in this app; `logic/loading/tests.rs` covers them).
 fn flow_app() -> App {
     let mut plan = LoadingPlan::embedded().expect("embedded plan");
+    for screen in &mut plan.screens {
+        screen.stages.retain(|stage| stage.kind != StageKind::TerrainBuild);
+    }
     for screen in plan.screens.iter_mut().filter(|screen| screen.screen == LoadingScreenId::Boot) {
         screen.stages.retain(|stage| stage.kind == StageKind::Stub);
         screen.stages.truncate(1);

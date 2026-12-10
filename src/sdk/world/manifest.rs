@@ -77,6 +77,10 @@ pub struct TerrainSection {
     /// `Regions/VerdantValley/water.ron`; `None` = no water.
     #[serde(default)]
     pub water: Option<String>,
+    /// Grass density mask over the whole terrain (`sdk::foliage`, RGBA: R density, G blade height), e.g.
+    /// `Regions/VerdantValley/terrain/grass_density.png`; `None` = no grass.
+    #[serde(default)]
+    pub grass_density: Option<String>,
 }
 
 fn yes() -> bool {
