@@ -86,11 +86,12 @@ differ by up to 2x where nothing changed, so read these as orders of magnitude, 
 | GPU item | Budget | Measured (p95, range over spots) | Notes |
 |---|---|---|---|
 | Shadows | 3.0 | 1.0-4.4 | over budget only at the orbit spot with the full-detail body (LOD off) |
-| Terrain | 1.5 | up to 8.0 | **worst offender**; TestRegion has no splat maps, so the procedural branch (~20 value-noise evaluations per pixel) runs; Verdant Valley uses baked splats |
+| Terrain | 1.5 | 3.7-8.0 (TestRegion), 5.9-10.1 (Verdant Valley) | **worst offender**, with or without splat maps: 144 chunks in 4 shadow cascades + prepass + an 8-layer shader with per-layer noise; split per pass next |
 | Characters (player) | 2.5 | 2.4 (LODs) / 3.1 (LODs off) at 4 m | LODs + 5.4 k shadow proxy save ~2 ms of body + shadow at the default camera |
 | Sky, fog | 1.5 | 0.8-2.5 | |
 | Post + UI | 1.5 | 0.3-1.4 | |
-| Grass, water | 4.5 / 1.0 | not yet measured | TestRegion has neither; Verdant Valley run pending |
+| Grass (bevy_grass) | 4.5 | 0-0.6 (Verdant Valley) | near field only, far grass fades |
+| Water | 1.0 | not measured | no ablation group yet |
 
 Next: a release baseline on a quiet machine; terrain shader cost split (main vs prepass vs shadow) and a cheaper
 procedural branch (shared noise for all layers).

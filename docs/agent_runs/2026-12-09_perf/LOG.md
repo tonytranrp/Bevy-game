@@ -282,3 +282,26 @@ the orbit spot, where LODs are on in run 1: body 2.37 vs 3.05 ms and shadows 3.0
 proxy vs the 2.5 M-triangle base), i.e. ~2 ms saved at the default camera, within the noise caveat. A trustworthy
 baseline needs a quiet machine (no Blender, no parallel builds) and a release build; not possible while three agents
 share it. Not claimed as the P4 release baseline.
+
+## P4 Verdant Valley harness (05:00 UTC, dev build at 24e0815, noon, LOD auto; `target/perf/1796879462`)
+
+| spot | gpu_total | shadows | terrain (abl.) | grass (abl.) | player (abl.) | sky/fog | post+UI |
+|---|---|---|---|---|---|---|---|
+| 0 | 20.96 | 2.72 | **5.87** | 0.61 | 1.29 | 1.85 | 1.13 |
+| 1 | 18.66 | 4.30 | **10.12** | 0.00 | 0.00 | 1.85 | 1.07 |
+| 2 | 18.89 | 5.32 | **9.07** | 0.30 | 0.00 | 1.79 | 1.21 |
+| 3 | (68.84, GPU saturated by something else: every ablation 50+ ms, discarded) |
+| orbit | 13.30 | 1.76 | 0.56 | 0.00 | 0.00 | 2.49 | 1.31 |
+
+- Terrain stays the worst offender with baked splat maps too (5.9-10 ms where it fills the view), so the cost is not
+  only TestRegion's procedural branch: 144 chunks x 4 cascades of shadow casters + depth prepass + an 8-layer
+  fragment shader with per-layer value noise (no albedo arrays yet). Next step: split main / prepass / shadow for
+  terrain alone (hide per pass) before changing anything; candidates: terrain casting only into the near cascades
+  (far ridges via fog), shared noise for all layers, a coarser LOD bias for shadow views.
+- Grass (bevy_grass MEADOW, High tier): 0-0.6 ms; cheap at these spots (the near field is small, far grass fades).
+- Water: no ablation group yet (N/A); the lake is in view only at the dam.
+- Spot 3 run was disturbed (frame 240 ms, cpu 126 ms): discarded.
+Captures: `captures/vv_home_base_noon.jpg` (pad clearing, stations, splat terrain, sun shadow),
+`captures/vv_dam_lake_noon.jpg` (lake surface ripples, shore grass). Visual issues seen: grass blades much darker
+than the ground (MEADOW colours under this exposure; tune with `GrassFieldOverrides` tint or another preset), and
+near-vertical cut walls along the reservoir's north shore (lake basin carving; P5 tuning).
