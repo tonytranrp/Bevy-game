@@ -8,3 +8,7 @@ tools/part-viewer/cape_motion/
 
 # Local snapshots of in-progress agent work (not in git)
 /_wip/
+
+# Licensed / personal music copies: never pushed (the repo is public)
+assets/Audio/Music/_local/*
+!assets/Audio/Music/_local/README.md

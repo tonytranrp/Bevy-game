@@ -34,6 +34,13 @@ the Ready countdown. Recommended piece:
 | Length | a seamless loop of **2–3 minutes** (sample-exact loop points), so it does not get tiring while the player sits in the menu |
 | Loudness | around **-24 LUFS integrated**, true peak <= -1 dBTP (same targets as doc 09) |
 
+**Chosen reference (2026-12-09):** Nils Frahm, "My Friend the Forest" (pure, close-mic'd felt piano in a gentle
+swaying rhythm, low register) and "Sunson" (reed / flute textures and a hypnotic soft synth pulse over a low drone).
+That moves the lobby toward: **felt piano first, low register, slow and intimate**, few or no strings, a soft synth
+pulse and drone underneath. For now the lobby may use a bought copy of such a track, kept **local only** in
+`assets/Audio/Music/_local/` (git-ignored: the repository is public, so it must never be pushed). An original piece
+written to this brief replaces it before anything is shared.
+
 **Built as stems** (separate files that play in sync), so the lobby states can add and remove layers:
 
 | Lobby moment (existing state / message) | Music |
