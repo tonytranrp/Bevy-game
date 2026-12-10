@@ -6,6 +6,7 @@ use bevy::prelude::*;
 
 use crate::logic::player::Player;
 use crate::sdk::assets::perf_budget::ContentGroup;
+use crate::sdk::foliage::grass::GrassCover;
 use crate::sdk::terrain::desc::TerrainRoot;
 
 /// One hidden root and what to restore (`None` = it had no `Visibility`).
@@ -20,6 +21,7 @@ pub(super) struct Hidden {
 pub(super) struct Content<'w, 's> {
     terrain: Query<'w, 's, (Entity, Option<&'static Visibility>), With<TerrainRoot>>,
     players: Query<'w, 's, (Entity, Option<&'static Visibility>), With<Player>>,
+    foliage: Query<'w, 's, (Entity, Option<&'static Visibility>), With<GrassCover>>,
 }
 
 /// Hides `group`; returns what was hidden.
@@ -30,6 +32,9 @@ pub(super) fn hide(commands: &mut Commands, content: &Content, group: ContentGro
         }
         ContentGroup::PlayerBody => {
             content.players.iter().map(|(entity, visibility)| (entity, visibility.copied())).collect()
+        }
+        ContentGroup::Foliage => {
+            content.foliage.iter().map(|(entity, visibility)| (entity, visibility.copied())).collect()
         }
     };
     roots

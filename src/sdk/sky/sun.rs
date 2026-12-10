@@ -3,7 +3,7 @@
 //! Illuminance follows the body's elevation ([`ElevationCurve`] from `sky.ron`). The sun's
 //! value is the light above the atmosphere: the atmosphere applies its transmittance per
 //! pixel (dimmer, redder light near the horizon), so ~120 klx gives ~100 klx at midday. It
-//! is balanced by the sky cameras' exposure (EV100 13.5 by day, `atmosphere.rs`), which the
+//! is balanced by the sky cameras' exposure (EV100 14.5 by day, `atmosphere.rs`), which the
 //! sky owns. Only the sun casts shadow maps, and only while it is up.
 
 use bevy::light::SunDisk;

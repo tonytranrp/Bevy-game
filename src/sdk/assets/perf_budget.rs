@@ -50,6 +50,8 @@ pub enum ContentGroup {
     Terrain,
     /// The player's body (Sentinel levels + shadow proxy, or the capsule).
     PlayerBody,
+    /// Grass fields (and later trees / rocks).
+    Foliage,
 }
 
 /// One item of the GPU split.
@@ -227,6 +229,7 @@ mod tests {
         assert!(budget.gpu.iter().any(|item| item.name == "shadows" && (item.limit_ms - 3.0).abs() < 1e-4));
         let ablated = |name: &str| budget.gpu.iter().find(|item| item.name == name).and_then(|item| item.ablate);
         assert_eq!(ablated("terrain"), Some(ContentGroup::Terrain));
+        assert_eq!(ablated("grass_trees_rocks"), Some(ContentGroup::Foliage));
         assert_eq!(ablated("structures_props_characters"), Some(ContentGroup::PlayerBody));
     }
 

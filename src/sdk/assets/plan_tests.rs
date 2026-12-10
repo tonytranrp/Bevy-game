@@ -194,7 +194,8 @@ fn region_screens_load_catalog_then_manifest() {
         kind_of(region, "manifest"),
         Some((StageKind::Collections(vec![CollectionKey::RegionManifest]), true, vec!["catalog".to_owned()]))
     );
-    for planned in ["terrain", "foliage", "zones"] {
+    assert_eq!(kind_of(region, "terrain"), Some((StageKind::TerrainBuild, true, vec!["manifest".to_owned()])));
+    for planned in ["foliage", "zones"] {
         assert_eq!(
             kind_of(region, planned).map(|(_, enabled, _)| enabled),
             Some(false),
@@ -206,6 +207,11 @@ fn region_screens_load_catalog_then_manifest() {
 
     // The first entry establishes the start region the same way.
     let world = plan.screen(LoadingScreenId::EnteringWorld).expect("entering world");
+    assert_eq!(
+        kind_of(world, "region_terrain"),
+        Some((StageKind::TerrainBuild, true, vec!["region_manifest".to_owned()])),
+        "the start region's ground builds behind the first loading screen"
+    );
     assert!(kind_of(world, "region_catalog").is_some_and(|(_, enabled, _)| enabled));
     assert!(
         kind_of(world, "region_manifest").is_some_and(|(_, enabled, after)| enabled && after == ["region_catalog"])

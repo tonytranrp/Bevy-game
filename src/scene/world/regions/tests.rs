@@ -52,6 +52,7 @@ fn unbaked(mut manifest: RegionManifest) -> RegionManifest {
     // Nothing generated: no splat maps, no water surfaces either.
     manifest.terrain.splat_maps = None;
     manifest.terrain.water = None;
+    manifest.terrain.grass_density = None;
     manifest
 }
 

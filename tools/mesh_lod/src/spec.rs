@@ -26,6 +26,9 @@ pub struct LevelSpec {
     /// Multiplies the spec's normal / UV weights for this level (far levels care less about shading).
     #[serde(default = "one")]
     pub attribute_scale: f32,
+    /// Let small disconnected parts vanish once they are under the error (far levels: bolts, rivets).
+    #[serde(default)]
+    pub prune: bool,
 }
 
 fn one() -> f32 {
@@ -41,6 +44,10 @@ pub struct ShadowSpec {
     /// Keep `NORMAL` (some renderers need it in the depth pass; Bevy's shadow pass does not, but a normal
     /// prepass would).
     pub keep_normals: bool,
+    /// Use meshoptimizer's sloppy simplifier (vertex clustering): reaches any triangle count, ignores topology
+    /// (fine for a shadow caster; small parts merge into blobs instead of keeping a floor of triangles each).
+    #[serde(default)]
+    pub sloppy: bool,
 }
 
 /// The whole spec.
@@ -135,8 +142,15 @@ mod tests {
                 permissive: false,
                 lock_borders: None,
                 attribute_scale: 1.0,
+                prune: false,
             }],
-            shadow: Some(ShadowSpec { name: "Shadow".to_owned(), ratio: 0.04, max_error_m: 0.01, keep_normals: false }),
+            shadow: Some(ShadowSpec {
+                name: "Shadow".to_owned(),
+                ratio: 0.04,
+                max_error_m: 0.01,
+                keep_normals: false,
+                sloppy: false,
+            }),
             merge: true,
             keep_animations: false,
             lock_borders: true,

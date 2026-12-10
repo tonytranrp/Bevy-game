@@ -149,7 +149,11 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `RegionGround` (`sdk/world/ground.rs`) marks a region's walkable ground root.
 - Loading: stages `Collections([RegionCatalog])` then `Collections([RegionManifest])` (`sdk/assets/handles/region.rs`,
   target = `RegionLoadTarget`) on both "Entering the world" (start region) and `EnteringRegion`; `{region}` in a
-  headline = `LoadingSubject`. Terrain / foliage / zones stages are disabled extension points in the RON.
+  headline = `LoadingSubject`. Then stage kind `TerrainBuild` (`region_terrain` / `terrain`, owner P,
+  `sdk/terrain/prebuild.rs`): the region's ground root is spawned with `PrebuiltGround` during the loading screen
+  (`GroundPrebuildRequested`, answered by `scene/world/regions/ground.rs::prebuild_ground`), followed through
+  `TerrainBuildProgress` (stall timer reset per mesh), done on `TerrainReady` (a failed build completes too:
+  placeholder on arrival); `present_region` reuses that root. Foliage / zones stages are disabled extension points.
 - `logic/world`: `CurrentRegion` / `PendingRegion` / `ResumeRegion`, region life cycle (`current.rs`), travel and
   local teleport handlers (`travel.rs`), `UnlockState` + `PointDirectory` (`unlocks.rs`), `persist.rs`
   (`capture` / `restore` <-> `WorldSaveV1`), `placement.rs` (contract C1: `RegionEntered` / `LocalTeleportCompleted`
@@ -245,7 +249,7 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `SkyCamera` to a `Camera3d` (adds `AtmosphereSettings` + `Hdr`, `AtmosphereEnvironmentMapLight`, `Exposure`,
   `AmbientLight`, `DistanceFog`). Drive it with resources `SunState` (elevation/azimuth, north = -Z, east = +X;
   `illuminance_scale`; moon) and `FogBlend` (clear -> haze -> fog). The sun is physical (~100 klx), so sky cameras
-  own their exposure (EV100 13.5 day -> -1.5 night). Other cameras stacked on the same window must be `Hdr` too.
+  own their exposure (EV100 14.5 day -> -1.5 night). Other cameras stacked on the same window must be `Hdr` too.
   Game cameras need a far plane beyond the region (~2.5 km+). Tuning `assets/config/sky.ron` (`SkyTuning`).
   The game camera gets `SkyCamera` whenever a `Sky` exists (`scene/camera/spawn.rs`); every region has a sky
   (`scene/world/regions/ground.rs`), driven by the world clock and weather (`logic/time_weather/sky.rs`).
@@ -255,7 +259,10 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   fresnel); look in `assets/config/water.ron`. Spawned by the region scene from the manifest's `terrain.water`.
 - Terrain LOD hand-overs are per chunk from each LOD's measured error (`terrain.ron` `screen_error`: 1 px at
   1440p / 60 deg; `heightfield::lod_interior_error`, `chunk::chunk_lod_distances`).
-- `sdk/foliage`: planned stub (grass on `bevy_grass` 0.20 planned).
+- Foliage (`sdk/foliage`, `bevy_grass` 0.20.6): `GrassCover { heightmap, density }` -> one `GrassField` over the
+  terrain (normalised R16 copy of the heights, density mask R = density / G = height from `terrain_bake`), preset +
+  quality tier in `assets/config/foliage.ron`. Spawned by the region scene from the manifest's
+  `terrain.grass_density`. Trees / rocks scatter: planned.
 - Dev (`--features dev`, `scene/world/dev/`): `SENTINEL_TERRAIN_TEST=1` ("Entering the world" goes to the test
   region through the normal region path: its terrain + sky; render diagnostics + a perf log line every 2 s),
   `SENTINEL_TIME_OF_DAY=<0..24>` (freezes the sky's time of day, wins over the clock), `SENTINEL_TIME_SCALE=<x>`
@@ -341,7 +348,8 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   AND depth prepass) while the camera's `FadeAlpha` < 1; the shadow proxy keeps casting. Dev `SENTINEL_FORCE_PLAYER_FADE=<a>`.
 - Body LOD (`scene/characters/player/lod.rs`, owner P): levels `LOD0..3` + `Shadow` of
   `assets/Rig/export/lod/Sentinel_Lod.glb` (stage `sentinel_lod`) are skinned to the instance's own joints (by name),
-  `VisibilityRange` crossfades (`assets/config/player_lod.ron`), base glb meshes hidden; the shadow proxy is on
+  `VisibilityRange` crossfades (`assets/config/player_lod.ron`: LOD0 80 k tris to 2.5 m, LOD1 28 k to 6 m, LOD2 9 k
+  to 15 m, LOD3 4.6 k beyond; shadow proxy 5.4 k, sloppy simplifier), base glb meshes hidden; the shadow proxy is on
   render layer 7 (cameras: 0; shadow-casting lights get 7 added). Regenerate after every rig re-export:
   `cargo run -p mesh_lod --release -- sentinel` (`cargo test -p mesh_lod` fails while stale).
   Dev `SENTINEL_PLAYER_LOD=off|<n>`.

@@ -134,6 +134,30 @@ pub fn simplify(geometry: &Geometry, params: &Params) -> (Geometry, f32) {
     (out, error)
 }
 
+/// Sloppy (vertex clustering) simplification to the ratio, error-limited: any triangle count is reachable.
+pub fn simplify_sloppy(geometry: &Geometry, params: &Params) -> (Geometry, f32) {
+    let triangles = geometry.triangle_count();
+    if params.ratio >= 1.0 || triangles == 0 {
+        return (geometry.clone(), 0.0);
+    }
+    let target = ((triangles as f64) * f64::from(params.ratio)).round().max(1.0) as usize * 3;
+    let positions: Vec<[f32; 3]> = geometry.positions().chunks_exact(3).map(|p| [p[0], p[1], p[2]]).collect();
+    let mut error = 0.0f32;
+    // The sloppy simplifier's error is relative to the mesh extent: convert the absolute limit.
+    let (min, max) = geometry.bounds().unwrap_or(([0.0; 3], [1.0; 3]));
+    let extent = (0..3).map(|axis| max[axis] - min[axis]).fold(0.0f32, f32::max).max(1e-6);
+    let indices = meshopt::simplify_sloppy_decoder(
+        &geometry.indices,
+        &positions,
+        target,
+        params.max_error_m / extent,
+        Some(&mut error),
+    );
+    let mut out = geometry.clone();
+    out.indices = indices;
+    (out, error * extent)
+}
+
 /// The depth-only copy of `geometry`: positions + skinning (+ normals when asked), welded.
 pub fn depth_only(geometry: &Geometry, keep_normals: bool) -> Geometry {
     let mut out = geometry.clone();

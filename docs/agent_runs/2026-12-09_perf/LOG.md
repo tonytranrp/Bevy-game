@@ -205,3 +205,42 @@ switchback road <= 10 %, routes <= 40 deg, determinism by hash on one machine):
 - dev perf log lines at the orbit spot (LOD auto, terrain still building in the first seconds): gpu top-level
   sum 6.5-10.2 ms, main_opaque 2.0-3.2 ms, per_view_shadow_pass 1.3-2.1 ms, early prepass 0.5-0.7 ms (debug
   exe, machine busy compiling; the harness numbers follow in P4).
+
+## P5 v4 recipe tuning (research target: 5-15 % of cells > 45 deg)
+
+border band 120 -> 200 m, mountain amplitude 140 -> 120 m, ridge sharpness 1.6 -> 2.0, mountain mask
+(60, 220) -> (90, 260) m of wall: 19.2 % -> **14.3 %** steeper than 45 deg, walkable 1.64 -> 1.81 km2, erosion
+mean change 0.89 m (max 64 m); pads flat, river rises 0, lake leaks 0, roads unchanged (11 % / 15 %).
+pine_resin_02 moved beside the lookout trail (-352, -360) (it sat on a ridge cut off by > 40 deg slopes).
+Hash 866bad16d0085668. Preview `verdant_v4.png` looked at: gentler borders, no boxy artefacts.
+
+## Session 3 (after COORD merged phase2/perf + phase2/fixes into infra/integration 50601c1)
+
+- Merged infra/integration into phase2/perf (merge, WIP stashed around it).
+- COORD decision (doc 07) LOD re-target: lod_spec.ron ratios 3.2 / 1.12 / 0.36 / 0.11 %, LOD2 prune, shadow via the
+  sloppy simplifier (new `ShadowSpec.sloppy`, `LevelSpec.prune` in mesh_lod). Result: LOD0 80,313 tris (2.2 mm),
+  LOD1 28,098 (4.3 mm), LOD2 9,009 (30 mm), LOD3 4,595 (100 mm; seam-preserving simplifier floors here, 2.5-3 k
+  would need sloppy, which tears the skinned parts apart - kept 4.6 k), Shadow 5,380 (42 mm). glb 46.2 -> 17.9 MB.
+  player_lod.ron switches 2.5 / 6 / 15 m (COORD bands).
+- P6 TerrainBuild stage: `sdk/terrain/prebuild.rs` (GroundPrebuildRequested, PrebuiltGround, TerrainBuildGate,
+  PrebuiltRoots), scene `prebuild_ground` + `present_region` reuse, runner `follow_terrain` (stall timer reset per
+  mesh; failed build completes with a warning = placeholder on arrival), retry branch rebuilds the ground.
+  Decision: a failed terrain does not block loading (the arrival path already has a good placeholder fallback).
+  Known gap: a prebuilt root of an abandoned loading screen lingers until the next region arrival or prebuild
+  (both remove it).
+
+## Review fixes (COORD review_phase2.md)
+
+- R2-1 (medium): `sdk/terrain/prepare.rs`: the build waits until every descriptor texture (splat maps, arrays) is
+  loaded; failed ones are dropped (one failed splat map drops both -> procedural bands; arrays -> flat colours),
+  `warn!` + `TerrainTextureFallback` on the root -> toast (`scene/world/regions/ground.rs::toast_texture_fallback`).
+  With P6 the ground (and its splat decode) builds behind the loading screen, so arrival never shows a
+  texture-less or invisible terrain. Test `failed_splat_maps_fall_back_to_the_procedural_bands` + pure test.
+- R2-4: per-chunk LOD errors moved off the main thread (one `AsyncComputeTaskPool` task per terrain,
+  `prepare::chunk_ranges`); uploads wait for the ranges; the hand-over uses the 3D half diagonal
+  (horizontal half diagonal hypot half the chunk relief, `chunk_relief`).
+- R2-5: river ribbon UVs in metres (u across, v = arc length downstream, strictly monotonic); the shader scrolls
+  river ripples in (u, v) along +v (rivers are generated dam -> mouth), lakes stay in world x-z.
+- R2-6: LOD file is 9 textures (deduped by mesh_lod); the base `Sentinel_Rig.glb` still has 153 textures over
+  9 images and is M's file (assets/Rig/**): HEADS-UP to M to run `mesh_lod dedupe` on its next export (tool is on
+  integration). Not changed by P (ownership).

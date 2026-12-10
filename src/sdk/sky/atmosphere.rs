@@ -9,7 +9,7 @@
 //!   `AmbientLight` and `DistanceFog`. The exposure, fill light and fog then follow
 //!   [`SunState`] and [`FogBlend`] every frame. Removing `SkyCamera` removes them again.
 //!
-//! Exposure: the sun is physical (~100 klx at the ground), so sky cameras use EV100 13.5 by
+//! Exposure: the sun is physical (~100 klx at the ground), so sky cameras use EV100 14.5 by
 //! day (Bevy's default camera EV100 is 9.7, tuned for ~10 klx scenes) and fall to -1.5 at
 //! night so moonlight (~0.3 lux) stays readable. Both from `sky.ron`.
 

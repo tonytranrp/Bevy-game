@@ -39,11 +39,17 @@ pub fn plugin(app: &mut App) {
         .add_observer(visuals::add_node_visual)
         .add_observer(visuals::add_station_visual)
         .add_observer(pads::add_pad_sensor)
+        // Loading screens (and anywhere else): answer a ground prebuild request as soon as the manifest is in.
+        .add_systems(
+            Update,
+            ground::prebuild_ground.run_if(resource_exists::<crate::sdk::terrain::prebuild::GroundPrebuildRequested>),
+        )
         .add_systems(
             Update,
             (
                 ground::present_region,
                 ground::replace_failed_ground,
+                ground::toast_texture_fallback,
                 (visuals::update_site_visuals, visuals::update_node_visuals, visuals::update_pad_visuals),
                 pads::sense_pads,
             )

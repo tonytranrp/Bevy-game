@@ -11,11 +11,12 @@
     // Near to far: the level `mesh` (a mesh name in the LOD file) shows until the camera is `until_m`
     // from the model's origin (the hips). The last level's `until_m` is the draw distance of the body.
     levels: [
-        // Measured errors (mesh_lod, 2026-12-09): LOD1 1.12 mm, LOD2 2.36 mm, LOD3 10.9 mm -> from 2.1 / 4.4 /
-        // 20 m. LOD1 runs to 5 m so the default orbit (~3.5-4.5 m from the hips) sits inside one level.
-        (mesh: "LOD0", until_m: 2.2),
-        (mesh: "LOD1", until_m: 5.0),
-        (mesh: "LOD2", until_m: 20.0),
+        // COORD decision 2026-12-09 (Design/Research/07, triangle budgets per distance band): LOD0 80 k to
+        // 2.5 m, LOD1 28 k to 6 m (the default 4 m orbit), LOD2 9 k to 15 m, LOD3 4.6 k beyond. Measured
+        // errors (mesh_lod): 2.2 / 4.3 / 30 / 100 mm.
+        (mesh: "LOD0", until_m: 2.5),
+        (mesh: "LOD1", until_m: 6.0),
+        (mesh: "LOD2", until_m: 15.0),
         (mesh: "LOD3", until_m: 2000.0),
     ],
     // Width of the dithered crossfade around each switch, as a fraction of the switch distance

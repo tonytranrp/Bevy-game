@@ -408,3 +408,29 @@ fn skirt_vertices_copy_their_surface_vertex() {
         }
     }
 }
+
+/// Review R2-1: a splat map that cannot load must not hide the terrain. The build waits for the textures, then
+/// drops the failed ones (procedural bands), marks the root and still finishes.
+#[test]
+fn failed_splat_maps_fall_back_to_the_procedural_bands() {
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, AssetPlugin::default(), TerrainPlugin)).init_asset::<Mesh>().init_asset::<Image>();
+    let map = app.world_mut().resource_mut::<Assets<Heightmap>>().add(rough_map(129, 128.0));
+    let loaded = app.world_mut().resource_mut::<Assets<Image>>().add(Image::default());
+    let missing: Handle<Image> = app.world().resource::<AssetServer>().load("terrain/no_such_splat.png");
+    let mut desc = TerrainDesc::new(map);
+    desc.textures.splat_maps = [Some(loaded), Some(missing)];
+    let root = app.world_mut().spawn(desc).id();
+    let mut ready = false;
+    for _ in 0..20_000 {
+        app.update();
+        if app.world().get::<TerrainReady>(root).is_some() {
+            ready = true;
+            break;
+        }
+        std::thread::yield_now();
+    }
+    assert!(ready, "the terrain still builds");
+    let fallback = app.world().get::<super::prepare::TerrainTextureFallback>(root).expect("marked");
+    assert_eq!(fallback.0, ["splat maps"]);
+}
