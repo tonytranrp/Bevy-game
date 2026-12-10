@@ -46,7 +46,7 @@ fn handle_flow_requests(
     // A Play that arrives while a save loads is kept until the load ends (only in the menu).
     let asked = play.read().count() > 0 || *play_waiting;
     // A continue still to be decided (the slot scan runs) counts as loading: Play must not start a new game.
-    let deciding = save_session.is_some_and(|session| session.continue_pending);
+    let deciding = save_session.is_some_and(|session| session.is_deciding());
     let loading_save = save_jobs.is_some_and(|jobs| jobs.is_loading()) || deciding;
     *play_waiting = asked && loading_save && *state.get() == AppState::MainMenu;
     let wants_play = asked && !loading_save;

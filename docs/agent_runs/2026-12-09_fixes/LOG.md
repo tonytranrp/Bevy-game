@@ -179,3 +179,13 @@ Cargo: `CARGO_TARGET_DIR=<main checkout>/target`, `CARGO_BUILD_JOBS=6`.
 - R2-3: `SaveSystems` set on the save chain; `handle_flow_requests` runs `.after(SaveSystems)` and treats
   `SaveSession.continue_pending` as loading (Play waits for the scan + decision + load). Test (e2e):
   play_waits_for_the_continue_decision (MainMenu + PlayRequested in the same frame -> the saved region).
+
+## 2026-12-10T00:30 own follow-ups
+- Continue fallback (R10, own review): if the newest save's continue load is refused (file changed after the
+  scan, region removed from the catalog, ...), the session used to become a new game although older saves
+  load fine. Now `continue_after_refusal` tries the next newest (`SaveSession.continuing` / `continue_failed`);
+  Play waits for the whole decision (`SaveSession::is_deciding`). Test
+  continue_falls_back_to_the_next_newest_save (moved with the NEW GAME test into `continue_tests.rs`: tests.rs
+  was at 594 of the 600-line limit).
+- Settings toast spam (R11): each retry of a failed settings write (F3) toasted; now one toast until a write
+  works again (feedback.rs).

@@ -49,6 +49,8 @@ fn start_new_game(world: &mut World) {
         continued_from: None,
         explicit_new_game: true,
         keep_newest_id: false,
+        continuing: None,
+        continue_failed: Vec::new(),
     });
     info!("new game started");
     world.write_message(NewGameStarted);

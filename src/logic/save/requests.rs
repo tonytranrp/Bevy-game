@@ -402,6 +402,7 @@ pub(super) fn finish_loads(world: &mut World) {
             if let Some(mut session) = world.get_resource_mut::<SaveSession>() {
                 session.continued_from = Some(slot);
                 session.explicit_new_game = false;
+                session.continuing = None;
             }
             if let Some(k) = from_backup {
                 warn!("slot {slot} was damaged or missing: loaded its backup {k}");

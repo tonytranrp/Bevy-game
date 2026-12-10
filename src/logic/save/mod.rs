@@ -21,6 +21,8 @@ pub mod requests;
 pub mod slots;
 
 #[cfg(test)]
+mod continue_tests;
+#[cfg(test)]
 mod e2e_tests;
 #[cfg(test)]
 mod tests;
@@ -67,6 +69,7 @@ impl Plugin for SavePlugin {
                     requests::start_saves,
                     requests::poll_saves,
                     requests::finish_loads,
+                    slots::continue_after_refusal,
                 )
                     .chain()
                     .in_set(SaveSystems)

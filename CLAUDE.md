@@ -202,7 +202,7 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   empty one, else `AutosaveRefused { NoFreeSlot }` (slot-less fact; toast once per reason until a save
   succeeds); the write re-checks the owner (`OtherGame`). A new game never
   overwrites or rotates away another game's save. "Play = continue": the first menu visit of a session loads the
-  newest save (`SlotDirectory` scan at startup) and Play waits for that decision and load (flow runs after
+  newest save (a refused load tries the next newest) (`SlotDirectory` scan at startup) and Play waits for that decision and load (flow runs after
   `SaveSystems`); dev builds only with `SENTINEL_CONTINUE=1`, otherwise they start a new world under the newest
   save's game id (one slot for all dev runs). The hub shows "Continue: slot <n>" + NEW GAME (`NewGameRequested`, menu only ->
   fresh game id, `persist::reset_new_game`, start region; facts `NewGameStarted` / `NewGameRefused`); an explicit

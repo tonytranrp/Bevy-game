@@ -21,7 +21,7 @@ use bevy::prelude::*;
 use bevy::tasks::futures::check_ready;
 use bevy::tasks::{IoTaskPool, Task};
 
-use crate::events::messages::save::LoadGameRequested;
+use crate::events::messages::save::{LoadGameRequested, LoadRefused};
 use crate::sdk::save::SavePolicy;
 use crate::sdk::save::dto::game::{GameId, SlotOwner, inspect_slot};
 use crate::sdk::save::storage::SaveRoot;
@@ -43,6 +43,10 @@ pub struct SaveSession {
     pub explicit_new_game: bool,
     /// Dev builds without `SENTINEL_CONTINUE`: play on under the newest save's game id (`dev.rs`, review R2-2).
     pub keep_newest_id: bool,
+    /// The slot a "continue" load is running for (a refusal tries the next newest save).
+    pub continuing: Option<u32>,
+    /// Slots whose "continue" load was refused this session (damaged since the scan, unknown region, ...).
+    pub continue_failed: Vec<u32>,
 }
 
 impl Default for SaveSession {
@@ -54,11 +58,18 @@ impl Default for SaveSession {
             continued_from: None,
             explicit_new_game: false,
             keep_newest_id: false,
+            continuing: None,
+            continue_failed: Vec::new(),
         }
     }
 }
 
 impl SaveSession {
+    /// Whether the "continue the newest save" decision or its load is still running (Play waits, R2-3).
+    pub fn is_deciding(&self) -> bool {
+        self.continue_pending || self.continuing.is_some()
+    }
+
     /// Adopts a loaded save's game (its autosave slot is chosen again).
     pub fn adopt(&mut self, game_id: GameId) {
         if self.game_id != game_id {
@@ -185,11 +196,42 @@ pub(super) fn continue_latest_save(
     }
     let Some(owners) = directory.owners().filter(|_| !directory.is_scanning()) else { return };
     session.continue_pending = false;
-    if let Some(slot) = newest_save(owners) {
+    continue_from(&mut session, owners, &mut loads);
+}
+
+/// Loads the newest save not yet refused this session (`continuing`), or gives up (a new game).
+fn continue_from(session: &mut SaveSession, owners: &[SlotOwner], loads: &mut MessageWriter<LoadGameRequested>) {
+    let candidates: Vec<SlotOwner> = (0u32..)
+        .zip(owners)
+        .map(|(slot, owner)| if session.continue_failed.contains(&slot) { SlotOwner::Empty } else { owner.clone() })
+        .collect();
+    session.continuing = newest_save(&candidates);
+    if let Some(slot) = session.continuing {
         info!("continuing the newest save: slot {slot}");
         loads.write(LoadGameRequested { slot });
     } else {
         info!("no save to continue: a new game");
+    }
+}
+
+/// A "continue" load was refused (the file changed since the scan, its region was removed, ...): try the next
+/// newest save, so one bad file does not turn the session into a new game while older saves load fine.
+pub(super) fn continue_after_refusal(
+    mut refused: MessageReader<LoadRefused>,
+    directory: Res<SlotDirectory>,
+    mut session: ResMut<SaveSession>,
+    mut loads: MessageWriter<LoadGameRequested>,
+) {
+    for refusal in refused.read() {
+        if session.continuing != Some(refusal.slot) {
+            continue;
+        }
+        warn!("continuing slot {} failed ({}): trying the next newest save", refusal.slot, refusal.reason);
+        session.continue_failed.push(refusal.slot);
+        match directory.owners() {
+            Some(owners) => continue_from(&mut session, owners, &mut loads),
+            None => session.continuing = None,
+        }
     }
 }
 

@@ -12,7 +12,7 @@ use crate::events::messages::energy::SiteRequestRefused;
 use crate::events::messages::save::{
     AutosaveRefused, GameLoaded, GameSaved, LoadRefused, NewGameRefused, NewGameStarted, SaveRefusal, SaveRefused,
 };
-use crate::events::messages::settings::{SettingRefused, SettingsFileProblem, SettingsSaveFailed};
+use crate::events::messages::settings::{SettingRefused, SettingsChanged, SettingsFileProblem, SettingsSaveFailed};
 use crate::events::messages::ui::ShowNotification;
 use crate::events::messages::world::{LocalTeleportRefused, RegionTravelRefused};
 use crate::logic::world::CurrentRegion;
@@ -128,6 +128,7 @@ pub(super) struct Persistence<'w, 's> {
     setting_refused: MessageReader<'w, 's, SettingRefused>,
     settings_problem: MessageReader<'w, 's, SettingsFileProblem>,
     settings_failed: MessageReader<'w, 's, SettingsSaveFailed>,
+    settings_saved: MessageReader<'w, 's, SettingsChanged>,
 }
 
 /// One toast per save or settings fact.
@@ -136,6 +137,7 @@ pub(super) fn notify_persistence(
     visuals: Res<RegionVisuals>,
     mut notes: MessageWriter<ShowNotification>,
     mut last_autosave_refusal: Local<Option<SaveRefusal>>,
+    mut settings_failure_shown: Local<bool>,
 ) {
     let seconds = visuals.feedback.notification_secs;
     let mut texts: Vec<String> = facts.saved.read().map(saved_text).collect();
@@ -154,7 +156,16 @@ pub(super) fn notify_persistence(
     texts.extend(facts.new_game_refused.read().map(new_game_refused_text));
     texts.extend(facts.setting_refused.read().map(setting_refused_text));
     texts.extend(facts.settings_problem.read().map(settings_problem_text));
-    texts.extend(facts.settings_failed.read().map(settings_save_failed_text));
+    // A failed settings write is retried a few times (`logic/settings/watch.rs`): one toast until a write works.
+    if facts.settings_saved.read().count() > 0 {
+        *settings_failure_shown = false;
+    }
+    for failed in facts.settings_failed.read() {
+        if !*settings_failure_shown {
+            *settings_failure_shown = true;
+            texts.push(settings_save_failed_text(failed));
+        }
+    }
     for text in texts {
         notes.write(ShowNotification { text, seconds });
     }

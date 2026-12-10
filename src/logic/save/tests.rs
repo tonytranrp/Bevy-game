@@ -31,7 +31,7 @@ use super::slots::SaveSession;
 use super::{SaveJobs, SavePlugin, SavePolicy};
 
 /// World rules + saves, files under `folder`, region-entry autosaves off unless a test wants them.
-fn save_app(folder: &Path) -> App {
+pub(super) fn save_app(folder: &Path) -> App {
     let mut app = world_app();
     app.insert_resource(SaveRoot(Some(folder.to_path_buf()))).add_plugins(SavePlugin);
     let mut policy = app.world_mut().resource_mut::<SavePolicy>();
@@ -47,7 +47,7 @@ fn save_app(folder: &Path) -> App {
 
 /// Steps until the save jobs and the slot scan are idle (real IO on the task pool; bounded by a wall-clock
 /// deadline, no sleeps).
-fn settle(app: &mut App) {
+pub(super) fn settle(app: &mut App) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_mins(2);
     while std::time::Instant::now() < deadline {
         app.update();
@@ -61,7 +61,7 @@ fn settle(app: &mut App) {
     panic!("save jobs did not finish within 2 min");
 }
 
-fn in_game_with_player(app: &mut App, at: Transform) -> Entity {
+pub(super) fn in_game_with_player(app: &mut App, at: Transform) -> Entity {
     let player = app.world_mut().spawn((Player, at)).id();
     enter_region(app, test_region(), "test_spawn");
     // No ground in these tests: place right away.
@@ -325,7 +325,7 @@ fn a_queued_save_keeps_the_state_of_its_request() {
 }
 
 /// Session A plays and autosaves; returns the decoded slot 0 file and the folder.
-fn previous_game(dir: &Path) -> crate::sdk::save::dto::game::GameSaveV2 {
+pub(super) fn previous_game(dir: &Path) -> crate::sdk::save::dto::game::GameSaveV2 {
     let mut a = save_app(dir);
     a.world_mut().resource_mut::<SaveSession>().continue_pending = false;
     in_game_with_player(&mut a, Transform::from_xyz(1.0, 61.0, 590.0));
@@ -473,69 +473,6 @@ fn continue_happens_once_and_only_before_playing() {
     settle(&mut b);
     assert!(drain(&b, &mut loads).is_empty(), "the session's own game is in memory: no continue");
     assert!(!b.world().resource::<SaveSession>().continue_pending);
-}
-
-/// Sets a slot file's modification time (the directory orders saves by it).
-fn set_saved_at(path: &Path, secs: u64) {
-    let file = std::fs::OpenOptions::new().write(true).open(path).expect("open");
-    file.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs)).expect("set time");
-}
-
-/// The hub's NEW GAME after a continue: a fresh game and world, Play goes to the start region, and with every
-/// slot holding another game its autosave takes the oldest save's slot (the player chose to start over).
-#[test]
-fn new_game_after_continue_starts_over_and_reuses_the_oldest_slot() {
-    use crate::events::messages::save::{NewGameRefused, NewGameRequested, NewGameStarted};
-    use crate::logic::world::current::ResumeRegion;
-
-    let dir = tempfile::tempdir().expect("temp dir");
-    let game_a = previous_game(dir.path());
-    let slots = SavePolicy::embedded().expect("save policy").slots;
-    for slot in 1..slots {
-        std::fs::copy(dir.path().join("slot_0.sav"), dir.path().join(format!("slot_{slot}.sav"))).expect("copy");
-    }
-    for slot in 0..slots {
-        // Slot 0 newest (continued), slot 2 oldest (taken over by the new game).
-        let secs = match slot {
-            0 => 4000,
-            2 => 1000,
-            _ => 2000 + u64::from(slot),
-        };
-        set_saved_at(&dir.path().join(format!("slot_{slot}.sav")), secs);
-    }
-
-    let mut b = save_app(dir.path());
-    b.world_mut().resource_mut::<SaveSession>().continue_pending = true;
-    b.world_mut().resource_mut::<NextState<AppState>>().set(AppState::MainMenu);
-    settle(&mut b);
-    assert_eq!(b.world().resource::<SaveSession>().continued_from, Some(0));
-    assert_eq!(b.world().resource::<SaveSession>().game_id, game_a.game_id);
-    assert_eq!(b.world().resource::<Inventory>().count(&id("quartz")), 5);
-
-    let mut started = MessageCursor::<NewGameStarted>::default();
-    send(&mut b, NewGameRequested);
-    b.update();
-    assert_eq!(drain(&b, &mut started).len(), 1);
-    let session = b.world().resource::<SaveSession>().clone();
-    assert_ne!(session.game_id, game_a.game_id);
-    assert_eq!((session.continued_from, session.explicit_new_game), (None, true));
-    assert_eq!(b.world().resource::<Inventory>().count(&id("quartz")), 0, "a new game's world");
-    assert!(
-        b.world().get_resource::<ResumeRegion>().is_none() && b.world().get_resource::<ArrivalOverride>().is_none()
-    );
-
-    let mut saved = MessageCursor::<GameSaved>::default();
-    in_game_with_player(&mut b, Transform::default());
-    send(&mut b, AutosaveRequested);
-    settle(&mut b);
-    assert_eq!(drain(&b, &mut saved).iter().map(|fact| fact.slot).collect::<Vec<_>>(), vec![2], "the oldest save");
-    let slot_0 = decode(&std::fs::read(dir.path().join("slot_0.sav")).expect("slot 0")).expect("valid");
-    assert_eq!(slot_0.game_id, game_a.game_id, "the continued save is untouched");
-
-    let mut refused = MessageCursor::<NewGameRefused>::default();
-    send(&mut b, NewGameRequested);
-    b.update();
-    assert_eq!(drain(&b, &mut refused), vec![NewGameRefused { reason: SaveRefusal::NotNow }], "only in the menu");
 }
 
 /// Review R2-2: a dev run without `SENTINEL_CONTINUE` keeps the newest save's game id, so its autosaves reuse
