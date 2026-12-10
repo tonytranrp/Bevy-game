@@ -95,7 +95,7 @@ impl Plugin for EventsPlugin {
     fn build(&self, app: &mut App) {
         use messages::{
             app as a, audio as au, camera as cam, chemistry as ch, combat as c, energy as e, frontend as f, input as i, loading as ld, lobby as l,
-            player as p, save as sv, settings as s, ui as u, world as w,
+            player as p, save as sv, settings as s, traversal as tr, ui as u, world as w,
         };
         use triggers::{animation as anim, damage as dmg, frontend as ft, world as tw};
 
@@ -128,6 +128,7 @@ impl Plugin for EventsPlugin {
             p::PlayerSpawned, p::PlayerDespawned, p::MovementModeChanged,
             p::PlayerJumped, p::PlayerLanded,
         ]);
+        register_messages!(app, "traversal", [tr::MantleStarted, tr::MantleFinished]);
         register_messages!(app, "camera", [
             cam::CameraModeRequested, cam::CameraCutRequested, cam::CameraShakeRequested, cam::CameraImpulseRequested,
             cam::CameraInteractionRequested, cam::CinematicRequested, cam::CameraPresetRequested,

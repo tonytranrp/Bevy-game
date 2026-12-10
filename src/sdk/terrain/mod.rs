@@ -13,6 +13,8 @@
 //! - `build.rs`: the build systems ([`TerrainSystems`]).
 //! - `material.rs`: [`TerrainMaterial`] (`assets/shaders/terrain/terrain_splat.wesl`).
 //! - `collider.rs`, `holes.rs`, `query.rs`.
+//! - `prepare.rs`: what a build waits for (textures loaded, failed ones dropped) and the LOD ranges task.
+//! - `prebuild.rs`: building a region's terrain behind a loading screen (stage kind `TerrainBuild`).
 
 pub mod build;
 pub mod chunk;
@@ -24,6 +26,8 @@ pub mod holes;
 pub mod loader;
 pub mod material;
 pub mod mesh;
+pub mod prebuild;
+pub mod prepare;
 pub mod query;
 
 #[cfg(test)]

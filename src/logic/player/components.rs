@@ -66,6 +66,9 @@ pub struct MoveBasis {
     pub yaw: f32,
     /// The camera takes the walk input (dev free camera) or owns the view: the body does not move.
     pub locked: bool,
+    /// Basis hold (doc 06 s4.3): after a camera cut or while cameras blend, the pre-cut yaw and the stick
+    /// direction it was held with; released when the stick drops below 0.1 or turns by more than 8 deg.
+    pub hold: Option<(f32, f32)>,
 }
 
 /// The body's velocity this frame (m/s), from movement.

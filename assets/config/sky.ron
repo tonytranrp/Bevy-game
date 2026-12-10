@@ -30,7 +30,9 @@
     exposure: (
         // Camera EV100 by daylight: day above day_at_deg sun elevation, night below night_at_deg,
         // interpolated in EV (log) space between them.
-        day_ev100: 13.5,
+        // 14.5 (was 13.5): sunny-16 says ~15 for a sunlit scene; 13.5 washed the valley out (captures
+        // 2026-12-09, Design/Research/02_human_vision_and_camera.md).
+        day_ev100: 14.5,
         night_ev100: -1.5,
         day_at_deg: 8.0,
         night_at_deg: -14.0,

@@ -42,24 +42,40 @@
         spring_dampening: 1.2,
         // The spring still pulls the body down to the ground this far above the float height.
         cling_distance_m: 0.4,
-        coyote_time_s: 0.15,
+        // Coyote: min(coyote_time_s, coyote_distance_m / speed) (Design/Research/06_game_feel_and_input_response.md s2.3).
+        coyote_time_s: 0.12,
+        coyote_distance_m: 0.45,
         free_fall_extra_gravity_mps2: 20.0,
     ),
-    // Velocity shaping (01_human_locomotion.md s12.4, s5): 0 -> 1.5 m/s in 0.6 s (one step), 0 -> 4.0 in 1.1 s
-    // (three steps), 4.0 -> 6.5 in 1.25 s; stops from walk / run / sprint at 3.0 / 5.5 / 5.0 m/s^2 (1-2 / 2-3 steps);
-    // turning limited to 6 m/s^2 across the velocity (yaw rate a / v: 229 deg/s walking, 86 running, 53 sprinting).
+    // Velocity shaping, COORD decision 2026-12-09 from Design/Research/06_game_feel_and_input_response.md s3 (feel
+    // beats physics: weight is shown by the lean, not by latency): start 22 m/s^2 (0 -> 4.0 in 0.18 s), run -> sprint
+    // 9 (0.28 s, a gear change), braking 26 (stop from 4 m/s in 0.15 s), turning 20 across the velocity. (The first
+    // values, 2.5 / 3.6 / 2.0 / 3.0-5.5 / 6 from 01_human_locomotion s12.4, read as sluggish for a game.)
     shaping: (
-        walk_accel_mps2: 2.5,
-        run_accel_mps2: 3.6,
-        sprint_accel_mps2: 2.0,
-        walk_decel_mps2: 3.0,
-        run_decel_mps2: 5.5,
-        sprint_decel_mps2: 5.0,
-        turn_accel_mps2: 6.0,
+        walk_accel_mps2: 22.0,
+        run_accel_mps2: 22.0,
+        sprint_accel_mps2: 9.0,
+        walk_decel_mps2: 26.0,
+        run_decel_mps2: 26.0,
+        sprint_decel_mps2: 26.0,
+        turn_accel_mps2: 20.0,
+        // No heading held below this speed; restart from the body's real velocity when it is this far off the
+        // last command (review_phase3 R3-2: the shaping integrates its own command, so it is frame-rate independent).
+        free_heading_mps: 0.3,
+        resync_mps: 1.0,
     ),
     // Uphill speed (Design/Research/04_traversal_and_climbing.md s3.5): full speed to 25 deg, slowing linearly to
     // 0.6 at 38 deg, a 0.4 scramble up to max_slope_deg (45); no sprinting uphill above 30 deg. Downhill: unchanged.
-    slope: (full_deg: 25.0, slow_deg: 38.0, slow_factor: 0.6, scramble_factor: 0.4, no_sprint_deg: 30.0),
+    slope: (full_deg: 25.0, slow_deg: 38.0, slow_factor: 0.6, scramble_factor: 0.4, no_sprint_deg: 30.0, sample_spacing_m: 1.0),
+    // Ledges (Design/Research/04_traversal_and_climbing.md s2.2, s3.2, s4.1): heights = ledge top above the feet.
+    // Moving into a 0.3-0.6 m step steps up (0.25 s); Jump at a 0.6-1.2 m ledge mantles low (0.55 s), at 1.2-2.2 m
+    // high (1.1 s, heavy); higher: a plain jump. The path rises first (55 %), then moves in over the lip.
+    traversal: (
+        probe_radius_m: 0.2, reach_m: 0.6, probe_heights_m: (0.4, 0.9, 1.4, 1.9),
+        top_probe_radius_m: 0.15, top_inset_m: 0.3, max_top_slope_deg: 35.0,
+        step_min_m: 0.3, step_up_max_m: 0.6, low_max_m: 1.2, high_max_m: 2.2,
+        step_up_s: 0.25, low_s: 0.55, high_s: 1.1, rise_share: 0.55,
+    ),
     jump: (
         // Apex height of the body centre above its standing height, button held.
         height_m: 1.1,
@@ -71,7 +87,8 @@
         takeoff_extra_gravity_mps2: 0.0,
         peak_prevention_extra_gravity_mps2: 0.0,
         // A press this long before touching down still jumps.
-        input_buffer_s: 0.2,
+        // Doc 06 s2: 0.12 s (0.2 felt like a delayed double jump).
+        input_buffer_s: 0.12,
     ),
     crouch: (
         // How far the body sinks (must stay below step_height_m so the capsule does not touch the ground).

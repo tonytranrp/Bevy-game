@@ -105,6 +105,8 @@ pub struct GazeInput {
     pub camera_aim: Vec3,
     pub aiming: bool,
     pub speed: f32,
+    /// Walking: faster than the locomotion's idle-to-walk band (`character.ron`), so the head and the clips agree.
+    pub moving: bool,
 }
 
 /// Horizontal angle between the body's forward and the direction to `point` from `from` (radians, 0..pi).
@@ -131,7 +133,7 @@ pub fn wanted(
     let limit = |kind: GazeKind| if memory.shown == kind { t.release_deg } else { t.acquire_deg }.to_radians();
     let within = |kind: GazeKind, point: Vec3| off_forward(input.forward, eye, point) <= limit(kind);
     if input.aiming {
-        return (GazeKind::Aim, Some(input.camera_eye + input.camera_aim * 30.0));
+        return (GazeKind::Aim, Some(input.camera_eye + input.camera_aim * t.aim_point_m));
     }
     let interest = interests
         .iter()
@@ -152,19 +154,19 @@ pub fn wanted(
     } else {
         memory.stare_s = 0.0;
     }
-    let aim_point = eye + input.camera_aim * 10.0;
+    let aim_point = eye + input.camera_aim * t.follow_aim_point_m;
     let aim_off = off_forward(input.forward, eye, aim_point);
     if !camera_in_front && aim_off >= t.follow_aim_deg.to_radians() && within(GazeKind::FollowAim, aim_point) {
         return (GazeKind::FollowAim, Some(aim_point));
     }
-    if input.speed > 0.5 {
+    if input.moving {
         return (GazeKind::Ahead, Some(input.feet + input.forward * t.walk_fixation_m));
     }
     // Idle glances.
     if memory.glance_left_s > 0.0 {
         memory.glance_left_s -= dt;
         let direction = Quat::from_rotation_y(memory.glance_yaw) * input.forward;
-        return (GazeKind::Glance, Some(eye + direction * 5.0));
+        return (GazeKind::Glance, Some(eye + direction * t.glance_point_m));
     }
     memory.glance_in_s -= dt;
     if memory.glance_in_s <= 0.0 {
@@ -245,6 +247,7 @@ pub fn update_gaze(
             camera_aim: view.aim,
             aiming: intent.aim,
             speed: velocity.0.with_y(0.0).length(),
+            moving: velocity.0.with_y(0.0).length() > tuning.locomotion.idle_to_walk_mps.1,
         };
         let (Some(mut memory), Some(mut target)) = (memory, target) else {
             commands.entity(player).insert((GazeMemory::default(), GazeTarget::default()));
@@ -267,6 +270,7 @@ mod tests {
             camera_aim: Vec3::NEG_Z,
             aiming: false,
             speed: 0.0,
+            moving: false,
         }
     }
 
@@ -317,12 +321,12 @@ mod tests {
     #[test]
     fn walking_looks_ahead_and_sprinting_fades() {
         let mut memory = GazeMemory::default();
-        let walk = GazeInput { speed: 4.0, ..input() };
+        let walk = GazeInput { speed: 4.0, moving: true, ..input() };
         let out = run(&walk, &[], &mut memory, 0.5);
         assert_eq!(out.kind, GazeKind::Ahead);
         assert!((out.point.expect("ahead") - Vec3::new(0.0, 0.0, -6.0)).length() < 1e-4);
         crate::utils::testing::assert_exact_eq!(out.weight, 1.0);
-        let sprint = GazeInput { speed: 7.0, ..input() };
+        let sprint = GazeInput { speed: 7.0, moving: true, ..input() };
         crate::utils::testing::assert_exact_eq!(run(&sprint, &[], &mut memory, 0.1).weight, 0.0);
     }
 

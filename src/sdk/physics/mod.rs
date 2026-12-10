@@ -9,12 +9,16 @@
 //! - [`controller`]: the character controller (Tnua scheme, body bundle, commands, motion, placement).
 //! - [`CameraProbe`]: the sphere sweep of the camera boom.
 //! - [`GroundProbe`]: rays straight down for the feet (foot IK), skipping character bodies.
+//! - [`traversal`]: ledge probes and the mantle motion (rules in `logic/player/traversal.rs`).
 
 pub mod config;
 pub mod controller;
 #[cfg(test)]
 mod controller_tests;
 pub mod groups;
+pub mod traversal;
+#[cfg(test)]
+mod traversal_tests;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;

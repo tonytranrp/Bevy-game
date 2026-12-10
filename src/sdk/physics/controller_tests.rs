@@ -238,9 +238,15 @@ fn a_tap_shortly_before_touching_down_still_jumps_and_a_press_while_held_does_no
     ground(&mut app);
     let body = spawn_body(&mut app, Vec3::new(0.0, 4.0, 0.0));
     // Held (ground found) is released on the first step; it falls 4 m (about 0.5 s with the free-fall gravity).
-    steps(&mut app, 0.4);
+    // Fall until the feet are 0.3 m above the ground (a few frames before touching down).
+    for _ in 0..120 {
+        if feet(&app, body).y < 0.3 {
+            break;
+        }
+        steps(&mut app, 1.0 / 60.0);
+    }
     assert!(!motion(&app, body).grounded, "still in the air for the tap");
-    // One-frame tap while still in the air, about 0.1 s before landing.
+    // One-frame tap while still in the air, well inside the 0.12 s buffer before landing.
     // The press is consumed by the next fixed step (the controller keeps feeding it for the buffer time).
     command(&mut app, body, CharacterCommand { jump_pressed: true, ..default() });
     steps(&mut app, 2.0);

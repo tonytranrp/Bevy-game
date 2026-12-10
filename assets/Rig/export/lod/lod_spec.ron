@@ -11,13 +11,14 @@
     source: "assets/Rig/export/Sentinel_Rig.glb",
     output: "assets/Rig/export/lod/Sentinel_Lod.glb",
     levels: [
-        // No 100 % level: 20 % has 0.8 mm error, under half a pixel from 1.6 m (the camera's closest orbit).
-        (name: "LOD0", ratio: 0.2, max_error_m: 0.001, permissive: true),
-        (name: "LOD1", ratio: 0.06, max_error_m: 0.003, permissive: true, lock_borders: Some(false), attribute_scale: 0.5),
-        (name: "LOD2", ratio: 0.02, max_error_m: 0.008, permissive: true, lock_borders: Some(false), attribute_scale: 0.25),
-        (name: "LOD3", ratio: 0.006, max_error_m: 0.025, permissive: true, lock_borders: Some(false), attribute_scale: 0.25),
+        // COORD decision (Design/Research/07 at the 4 m default camera): LOD0 <= 2.5 m 70-90 k triangles,
+        // LOD1 2.5-6 m 25-30 k, LOD2 6-15 m 8-10 k, LOD3 15 m+ 2.5-3 k; shadow proxy 5-8 k.
+        (name: "LOD0", ratio: 0.032, max_error_m: 0.01, permissive: true, lock_borders: Some(false), attribute_scale: 0.5),
+        (name: "LOD1", ratio: 0.0112, max_error_m: 0.02, permissive: true, lock_borders: Some(false), attribute_scale: 0.25),
+        (name: "LOD2", ratio: 0.0036, max_error_m: 0.05, permissive: true, lock_borders: Some(false), attribute_scale: 0.25, prune: true),
+        (name: "LOD3", ratio: 0.0011, max_error_m: 0.1, permissive: true, lock_borders: Some(false), attribute_scale: 0.25),
     ],
-    shadow: Some((name: "Shadow", ratio: 0.01, max_error_m: 0.006, keep_normals: false)),
+    shadow: Some((name: "Shadow", ratio: 0.0026, max_error_m: 0.05, keep_normals: false, sloppy: true)),
     merge: true,
     keep_animations: false,
     lock_borders: true,

@@ -26,7 +26,8 @@ use bevy::prelude::*;
 
 use super::sentinel::SentinelModel;
 use crate::sdk::assets::handles::sentinel_lod::SentinelLodAssets;
-use crate::sdk::render::character_lod::CharacterLodTuning;
+use crate::sdk::assets::handles::visor::VisorMask;
+use crate::sdk::render::character_lod::{CharacterLodTuning, VisorGlowTuning};
 
 /// On a Sentinel instance root whose LODs are active.
 #[derive(Component, Debug, Clone, PartialEq, Eq)]
@@ -97,6 +98,7 @@ struct LodInputs<'w, 's> {
     gltf_skins: Res<'w, Assets<GltfSkin>>,
     gltf_nodes: Res<'w, Assets<GltfNode>>,
     gltf_materials: Res<'w, Assets<GltfMaterial>>,
+    visor_mask: Option<Res<'w, VisorMask>>,
     children: Query<'w, 's, &'static Children>,
     names: Query<'w, 's, &'static Name>,
     meshes: Query<'w, 's, (), With<Mesh3d>>,
@@ -153,6 +155,14 @@ fn plan(root: Entity, inputs: &LodInputs) -> Result<Plan, String> {
     Ok(Plan { joints, inverse_bindposes: skin.inverse_bind_matrices.clone(), levels, shadow })
 }
 
+/// Pure: the in-game visor glow on a material that uses the original head atlas (`mask` lives in its UVs).
+pub fn apply_visor_glow(material: &mut StandardMaterial, visor: &VisorGlowTuning, mask: Handle<Image>) {
+    let [red, green, blue] = visor.color;
+    material.emissive = LinearRgba::from(Color::srgb(red, green, blue)) * visor.strength;
+    material.emissive_texture = Some(mask);
+    material.emissive_exposure_weight = visor.exposure_weight;
+}
+
 /// Observer: a Sentinel instance was bound; spawn its levels and proxy, hide its base meshes.
 fn attach_lods(
     add: On<Add<SentinelModel>>,
@@ -182,8 +192,19 @@ fn attach_lods(
         standard
             .entry(index)
             .or_insert_with(|| {
-                let source = gltf.materials.get(index).and_then(|handle| inputs.gltf_materials.get(handle));
-                materials.add(source.map_or_else(StandardMaterial::default, standard_material_from_gltf_material))
+                let handle = gltf.materials.get(index);
+                let source = handle.and_then(|handle| inputs.gltf_materials.get(handle));
+                let mut material = source.map_or_else(StandardMaterial::default, standard_material_from_gltf_material);
+                let name = handle.and_then(|handle| {
+                    gltf.named_materials.iter().find(|(_, named)| *named == handle).map(|(name, _)| name.as_ref())
+                });
+                if let (Some(visor), Some(mask), Some(name)) =
+                    (tuning.visor.as_ref(), inputs.visor_mask.as_deref(), name)
+                    && visor.materials.iter().any(|wanted| wanted == name)
+                {
+                    apply_visor_glow(&mut material, visor, mask.texture.clone());
+                }
+                materials.add(material)
             })
             .clone()
     };
@@ -299,5 +320,17 @@ mod tests {
         let custom = RenderLayers::layer(3);
         let added = layers_with_shadow_proxy(Some(&custom), 7).unwrap();
         assert!(added.intersects(&RenderLayers::layer(3)) && !added.intersects(&RenderLayers::layer(0)));
+    }
+
+    #[test]
+    fn visor_glow_is_masked_and_weighted_by_exposure() {
+        let tuning = crate::sdk::render::character_lod::CharacterLodTuning::fallback();
+        let visor = tuning.visor.expect("the shipped tuning has a visor glow");
+        let mut material = StandardMaterial::default();
+        let mask = Handle::<Image>::default();
+        apply_visor_glow(&mut material, &visor, mask.clone());
+        assert_eq!(material.emissive_texture, Some(mask));
+        assert!((material.emissive_exposure_weight - 0.15).abs() < 1e-6);
+        assert!((material.emissive.red - 4.0).abs() < 1e-4, "{:?}", material.emissive);
     }
 }

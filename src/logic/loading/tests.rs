@@ -289,3 +289,94 @@ proptest! {
         prop_assert!(weighted_overall(more) + 1e-5 >= overall, "finishing more never lowers the bar");
     }
 }
+
+/// A `TerrainBuild` stage (`sdk::terrain::prebuild`) with a fake ground root: it asks for the ground, follows the
+/// build's progress (each new mesh resets the stall timer), blocks once the build stops moving, rebuilds on a
+/// retry and completes on `TerrainReady`.
+#[test]
+fn terrain_build_stage_follows_the_prebuilt_ground() {
+    use crate::sdk::terrain::TerrainBuildProgress;
+    use crate::sdk::terrain::desc::TerrainReady;
+    use crate::sdk::terrain::prebuild::{GroundPrebuildRequested, PrebuiltGround};
+
+    let mut terrain = stage("terrain", StageKind::TerrainBuild, &[], false);
+    terrain.failure.stall_timeout_secs = 1.0;
+    let mut app = loading_app(Some(plan(vec![terrain])));
+    let region = with_loaded_region(&mut app);
+    let mut failed = MessageCursor::<LoadingStageFailed>::default();
+    let mut leave = MessageCursor::<LeaveLoadingRequested>::default();
+    app.update();
+    app.update();
+    assert!(app.world().contains_resource::<GroundPrebuildRequested>(), "the stage asks the scene for the ground");
+    // The scene's answer: a prebuilt root.
+    app.world_mut().remove_resource::<GroundPrebuildRequested>();
+    let progress = TerrainBuildProgress { meshes_total: 40, meshes_ready: 0, collider_ready: false };
+    // A stale root of another region never counts.
+    app.world_mut().spawn((PrebuiltGround { region: "elsewhere".to_owned() }, TerrainReady));
+    let root = app.world_mut().spawn((PrebuiltGround { region }, progress)).id();
+    // 3 s of steady progress (one mesh every 0.2 s): longer than the stall timeout, but never stalled.
+    for frame in 0..30_u32 {
+        if frame % 2 == 0 {
+            let mut progress = app.world_mut().get_mut::<TerrainBuildProgress>(root).expect("root");
+            progress.meshes_ready += 1;
+        }
+        app.update();
+        assert!(drain(&app, &mut failed).is_empty(), "a moving build never stalls (frame {frame})");
+    }
+    let (entity, running) = stage_state(&mut app, "terrain");
+    assert_eq!(running.status, StageStatus::Running);
+    assert!(running.fraction > 0.3 && running.fraction < 0.9, "progress follows the meshes: {}", running.fraction);
+    // The build stops moving: blocked as stalled (no automatic retries in this policy).
+    let failure = run_until_blocked(&mut app, &mut failed);
+    assert!(matches!(failure.failure, StageFailure::Stalled { .. }), "{failure:?}");
+    // Retry: the ground is asked for again.
+    send(&mut app, LoadingRetryRequested { stage: entity });
+    app.update();
+    assert!(app.world().contains_resource::<GroundPrebuildRequested>(), "a retry rebuilds the ground");
+    assert_eq!(stage_state(&mut app, "terrain").1.status, StageStatus::Running);
+    // Ready: the stage completes and the screen leaves.
+    app.world_mut().entity_mut(root).insert(TerrainReady);
+    let mut left = false;
+    for _ in 0..10 {
+        app.update();
+        left |= !drain(&app, &mut leave).is_empty();
+    }
+    assert_eq!(stage_state(&mut app, "terrain").1.status, StageStatus::Completed);
+    assert!(left, "the screen leaves once the ground is ready");
+}
+
+/// The catalog's start region as the load target, with its manifest loaded (what the manifest stage leaves).
+fn with_loaded_region(app: &mut App) -> String {
+    use crate::sdk::assets::handles::region::LoadedRegion;
+    use crate::sdk::world::RegionManifest;
+
+    let catalog = RegionCatalog::embedded().expect("embedded catalog");
+    let region = catalog.start_region.clone();
+    let mut manifest = crate::logic::world::test_support::test_region();
+    manifest.id = region.clone();
+    let handle = app.world_mut().resource_mut::<Assets<RegionManifest>>().add(manifest);
+    app.insert_resource(catalog)
+        .insert_resource(RegionLoadTarget { region: region.clone() })
+        .insert_resource(LoadedRegion { region: region.clone(), manifest: handle });
+    region.to_string()
+}
+
+/// Review R3-1: with no loaded region (an invalid catalog, or the manifest stage skipped) a `TerrainBuild` stage
+/// has nothing to build and completes at once, so the screen reaches the fallback level instead of stalling.
+#[test]
+fn terrain_build_stage_without_a_region_completes_at_once() {
+    use crate::sdk::terrain::prebuild::GroundPrebuildRequested;
+
+    let mut skipped_manifest = catalog_stage("manifest", true);
+    skipped_manifest.enabled = true;
+    let terrain = stage("terrain", StageKind::TerrainBuild, &["manifest"], false);
+    let mut app = loading_app(Some(plan(vec![skipped_manifest, terrain])));
+    let mut failed = MessageCursor::<LoadingStageFailed>::default();
+    let blocked = run_until_blocked(&mut app, &mut failed);
+    send(&mut app, LoadingSkipRequested { stage: blocked.stage });
+    for _ in 0..5 {
+        app.update();
+    }
+    assert_eq!(stage_state(&mut app, "terrain").1.status, StageStatus::Completed);
+    assert!(!app.world().contains_resource::<GroundPrebuildRequested>(), "nothing asked of the scene");
+}

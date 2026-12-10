@@ -56,6 +56,9 @@ pub struct Report {
     pub roads: Vec<RoadCheck>,
     /// Ground cells within 3 m outside the lake shore that sit below the FSL.
     pub lake_leaks: usize,
+    /// Steepest ground (deg) 3-40 m outside the lake shore (the first metres are the 1.5 m waterline lip), more than `abutment + 50` m from the dam axis
+    /// (its faces and abutments are walls on purpose).
+    pub lake_bank_max_deg: f32,
     pub erosion: Vec<(f64, f64, f32, f32)>,
     pub walkable_km2: f32,
     pub targets: Vec<TargetCheck>,
@@ -79,6 +82,9 @@ impl Report {
                 "river bed rises downstream at {} places (max {:.3} m)",
                 self.river_rises, self.river_max_rise_m
             ));
+        }
+        if self.lake_bank_max_deg > 40.0 {
+            out.push(format!("lake bank {:.1} deg steeper than the 40 deg route limit", self.lake_bank_max_deg));
         }
         if self.lake_leaks > 0 {
             out.push(format!("{} shore cells below the lake level", self.lake_leaks));
@@ -208,6 +214,14 @@ pub fn measure(
         sdf > 0.0 && sdf < 3.0 && heights[r * n + c] < recipe.lake.fsl_m
     });
     report.lake_leaks = leaks.iter().filter(|leak| **leak).count();
+    let [dam_a, dam_b] = recipe.dam.axis;
+    let mut bank = vec![0.0f32; n * n];
+    super::field::par_fill(shape, &mut bank, |c, r, p| {
+        let sdf = polygon_sdf(&recipe.lake.shore, p);
+        let near_dam = super::geom::segment_closest(dam_a, dam_b, p).1 < recipe.dam.abutment_m + 50.0;
+        if sdf > 3.0 && sdf < 40.0 && !near_dam { super::field::slope_deg(shape, heights, c, r) } else { 0.0 }
+    });
+    report.lake_bank_max_deg = bank.iter().copied().fold(0.0, f32::max);
 
     let entry = recipe.pads.first().map_or([0.0, 0.0], |pad| pad.at);
     let walkable = walkable_from(shape, heights, recipe, shape.cell(entry), recipe.route_max_deg);

@@ -77,6 +77,25 @@ hour. It replaces today's background stub (`FrontEndBackground` in `scene/world/
 CPU main thread under 8 ms. VRAM for the environment under ~5 GB (of 8–12 GB). Measured with
 `RenderDiagnosticsPlugin` and Tracy (`--features profiling`) at fixed camera spots per region.
 
+### Measured (2026-12-10, dev perf harness, see `docs/agent_runs/2026-12-09_perf/LOG.md`)
+
+First numbers from `SENTINEL_PERF_RUN=1` (TestRegion, 5 spots, p95 GPU pass times, ablation = frame with - without
+the content). Caveats: dev build, 1280 x 720, RTX 4070 Laptop shared with Blender and parallel builds; two runs
+differ by up to 2x where nothing changed, so read these as orders of magnitude, not a baseline.
+
+| GPU item | Budget | Measured (p95, range over spots) | Notes |
+|---|---|---|---|
+| Shadows | 3.0 | 1.0-4.4 | over budget only at the orbit spot with the full-detail body (LOD off) |
+| Terrain | 1.5 | 3.7-8.0 (TestRegion), 5.9-10.1 (Verdant Valley) | **worst offender**: the 1 px @ 1440p rule keeps LOD 0 out to ~1.6 km on the eroded 1 m grid (~4.7 M triangles per pass). Shadows now come from lowered LOD 1 proxies (shadow-pass time 4.3-5.3 -> 2.2 ms where rough terrain fills the view, noisy); a 2 px rule or a percentile error metric would cut the visible passes too |
+| Characters (player) | 2.5 | 2.4 (LODs) / 3.1 (LODs off) at 4 m | LODs + 5.4 k shadow proxy save ~2 ms of body + shadow at the default camera |
+| Sky, fog | 1.5 | 0.8-2.5 | |
+| Post + UI | 1.5 | 0.3-1.4 | |
+| Grass (bevy_grass) | 4.5 | 0-0.6 (Verdant Valley) | near field only, far grass fades |
+| Water | 1.0 | not measured | no ablation group yet |
+
+Next: a release baseline on a quiet machine; terrain shader cost split (main vs prepass vs shadow) and a cheaper
+procedural branch (shared noise for all layers).
+
 ## Biggest risks (and the answer)
 
 1. **Terrain is ours to build** (LOD seams, splat, holes, collider sync) -> build it first in a

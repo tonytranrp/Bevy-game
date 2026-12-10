@@ -117,6 +117,8 @@ pub fn generate(recipe: &Recipe, targets: &[manifest::Target]) -> Result<Generat
         erosion::thermal(shape, &mut heights, &mask, &recipe.erosion);
     }
     par_update(shape, &mut heights, |_, _, p, h| *h = shape_water(p, *h, true));
+    // Lake banks no steeper than the recipe's bank slope (only lowers; dam left alone).
+    water::limit_banks(shape, &mut heights, recipe);
 
     let apply_pads = |heights: &mut Vec<f32>| {
         par_update(shape, heights, |_, _, p, h| {

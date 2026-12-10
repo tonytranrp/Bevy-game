@@ -57,26 +57,50 @@ pub fn facing_yaw(rule: FacingRule, body_yaw: f32, camera_yaw: f32, intent: Vec2
     }
 }
 
-/// `GameSet::Logic`, before movement: the walk basis is the camera's yaw (the brain's last output);
-/// the body turns by the rule.
+/// Stick magnitude below which a basis hold ends, and how far (radians) the stick may turn while held
+/// (`Design/Research/06_game_feel_and_input_response.md` s4.3).
+const HOLD_RELEASE_STICK: f32 = 0.1;
+const HOLD_RELEASE_TURN_RAD: f32 = 8.0 * std::f32::consts::PI / 180.0;
+
+/// Pure: the walk basis yaw and the hold after this frame. A cut or a blend (`changing`) while the stick is held
+/// keeps the previous yaw, so the walk direction does not swing with the camera; the hold ends when the stick
+/// is released or turned.
+pub fn basis_yaw(previous: &MoveBasis, camera_yaw: f32, intent: Vec2, changing: bool) -> (f32, Option<(f32, f32)>) {
+    let pushing = intent.is_finite() && intent.length() >= HOLD_RELEASE_STICK;
+    let stick = if pushing { intent.x.atan2(intent.y) } else { 0.0 };
+    match previous.hold {
+        Some((yaw, held_stick)) if pushing && angle_delta(held_stick, stick).abs() <= HOLD_RELEASE_TURN_RAD => {
+            (yaw, Some((yaw, held_stick)))
+        }
+        None if changing && pushing => (previous.yaw, Some((previous.yaw, stick))),
+        _ => (camera_yaw, None),
+    }
+}
+
+/// `GameSet::Logic`, before movement: the walk basis is the camera's yaw (the brain's last output, held
+/// across cuts and blends, see [`basis_yaw`]); the body turns by the rule.
 pub fn apply_facing(
     time: Res<Time>,
     tuning: Res<CameraTuning>,
     brains: Query<&CameraBrain>,
+    mut cuts: MessageReader<crate::events::messages::camera::CameraCutHappened>,
     mut players: Query<(&MoveIntent, &mut MoveBasis, &mut Transform), With<Player>>,
 ) {
+    let cut = cuts.read().count() > 0;
     let brain = brains.iter().next();
+    let changing = cut || brain.is_some_and(|brain| brain.blend.is_some() || brain.cut_requested);
     let camera_yaw = brain.and_then(|brain| brain.output).map(|pose| pose.yaw_pitch().0);
     let rule = facing_rule(brain.and_then(|brain| brain.live_kind));
     let max_step = tuning.facing.turn_rate_deg_s.to_radians() * time.delta_secs();
     for (intent, mut basis, mut transform) in &mut players {
         let (body_yaw, _) = yaw_pitch_of(transform.rotation * Vec3::NEG_Z);
         let camera_yaw = camera_yaw.unwrap_or(body_yaw);
-        let wanted = MoveBasis { yaw: camera_yaw, locked: rule == FacingRule::Locked };
+        let (walk_yaw, hold) = basis_yaw(&basis, camera_yaw, intent.0, changing);
+        let wanted = MoveBasis { yaw: walk_yaw, locked: rule == FacingRule::Locked, hold };
         if *basis != wanted {
             *basis = wanted;
         }
-        let yaw = facing_yaw(rule, body_yaw, camera_yaw, intent.0, max_step);
+        let yaw = facing_yaw(rule, body_yaw, walk_yaw, intent.0, max_step);
         if angle_delta(body_yaw, yaw).abs() > 1e-6 {
             transform.rotation = Quat::from_rotation_y(yaw);
         }
@@ -96,6 +120,26 @@ mod tests {
         assert_eq!(facing_rule(Some(CameraModeKind::Inspect)), FacingRule::Strafe);
         assert_eq!(facing_rule(Some(CameraModeKind::DevFree)), FacingRule::Locked);
         assert_eq!(facing_rule(None), FacingRule::FreeOrbit);
+    }
+
+    #[test]
+    fn the_basis_holds_across_a_cut_until_the_stick_moves() {
+        let before = MoveBasis { yaw: 0.0, locked: false, hold: None };
+        // Cut to a camera facing west (yaw +90) while running north: keep north.
+        let (kept_yaw, kept_hold) = basis_yaw(&before, FRAC_PI_2, Vec2::Y, true);
+        crate::utils::testing::assert_exact_eq!(kept_yaw, 0.0);
+        assert!(kept_hold.is_some());
+        let held = MoveBasis { yaw: kept_yaw, locked: false, hold: kept_hold };
+        // Stick still forward (5 deg off): still held.
+        let slight = Vec2::new(5f32.to_radians().sin(), 5f32.to_radians().cos());
+        crate::utils::testing::assert_exact_eq!(basis_yaw(&held, FRAC_PI_2, slight, false).0, 0.0);
+        // Turned by 20 deg: released, the camera's yaw again.
+        let turned = Vec2::new(20f32.to_radians().sin(), 20f32.to_radians().cos());
+        assert_eq!(basis_yaw(&held, FRAC_PI_2, turned, false), (FRAC_PI_2, None));
+        // Released stick: the camera's yaw.
+        assert_eq!(basis_yaw(&held, FRAC_PI_2, Vec2::ZERO, false), (FRAC_PI_2, None));
+        // No cut, nothing held: the camera's yaw.
+        assert_eq!(basis_yaw(&before, 1.0, Vec2::Y, false), (1.0, None));
     }
 
     #[test]

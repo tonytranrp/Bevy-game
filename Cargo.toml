@@ -38,6 +38,9 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 ron = "0.12.3"
 
+# Grass on terrain (GPU-built blades) -> src/sdk/foliage. 0.20.6 needs Bevy 0.20 / rustc 1.97.1.
+bevy_grass = "0.20.6"
+
 # Audio (Firewheel mixer: buses, limiter, sample players) -> src/sdk/audio. 0.9 = the Bevy 0.20 line
 # (crates.io + crate source checked 2026-12-10). Formats: ogg/wav/flac. `firewheel` (seedling's engine, same
 # version) only to switch on its peak meter node (master level in the dev log); seedling's "effects" would pull

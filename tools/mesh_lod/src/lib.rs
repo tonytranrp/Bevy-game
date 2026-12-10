@@ -173,7 +173,7 @@ pub fn build(bytes: &[u8], spec: &LodSpec) -> Result<(glb::Glb, Report), LodErro
             lock_borders: level.lock_borders.unwrap_or(spec.lock_borders),
             normal_weight: spec.normal_weight * level.attribute_scale,
             uv_weight: spec.uv_weight * level.attribute_scale,
-            prune: false,
+            prune: level.prune,
             permissive: level.permissive,
         };
         let mut primitives = Vec::new();
@@ -201,7 +201,11 @@ pub fn build(bytes: &[u8], spec: &LodSpec) -> Result<(glb::Glb, Report), LodErro
             prune: true,
             permissive: false,
         };
-        let (mut geometry, error) = simplify::simplify(&geometry, &params);
+        let (mut geometry, error) = if shadow.sloppy {
+            simplify::simplify_sloppy(&geometry, &params)
+        } else {
+            simplify::simplify(&geometry, &params)
+        };
         geometry.optimise();
         let primitives = vec![OutPrimitive { material: None, geometry }];
         meshes.push(level_mesh(&shadow.name, skin, primitives, shadow.ratio, shadow.max_error_m, error, &mut report));

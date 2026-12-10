@@ -49,7 +49,9 @@ fn flow_save_app(folder: &Path) -> App {
         .add_plugins(crate::sdk::assets::tracking::plugin)
         .add_plugins((LoadingPlugin, StatePlugin))
         .insert_resource(SaveRoot(Some(folder.to_path_buf())))
-        .add_plugins(SavePlugin);
+        .add_plugins(SavePlugin)
+        // The region scene is not in this app: answer the terrain stage's ground request with a ready root.
+        .add_systems(Update, answer_ground_requests);
     {
         let mut policy = app.world_mut().resource_mut::<SavePolicy>();
         policy.autosave_on_region_entry = false;
@@ -62,6 +64,20 @@ fn flow_save_app(folder: &Path) -> App {
     app.update();
     run_until(&mut app, "startup scan", |app| !app.world().resource::<SlotDirectory>().is_scanning());
     app
+}
+
+/// Stand-in for the region scene's `prebuild_ground`: a ready prebuilt root for the region being loaded.
+fn answer_ground_requests(
+    mut commands: Commands,
+    request: Option<Res<crate::sdk::terrain::prebuild::GroundPrebuildRequested>>,
+    loaded: Option<Res<crate::sdk::assets::handles::region::LoadedRegion>>,
+) {
+    let (Some(_), Some(loaded)) = (request, loaded) else { return };
+    commands.remove_resource::<crate::sdk::terrain::prebuild::GroundPrebuildRequested>();
+    commands.spawn((
+        crate::sdk::terrain::prebuild::PrebuiltGround { region: loaded.region.to_string() },
+        crate::sdk::terrain::desc::TerrainReady,
+    ));
 }
 
 /// Steps until `done` (real asset and file IO; bounded, no sleeps) and returns every `PlacePlayerRequested`.
