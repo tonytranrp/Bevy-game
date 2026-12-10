@@ -7,7 +7,17 @@
 
 use bevy::prelude::*;
 
-use crate::events::messages::player::PlayerLanded;
+use crate::events::messages::player::{LandingTier, PlayerLanded};
+
+/// Real gravity (m/s^2): a landing's speed is shown as if the drop fell under it (the controller's extra fall
+/// gravity makes the measured impact speeds unreal, traversal research s3.4).
+const REAL_G: f32 = 9.81;
+
+/// Pure: the speed a landing is shown with: the measured impact, at most what the drop gives under real gravity.
+pub fn landing_speed(landing: &PlayerLanded) -> f32 {
+    let real = (2.0 * REAL_G * landing.drop_height_m.max(0.0)).sqrt();
+    landing.impact_speed.min(real)
+}
 use crate::logic::player::PlayerMovementSet;
 use crate::logic::player::components::{Player, PlayerBody, PlayerVelocity};
 use crate::sdk::animation::config::CharacterTuning;
@@ -75,14 +85,15 @@ pub fn update_animation(
 ) {
     let landed: Vec<PlayerLanded> = landings.read().copied().collect();
     for (player, velocity, body, mut animation) in &mut players {
-        let impact = landed
-            .iter()
-            .filter(|landing| landing.player == player)
-            .map(|landing| landing.impact_speed)
-            .reduce(f32::max);
+        let mine = || landed.iter().filter(|landing| landing.player == player);
+        // The dip takes every landing; the land clip only Medium and harder ones (traversal research s3.4: a light
+        // landing, the robot's own 1.1 m jump, is an additive dip only).
+        let impact = mine().map(landing_speed).reduce(f32::max);
+        let clip_impact =
+            mine().filter(|landing| landing.tier >= LandingTier::Medium).map(landing_speed).reduce(f32::max);
         let motion = body.and_then(|body| bodies.get(body.0).ok());
         let dt = time.delta_secs();
-        animation.state.step(&locomotion_input(velocity.0, motion, impact), &tuning, dt);
+        animation.state.step(&locomotion_input(velocity.0, motion, clip_impact), &tuning, dt);
         animation.accel = smoothed_accel(animation.accel, animation.last_velocity, velocity.0, dt);
         animation.last_velocity = Some(velocity.0);
         animation.landed = impact;

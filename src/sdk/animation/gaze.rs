@@ -60,6 +60,11 @@ pub struct GazeTuning {
     pub follow_aim_deg: f32,
     /// While moving the head rests on a point this far ahead on the ground.
     pub walk_fixation_m: f32,
+    /// Distances (m) of the points the head looks at: along the aim while aiming, along the camera's view when it
+    /// leads the head, and to the side on an idle glance.
+    pub aim_point_m: f32,
+    pub follow_aim_point_m: f32,
+    pub glance_point_m: f32,
     /// Height of the visor above the feet (m), where the rules look from.
     pub eye_height_m: f32,
     /// The look-at fades out between these planar speeds (fast turns while sprinting).
@@ -92,6 +97,9 @@ impl GazeTuning {
             camera_front_deg: 50.0,
             follow_aim_deg: 20.0,
             walk_fixation_m: 6.0,
+            aim_point_m: 30.0,
+            follow_aim_point_m: 10.0,
+            glance_point_m: 5.0,
             eye_height_m: 1.75,
             sprint_fade_mps: (5.0, 6.5),
         }
@@ -111,6 +119,9 @@ impl GazeTuning {
             self.poi_range_m,
             self.camera_stare_s,
             self.walk_fixation_m,
+            self.aim_point_m,
+            self.follow_aim_point_m,
+            self.glance_point_m,
             self.eye_height_m,
         ];
         if positive.iter().any(|v| !(v.is_finite() && *v > 0.0)) {

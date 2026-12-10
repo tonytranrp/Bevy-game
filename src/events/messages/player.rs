@@ -82,9 +82,30 @@ pub struct PlayerJumped {
     pub player: Entity,
 }
 
+/// How hard a landing was, by drop height (`Design/Research/04_traversal_and_climbing.md` s3.4; the drop height,
+/// not the impact speed, because the controller's extra fall gravity makes speeds unreal).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum LandingTier {
+    /// < 1.3 m (the Sentinel's own 1.1 m jump).
+    Light,
+    /// 1.3-2.5 m.
+    Medium,
+    /// 2.5-4.5 m.
+    Heavy,
+    /// 4.5-8 m.
+    Hard,
+    /// 8-20 m: damage (planned, combat is frozen).
+    Damaging,
+    /// > 20 m: reboot at the last safe spot (planned).
+    Critical,
+}
+
 /// Fact: the player touched the ground again.
 #[derive(Message, Debug, Clone, Copy)]
 pub struct PlayerLanded {
     pub player: Entity,
     pub impact_speed: f32,
+    /// Highest point of the airborne phase above the landing spot (m, >= 0).
+    pub drop_height_m: f32,
+    pub tier: LandingTier,
 }

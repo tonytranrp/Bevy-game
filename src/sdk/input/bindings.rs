@@ -24,6 +24,12 @@ use crate::sdk::schedule::GameState;
 /// Gamepad look speed, chosen so a full stick deflection turns about as fast
 /// as a brisk mouse flick (look intent is in "mouse pixels").
 const STICK_LOOK_SCALE: f32 = 1000.0;
+/// Stick dead zones and the look stick's response exponent (`Design/Research/06_game_feel_and_input_response.md` s4:
+/// move 0.15, look 0.12 + an S-curve, here `x^2`: fine aim near the centre, full speed at full deflection). Planned:
+/// player settings for both (doc 06, XAG 107).
+const MOVE_DEAD_ZONE: f32 = 0.15;
+const LOOK_DEAD_ZONE: f32 = 0.12;
+const LOOK_CURVE_EXP: f32 = 2.0;
 /// Camera zoom steps per mouse-wheel notch.
 const WHEEL_ZOOM_SCALE: f32 = 1.0;
 /// Camera zoom steps per second while a zoom key is held.
@@ -182,8 +188,10 @@ pub fn spawn_gameplay_actions(commands: &mut Commands, context: Entity) {
     bind(commands, movement, (Binding::from(left), Negate::all()));
     bind(commands, movement, (Binding::from(back), Negate::all(), SwizzleAxis::YXZ));
     bind(commands, movement, Binding::from(right));
-    bind(commands, movement, (Binding::from(GamepadAxis::LeftStickX), DeadZone::default()));
-    bind(commands, movement, (Binding::from(GamepadAxis::LeftStickY), DeadZone::default(), SwizzleAxis::YXZ));
+    let move_dead = DeadZone { lower_threshold: MOVE_DEAD_ZONE, ..DeadZone::default() };
+    bind(commands, movement, (Binding::from(GamepadAxis::LeftStickX), move_dead));
+    bind(commands, movement, (Binding::from(GamepadAxis::LeftStickY), move_dead, SwizzleAxis::YXZ));
+    let look_dead = DeadZone { lower_threshold: LOOK_DEAD_ZONE, ..DeadZone::default() };
 
     let look = spawn_plain::<GameplayInput, Look>(commands, context, LOOK);
     bind(commands, look, Binding::mouse_motion());
@@ -192,7 +200,8 @@ pub fn spawn_gameplay_actions(commands: &mut Commands, context: Entity) {
         look,
         (
             Binding::from(GamepadAxis::RightStickX),
-            DeadZone::default(),
+            look_dead,
+            ExponentialCurve::splat(LOOK_CURVE_EXP),
             DeltaScale::default(),
             Scale::splat(STICK_LOOK_SCALE),
         ),
@@ -203,7 +212,8 @@ pub fn spawn_gameplay_actions(commands: &mut Commands, context: Entity) {
         look,
         (
             Binding::from(GamepadAxis::RightStickY),
-            DeadZone::default(),
+            look_dead,
+            ExponentialCurve::splat(LOOK_CURVE_EXP),
             SwizzleAxis::YXZ,
             Negate::all(),
             DeltaScale::default(),

@@ -52,7 +52,9 @@ struct DustAssets {
 }
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(Startup, make_assets).add_systems(Update, age_puffs).add_observer(on_footstep);
+    app.add_systems(Startup, make_assets)
+        .add_systems(Update, age_puffs.run_if(in_state(crate::sdk::schedule::GameState::Playing)))
+        .add_observer(on_footstep);
 }
 
 fn make_assets(
@@ -140,6 +142,8 @@ fn on_footstep(
             MeshMaterial3d(material.clone()),
             Transform::from_translation(contact).with_scale(Vec3::splat(footsteps.radius_m)),
             bevy::light::NotShadowCaster,
+            // Gone with the game (menu, loading screens); frozen while paused like the rest of the world.
+            DespawnOnExit(crate::sdk::schedule::AppState::InGame),
         ));
     }
 }
