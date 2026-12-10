@@ -39,7 +39,7 @@ pub struct ParticleBurstRequested {
     pub at: Vec3,
 }
 
-/// Order (keyframe): play a sound cue. Handled by `scene::audio` (STUB).
+/// Order (keyframe): play a sound cue. Handled by `scene::audio` (silent until `audio.ron` lists a file for it).
 #[derive(Message, Debug, Clone, Copy)]
 pub struct SoundCueRequested {
     pub cue: SoundCue,

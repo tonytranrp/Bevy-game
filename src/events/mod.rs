@@ -94,7 +94,7 @@ impl Plugin for EventsPlugin {
     #[rustfmt::skip]
     fn build(&self, app: &mut App) {
         use messages::{
-            app as a, camera as cam, chemistry as ch, combat as c, energy as e, frontend as f, input as i, loading as ld, lobby as l,
+            app as a, audio as au, camera as cam, chemistry as ch, combat as c, energy as e, frontend as f, input as i, loading as ld, lobby as l,
             player as p, save as sv, settings as s, ui as u, world as w,
         };
         use triggers::{animation as anim, damage as dmg, frontend as ft, world as tw};
@@ -115,6 +115,7 @@ impl Plugin for EventsPlugin {
             l::ReadyToggleRequested, l::CancelReadyRequested, l::ReadyChanged, l::AllPlayersReady,
             l::CountdownStarted, l::CountdownTick, l::CountdownCancelled, l::MatchStarting,
         ]);
+        register_messages!(app, "audio", [au::MusicCueRequested]);
         register_messages!(app, "frontend", [
             f::ContinueRequested, f::TitleMomentStarted, f::HandoffStarted, f::GlowPulse, f::VisorPowerUp,
             f::ParticleBurstRequested, f::SoundCueRequested, f::HeroDocked, f::HandoffFinished,

@@ -13,7 +13,7 @@ default-members = ["."]
 # Never add glam / nalgebra / parry3d / rapier3d directly: use bevy::math and
 # bevy_rapier3d::{parry, rapier} so the versions cannot drift.
 [dependencies]
-# Engine. "audio" is off: game audio is planned on bevy_seedling (re-add it when sdk/audio is built).
+# Engine. "audio" stays off: game audio is bevy_seedling (below), Bevy's own audio would compete with it.
 # "jpeg": the character parts' base-colour textures are .jpg.
 bevy = { version = "0.20.1", default-features = false, features = ["3d", "ui", "bevy_settings", "jpeg"] }
 
@@ -38,8 +38,15 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 ron = "0.12.3"
 
+# Audio (Firewheel mixer: buses, limiter, sample players) -> src/sdk/audio. 0.9 = the Bevy 0.20 line
+# (crates.io + crate source checked 2026-12-10). Formats: ogg/wav/flac. `firewheel` (seedling's engine, same
+# version) only to switch on its peak meter node (master level in the dev log); seedling's "effects" would pull
+# every effect node.
+bevy_seedling = { version = "0.9.0", default-features = false, features = ["cpal", "ogg", "wav", "flac"] }
+firewheel = { version = "0.15.0", default-features = false, features = ["peak_meter_node"] }
+
 # Planned, not dependencies until their system is built (removed 2026-12-08, unused):
-# audio bevy_seedling 0.9 (sdk/audio), particles bevy_hanabi 0.20 (sdk/render/vfx.rs),
+# particles bevy_hanabi 0.20 (sdk/render/vfx.rs),
 # outlines bevy_mod_outline 0.14, navigation vleue_navigator 0.17. Re-check Bevy support first.
 
 # Saves and errors -> src/sdk/save, src/sdk (thiserror)

@@ -30,6 +30,7 @@ impl Plugin for SdkPlugin {
             input::InputPlugin,
             render::RenderExtrasPlugin,
             settings::GameSettingsPlugin,
+            audio::GameAudioPlugin,
         ));
         app.add_plugins(world::WorldDataPlugin);
         app.add_plugins((terrain::TerrainPlugin, sky::SkyPlugin, water::WaterPlugin));
