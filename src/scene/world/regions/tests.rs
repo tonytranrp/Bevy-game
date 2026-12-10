@@ -85,6 +85,12 @@ fn placeholder_ready(world: &mut World) -> bool {
 
 #[test]
 fn baked_terrain_gets_its_descriptor_and_a_sky() {
+    // Without the LFS heightmap (CI) the terrain fails and the placeholder replaces it, which is a different test.
+    let heightmap =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets").join(test_region().terrain.heightmap);
+    if !crate::utils::testing::lfs_asset_available(&heightmap) {
+        return;
+    }
     let mut app = presentation_app();
     enter_region(&mut app, test_region(), "test_spawn");
     app.update();
