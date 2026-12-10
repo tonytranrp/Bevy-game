@@ -56,7 +56,7 @@
         // Fresh water: river (map 420,430 / 430,610) and the reservoir shore (map 400,170).
         (id: "river_water_01", kind: "water_source", position: (72.0, 38.0, 92.0)),
         (id: "river_water_02", kind: "water_source", position: (92.0, 30.0, 452.0)),
-        (id: "lake_water_01", kind: "water_source", position: (32.0, 245.5, -446.0)),
+        (id: "lake_water_01", kind: "water_source", position: (32.0, 242.1, -446.0)),
         // Quartz: meadow outcrops (boulder field, map 150..240, 640..690).
         (id: "meadow_quartz_01", kind: "quartz_outcrop", position: (-468.0, 75.9, 532.0)),
         (id: "meadow_quartz_02", kind: "quartz_outcrop", position: (-328.0, 54.3, 512.0)),
