@@ -12,6 +12,7 @@ Ordered milestones. Each ends with a checkable exit criterion; none is started y
 | M5 | **Lobby vista** from the real base assets, replacing the background stub | Lobby shows the real base at golden hour; front-end budget still met |
 | M6 | **Second region (Gale Ridge & Sunplains)** made with the same pipeline | Region built faster than the first, pipeline docs updated with what changed |
 | M7+ | Ember Caldera, Tidebreak Coast (ocean), Mossgrove Lowlands; wildlife and NPCs pass | One region per milestone |
+| A1 (do later) | **Music and voice**: `bevy_seedling` mixer, lobby music in stems, Verdant Valley theme + event cues, first voice lines with the friend's voice actors (plan: `Design/Audio/01_music_and_voice_plan.md`) | Lobby plays its layered piece through boot -> hand-off -> countdown; first voiced lines with subtitles; -24 LUFS over a 30 min capture |
 
 ## Open questions (to decide later)
 
@@ -24,7 +25,8 @@ Ordered milestones. Each ends with a checkable exit criterion; none is started y
 6. Swimming and diving in rivers, lakes and the sea?
 7. Interiors: which buildings can be entered (dam turbine hall: yes; village houses?).
 8. Photo mode?
-9. How many NPCs per region, and do they have voices?
+9. How many NPCs per region, and do they have voices? (Voice acting with a friend's actors is planned:
+   roles, recording spec and consent in `Design/Audio/01_music_and_voice_plan.md` section 4.)
 10. A world map in the teleport device: 2D painted map or a 3D overview?
 
 ## Images to make next
