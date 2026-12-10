@@ -116,3 +116,18 @@ fn continue_falls_back_to_the_next_newest_save() {
     assert_eq!(session.game_id, game_a.game_id);
     assert!(!session.is_deciding());
 }
+
+/// The hub's new game key (`hub.new_game`, N / gamepad West) orders the same as the NEW GAME button.
+#[test]
+fn the_new_game_key_orders_a_new_game() {
+    use crate::events::messages::save::NewGameRequested;
+    use crate::sdk::input::prelude::{HubNewGame, Start, TriggerState};
+
+    let dir = tempfile::tempdir().expect("temp dir");
+    let mut app = save_app(dir.path());
+    let mut requests = MessageCursor::<NewGameRequested>::default();
+    let context = app.world_mut().spawn_empty().id();
+    let action = app.world_mut().spawn_empty().id();
+    app.world_mut().trigger(Start::<HubNewGame> { context, action, value: true, state: TriggerState::Fired });
+    assert_eq!(drain(&app, &mut requests).len(), 1);
+}

@@ -11,12 +11,19 @@ use bevy::prelude::*;
 use crate::events::messages::save::{NewGameRefused, NewGameRequested, NewGameStarted, SaveRefusal};
 use crate::logic::world::persist::reset_new_game;
 use crate::logic::world::placement::ArrivalOverride;
+use crate::sdk::input::prelude::{HubNewGame, Start};
 use crate::sdk::save::dto::game::GameId;
 use crate::sdk::schedule::AppState;
 
 use super::autosave::AutosaveGate;
 use super::requests::SaveJobs;
 use super::slots::SaveSession;
+
+/// The hub's "new game" input (N / gamepad West, `hub.new_game`, active only in the ready lobby) orders the same
+/// as the NEW GAME button.
+pub(super) fn new_game_input(_press: On<Start<HubNewGame>>, mut requests: MessageWriter<NewGameRequested>) {
+    requests.write(NewGameRequested);
+}
 
 /// The single handler of `NewGameRequested` (see the module doc).
 pub(super) fn handle_new_game_requests(

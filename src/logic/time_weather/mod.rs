@@ -8,7 +8,9 @@
 //! - `wind.rs`: `WindState`, `WindChanged` (thresholds only).
 //! - `sky.rs`: the clock, moon and weather drive the sky (`SunState`, `FogBlend`); `TimeOfDayOverride` (dev).
 //!
-//! Everything runs in `AppState::InGame`: the clock in `WorldSet::Clock`, the rest in `WorldSet::Weather`.
+//! The clock, the weather blend, wind and sky advance only while `GameState::Playing` (pause and loading screens
+//! freeze them); region arrival reacts in `AppState::InGame`. The clock in `WorldSet::Clock`, the rest in
+//! `WorldSet::Weather`.
 //! Values that change every frame are resources, never messages.
 
 pub mod clock;
@@ -27,7 +29,7 @@ pub use sun::SunSample;
 pub use weather::{WeatherBlend, WeatherState};
 pub use wind::WindState;
 
-use crate::sdk::schedule::{AppState, WorldSet};
+use crate::sdk::schedule::{AppState, GameState, WorldSet};
 
 /// World clock, sun, weather and wind.
 pub struct TimeWeatherPlugin;
@@ -45,11 +47,17 @@ impl Plugin for TimeWeatherPlugin {
             .init_resource::<crate::sdk::sky::FogBlend>()
             .add_systems(
                 Update,
-                (clock::tick_clock, sun::update_sun).chain().in_set(WorldSet::Clock).run_if(in_state(AppState::InGame)),
+                (clock::tick_clock, sun::update_sun)
+                    .chain()
+                    .in_set(WorldSet::Clock)
+                    .run_if(in_state(GameState::Playing)),
             )
             .add_systems(
                 Update,
-                (weather::enter_region_weather, weather::advance_weather, wind::update_wind, sky::drive_sky)
+                (
+                    weather::enter_region_weather,
+                    (weather::advance_weather, wind::update_wind, sky::drive_sky).run_if(in_state(GameState::Playing)),
+                )
                     .chain()
                     .in_set(WorldSet::Weather)
                     .run_if(in_state(AppState::InGame)),

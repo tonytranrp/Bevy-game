@@ -7,7 +7,7 @@
 //! - `refine.rs`: `RefineStation`, `RefineJobs`, the `RefineRequested` handler, job completion.
 //!
 //! Order handlers run in every state (an order always gets an answer); the clock-driven systems run in
-//! `AppState::InGame`, in `WorldSet::Chemistry`.
+//! `GameState::Playing` (respawns, jobs), in `WorldSet::Chemistry`.
 
 mod gather;
 pub mod inventory;
@@ -23,7 +23,7 @@ pub use inventory::Inventory;
 pub use nodes::NodeLedger;
 pub use refine::{RefineJob, RefineJobs};
 
-use crate::sdk::schedule::{AppState, WorldSet};
+use crate::sdk::schedule::{GameState, WorldSet};
 
 /// Gathering and refining.
 pub struct ChemistryPlugin;
@@ -35,7 +35,7 @@ impl Plugin for ChemistryPlugin {
             (
                 (nodes::spawn_region_nodes, refine::spawn_region_stations),
                 (gather::handle_gather_requests, refine::handle_refine_requests).chain(),
-                (nodes::respawn_nodes, refine::complete_refine_jobs).run_if(in_state(AppState::InGame)),
+                (nodes::respawn_nodes, refine::complete_refine_jobs).run_if(in_state(GameState::Playing)),
             )
                 .chain()
                 .in_set(WorldSet::Chemistry),

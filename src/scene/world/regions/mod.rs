@@ -26,7 +26,7 @@ mod tests;
 use bevy::prelude::*;
 
 use crate::sdk::assets::embedded;
-use crate::sdk::schedule::{AppState, GameSet};
+use crate::sdk::schedule::{AppState, GameSet, GameState};
 
 pub use crate::sdk::world::config::RegionVisuals;
 
@@ -45,7 +45,8 @@ pub fn plugin(app: &mut App) {
                 ground::present_region,
                 ground::replace_failed_ground,
                 (visuals::update_site_visuals, visuals::update_node_visuals, visuals::update_pad_visuals),
-                pads::sense_pads,
+                // Gameplay, not presentation: a pad unlocks its point; paused, nothing is stepped on.
+                pads::sense_pads.run_if(in_state(GameState::Playing)),
             )
                 .chain()
                 .in_set(GameSet::Presentation)

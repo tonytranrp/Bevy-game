@@ -58,6 +58,14 @@ struct SaveChoice;
 #[derive(Component, Debug)]
 struct NewGameButton;
 
+/// The key hint line (names the new game key while NEW GAME is shown).
+#[derive(Component, Debug)]
+struct HubHint;
+
+/// The key hint without and with the new game key (`sdk/input/bindings.rs` defaults).
+const HINT: &str = "Enter / A  ready      Esc / B  cancel";
+const HINT_WITH_NEW_GAME: &str = "Enter / A  ready      Esc / B  cancel      N / X  new game";
+
 /// A lobby button: disabled until the intro is over.
 #[derive(Component, Debug)]
 struct LobbyButton;
@@ -74,6 +82,69 @@ pub fn plugin(app: &mut App) {
             )
                 .in_set(GameSet::Presentation),
         );
+    #[cfg(feature = "dev")]
+    app.add_plugins(dev::plugin);
+}
+
+/// `--features dev` only: `SENTINEL_HUB_SCREENSHOT=<file.png>` captures the window `SENTINEL_HUB_SCREENSHOT_SECS`
+/// (default 2) real seconds after the lobby is ready (the window capture of `scene/world/dev` only works after
+/// a region arrival); with `SENTINEL_HUB_SCREENSHOT_EXIT=1` the app quits two seconds after the capture. E.g.
+/// `SENTINEL_AUTO_CONTINUE_SECS=1 SENTINEL_HUB_SCREENSHOT=target/hub.png SENTINEL_HUB_SCREENSHOT_EXIT=1`.
+#[cfg(feature = "dev")]
+mod dev {
+    use bevy::prelude::*;
+    use bevy::render::view::window::screenshot::{Screenshot, save_to_disk};
+
+    use crate::sdk::schedule::HubIntro;
+
+    const SCREENSHOT: &str = "SENTINEL_HUB_SCREENSHOT";
+    const SCREENSHOT_SECS: &str = "SENTINEL_HUB_SCREENSHOT_SECS";
+    const EXIT: &str = "SENTINEL_HUB_SCREENSHOT_EXIT";
+    /// Default delay after the lobby is ready (real seconds): the lobby group has faded in.
+    const DEFAULT_SECS: f32 = 2.0;
+    /// Real seconds between the capture and the exit (the file is written asynchronously).
+    const EXIT_AFTER_SECS: f32 = 2.0;
+
+    #[derive(Resource, Debug)]
+    struct HubCapture {
+        path: std::path::PathBuf,
+        after: f32,
+        exit: bool,
+        /// Real seconds since the lobby became ready, then since the capture.
+        since: f32,
+        taken: bool,
+    }
+
+    pub(super) fn plugin(app: &mut App) {
+        let Some(path) = std::env::var_os(SCREENSHOT).filter(|path| !path.is_empty()) else { return };
+        let after = std::env::var(SCREENSHOT_SECS)
+            .ok()
+            .and_then(|value| value.trim().parse::<f32>().ok())
+            .filter(|secs| secs.is_finite() && *secs >= 0.0)
+            .unwrap_or(DEFAULT_SECS);
+        let exit = std::env::var(EXIT).is_ok_and(|value| value.trim() == "1");
+        info!("dev hub capture: {} after {after} s (exit: {exit})", std::path::Path::new(&path).display());
+        app.insert_resource(HubCapture { path: path.into(), after, exit, since: 0.0, taken: false })
+            .add_systems(Update, capture_hub.run_if(in_state(HubIntro::Ready)));
+    }
+
+    fn capture_hub(
+        mut commands: Commands,
+        time: Res<Time<Real>>,
+        mut capture: ResMut<HubCapture>,
+        mut exit: MessageWriter<AppExit>,
+    ) {
+        capture.since += time.delta_secs();
+        if !capture.taken && capture.since >= capture.after {
+            capture.taken = true;
+            capture.since = 0.0;
+            info!("dev hub capture: taking {}", capture.path.display());
+            commands.spawn(Screenshot::primary_window()).observe(save_to_disk(capture.path.clone()));
+        } else if capture.taken && capture.exit && capture.since >= EXIT_AFTER_SECS {
+            info!("dev hub capture: exiting");
+            exit.write(AppExit::Success);
+        }
+    }
 }
 
 fn text(value: &'static str, size: f32, color: Color) -> impl Bundle {
@@ -140,7 +211,8 @@ fn open_hub(mut commands: Commands, fonts: Res<UiFonts>, mut opened: MessageWrit
                 }),
             ),
             (
-                text("Enter / A  ready      Esc / B  cancel", HINT_PX, MUTED),
+                HubHint,
+                text(HINT, HINT_PX, MUTED),
                 fade_group(Group::LobbyOnly),
                 Node { position_type: PositionType::Absolute, left: px(COLUMN_LEFT), bottom: px(EDGE), ..default() },
             ),
@@ -168,6 +240,7 @@ fn show_save_choice(
     choice: Query<Entity, With<SaveChoice>>,
     mut texts: Query<&mut Text>,
     mut buttons: Query<&mut Node, With<NewGameButton>>,
+    hints: Query<Entity, With<HubHint>>,
 ) {
     let line = session.continued_from.map_or_else(|| "New game".to_owned(), |slot| format!("Continue: slot {slot}"));
     for entity in &choice {
@@ -175,6 +248,14 @@ fn show_save_choice(
             && text.0 != line
         {
             text.0.clone_from(&line);
+        }
+    }
+    let hint = if session.continued_from.is_some() { HINT_WITH_NEW_GAME } else { HINT };
+    for entity in &hints {
+        if let Ok(mut text) = texts.get_mut(entity)
+            && text.0 != hint
+        {
+            hint.clone_into(&mut text.0);
         }
     }
     let display = if session.continued_from.is_some() { Display::Flex } else { Display::None };

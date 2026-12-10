@@ -127,14 +127,16 @@
                 ),
                 (
                     // The start region (or the saved one): checks the region catalog, then loads the
-                    // region manifest. {region} = the region's display name (LoadingSubject).
+                    // region manifest. {region} = the region's display name (LoadingSubject). Skippable: a
+                    // skipped region stage enters the game without a region = the fallback level (an invalid
+                    // regions.ron or a broken manifest must not leave the player with Quit only).
                     id: "region_catalog",
                     label: "Region list",
                     headline: "Finding {region}",
                     kind: Collections([RegionCatalog]),
                     weight: 0.2,
                     show_in_checklist: false,
-                    failure: (auto_retries: 0, retry_delay_secs: 0.0, stall_timeout_secs: 10.0, skippable: false),
+                    failure: (auto_retries: 0, retry_delay_secs: 0.0, stall_timeout_secs: 10.0, skippable: true),
                 ),
                 (
                     id: "region_manifest",
@@ -143,7 +145,7 @@
                     kind: Collections([RegionManifest]),
                     weight: 1.0,
                     after: ["region_catalog"],
-                    failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: false),
+                    failure: (auto_retries: 2, retry_delay_secs: 1.0, stall_timeout_secs: 30.0, skippable: true),
                 ),
                 (
                     // The rigged Sentinel (glb ~155 MB + leg rules; owner: agent C). Skipped or failed = the

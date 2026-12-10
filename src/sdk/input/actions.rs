@@ -101,6 +101,11 @@ pub struct HubConfirm;
 #[action_output(bool)]
 pub struct HubBack;
 
+/// Pressed once in the hub: start a new game instead of continuing the loaded save (the NEW GAME button).
+#[derive(InputAction)]
+#[action_output(bool)]
+pub struct HubNewGame;
+
 /// Input context of the loading error panel. Active while it exists: the entity is
 /// spawned when a loading stage is blocked and despawned when it is resolved
 /// (its actions and bindings are linked entities and despawn with it).

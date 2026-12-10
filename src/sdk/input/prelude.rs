@@ -33,8 +33,9 @@ pub use super::actions::DevFreeCam;
 #[cfg(test)]
 pub use super::actions::MenuInput;
 pub use super::actions::{
-    Aim, Continue, Crouch, GameplayInput, HubBack, HubConfirm, Jump, LoadingBack, LoadingConfirm, LoadingInput,
-    LoadingSkip, Look, MenuBack, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput, WalkToggle, Zoom,
+    Aim, Continue, Crouch, GameplayInput, HubBack, HubConfirm, HubNewGame, Jump, LoadingBack, LoadingConfirm,
+    LoadingInput, LoadingSkip, Look, MenuBack, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput, WalkToggle,
+    Zoom,
 };
 pub use super::bindings::binding_label;
 pub use super::cursor::CursorLock;
