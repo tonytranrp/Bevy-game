@@ -77,6 +77,24 @@ hour. It replaces today's background stub (`FrontEndBackground` in `scene/world/
 CPU main thread under 8 ms. VRAM for the environment under ~5 GB (of 8–12 GB). Measured with
 `RenderDiagnosticsPlugin` and Tracy (`--features profiling`) at fixed camera spots per region.
 
+### Measured (2026-12-10, dev perf harness, see `docs/agent_runs/2026-12-09_perf/LOG.md`)
+
+First numbers from `SENTINEL_PERF_RUN=1` (TestRegion, 5 spots, p95 GPU pass times, ablation = frame with - without
+the content). Caveats: dev build, 1280 x 720, RTX 4070 Laptop shared with Blender and parallel builds; two runs
+differ by up to 2x where nothing changed, so read these as orders of magnitude, not a baseline.
+
+| GPU item | Budget | Measured (p95, range over spots) | Notes |
+|---|---|---|---|
+| Shadows | 3.0 | 1.0-4.4 | over budget only at the orbit spot with the full-detail body (LOD off) |
+| Terrain | 1.5 | up to 8.0 | **worst offender**; TestRegion has no splat maps, so the procedural branch (~20 value-noise evaluations per pixel) runs; Verdant Valley uses baked splats |
+| Characters (player) | 2.5 | 2.4 (LODs) / 3.1 (LODs off) at 4 m | LODs + 5.4 k shadow proxy save ~2 ms of body + shadow at the default camera |
+| Sky, fog | 1.5 | 0.8-2.5 | |
+| Post + UI | 1.5 | 0.3-1.4 | |
+| Grass, water | 4.5 / 1.0 | not yet measured | TestRegion has neither; Verdant Valley run pending |
+
+Next: a release baseline on a quiet machine; terrain shader cost split (main vs prepass vs shadow) and a cheaper
+procedural branch (shared noise for all layers).
+
 ## Biggest risks (and the answer)
 
 1. **Terrain is ours to build** (LOD seams, splat, holes, collider sync) -> build it first in a

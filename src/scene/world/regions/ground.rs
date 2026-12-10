@@ -216,3 +216,10 @@ pub(super) fn toast_texture_fallback(
         });
     }
 }
+
+/// Despawns every ground root prebuilt for a region that was never entered (e.g. the loading screen was left).
+pub(super) fn drop_prebuilt_ground(mut commands: Commands, prebuilt: Query<Entity, With<PrebuiltGround>>) {
+    for root in &prebuilt {
+        commands.entity(root).despawn();
+    }
+}

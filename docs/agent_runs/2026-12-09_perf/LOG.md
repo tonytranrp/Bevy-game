@@ -226,8 +226,7 @@ Hash 866bad16d0085668. Preview `verdant_v4.png` looked at: gentler borders, no b
   PrebuiltRoots), scene `prebuild_ground` + `present_region` reuse, runner `follow_terrain` (stall timer reset per
   mesh; failed build completes with a warning = placeholder on arrival), retry branch rebuilds the ground.
   Decision: a failed terrain does not block loading (the arrival path already has a good placeholder fallback).
-  Known gap: a prebuilt root of an abandoned loading screen lingers until the next region arrival or prebuild
-  (both remove it).
+  An abandoned prebuilt root is dropped on entering the main menu (`drop_prebuilt_ground`).
 
 ## Review fixes (COORD review_phase2.md)
 
@@ -244,3 +243,42 @@ Hash 866bad16d0085668. Preview `verdant_v4.png` looked at: gentler borders, no b
 - R2-6: LOD file is 9 textures (deduped by mesh_lod); the base `Sentinel_Rig.glb` still has 153 textures over
   9 images and is M's file (assets/Rig/**): HEADS-UP to M to run `mesh_lod dedupe` on its next export (tool is on
   integration). Not changed by P (ownership).
+
+## P4 perf harness, dev build (2026-12-10 02:38 UTC, TestRegion, LOD auto)
+
+Conditions (honest): dev profile (opt-level 1 game code), 1280 x 720 window, RTX 4070 Laptop (8 GB) shared with
+M's Blender (2 processes, ~3.5 GB VRAM in use before the run) and other agents' cargo builds, so CPU/frame
+numbers are not representative (frame p95 72-89 ms, cpu_main 19-23 ms); GPU pass timings are GPU-side.
+Output `target/perf/1796870859/{perf.csv,summary.ron}`. p95 ms:
+
+| spot | gpu_total | shadows | terrain (ablation) | player body (ablation) | sky/fog | post+UI |
+|---|---|---|---|---|---|---|
+| 0 valley overview | 15.40 | 2.41 | **6.77** | 1.49 | 1.63 | 0.69 |
+| 1 plateau rim | 13.64 | 2.04 | **5.96** | 0.71 | 1.62 | 0.69 |
+| 2 valley floor | 12.55 | 2.61 | 3.68 | 0.00 | 1.81 | 0.72 |
+| 3 high ridge | 16.40 | 2.25 | **7.95** | 0.00 | 2.00 | 0.82 |
+| orbit (4 m) | 15.94 | 3.05 | 5.45 | 2.37 | 2.47 | 1.42 |
+
+Budget fails in P's area: terrain 3.7-8.0 ms vs 1.5 (worst offender), shadows 3.05 at the orbit (limit 3.0),
+sky/fog 1.6-2.5 vs 1.5. TestRegion has no splat maps: its terrain runs the procedural branch (about 20 value-noise
+evaluations per pixel: per-layer border jitter, per-layer height noise, macro/micro fbm) on top of triplanar
+weights. First LOD-off run died with "DeviceLost: Out of memory" while loading (VRAM shared with Blender; the base
+glb's 153 decoded textures, review R2-6).
+
+LOD-off rerun (02:50 UTC, `target/perf/<second dir>`), same spots, p95 ms:
+
+| spot | gpu_total | shadows | terrain (abl.) | player body (abl.) | sky/fog | post+UI |
+|---|---|---|---|---|---|---|
+| 0 | 10.99 | 2.96 | 3.03 | 0.00 | 1.02 | 0.44 |
+| 1 | 9.02 | 1.36 | 5.33 | 3.24 | 1.11 | 0.47 |
+| 2 | 5.56 | 1.24 | 0.00 | 0.00 | 0.76 | 0.32 |
+| 3 | 9.55 | 0.97 | 1.89 | 0.04 | 0.93 | 0.40 |
+| orbit | 10.65 | 4.38 | 0.00 | 3.05 | 0.85 | 0.35 |
+
+Verdict: on this shared machine the two runs differ by up to 2x at spots where the body is not even visible
+(spot 2 gpu_total 12.55 vs 5.56, terrain ablation 3.68 vs 0.00), so the GPU is being shared (Blender viewport,
+other agents' runs, laptop clocks) and ablation differences below ~3 ms are noise. The only consistent signal is at
+the orbit spot, where LODs are on in run 1: body 2.37 vs 3.05 ms and shadows 3.05 vs 4.38 ms (LOD + 5.4 k shadow
+proxy vs the 2.5 M-triangle base), i.e. ~2 ms saved at the default camera, within the noise caveat. A trustworthy
+baseline needs a quiet machine (no Blender, no parallel builds) and a release build; not possible while three agents
+share it. Not claimed as the P4 release baseline.

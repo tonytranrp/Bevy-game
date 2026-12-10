@@ -4,7 +4,7 @@
 //! - `SENTINEL_AUTOWALK=<steps>`: a script of `action:seconds` steps, comma separated, looping; actions
 //!   `idle`, `walk`, `sprint`, `crouch`, `crouchwalk`, `jump` (a held jump), `left` / `right` (walk with the
 //!   stick at 45 degrees). E.g. `idle:2,walk:3,sprint:3,jump:1,idle:2,crouch:2`.
-//! - `SENTINEL_PLAYER_AT=<x>,<z>`: once the terrain has a height there, send `PlacePlayerRequested` to put the
+//! - `SENTINEL_PLAYER_AT=<x>,<z>`: after the arrival placement, once the terrain has a height there, send `PlacePlayerRequested` to put the
 //!   player on it (world-terrain logic sends this after the merge; this is the stand-in for test runs).
 //! - `SENTINEL_SCREENSHOTS=<s>,<s>,...`: in-game seconds at which to save `shot_<i>.png` of the window into
 //!   `SENTINEL_SCREENSHOT_DIR` (default `screenshots`).
@@ -15,7 +15,7 @@ use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 
 use super::spawn::{FallbackBody, SentinelInstance};
-use crate::events::messages::player::PlacePlayerRequested;
+use crate::events::messages::player::{PlacePlayerRequested, PlayerPlaced};
 use crate::logic::character::animation::CharacterAnimation;
 use crate::logic::player::Player;
 use crate::logic::player::components::{MoveIntent, WantsCrouch, WantsJump, WantsSprint};
@@ -78,6 +78,8 @@ struct DevRun {
     script: Vec<(Action, f32)>,
     place_at: Option<Vec2>,
     placed: bool,
+    /// The arrival placement happened (the dev spot must come after it, or the arrival overrides it).
+    arrived: bool,
     shots: Vec<f32>,
     shot_dir: String,
     taken: usize,
@@ -128,9 +130,14 @@ fn place_on_terrain(
     mut run: ResMut<DevRun>,
     terrain: TerrainQuery,
     players: Query<Entity, With<Player>>,
+    mut placed: MessageReader<PlayerPlaced>,
     mut orders: MessageWriter<PlacePlayerRequested>,
 ) {
-    let (false, Some(xz)) = (run.placed, run.place_at) else { return };
+    // With the ground prebuilt during loading, the arrival placement and this one can land in the same frame.
+    if placed.read().count() > 0 {
+        run.arrived = true;
+    }
+    let (false, true, Some(xz)) = (run.placed, run.arrived, run.place_at) else { return };
     let (Some(height), Some(player)) = (terrain.height_at(xz), players.iter().next()) else { return };
     orders.write(PlacePlayerRequested { player, at: Transform::from_xyz(xz.x, height + 0.05, xz.y) });
     info!("dev player run: placed at ({}, {height:.2}, {})", xz.x, xz.y);

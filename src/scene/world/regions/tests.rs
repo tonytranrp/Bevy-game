@@ -228,3 +228,34 @@ fn travel_replaces_every_region_scoped_entity_and_refusals_become_toasts() {
     // Ground + sky + data entities (visuals are children, not scoped themselves).
     assert_eq!(scoped_to(&mut app, "verdant_valley"), 2 + pads + sites + nodes + stations);
 }
+
+/// P6: a loading stage asks for the ground early; the scene spawns it (marked `PrebuiltGround`) and the arrival
+/// reuses that root instead of spawning a second terrain.
+#[test]
+fn prebuilt_ground_is_reused_on_arrival() {
+    use crate::sdk::assets::handles::region::LoadedRegion;
+    use crate::sdk::terrain::prebuild::{GroundPrebuildRequested, PrebuiltGround};
+
+    let mut app = presentation_app();
+    let manifest = test_region();
+    let region = manifest.id.clone();
+    let handle = app.world_mut().resource_mut::<Assets<RegionManifest>>().add(manifest);
+    app.world_mut().insert_resource(LoadedRegion { region, manifest: handle });
+    app.world_mut().insert_resource(GroundPrebuildRequested);
+    app.update();
+    assert!(!app.world().contains_resource::<GroundPrebuildRequested>(), "the request is answered once");
+    let prebuilt: Vec<Entity> =
+        app.world_mut().query_filtered::<Entity, With<PrebuiltGround>>().iter(app.world()).collect();
+    assert_eq!(prebuilt.len(), 1, "one ground root built behind the loading screen");
+
+    enter_region(&mut app, test_region(), "test_spawn");
+    app.update();
+    assert_eq!(count::<With<PrebuiltGround>>(&mut app), 0, "the arrival took the prebuilt root over");
+    let others = app
+        .world_mut()
+        .query::<(Entity, &RegionGround, &TerrainDesc)>()
+        .iter(app.world())
+        .filter(|(root, ground, _)| !ground.placeholder && Some(root) != prebuilt.first())
+        .count();
+    assert_eq!(others, 0, "no second terrain root on arrival");
+}

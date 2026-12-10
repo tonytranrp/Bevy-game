@@ -34,6 +34,8 @@ pub use crate::sdk::world::config::RegionVisuals;
 pub fn plugin(app: &mut App) {
     embedded::install::<RegionVisuals>(app);
     app.add_systems(Startup, visuals::prepare_visual_assets)
+        // A ground prebuilt for a loading screen that was left for the menu is never entered: drop it.
+        .add_systems(OnEnter(AppState::MainMenu), ground::drop_prebuilt_ground)
         .add_observer(visuals::add_pad_visual)
         .add_observer(visuals::add_site_visual)
         .add_observer(visuals::add_node_visual)

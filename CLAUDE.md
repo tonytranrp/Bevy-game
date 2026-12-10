@@ -262,7 +262,10 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 - Foliage (`sdk/foliage`, `bevy_grass` 0.20.6): `GrassCover { heightmap, density }` -> one `GrassField` over the
   terrain (normalised R16 copy of the heights, density mask R = density / G = height from `terrain_bake`), preset +
   quality tier in `assets/config/foliage.ron`. Spawned by the region scene from the manifest's
-  `terrain.grass_density`. Trees / rocks scatter: planned.
+  `terrain.grass_density` (no grass within 8-12 m of a pad, the lake, roads). The sky's `Sun` gets `GrassSun`
+  (grass follows the sun, not the moon). Trees / rocks scatter: planned.
+- Terrain LOD hand-overs and texture readiness are computed off the main thread / before the build
+  (`sdk/terrain/prepare.rs`): a failed splat or array texture is dropped (procedural bands) + toast.
 - Dev (`--features dev`, `scene/world/dev/`): `SENTINEL_TERRAIN_TEST=1` ("Entering the world" goes to the test
   region through the normal region path: its terrain + sky; render diagnostics + a perf log line every 2 s),
   `SENTINEL_TIME_OF_DAY=<0..24>` (freezes the sky's time of day, wins over the clock), `SENTINEL_TIME_SCALE=<x>`

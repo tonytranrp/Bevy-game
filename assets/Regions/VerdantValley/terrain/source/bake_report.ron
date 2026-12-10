@@ -118,19 +118,19 @@
         ),
         (
             id: "meadow_quartz_01",
-            manifest_y: 76.0,
+            manifest_y: 75.9,
             terrain_y: 75.94415,
             reachable: true,
         ),
         (
             id: "meadow_quartz_02",
-            manifest_y: 54.4,
+            manifest_y: 54.3,
             terrain_y: 54.321354,
             reachable: true,
         ),
         (
             id: "meadow_quartz_03",
-            manifest_y: 51.0,
+            manifest_y: 68.3,
             terrain_y: 68.27421,
             reachable: true,
         ),
@@ -142,19 +142,19 @@
         ),
         (
             id: "dam_limestone_02",
-            manifest_y: 120.9,
+            manifest_y: 121.0,
             terrain_y: 120.988785,
             reachable: true,
         ),
         (
             id: "mine_copper_01",
-            manifest_y: 325.0,
+            manifest_y: 307.1,
             terrain_y: 307.05197,
             reachable: true,
         ),
         (
             id: "mine_copper_02",
-            manifest_y: 304.3,
+            manifest_y: 300.6,
             terrain_y: 300.59738,
             reachable: true,
         ),
@@ -166,13 +166,13 @@
         ),
         (
             id: "pine_resin_02",
-            manifest_y: 300.0,
+            manifest_y: 296.4,
             terrain_y: 296.36758,
             reachable: true,
         ),
         (
             id: "forest_birch_01",
-            manifest_y: 109.7,
+            manifest_y: 103.7,
             terrain_y: 103.70565,
             reachable: true,
         ),
@@ -207,5 +207,5 @@
             reachable: true,
         ),
     ],
-    seconds: 8.220615,
+    seconds: 9.132086,
 )

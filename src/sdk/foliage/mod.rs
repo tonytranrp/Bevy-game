@@ -67,8 +67,13 @@ impl Plugin for FoliagePlugin {
         if let Some(tier) = app.world().get_resource::<FoliageTuning>().map(|tuning| tuning.tier) {
             app.insert_resource(tier.settings());
         }
-        app.add_systems(Update, grass::build_grass);
+        app.add_systems(Update, grass::build_grass).add_observer(follow_the_sun);
     }
+}
+
+/// Grass follows the sky's sun, not the moon (`bevy_grass` otherwise takes the first shadow-casting light).
+fn follow_the_sun(add: On<Add<crate::sdk::sky::sun::Sun>>, mut commands: Commands) {
+    commands.entity(add.event().entity).insert(bevy_grass::prelude::GrassSun);
 }
 
 #[cfg(test)]
