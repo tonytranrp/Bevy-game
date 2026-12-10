@@ -242,7 +242,11 @@ mod tests {
     use super::*;
 
     fn game(id: u64, secs: u64) -> SlotOwner {
-        SlotOwner::Game { game_id: GameId(id), saved_at: Some(SystemTime::UNIX_EPOCH + Duration::from_secs(secs)) }
+        SlotOwner::Game {
+            game_id: GameId(id),
+            saved_at: Some(SystemTime::UNIX_EPOCH + Duration::from_secs(secs)),
+            region: None,
+        }
     }
 
     #[test]
@@ -267,7 +271,7 @@ mod tests {
         assert_eq!(newest_save(&[SlotOwner::Empty, game(1, 5), game(2, 9), game(3, 7)]), Some(2));
         assert_eq!(newest_save(&[game(1, 5), game(2, 5)]), Some(0), "a tie keeps the lowest slot");
         assert_eq!(newest_save(&[SlotOwner::Empty]), None);
-        let timeless = SlotOwner::Game { game_id: GameId(1), saved_at: None };
+        let timeless = SlotOwner::Game { game_id: GameId(1), saved_at: None, region: None };
         assert_eq!(newest_save(&[SlotOwner::Empty, timeless, game(2, 1)]), Some(2));
     }
 }

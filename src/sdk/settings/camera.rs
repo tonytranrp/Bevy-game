@@ -185,10 +185,10 @@ mod tests {
     #[test]
     fn reduce_motion_turns_every_effect_off() {
         let settings = CameraSettings::from_tuning(&CameraTuning::fallback());
-        let normal = settings.comfort(&AccessibilitySettings { reduced_motion: false });
+        let normal = settings.comfort(&AccessibilitySettings { reduced_motion: false, ..Default::default() });
         assert!(normal.auto_swing);
         assert_exact_eq!([normal.shake_strength, normal.fov_kick_scale, normal.wind_scale], [1.0, 1.0, 1.0]);
-        let calm = settings.comfort(&AccessibilitySettings { reduced_motion: true });
+        let calm = settings.comfort(&AccessibilitySettings { reduced_motion: true, ..Default::default() });
         assert_eq!(
             calm,
             EffectiveComfort {
@@ -202,9 +202,11 @@ mod tests {
         let mut off = settings;
         off.comfort.fov_effects = false;
         off.comfort.wind_sway = false;
-        let off = off.comfort(&AccessibilitySettings { reduced_motion: false });
+        let off = off.comfort(&AccessibilitySettings { reduced_motion: false, ..Default::default() });
         assert_exact_eq!([off.fov_kick_scale, off.wind_scale], [0.0, 0.0]);
-        assert!(!settings.view_prefs(&AccessibilitySettings { reduced_motion: true }).auto_recenter);
+        assert!(
+            !settings.view_prefs(&AccessibilitySettings { reduced_motion: true, ..Default::default() }).auto_recenter
+        );
     }
 
     #[test]

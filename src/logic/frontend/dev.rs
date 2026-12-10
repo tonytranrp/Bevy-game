@@ -78,7 +78,7 @@ pub(super) fn plugin(app: &mut App) {
     );
     if std::env::var(REDUCED_MOTION).is_ok_and(|value| value.trim() == "1") {
         info!("dev automation: reduced motion on");
-        app.insert_resource(AccessibilitySettings { reduced_motion: true });
+        app.insert_resource(AccessibilitySettings { reduced_motion: true, ..Default::default() });
     }
     app.insert_resource(automation)
         .add_systems(OnEnter(HubIntro::Ready), arm_ready)

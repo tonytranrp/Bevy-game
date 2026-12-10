@@ -168,8 +168,8 @@ pub enum SlotOwner {
     /// Nothing loadable: no file, or only damaged files (a write keeps damaged files aside, never destroys them).
     Empty,
     /// A loadable save (the main file or, when that is damaged, a backup) of `game_id`, written at `saved_at`
-    /// (the file's modification time, when the platform has one).
-    Game { game_id: GameId, saved_at: Option<SystemTime> },
+    /// (the file's modification time, when the platform has one), in `region` (where the player was).
+    Game { game_id: GameId, saved_at: Option<SystemTime>, region: Option<RegionId> },
     /// A file that cannot be judged: unreadable (locked, no permission) or from a newer build. Never written by
     /// an autosave, never continued.
     Unknown(StorageError),
@@ -184,7 +184,12 @@ pub fn inspect_slot(path: &Path, max_bytes: u64, backups: u32) -> SlotOwner {
         Ok((save, from_backup)) => {
             let file = from_backup.map_or_else(|| path.to_path_buf(), |k| backup_path(path, k));
             let saved_at = std::fs::metadata(file).and_then(|metadata| metadata.modified()).ok();
-            SlotOwner::Game { game_id: save.game_id, saved_at }
+            let region = save
+                .player
+                .as_ref()
+                .map(|player| player.region.clone())
+                .or_else(|| save.world.current.as_ref().map(|visit| visit.region.clone()));
+            SlotOwner::Game { game_id: save.game_id, saved_at, region }
         }
         Err(StorageError::NotFound | StorageError::Corrupt { .. }) => SlotOwner::Empty,
         Err(error) => SlotOwner::Unknown(error),
@@ -311,7 +316,10 @@ mod tests {
         assert_eq!(inspect_slot(&path, max, 2), SlotOwner::Empty);
         let bytes = encode(&game(sample()), "0.1.0").expect("encode");
         write_atomic(&path, &bytes, |_| true, max, 2).expect("write");
-        assert!(matches!(inspect_slot(&path, max, 2), SlotOwner::Game { game_id: GameId(7), saved_at: Some(_) }));
+        assert!(matches!(
+            inspect_slot(&path, max, 2),
+            SlotOwner::Game { game_id: GameId(7), saved_at: Some(_), region: Some(_) }
+        ));
         std::fs::write(&path, b"damaged").expect("damage");
         assert_eq!(inspect_slot(&path, max, 2), SlotOwner::Empty, "damaged without a backup: nothing to protect");
         let newer = seal(GAME_KIND, GAME_SAVE_VERSION + 1, "9.0.0", b"(whatever)");

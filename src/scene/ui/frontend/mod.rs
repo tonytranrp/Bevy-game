@@ -17,6 +17,7 @@ mod backdrop;
 mod cues;
 pub mod director;
 pub mod drivers;
+mod flash;
 pub mod flight;
 pub mod groups;
 pub mod heroes;
@@ -61,6 +62,7 @@ pub fn plugin(app: &mut App) {
                 heroes::dock_heroes,
                 heroes::retire_boot_layout.run_if(in_state(AppState::MainMenu)),
                 flight::place_heroes,
+                flash::damp_flashing,
                 groups::apply_groups,
                 groups::apply_glow,
             )

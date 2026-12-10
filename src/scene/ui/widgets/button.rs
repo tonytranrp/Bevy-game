@@ -28,13 +28,18 @@ pub fn button(label: &'static str, font: TextFont) -> impl Bundle {
 /// A button `width` pixels wide. `font` styles the label; pass a default-font
 /// `TextFont` when `UiFonts` may be missing (e.g. on a loading error panel).
 pub fn button_sized(label: &'static str, font: TextFont, width: f32) -> impl Bundle {
+    button_box(label, font, width, BUTTON_HEIGHT)
+}
+
+/// A button `width` x `height` pixels (compact rows, e.g. the pause menu's settings list).
+pub fn button_box(label: &'static str, font: TextFont, width: f32, height: f32) -> impl Bundle {
     (
         Name::new(label),
         Button,
         Hovered::default(),
         Node {
             width: px(width),
-            height: px(BUTTON_HEIGHT),
+            height: px(height),
             border: UiRect::all(px(2)),
             justify_content: JustifyContent::Center,
             align_items: AlignItems::Center,
