@@ -20,6 +20,7 @@ use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::save::dto::world::{
     ClockV1, DepletedNodeV1, ItemStackV1, RefineJobV1, RegionPointsV1, RegionVisitV1, SiteV1, WeatherV1, WorldSaveV1,
 };
+use crate::sdk::world::WeatherKind;
 use crate::sdk::world::config::{ChemistryConfig, WeatherConfig, WorldClockConfig};
 use crate::utils::math::cast::f64_to_f32;
 
@@ -124,6 +125,26 @@ pub fn capture(world: &World) -> WorldSaveV1 {
             })
             .unwrap_or_default(),
     }
+}
+
+/// Resets the live world resources to a new game's (no region, nothing unlocked or owned, the clock at the
+/// configured start, the weather seed from `weather.ron`), through [`restore`] so both paths stay one.
+pub fn reset_new_game(world: &mut World) {
+    let fraction = world.get_resource::<WorldClockConfig>().map_or(0.0, |config| config.start_fraction);
+    let seed = world.get_resource::<WeatherConfig>().map_or(0, |config| config.seed);
+    let fresh = WorldSaveV1 {
+        current: None,
+        unlocked_regions: Vec::new(),
+        unlocked_points: Vec::new(),
+        powered_sites: Vec::new(),
+        sites: Vec::new(),
+        clock: ClockV1 { day: 0, fraction, elapsed_secs: 0.0 },
+        weather: WeatherV1 { seed, rolls: 0, current: WeatherKind::Clear, ends_at_secs: 0.0, wetness: 0.0 },
+        inventory: Vec::new(),
+        depleted_nodes: Vec::new(),
+        refine_jobs: Vec::new(),
+    };
+    restore(world, &fresh);
 }
 
 /// Replaces the live world resources with `save` (see the module doc).

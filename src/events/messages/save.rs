@@ -3,14 +3,15 @@
 //! Orders (one handler each):
 //! - `SaveGameRequested` -> `logic::save::requests::handle_save_requests`;
 //! - `AutosaveRequested` -> `logic::save::requests::handle_save_requests`;
-//! - `LoadGameRequested` -> `logic::save::requests::handle_load_requests`.
+//! - `LoadGameRequested` -> `logic::save::requests::handle_load_requests`;
+//! - `NewGameRequested` -> `logic::save::new_game::handle_new_game_requests`.
 //!
 //! Every save carries the id of the game it belongs to. An autosave only writes a slot that is empty or holds
 //! the same game, so starting a new game never overwrites (or rotates away) another game's save; a manual
 //! save writes the slot the player chose.
 //!
 //! Facts: `GameSaved`, `GameLoaded` (only after the disk commit / the world restore really happened),
-//! `SaveRefused`, `LoadRefused` (with the reason; nothing changed). The file work runs on the IO task pool, so a
+//! `SaveRefused`, `AutosaveRefused`, `LoadRefused` (with the reason; nothing changed). The file work runs on the IO task pool, so a
 //! fact can arrive a few frames after its order; saving works while paused.
 
 use bevy::prelude::*;
@@ -30,11 +31,33 @@ pub struct SaveGameRequested {
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct AutosaveRequested;
 
+/// Fact: an autosave was refused or failed (no slot named: the rules chose it, or none was free); nothing was
+/// overwritten.
+#[derive(Message, Debug, Clone, PartialEq, Eq)]
+pub struct AutosaveRefused {
+    pub reason: SaveRefusal,
+}
+
 /// Order: load `slot` (in the game: the saved region is re-entered and the player put back; in the menu: the
 /// next "Entering the world" goes there).
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LoadGameRequested {
     pub slot: u32,
+}
+
+/// Order: start a new game instead of continuing the loaded one (main menu only): a fresh game, the world of a
+/// new game, the next "Entering the world" at the start region. -> `NewGameStarted` or `NewGameRefused`.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct NewGameRequested;
+
+/// Fact: a new game was started (the world is a new game's; the previous game's saves are untouched).
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct NewGameStarted;
+
+/// Fact: a new game order was refused (not in the main menu, or a load is running); nothing changed.
+#[derive(Message, Debug, Clone, PartialEq, Eq)]
+pub struct NewGameRefused {
+    pub reason: SaveRefusal,
 }
 
 /// Why a save or load order was refused.

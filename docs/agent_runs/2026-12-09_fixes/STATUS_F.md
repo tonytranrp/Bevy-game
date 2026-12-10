@@ -1,9 +1,8 @@
 # STATUS F (fixes)
 
-- Current: final gated build of F1-F10 + own-review extras (waiting for the build lock), then commits
-  by area (C1 architecture, C2 storage, C3 settings, C4 loading, C5 world/time, C6 saves) + DONE lines.
-- Gates so far: fmt ok; clippy default + dev ok; cargo test unit 564/564, dev 572/572; architecture: two real
-  failures fixed (file.rs 604 lines -> tests moved to storage/file_tests.rs; `ron` in logic test -> sdk helper)
-  + one stale binary from a scratch build (R8 in LOG: shared target dirs reuse other checkouts' artifacts).
-- Next: NewGameRequested + hub Continue / New game (claim hub.rs), then more review.
-- Blockers: build lock only.
+- Done: F1-F10 (312d9c2 d1f1436 2f75317 7c287eb 8b96f46 42782b9), hub Continue/New game 1cbe251, R9 117d7f9,
+  R2-2 + R2-3 + save e2e tests f73825b.
+- Current: continue falls back to older saves + settings retry toast once (gating).
+- Next ideas: hub keyboard/gamepad focus check of the NEW GAME button (needs a game run), a visual check of
+  the hub line, input salvage for unknown dev-only ids already covered.
+- Blockers: none (build lock waits).

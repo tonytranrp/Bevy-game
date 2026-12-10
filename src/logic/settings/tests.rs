@@ -502,3 +502,36 @@ fn a_conflicting_rebind_costs_only_that_action() {
     let on_disk = std::fs::read_to_string(file(dir.path())).expect("file");
     assert!(on_disk.contains("KeyW") && on_disk.contains("KeyF"), "the stored section is kept: {on_disk}");
 }
+
+/// Rebind -> restart -> rebind back to the default -> restart: the file drops the rebind and the defaults come
+/// back; a rebind through `ChangeSettingRequested` (`input_bindings.<action>`) survives a restart too.
+#[test]
+fn rebind_round_trips_through_restarts() {
+    use crate::events::messages::input::RebindRequested;
+    use crate::sdk::input::BindingProfile;
+    use crate::sdk::input::prelude::Binding;
+
+    let dir = tempfile::tempdir().expect("temp dir");
+    rebind_jump_to_f_and_save(dir.path());
+
+    let mut second = bindings_app(dir.path());
+    second.update();
+    let jump = second.world().resource::<BindingProfile>().bindings("gameplay.jump");
+    assert!(jump.contains(&Binding::from(KeyCode::KeyF)), "{jump:?}");
+    send(&mut second, RebindRequested { action: "gameplay.jump".to_owned(), binding: "key:Space".to_owned() });
+    settle(&mut second);
+    let text = std::fs::read_to_string(file(dir.path())).expect("file");
+    assert!(!text.contains("gameplay.jump"), "back to the default: nothing stored for it: {text}");
+
+    let mut third = bindings_app(dir.path());
+    third.update();
+    assert_eq!(*third.world().resource::<BindingProfile>(), BindingProfile::default(), "the defaults again");
+    let value = crate::sdk::input::settings::bindings_ron(&[Binding::from(KeyCode::KeyX)]);
+    send(&mut third, ChangeSettingRequested { key: "input_bindings.gameplay.crouch".to_owned(), value });
+    settle(&mut third);
+
+    let mut fourth = bindings_app(dir.path());
+    fourth.update();
+    let crouch = fourth.world().resource::<BindingProfile>().bindings("gameplay.crouch");
+    assert_eq!(crouch, vec![Binding::from(KeyCode::KeyX)], "the order's rebind survived the restart");
+}

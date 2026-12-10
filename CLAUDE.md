@@ -48,7 +48,7 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `SitePowerOnRequested`, `SiteRefuelRequested`; facts incl. `SitePoweredOn`, `SiteOutputChanged` on bands),
   `messages/chemistry.rs` (orders `GatherRequested`, `RefineRequested`; facts incl. `InventoryChanged`),
   `triggers/world.rs` (`TeleportPadEntered`, `ResourceNodeDepleted`, `ResourceNodeRespawned`),
-  `messages/save.rs` (orders `SaveGameRequested`, `AutosaveRequested`, `LoadGameRequested`; facts `GameSaved`, `GameLoaded`,
+  `messages/save.rs` (orders `SaveGameRequested`, `AutosaveRequested`, `LoadGameRequested`, `NewGameRequested`; facts `GameSaved`, `GameLoaded`, `NewGameStarted`, `NewGameRefused`,
   `SaveRefused`, `LoadRefused`), `messages/settings.rs` (order `ChangeSettingRequested`; facts `SettingsChanged`,
   `SettingRefused`, `SettingsFileProblem`, `SettingsSaveFailed`). Every refused order sends a `...Refused` fact
   with a reason (`Display` = short player text; `scene/world/feedback.rs` turns them into `ShowNotification`
@@ -199,10 +199,14 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   running at `AppExit` are finished synchronously (`OnAppExitSystems`). Autosaves (`save.ron`): interval of game
   time while playing + each region arrival (not the first of a new game) send `AutosaveRequested`; the slot
   (`logic/save/slots.rs`) is the autosave slot if empty or this game's, else a slot of this game, else the first
-  empty one, else `SaveRefused { NoFreeSlot }`; the write re-checks the owner (`OtherGame`). A new game never
+  empty one, else `AutosaveRefused { NoFreeSlot }` (slot-less fact; toast once per reason until a save
+  succeeds); the write re-checks the owner (`OtherGame`). A new game never
   overwrites or rotates away another game's save. "Play = continue": the first menu visit of a session loads the
-  newest save (`SlotDirectory` scan at startup) and Play waits for that load; dev builds only with
-  `SENTINEL_CONTINUE=1`. No hub "New game / Continue" choice yet (UI follow-up).
+  newest save (a refused load tries the next newest) (`SlotDirectory` scan at startup) and Play waits for that decision and load (flow runs after
+  `SaveSystems`); dev builds only with `SENTINEL_CONTINUE=1`, otherwise they start a new world under the newest
+  save's game id (one slot for all dev runs). The hub shows "Continue: slot <n>" + NEW GAME (`NewGameRequested`, menu only ->
+  fresh game id, `persist::reset_new_game`, start region; facts `NewGameStarted` / `NewGameRefused`); an explicit
+  new game whose autosave finds every slot taken reuses the oldest save's slot.
 - Settings sections (contract C5, `sdk/settings/registry.rs`): implement `SettingsSection` (`KEY`, `VERSION`,
   `Data: Serialize + DeserializeOwned`, `capture`, `validate` (clamp or `Err` -> defaults), `apply`, `set_field`
   via `settings_fields!`, optional `migrate`) and register it with `app.register_settings_section::<S>()`, or
