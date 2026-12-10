@@ -105,7 +105,7 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   (embedded, validated in `sdk/assets/frontend/`, invalid -> error resource + instant fallback).
   Messages in `events/messages/frontend.rs`: `ContinueRequested`, `TitleMomentStarted`, `HandoffStarted`,
   keyframe facts `GlowPulse`, `VisorPowerUp`, `HeroDocked`, `HandoffFinished`, orders
-  `ParticleBurstRequested` / `SoundCueRequested` (STUB handlers in `scene/vfx`, `scene/audio`).
+  `ParticleBurstRequested` / `SoundCueRequested` (handlers in `scene/vfx` (STUB), `scene/audio` (see Audio)).
   Dev-only (`--features dev`) env vars: `SENTINEL_AUTO_CONTINUE_SECS`, `SENTINEL_AUTO_READY_SECS`,
   `SENTINEL_AUTO_RETURN_SECS`, `SENTINEL_REDUCED_MOTION=1` (`logic/frontend/dev.rs`).
 - Loading is data-driven: `assets/config/loading_plan.ron` (embedded at compile time, schema in
@@ -227,7 +227,12 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   summary line ("dev saves: ...") for comparing runs. `logic/settings/dev.rs`: `SENTINEL_CHANGE_SETTING=<key>=<value>`
   (one `ChangeSettingRequested` on the first frame) and a "dev settings: ..." log at start and after each save.
   `scene/world/dev`: `SENTINEL_SCREENSHOT=<file.png>` (+ `SENTINEL_SCREENSHOT_SECS`) captures the window once after
-  the first arrival (no input into the window needed).
+  the first arrival (no input into the window needed). `scene/ui/menus/pause_dev.rs`:
+  `SENTINEL_PAUSE_SCREENSHOT=<file.png>` (+ `_SECS`, `_EXIT=1`) pauses and captures the main, SETTINGS (first tab, its
+  page 2, last tab) and SAVE GAME panels as `<stem>_<panel>.png`.
+- Pause SETTINGS panel (`scene/ui/menus/pause_settings.rs`): one tab per flat settings section, pages sized to the
+  text scale; bools TOGGLE, numbers - / +, choice fields < / > (a section lists them in `SettingsSection::choices`:
+  `camera.shoulder`, `graphics.profile`, `graphics.aa_override`); each press = one `ChangeSettingRequested`.
 
 ## Terrain and sky (`sdk/terrain`, `sdk/sky`)
 
@@ -375,6 +380,25 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   placement, bumpy heightfield proptest), `logic/player/tests.rs` (C1 handler, facts), rig maths proptests,
   golden, follower ordering, locomotion proptests.
 
+## Audio (`sdk/audio`, `logic/audio`, `scene/audio`; plan `Design/Audio/01_music_and_voice_plan.md`)
+
+- Output: `sdk/audio/backend.rs` adds seedling (cpal) only when a default output device exists; never in unit
+  tests (`cfg(test)`, CI has no audio hardware) or with `SENTINEL_AUDIO=off` (then `AudioOutput::Off`, info log,
+  the deck keeps its state silently). A failed stream start would be a system error, hence the gate.
+- Mixer (`mixer.rs`, seedling `Empty` template): buses `Master <- {Music, Ambience, Sfx, Ui, Vo}` (`VolumeNode` +
+  `MixerBus`), `Master` -> peak meter -> limiter (ceiling `audio.ron`, -1.5 dBFS) -> output; pools `MusicDeckPool`
+  (-> Music), `UiPool` (-> Ui), seedling's `DefaultPool` / `DynamicBus` (-> Sfx). Bus gains follow
+  `AudioSettings` (settings section `audio`: `master music ambience sfx ui vo`, perceptual faders 0..=1).
+- Music: `MusicDeck` (`music.rs`): one cue at a time, looped whole, real-time fades (a fade-in waits until the
+  sample plays). Order `MusicCueRequested { cue: Option<String>, level, fade_secs }` (handler `scene/audio`).
+  Cue files from `assets/config/audio.ron` `music` (first existing file plays). Lobby rules (`logic/audio`):
+  Boot = intro level fading in, MainMenu = full, `MatchStarting` / leaving the menu = fade out, "Main menu" from
+  pause = fade back in. `assets/Audio/Music/_local/` is git-ignored (bought tracks, public repo): without the
+  file the cue is silent + one info log (CI, other machines).
+- One-shot cues: `SoundCueRequested` -> `SoundCuePlayer` (Ui pool); silent until `audio.ron` `sound_cues` lists a file.
+- Dev (`--features dev`): "dev audio: ..." log line every `dev_log_secs` (deck phase, playing + playhead, fader,
+  master peak dBFS).
+
 ## Libraries (Cargo.toml)
 
 Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<area>/`.
@@ -383,9 +407,11 @@ Verified for Bevy 0.20.1 / rustc 1.97.1 on 2026-12-01. Wrap each in `src/sdk/<ar
 - Assets: `bevy_asset_loader`, `bevy_common_assets` (json/ron), `serde`, `serde_json`, `ron`. Errors: `thiserror`.
   RNG: `bevy_prng` + `rand` (`sdk/world/random.rs`). Noise: `fastnoise-lite` (`utils/math`). Saves: `dirs`.
   Dev feature: `bevy_egui` (camera panel), `tempfile` (atomic RON save). Tests: `proptest`, `tempfile`.
+- Audio: `bevy_seedling` 0.9 (the Bevy 0.20 line, Firewheel 0.15; features cpal, ogg, wav, flac) + `firewheel`
+  0.15 (only its `peak_meter_node` feature) -> `sdk/audio`. Bevy's own `audio` feature stays OFF.
 - Planned, NOT dependencies until their system is built (removed 2026-12-08 as unused; re-add with a Bevy 0.20
-  check): audio `bevy_seedling` (Bevy's `audio` feature stays OFF; `sdk/audio` is a log-only stub), particles
-  `bevy_hanabi` (`sdk/render/vfx.rs` stub), outlines `bevy_mod_outline`, navigation `vleue_navigator`.
+  check): particles `bevy_hanabi` (`sdk/render/vfx.rs` stub), outlines `bevy_mod_outline`, navigation
+  `vleue_navigator`.
 - Never add `glam`, `nalgebra`, `parry3d` or `rapier3d` directly: use `bevy::math` and `bevy_rapier3d::{parry, rapier}`.
 - Prefer proven crates over custom solvers/math; check crates.io for Bevy 0.20 support before adding one.
 - `tools/mesh_lod/` (workspace crate, `meshopt` + `gltf`): LOD + shadow-proxy generator for skinned glTF

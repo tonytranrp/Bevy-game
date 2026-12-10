@@ -7,6 +7,8 @@
 pub mod hub;
 pub mod loading;
 pub mod pause;
+#[cfg(feature = "dev")]
+mod pause_dev;
 pub mod pause_saves;
 pub mod pause_settings;
 

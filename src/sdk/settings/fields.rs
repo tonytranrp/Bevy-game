@@ -4,8 +4,9 @@
 //! it has its own rebinding flow.
 //!
 //! [`cycled_value`] proposes the next value of a field for a "cycle" control: a bool flips, a number steps by
-//! [`NUMBER_STEP`] of itself (at least [`NUMBER_MIN_STEP`]) up or down. Out-of-range results are left to the
-//! section's own validation (the order is refused with a reason, never clamped here).
+//! [`NUMBER_STEP`] of itself (at least [`NUMBER_MIN_STEP`]) up or down, a choice field (an enum the section lists
+//! in `SettingsSection::choices`) moves to the next or previous choice, wrapping. Out-of-range results are left to
+//! the section's own validation (the order is refused with a reason, never clamped here).
 
 use bevy::prelude::*;
 
@@ -21,7 +22,9 @@ pub const NUMBER_MIN_STEP: f64 = 0.05;
 pub enum FieldKind {
     Bool,
     Number,
-    /// Anything else (an enum variant, an option): shown, not cycled.
+    /// One of the section's listed choices (`LiveField::choices`).
+    Choice,
+    /// Anything else: shown, not cycled.
     Other,
 }
 
@@ -33,6 +36,20 @@ pub struct LiveField {
     /// The current value as RON text, e.g. `true`, `70.0`, `Left`, `Some(Smaa)`.
     pub value: String,
     pub kind: FieldKind,
+    /// The choices of a [`FieldKind::Choice`] field in cycle order (empty otherwise).
+    pub choices: &'static [&'static str],
+}
+
+impl LiveField {
+    /// The section key (`camera` of `camera.fov_deg`).
+    pub fn section(&self) -> &str {
+        self.key.split_once('.').map_or(self.key.as_str(), |(section, _)| section)
+    }
+
+    /// The field name (`fov_deg` of `camera.fov_deg`).
+    pub fn name(&self) -> &str {
+        self.key.split_once('.').map_or(self.key.as_str(), |(_, name)| name)
+    }
 }
 
 /// Every field of every flat registered section, in registration then declaration order.
@@ -47,8 +64,9 @@ pub fn live_fields(world: &World) -> Vec<LiveField> {
             if value.starts_with(['[', '{']) || value.contains('{') {
                 continue;
             }
-            let kind = kind_of(&value);
-            fields.push(LiveField { key: format!("{}.{name}", entry.key), value, kind });
+            let choices = (entry.choices)(&name);
+            let kind = if choices.is_empty() { kind_of(&value) } else { FieldKind::Choice };
+            fields.push(LiveField { key: format!("{}.{name}", entry.key), value, kind, choices });
         }
     }
     fields
@@ -66,6 +84,19 @@ pub fn cycled_value(field: &LiveField, up: bool) -> Option<String> {
             // Two decimals keep the stored text tidy (settings are not that precise).
             let rounded = (next * 100.0).round() / 100.0;
             Some(format!("{rounded:?}"))
+        }
+        FieldKind::Choice => {
+            let count = field.choices.len();
+            if count == 0 {
+                return None;
+            }
+            // An unknown current value starts the cycle at the first choice.
+            let next = match field.choices.iter().position(|choice| *choice == field.value) {
+                Some(index) if up => (index + 1) % count,
+                Some(index) => (index + count - 1) % count,
+                None => 0,
+            };
+            field.choices.get(next).map(|choice| (*choice).to_owned())
         }
         FieldKind::Other => None,
     }
@@ -133,11 +164,39 @@ mod tests {
 
     #[test]
     fn cycling_flips_bools_and_steps_numbers() {
-        let field = |value: &str, kind| LiveField { key: "s.f".to_owned(), value: value.to_owned(), kind };
+        let field =
+            |value: &str, kind| LiveField { key: "s.f".to_owned(), value: value.to_owned(), kind, choices: &[] };
         assert_eq!(cycled_value(&field("true", FieldKind::Bool), true).as_deref(), Some("false"));
         assert_eq!(cycled_value(&field("1.0", FieldKind::Number), true).as_deref(), Some("1.1"));
         assert_eq!(cycled_value(&field("70.0", FieldKind::Number), false).as_deref(), Some("63.0"));
         assert_eq!(cycled_value(&field("0.0", FieldKind::Number), true).as_deref(), Some("0.05"));
         assert_eq!(cycled_value(&field("Left", FieldKind::Other), true), None);
+        let choice = |value: &str| LiveField {
+            key: "camera.shoulder".to_owned(),
+            value: value.to_owned(),
+            kind: FieldKind::Choice,
+            choices: &["Left", "Centre", "Right"],
+        };
+        assert_eq!(cycled_value(&choice("Left"), true).as_deref(), Some("Centre"));
+        assert_eq!(cycled_value(&choice("Right"), true).as_deref(), Some("Left"), "wraps");
+        assert_eq!(cycled_value(&choice("Left"), false).as_deref(), Some("Right"), "wraps back");
+        assert_eq!(cycled_value(&choice("Odd"), true).as_deref(), Some("Left"));
+        assert_eq!((choice("x").section(), choice("x").name()), ("camera", "shoulder"));
+    }
+
+    #[test]
+    fn choice_fields_are_found_through_the_registry() {
+        use crate::sdk::settings::sections::GraphicsSection;
+        let mut app = App::new();
+        let mut settings =
+            crate::sdk::settings::CameraSettings::from_tuning(&crate::sdk::camera::config::CameraTuning::fallback());
+        settings.graphics.profile = crate::sdk::camera::render::RenderProfileKind::High;
+        app.insert_resource(settings).register_settings_section::<GraphicsSection>();
+        let fields = live_fields(app.world());
+        let profile = fields.iter().find(|field| field.key == "graphics.profile").expect("listed");
+        assert_eq!((profile.kind, profile.value.as_str()), (FieldKind::Choice, "High"));
+        assert_eq!(cycled_value(profile, true).as_deref(), Some("Ultra"));
+        let aa = fields.iter().find(|field| field.key == "graphics.aa_override").expect("listed");
+        assert_eq!((aa.kind, aa.value.as_str()), (FieldKind::Choice, "None"));
     }
 }
