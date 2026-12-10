@@ -33,6 +33,23 @@ pub struct CharacterLodTuning {
     pub crossfade_fraction: f32,
     pub shadow_mesh: String,
     pub shadow_layer: usize,
+    /// The visor glow of the in-game body (research doc 07): LOD-file materials whose base colour is the
+    /// original head atlas get the visor mask as emissive texture. `None` = no glow.
+    #[serde(default)]
+    pub visor: Option<VisorGlowTuning>,
+}
+
+/// In-game visor glow: `color x strength`, masked by `Body/textures/Image_0_visor_mask.png`.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct VisorGlowTuning {
+    /// Material names in the LOD file that use the original head atlas (the mask's UV space).
+    pub materials: Vec<String>,
+    /// Linear-ish sRGB 0..1.
+    pub color: [f32; 3],
+    /// Emissive strength (screen units at exposure weight 0; doc 07: 3-5).
+    pub strength: f32,
+    /// How much the camera exposure scales the glow (0 = not at all, 1 = fully; doc 07: 0.15).
+    pub exposure_weight: f32,
 }
 
 /// Why the file was rejected.
@@ -68,6 +85,12 @@ impl CharacterLodTuning {
             crossfade_fraction: 0.1,
             shadow_mesh: "Shadow".to_owned(),
             shadow_layer: 7,
+            visor: Some(VisorGlowTuning {
+                materials: vec!["Material.001".to_owned()],
+                color: [1.0, 0.1, 0.06],
+                strength: 4.0,
+                exposure_weight: 0.15,
+            }),
         }
     }
 
@@ -96,6 +119,15 @@ impl CharacterLodTuning {
         }
         if self.shadow_mesh.is_empty() || self.levels.iter().any(|level| level.mesh == self.shadow_mesh) {
             return bad(format!("shadow_mesh {:?} must be non-empty and not a level", self.shadow_mesh));
+        }
+        if let Some(visor) = &self.visor {
+            let ok = visor.strength.is_finite()
+                && visor.strength >= 0.0
+                && (0.0..=1.0).contains(&visor.exposure_weight)
+                && visor.color.iter().all(|c| (0.0..=1.0).contains(c));
+            if !ok {
+                return bad("visor: strength >= 0, exposure_weight 0..=1, color 0..=1".to_owned());
+            }
         }
         if !(1..=MAX_LAYER).contains(&self.shadow_layer) {
             return bad(format!(

@@ -28,4 +28,9 @@
     // Render layer that only shadow-casting lights see (cameras stay on layer 0): the proxy lives there and
     // every shadow-casting light gets this layer added.
     shadow_layer: 7,
+    // Visor glow of the in-game body (Design/Research/07: emissive 3-5, exposure weight 0.15, so it reads by
+    // day and does not flare at night). `materials`: LOD-file materials whose base colour is the original
+    // head atlas Body/textures/Image_0.jpg (the UV space of the mask Image_0_visor_mask.png); colour as the
+    // front-end visor (frontend.ron visor_color).
+    visor: Some((materials: ["Material.001"], color: (1.0, 0.1, 0.06), strength: 4.0, exposure_weight: 0.15)),
 )

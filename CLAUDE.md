@@ -140,7 +140,8 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `assets/config/regions.ron` (catalog: regions, manifest path, unlock `Always | SitePowered | RegionUnlocked`,
   entry point, start region, `arrival` = ground clearance + ground wait), `world_clock.ron` (+ moon cycle),
   `weather.ron` (+ `sky`: weather -> fog/dimming maps), `energy_sites.ron`, `recipes.ron`,
-  `region_visuals.ron` (placeholder looks, pad sensor, placeholder ground, toast seconds), `lighting.ron`
+  `region_visuals.ron` (placeholder looks, pad sensor, placeholder ground, toast seconds; glow strengths are
+  post-exposure screen units: ~1 = a glint, the old thousands flared), `lighting.ron`
   (no-region fallback level + light), `save.ron` (`sdk/save/policy.rs`), `settings.ron` (`sdk/settings/policy.rs`).
   Config TYPES live in `sdk` (serde only in sdk); `scene`/`logic` read the resources.
   Region manifests `assets/Regions/<Region>/region.ron` (terrain section, zones, teleport points, energy
@@ -153,7 +154,8 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   `sdk/terrain/prebuild.rs`): the region's ground root is spawned with `PrebuiltGround` during the loading screen
   (`GroundPrebuildRequested`, answered by `scene/world/regions/ground.rs::prebuild_ground`), followed through
   `TerrainBuildProgress` (stall timer reset per mesh), done on `TerrainReady` (a failed build completes too:
-  placeholder on arrival); `present_region` reuses that root. Foliage / zones stages are disabled extension points.
+  placeholder on arrival; no loaded target region, e.g. an invalid catalog skipped into the fallback level =
+  nothing to build, done at once; `region_terrain` is skippable); `present_region` reuses that root. Foliage / zones stages are disabled extension points.
 - `logic/world`: `CurrentRegion` / `PendingRegion` / `ResumeRegion`, region life cycle (`current.rs`), travel and
   local teleport handlers (`travel.rs`), `UnlockState` + `PointDirectory` (`unlocks.rs`), `persist.rs`
   (`capture` / `restore` <-> `WorldSaveV1`), `placement.rs` (contract C1: `RegionEntered` / `LocalTeleportCompleted`
@@ -263,11 +265,13 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   centreline x, z, surface, width) -> ear-clipped lake / river ribbon meshes with `WaterMaterial` (WESL
   `assets/shaders/water/water.wesl`: depth-prepass thickness -> colour/alpha, shore foam, scrolling ripples, PBR
   fresnel); look in `assets/config/water.ron`. Spawned by the region scene from the manifest's `terrain.water`.
-- Terrain LOD hand-overs are per chunk from each LOD's measured error (`terrain.ron` `screen_error`: 1 px at
-  1440p / 60 deg; `heightfield::lod_interior_error`, `chunk::chunk_lod_distances`).
+- Terrain LOD hand-overs are per chunk from each LOD's measured error (`terrain.ron` `screen_error`: 2 px at
+  1440p / 60 deg (COORD 2026-12-10), `error_quantile` 1 = largest error or e.g. 0.95;
+  `heightfield::lod_interior_error_quantile`, `chunk::chunk_lod_distances`).
 - Foliage (`sdk/foliage`, `bevy_grass` 0.20.6): `GrassCover { heightmap, density }` -> one `GrassField` over the
   terrain (normalised R16 copy of the heights, density mask R = density / G = height from `terrain_bake`), preset +
-  quality tier in `assets/config/foliage.ron`. Spawned by the region scene from the manifest's
+  quality tier + blade colours (matched to the terrain's grass layer) in `assets/config/foliage.ron`. Spawned by the
+  region scene from the manifest's
   `terrain.grass_density` (no grass within 8-12 m of a pad, the lake, roads). The sky's `Sun` gets `GrassSun`
   (grass follows the sun, not the moon). Trees / rocks scatter: planned.
 - Terrain LOD hand-overs and texture readiness are computed off the main thread / before the build
@@ -275,8 +279,9 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 - Dev (`--features dev`, `scene/world/dev/`): `SENTINEL_TERRAIN_TEST=1` ("Entering the world" goes to the test
   region through the normal region path: its terrain + sky; render diagnostics + a perf log line every 2 s),
   `SENTINEL_TIME_OF_DAY=<0..24>` (freezes the sky's time of day, wins over the clock), `SENTINEL_TIME_SCALE=<x>`
-  (clock speed), `SENTINEL_UNLOCK_ALL=1` (unlock cheat for every region on the first arrival). Camera spots: see
-  Camera.
+  (clock speed), `SENTINEL_UNLOCK_ALL=1` (unlock cheat for every region on the first arrival),
+  `SENTINEL_TERRAIN_SSE=<px>[,<quantile>]` and `SENTINEL_GRASS_BLADE=<r,g,b,r,g,b,occlusion>` (override the terrain
+  LOD rule / grass blade colours for comparison captures). Camera spots: see Camera.
   E.g. `SENTINEL_AUTO_CONTINUE_SECS=1 SENTINEL_AUTO_READY_SECS=1 SENTINEL_TERRAIN_TEST=1 SENTINEL_CAMERA_SPOT=0
   cargo run --features dev`.
 
@@ -378,7 +383,9 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   to 15 m, LOD3 4.6 k beyond; shadow proxy 5.4 k, sloppy simplifier), base glb meshes hidden; the shadow proxy is on
   render layer 7 (cameras: 0; shadow-casting lights get 7 added). Regenerate after every rig re-export:
   `cargo run -p mesh_lod --release -- sentinel` (`cargo test -p mesh_lod` fails while stale).
-  Dev `SENTINEL_PLAYER_LOD=off|<n>`.
+  Dev `SENTINEL_PLAYER_LOD=off|<n>`. Visor glow (doc 07): `player_lod.ron` `visor` puts the visor mask
+  (`Body/textures/Image_0_visor_mask.png`) as emissive texture on the LOD materials that use the original head atlas
+  (`Material.001`), emissive 4 x red, `emissive_exposure_weight` 0.15.
 - Configs (embedded, validated, `DataError<T>` + fallback): `assets/config/controller.ron` (`ControllerTuning`:
   physics rate, capsule, speeds, jump, crouch, settle) and `assets/config/character.ron` (`CharacterTuning`).
 - Dev (`--features dev`, `scene/characters/player/dev.rs`): `SENTINEL_AUTOWALK=idle:2,walk:3,sprint:2,jump:1,...`,

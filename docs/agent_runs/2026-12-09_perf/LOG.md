@@ -322,3 +322,32 @@ spot 0 2.72 -> 3.39, orbit 1.76 -> 2.40 (noise of +-0.7 ms). Capture at the home
 player shadow intact). Not yet a clean number: needs a quiet GPU. Further options if terrain stays over budget:
 a 2 px rule (halves the LOD 0 radius), or an RMS/percentile error metric instead of the max (sharp road and erosion
 edges dominate the max).
+
+## Round 3 (after merging infra/integration 9a0fa01)
+
+- R3-1 (F's review, merge blocker): the TerrainBuild stage now starts with the target region only when that
+  region's manifest is loaded AND is the current load target (`handles::region::loaded_target_region`); otherwise
+  (invalid catalog skipped into the fallback level, skipped manifest) the gate has nothing to build and the stage
+  completes at once (info log). Prebuilt-root status is matched by region (a stale root never completes a stage).
+  `region_terrain` is skippable like the other "Entering the world" region stages. Tests: loading
+  `terrain_build_stage_without_a_region_completes_at_once`; the e2e `an_invalid_catalog_can_be_skipped_into_the_fallback_level`
+  runs through the stage unchanged (fallback level reached); e2e `flow_save_app` answers ground requests with a
+  ready root (stand-in for the region scene), so every e2e flow also runs through the stage.
+- Terrain rule (COORD): `screen_error` 2 px @ 1440p; new `error_quantile` (1 = max, 0.95 = p95;
+  `heightfield::lod_interior_error_quantile`); dev `SENTINEL_TERRAIN_SSE=<px>[,<q>]` for the comparison captures.
+- Reservoir banks: recipe `lake.bank_max_deg` 35 / `bank_reach_m` 60: `water::bank` caps ground near the shore and
+  `water::limit_banks` (after erosion, lowers only; eases to 80 deg away from the shore and near the dam) removes
+  the cut walls. Report `lake_bank_max_deg` (3-40 m outside the shore, away from the dam) 65 -> **37.7 deg** (hard
+  limit 40); 14.0 % of cells > 45 deg (was 14.3), walkable 1.81 km2, roads unchanged, leaks 0, hash ae1531c1a4605f21;
+  lake_water_01 y 245.5 -> 242.1.
+- Pad glow: placeholder glow strengths were in "physical" thousands but StandardMaterial's default
+  emissive_exposure_weight 0 adds emissive after exposure, so 8000 = 8000 x white (the flare). Now screen units:
+  pad 0.9, sites 0.3-1.2, nodes 0.8.
+- Water ablation group (`ContentGroup::Water`, perf_budget water item).
+- Visor glow in game (doc 07): `player_lod.ron` `visor` (materials ["Material.001"] = the LOD material whose base
+  colour is Body/textures/Image_0.jpg, verified byte-identical in the LOD glb), emissive 4 x (1, 0.1, 0.06), exposure
+  weight 0.15, mask texture from the `visor_glow` stage.
+- Grass: foliage.ron `blade` colours (root = terrain grass layer, tip lighter, occlusion 0.25) over MEADOW; dev
+  `SENTINEL_GRASS_BLADE` for before/after captures.
+- Sentinel_Lod.glb regenerated for the d3fe68e rig export (the stale-LOD test failed after the merge).
+- R2-6: rig busy (R, pelvis round 3): dedupe command posted to R, not run.

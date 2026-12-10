@@ -52,6 +52,8 @@ pub enum ContentGroup {
     PlayerBody,
     /// Grass fields (and later trees / rocks).
     Foliage,
+    /// Lake and river surfaces.
+    Water,
 }
 
 /// One item of the GPU split.
@@ -230,6 +232,7 @@ mod tests {
         let ablated = |name: &str| budget.gpu.iter().find(|item| item.name == name).and_then(|item| item.ablate);
         assert_eq!(ablated("terrain"), Some(ContentGroup::Terrain));
         assert_eq!(ablated("grass_trees_rocks"), Some(ContentGroup::Foliage));
+        assert_eq!(ablated("water"), Some(ContentGroup::Water));
         assert_eq!(ablated("structures_props_characters"), Some(ContentGroup::PlayerBody));
     }
 

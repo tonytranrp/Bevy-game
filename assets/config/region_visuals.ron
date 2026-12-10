@@ -1,8 +1,9 @@
 // Region presentation tuning (scene/world/regions). Embedded at compile time: rebuild after editing.
 // Schema: src/scene/world/regions/config.rs. Invalid file -> error logged, built-in fallback used.
 // Every shape here is a PLACEHOLDER for the real models (energy sites, pads, nodes, stations).
-// Colours: sRGB 0..1. Roughness 0..1. Glow = emissive x emissive_strength in the sky's physical light units
-// (daylight exposure is EV100 13.5, so a glow visible by day needs thousands). Distances in metres.
+// Colours: sRGB 0..1. Roughness 0..1. Glow = emissive x emissive_strength, added AFTER the camera exposure
+// (StandardMaterial emissive_exposure_weight 0): 1.0 = full white on screen at any time of day, so values
+// above ~1.5 bloom into a flare (the old 8000 "physical" values did). Distances in metres.
 (
     version: 1,
     // Teleport pads: a flat disc; grey while locked, glowing blue once unlocked.
@@ -10,7 +11,7 @@
         radius_m: 1.5,
         thickness_m: 0.2,
         locked: (color: (0.36, 0.37, 0.40), roughness: 0.6, emissive: (0.0, 0.0, 0.0), emissive_strength: 0.0),
-        unlocked: (color: (0.20, 0.55, 0.85), roughness: 0.6, emissive: (0.30, 0.75, 1.0), emissive_strength: 8000.0),
+        unlocked: (color: (0.20, 0.55, 0.85), roughness: 0.6, emissive: (0.30, 0.75, 1.0), emissive_strength: 0.9),
     ),
     // Standing on a pad: within radius_m horizontally and between below_m under and above_m over the pad's
     // origin. It fires once, and again only after leaving by rearm_margin_m more. TUNING.
@@ -19,14 +20,14 @@
     site: (
         size_m: (8.0, 6.0, 8.0),
         broken: (color: (0.35, 0.18, 0.12), roughness: 0.6, emissive: (0.0, 0.0, 0.0), emissive_strength: 0.0),
-        repairing: (color: (0.75, 0.55, 0.15), roughness: 0.6, emissive: (1.0, 0.65, 0.1), emissive_strength: 2000.0),
-        repaired: (color: (0.55, 0.60, 0.62), roughness: 0.6, emissive: (0.6, 0.9, 1.0), emissive_strength: 1000.0),
-        powered: (color: (0.25, 0.70, 0.35), roughness: 0.6, emissive: (0.4, 1.0, 0.5), emissive_strength: 12000.0),
+        repairing: (color: (0.75, 0.55, 0.15), roughness: 0.6, emissive: (1.0, 0.65, 0.1), emissive_strength: 0.6),
+        repaired: (color: (0.55, 0.60, 0.62), roughness: 0.6, emissive: (0.6, 0.9, 1.0), emissive_strength: 0.3),
+        powered: (color: (0.25, 0.70, 0.35), roughness: 0.6, emissive: (0.4, 1.0, 0.5), emissive_strength: 1.2),
     ),
     // Resource nodes: a ball, bright while it can be gathered, dark while it waits for its respawn.
     node: (
         radius_m: 0.6,
-        available: (color: (0.85, 0.80, 0.30), roughness: 0.6, emissive: (1.0, 0.9, 0.3), emissive_strength: 4000.0),
+        available: (color: (0.85, 0.80, 0.30), roughness: 0.6, emissive: (1.0, 0.9, 0.3), emissive_strength: 0.8),
         depleted: (color: (0.20, 0.20, 0.20), roughness: 0.6, emissive: (0.0, 0.0, 0.0), emissive_strength: 0.0),
     ),
     // Refining stations: a bench-sized block.

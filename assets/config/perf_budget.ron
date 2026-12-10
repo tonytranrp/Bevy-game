@@ -30,7 +30,7 @@
         (name: "grass_trees_rocks", limit_ms: 4.5, passes: [], ablate: Some(Foliage)),
         // Characters only so far (the player body, its shadow proxy included); structures and props later.
         (name: "structures_props_characters", limit_ms: 2.5, passes: [], ablate: Some(PlayerBody)),
-        (name: "water", limit_ms: 1.0, passes: []),
+        (name: "water", limit_ms: 1.0, passes: [], ablate: Some(Water)),
         (name: "sky_fog_volumetrics", limit_ms: 1.5, passes: ["atmosphere", "sky", "fog", "volumetric"]),
         (name: "post_and_ui", limit_ms: 1.5, passes: ["tonemap", "bloom", "taa", "smaa", "fxaa", "upscal", "ui", "dof", "contrast"]),
     ],
