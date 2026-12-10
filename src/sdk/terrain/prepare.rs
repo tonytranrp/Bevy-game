@@ -20,7 +20,7 @@ use super::config::{LOD_COUNT, ScreenErrorTuning};
 use super::heightmap::Heightmap;
 use super::material::TerrainTextures;
 use crate::utils::math::cast::u32_to_f32;
-use crate::utils::math::heightfield::{ChunkLayout, lod_interior_error};
+use crate::utils::math::heightfield::{ChunkLayout, lod_interior_error_quantile};
 
 /// On a terrain root whose textures partly failed: which ones were dropped (for a player toast).
 #[derive(Component, Debug, Clone, PartialEq, Eq)]
@@ -113,7 +113,8 @@ pub fn chunk_ranges(
                 let first = layout.chunk_first_sample(cx, cz);
                 let errors: [f32; LOD_COUNT - 1] = std::array::from_fn(|level| {
                     let stride = strides.get(level + 1).copied().unwrap_or(1);
-                    lod_interior_error(map.heights(), map.samples(), first, layout.chunk_cells, stride)
+                    let (cells, q) = (layout.chunk_cells, target.error_quantile);
+                    lod_interior_error_quantile(map.heights(), map.samples(), first, cells, stride, q)
                 });
                 let horizontal = u32_to_f32(layout.chunk_cells) * map.spacing() * std::f32::consts::FRAC_1_SQRT_2;
                 let (low, high) = chunk_relief(map.heights(), map.samples(), first, layout.chunk_cells);

@@ -104,6 +104,14 @@ pub struct ScreenErrorTuning {
     pub vfov_deg: f32,
     /// No hand-over closer than this (m from the chunk centre; keep LOD 0 on the chunk under the camera).
     pub min_distance_m: f32,
+    /// Which error of a chunk's samples counts: 1 = the largest, 0.95 = the 95th percentile (ignores the
+    /// sharpest 5 %: road cuts, erosion channels). 0.5..=1.
+    #[serde(default = "one")]
+    pub error_quantile: f32,
+}
+
+fn one() -> f32 {
+    1.0
 }
 
 impl ScreenErrorTuning {
@@ -210,10 +218,11 @@ impl TerrainTuning {
                 && sse.screen_height_px >= 1.0
                 && (1.0..=170.0).contains(&sse.vfov_deg)
                 && sse.min_distance_m.is_finite()
-                && sse.min_distance_m >= 0.0;
+                && sse.min_distance_m >= 0.0
+                && (0.5..=1.0).contains(&sse.error_quantile);
             if !ok {
                 return Err(bad(
-                    "screen_error: max_error_px > 0, screen_height_px >= 1, vfov_deg 1..=170, min_distance_m >= 0",
+                    "screen_error: max_error_px > 0, screen_height_px >= 1, vfov_deg 1..=170, min_distance_m >= 0,                      error_quantile 0.5..=1",
                 ));
             }
         }

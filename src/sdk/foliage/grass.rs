@@ -57,6 +57,27 @@ pub struct FoliageTuning {
     /// A `bevy_grass` preset name (`GrassStyle::preset`), e.g. `WILDFLOWER_MEADOW`.
     pub grass_preset: String,
     pub tier: GrassTier,
+    /// Blade colours over the preset's (sRGB 0..1), to match the terrain's grass layer. `None` = the preset's.
+    #[serde(default)]
+    pub blade: Option<BladeColors>,
+}
+
+/// Blade colour overrides.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct BladeColors {
+    pub root: [f32; 3],
+    pub tip: [f32; 3],
+    /// How much darker the roots are (0 none .. 1 black).
+    pub root_occlusion: f32,
+}
+
+impl BladeColors {
+    /// Pure: `style` with these colours.
+    pub fn apply(self, style: &mut GrassStyle) {
+        style.blade.root_color = Color::srgb(self.root[0], self.root[1], self.root[2]);
+        style.blade.tip_color = Color::srgb(self.tip[0], self.tip[1], self.tip[2]);
+        style.blade.root_occlusion = self.root_occlusion;
+    }
 }
 
 impl FoliageTuning {
@@ -66,6 +87,12 @@ impl FoliageTuning {
         }
         if GrassStyle::preset(&self.grass_preset).is_none() {
             return Err(format!("grass_preset {:?} is not a bevy_grass preset", self.grass_preset));
+        }
+        if let Some(blade) = self.blade {
+            let unit = |value: f32| (0.0..=1.0).contains(&value);
+            if !(blade.root.iter().chain(&blade.tip).all(|c| unit(*c)) && unit(blade.root_occlusion)) {
+                return Err("blade colours and root_occlusion must be 0..=1".to_owned());
+            }
         }
         Ok(())
     }
@@ -106,7 +133,10 @@ pub fn build_grass(
     let Some(tuning) = tuning else { return };
     for (root, cover) in &pending {
         let Some(map) = maps.get(&cover.heightmap) else { continue };
-        let Some(style) = GrassStyle::preset(&tuning.grass_preset) else { continue };
+        let Some(mut style) = GrassStyle::preset(&tuning.grass_preset) else { continue };
+        if let Some(blade) = tuning.blade {
+            blade.apply(&mut style);
+        }
         let (image, low, range) = height_image(map.samples(), map.heights());
         commands.spawn((
             Name::new("Grass"),
