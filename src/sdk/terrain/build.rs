@@ -13,7 +13,8 @@
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 
-use bevy::camera::visibility::VisibilityRange;
+use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
 use bevy::tasks::futures::check_ready;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
@@ -27,10 +28,31 @@ use super::heightmap::Heightmap;
 use super::holes::HoleMask;
 use super::material::{TerrainMaterial, terrain_material};
 use super::mesh::{
-    ChunkBuildInput, ChunkJob, ChunkMeshData, UploadBudget, build_chunk_mesh, free_task_slots, order_jobs,
+    ChunkBuildInput, ChunkJob, ChunkMeshData, UploadBudget, build_chunk_mesh, build_shadow_proxy, free_task_slots,
+    order_jobs,
 };
 use super::prepare::{TerrainTextureFallback, chunk_ranges, settle_textures, texture_state};
 use crate::utils::math::heightfield::ChunkLayout;
+
+/// A chunk's shadow-only caster (`TerrainTuning::shadow_proxy`).
+#[derive(Component, Debug, Clone, Copy)]
+pub struct TerrainShadowProxy;
+
+/// Directional lights also render the shadow-proxy layer (cameras never do), so proxies cast and stay unseen.
+pub fn add_shadow_layer_to_lights(
+    mut commands: Commands,
+    tuning: Res<TerrainTuning>,
+    lights: Query<(Entity, Option<&RenderLayers>), With<DirectionalLight>>,
+) {
+    let Some(proxy) = tuning.shadow_proxy else { return };
+    let layer = usize::from(proxy.layer);
+    for (light, layers) in &lights {
+        let layers = layers.cloned().unwrap_or_default();
+        if !layers.intersects(&RenderLayers::layer(layer)) {
+            commands.entity(light).insert(layers.with(layer));
+        }
+    }
+}
 
 /// The terrain build systems (in `Update`). Order game systems that need a ready terrain
 /// after this set, or simply wait for [`TerrainReady`].
@@ -88,7 +110,7 @@ impl TerrainBuild {
 pub fn plugin(app: &mut App) {
     app.add_systems(
         Update,
-        (begin_terrain_builds, start_mesh_tasks, poll_terrain_tasks, upload_chunk_meshes)
+        (add_shadow_layer_to_lights, begin_terrain_builds, start_mesh_tasks, poll_terrain_tasks, upload_chunk_meshes)
             .chain()
             .in_set(TerrainSystems),
     );
@@ -195,7 +217,11 @@ pub fn begin_terrain_builds(
                 ))
                 .id();
             for (lod, &stride) in (0u8..).zip(strides.iter()) {
-                jobs.push(ChunkJob { chunk, coord, lod, stride, origin: chunk_origin });
+                jobs.push(ChunkJob { chunk, coord, lod, stride, origin: chunk_origin, shadow: false });
+            }
+            if let Some(proxy) = tuning.shadow_proxy {
+                let stride = strides.get(usize::from(proxy.lod)).copied().unwrap_or(1);
+                jobs.push(ChunkJob { chunk, coord, lod: proxy.lod, stride, origin: chunk_origin, shadow: true });
             }
         }
         let target = if desc.lod_distances_m.is_none() { tuning.screen_error } else { None };
@@ -247,8 +273,13 @@ pub fn start_mesh_tasks(mut builds: Query<&mut TerrainBuild>) {
         for _ in 0..slots {
             let Some(job) = build.pending.pop_front() else { break };
             let input = build.input.clone();
-            let task = AsyncComputeTaskPool::get()
-                .spawn(async move { build_chunk_mesh(&input, job.coord, job.stride, job.origin) });
+            let task = AsyncComputeTaskPool::get().spawn(async move {
+                if job.shadow {
+                    build_shadow_proxy(&input, job.coord, job.stride, job.origin)
+                } else {
+                    build_chunk_mesh(&input, job.coord, job.stride, job.origin)
+                }
+            });
             build.running.push((job, task));
         }
     }
@@ -319,6 +350,19 @@ pub fn upload_chunk_meshes(
                     continue;
                 }
             };
+            if job.shadow {
+                let layer = tuning.shadow_proxy.map_or(0, |proxy| usize::from(proxy.layer));
+                commands.spawn((
+                    Name::new("Shadow proxy"),
+                    TerrainShadowProxy,
+                    Mesh3d(meshes.add(mesh)),
+                    MeshMaterial3d(data.material.clone()),
+                    RenderLayers::layer(layer),
+                    Transform::default(),
+                    ChildOf(job.chunk),
+                ));
+                continue;
+            }
             let Some(range) = build
                 .ranges
                 .as_ref()
@@ -328,7 +372,7 @@ pub fn upload_chunk_meshes(
             else {
                 continue;
             };
-            commands.spawn((
+            let mut lod = commands.spawn((
                 Name::new(format!("LOD {}", job.lod)),
                 TerrainLod { level: job.lod },
                 Mesh3d(meshes.add(mesh)),
@@ -337,6 +381,9 @@ pub fn upload_chunk_meshes(
                 Transform::default(),
                 ChildOf(job.chunk),
             ));
+            if tuning.shadow_proxy.is_some() {
+                lod.insert(NotShadowCaster);
+            }
         }
         let idle = build.pending.is_empty()
             && build.running.is_empty()

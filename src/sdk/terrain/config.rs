@@ -78,8 +78,21 @@ pub struct TerrainTuning {
     /// `lod_distances_m` for every chunk).
     #[serde(default)]
     pub screen_error: Option<ScreenErrorTuning>,
+    /// Sun shadows from a coarse copy of each chunk on a shadow-only render layer instead of the visible LODs
+    /// (`None` = the visible LODs cast).
+    #[serde(default)]
+    pub shadow_proxy: Option<ShadowProxyTuning>,
     /// Splat material.
     pub material: MaterialTuning,
+}
+
+/// Terrain shadow casters: chunk LOD `lod` (index into `lod_vertices`), lowered by its own worst error so it
+/// never shadows the visible surface it stands for, drawn only into shadow maps (render layer `layer`, which
+/// directional lights get added; cameras stay on layer 0).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+pub struct ShadowProxyTuning {
+    pub lod: u8,
+    pub layer: u8,
 }
 
 /// Screen-space error target: a LOD may show once its geometric error projects to at most `max_error_px`
@@ -204,6 +217,11 @@ impl TerrainTuning {
                 ));
             }
         }
+        if let Some(proxy) = self.shadow_proxy
+            && (usize::from(proxy.lod) >= LOD_COUNT || proxy.layer == 0)
+        {
+            return Err(bad("shadow_proxy: lod must name a LOD (0..=3) and layer must not be 0 (the cameras' layer)"));
+        }
         self.material.validate()
     }
 
@@ -220,6 +238,7 @@ impl TerrainTuning {
             upload_budget_bytes_per_frame: 4 * 1024 * 1024,
             max_tasks_in_flight: 4,
             screen_error: None,
+            shadow_proxy: None,
             material: MaterialTuning {
                 triplanar_slope_deg: (32.0, 48.0),
                 height_blend_depth: 0.0,

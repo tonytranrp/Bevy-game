@@ -234,7 +234,9 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
 - Terrain: spawn `TerrainDesc::new(asset_server.load("Regions/<R>/terrain/heightmap.r16"))` on a new entity
   (requires `TerrainRoot`; root scale 1, translation/yaw ok; options: size override, layers, textures, holes,
   collider, LOD distances). The build runs on `AsyncComputeTaskPool` (`TerrainSystems` in `Update`): 128-cell chunks
-  (`TerrainChunk`), 4 LOD children each (`TerrainLod`, `VisibilityRange`, skirts sized to the worst LOD crack),
+  (`TerrainChunk`), 4 LOD children each (`TerrainLod`, `VisibilityRange`, skirts sized to the worst LOD crack;
+  with `terrain.ron` `shadow_proxy` they cast no shadows: a `TerrainShadowProxy` child (LOD 1 lowered by its error,
+  shadow-only render layer 7, added to directional lights) casts instead),
   meshes uploaded within a per-frame byte budget, Rapier heightfield (`FIX_INTERNAL_EDGES`, holes = removed
   cells) on the root. Status: `TerrainBuildProgress`, then `TerrainReady` (or `TerrainFailed`). Heights:
   `TerrainQuery` (`height_at`, `normal_at`, `is_inside`, `sample`) = LOD 0 mesh = collider (one cell split,
