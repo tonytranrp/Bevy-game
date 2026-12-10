@@ -27,6 +27,12 @@ use super::apply::apply_profile_to_all_actions;
 use super::bindings::button_actions;
 use super::rebind::BindingProfile;
 
+/// The same bindings in any order (a rebind back to the default may list them in another order; that is
+/// still the default and must not be stored).
+fn same_bindings(a: &[Binding], b: &[Binding]) -> bool {
+    a.len() == b.len() && a.iter().all(|binding| b.contains(binding)) && b.iter().all(|binding| a.contains(binding))
+}
+
 /// The persisted rebinds.
 pub struct InputBindingsSection;
 
@@ -44,7 +50,9 @@ impl InputBindingsV1 {
         let rebound = profile
             .actions
             .iter()
-            .filter(|(id, bindings)| defaults.actions.get(id.as_str()) != Some(*bindings))
+            .filter(|(id, bindings)| {
+                defaults.actions.get(id.as_str()).is_none_or(|default| !same_bindings(default, bindings))
+            })
             .map(|(id, bindings)| (id.clone(), bindings.clone()))
             .collect();
         Self { rebound }
@@ -79,6 +87,13 @@ impl InputBindingsV1 {
         profile.actions.extend(self.rebound.iter().map(|(id, bindings)| (id.clone(), bindings.clone())));
         profile
     }
+}
+
+/// A list of bindings as the RON value `ChangeSettingRequested { key: "input_bindings.<action>" }` takes (tests;
+/// `ron` stays inside `sdk`).
+#[cfg(test)]
+pub fn bindings_ron(bindings: &[Binding]) -> String {
+    ron::to_string(bindings).unwrap_or_default()
 }
 
 impl SettingsSection for InputBindingsSection {
@@ -131,6 +146,12 @@ mod tests {
         let rebound = defaults.rebind("gameplay.jump", change).expect("allowed");
         let stored = InputBindingsV1::from_profile(&rebound);
         assert_eq!(stored.rebound.keys().collect::<Vec<_>>(), ["gameplay.jump"]);
+        // The defaults in another order are still the defaults: nothing to store.
+        let mut reordered = defaults.clone();
+        if let Some(bindings) = reordered.actions.get_mut("gameplay.jump") {
+            bindings.reverse();
+        }
+        assert!(InputBindingsV1::from_profile(&reordered).rebound.is_empty());
         let text = ron::to_string(&stored).expect("serialises");
         let back: InputBindingsV1 = ron::from_str(&text).expect("parses");
         assert_eq!(back.to_profile(), rebound);
