@@ -7,8 +7,10 @@
 //! - `SENTINEL_AUTO_EXIT_SECS=<s>`: quit `s` real seconds after the first region arrival, once no save or load is
 //!   running.
 //! - `SENTINEL_CONTINUE=1`: "Play = continue the newest save" as in release builds (`slots.rs`). Without it a dev
-//!   run always starts a new game at the start region (automated runs stay reproducible); its autosaves still
-//!   never touch another game's slot.
+//!   run starts at the start region with a new world (automated runs stay reproducible) but keeps the newest
+//!   save's game id (review R2-2), so its autosaves reuse that one slot instead of taking a new slot per run (four
+//!   dev runs used to fill every slot, after which no autosave worked). Point `SENTINEL_DATA_DIR` at a scratch
+//!   folder to keep dev saves away from a release build's.
 //!
 //! Every `GameSaved` / `GameLoaded` logs a one-line world summary (clock, weather, unlocks, sites, inventory,
 //! player spot) so two runs can be compared.
@@ -65,10 +67,35 @@ pub(super) fn plugin(app: &mut App) {
     let continue_wanted = env_number::<u8>(CONTINUE) == Some(1);
     if let Some(mut session) = app.world_mut().get_resource_mut::<super::slots::SaveSession>() {
         session.continue_pending = continue_wanted;
+        session.keep_newest_id = !continue_wanted;
     }
     // Before the save orders are handled, so an automatic load is never raced by the arrival autosave.
     app.insert_resource(dev)
         .add_systems(Update, (drive_dev_saves.before(super::requests::handle_load_requests), log_summary));
+    app.add_systems(Update, adopt_newest_game_id.before(super::requests::handle_save_requests));
+}
+
+/// Dev runs without `SENTINEL_CONTINUE`: once the slots are scanned, play on under the newest save's game id (see
+/// the module doc). Once per session; never after a load or an arrival.
+fn adopt_newest_game_id(
+    directory: Res<super::slots::SlotDirectory>,
+    gate: Res<super::autosave::AutosaveGate>,
+    mut session: ResMut<super::slots::SaveSession>,
+    mut done: Local<bool>,
+) {
+    if !session.keep_newest_id || *done || directory.is_scanning() {
+        return;
+    }
+    let Some(owners) = directory.owners() else { return };
+    *done = true;
+    if gate.loaded || gate.arrivals > 0 || session.continued_from.is_some() {
+        return;
+    }
+    let newest = super::slots::newest_save(owners).and_then(|slot| owners.get(usize::try_from(slot).ok()?));
+    if let Some(crate::sdk::save::dto::game::SlotOwner::Game { game_id, .. }) = newest {
+        info!("dev saves: new world, kept the newest save's game id {game_id}");
+        session.adopt(*game_id);
+    }
 }
 
 fn drive_dev_saves(

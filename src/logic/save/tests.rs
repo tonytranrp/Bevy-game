@@ -8,8 +8,8 @@ use bevy::prelude::*;
 
 use crate::events::messages::player::PlacePlayerRequested;
 use crate::events::messages::save::{
-    AutosaveRequested, GameLoaded, GameSaved, LoadGameRequested, LoadRefused, SaveGameRequested, SaveRefusal,
-    SaveRefused,
+    AutosaveRefused, AutosaveRequested, GameLoaded, GameSaved, LoadGameRequested, LoadRefused, SaveGameRequested,
+    SaveRefusal, SaveRefused,
 };
 use crate::logic::chemistry::Inventory;
 use crate::logic::player::Player;
@@ -37,6 +37,8 @@ fn save_app(folder: &Path) -> App {
     let mut policy = app.world_mut().resource_mut::<SavePolicy>();
     policy.autosave_on_region_entry = false;
     policy.autosave_interval_secs = 0.0;
+    // Dev builds keep the newest save's game id; tests choose it themselves.
+    app.world_mut().resource_mut::<SaveSession>().keep_newest_id = false;
     app.update();
     // The startup scan of the slots (who owns which) has finished.
     settle(&mut app);
@@ -379,10 +381,10 @@ fn autosaves_are_refused_when_every_slot_holds_another_game() {
     b.world_mut().resource_mut::<SaveSession>().continue_pending = false;
     in_game_with_player(&mut b, Transform::default());
     settle(&mut b);
-    let mut refused = MessageCursor::<SaveRefused>::default();
+    let mut refused = MessageCursor::<AutosaveRefused>::default();
     send(&mut b, AutosaveRequested);
     settle(&mut b);
-    assert_eq!(drain(&b, &mut refused), vec![SaveRefused { slot: 0, reason: SaveRefusal::NoFreeSlot }]);
+    assert_eq!(drain(&b, &mut refused), vec![AutosaveRefused { reason: SaveRefusal::NoFreeSlot }]);
     let slot_0 = decode(&std::fs::read(dir.path().join("slot_0.sav")).expect("slot 0")).expect("valid");
     assert_eq!(slot_0.game_id, game_a.game_id);
 
@@ -391,7 +393,7 @@ fn autosaves_are_refused_when_every_slot_holds_another_game() {
     c.world_mut().resource_mut::<SaveSession>().continue_pending = false;
     c.world_mut().resource_mut::<SaveSession>().autosave_slot = Some(0);
     in_game_with_player(&mut c, Transform::default());
-    let mut refused = MessageCursor::<SaveRefused>::default();
+    let mut refused = MessageCursor::<AutosaveRefused>::default();
     send(&mut c, AutosaveRequested);
     // The refusal starts a rescan: collect the facts frame by frame (messages live two frames).
     let mut facts = Vec::new();
@@ -404,7 +406,7 @@ fn autosaves_are_refused_when_every_slot_holds_another_game() {
         }
         std::thread::yield_now();
     }
-    assert_eq!(facts, vec![SaveRefused { slot: 0, reason: SaveRefusal::OtherGame }]);
+    assert_eq!(facts, vec![AutosaveRefused { reason: SaveRefusal::OtherGame }]);
     let slot_0 = decode(&std::fs::read(dir.path().join("slot_0.sav")).expect("slot 0")).expect("valid");
     assert_eq!(slot_0.game_id, game_a.game_id, "still game A");
 }
@@ -534,4 +536,22 @@ fn new_game_after_continue_starts_over_and_reuses_the_oldest_slot() {
     send(&mut b, NewGameRequested);
     b.update();
     assert_eq!(drain(&b, &mut refused), vec![NewGameRefused { reason: SaveRefusal::NotNow }], "only in the menu");
+}
+
+/// Review R2-2: a dev run without `SENTINEL_CONTINUE` keeps the newest save's game id, so its autosaves reuse
+/// that slot instead of taking a new slot every run.
+#[cfg(feature = "dev")]
+#[test]
+fn dev_runs_keep_the_newest_game_id() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let game_a = previous_game(dir.path());
+    let mut dev = save_app(dir.path());
+    dev.world_mut().resource_mut::<SaveSession>().keep_newest_id = true;
+    dev.update();
+    assert_eq!(dev.world().resource::<SaveSession>().game_id, game_a.game_id);
+    let mut saved = MessageCursor::<GameSaved>::default();
+    in_game_with_player(&mut dev, Transform::default());
+    send(&mut dev, AutosaveRequested);
+    settle(&mut dev);
+    assert_eq!(drain(&dev, &mut saved).iter().map(|fact| fact.slot).collect::<Vec<_>>(), vec![0]);
 }

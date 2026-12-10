@@ -154,3 +154,28 @@ Cargo: `CARGO_TARGET_DIR=<main checkout>/target`, `CARGO_BUILD_JOBS=6`.
 - Test: new_game_after_continue_starts_over_and_reuses_the_oldest_slot (continue newest slot 0 -> NEW GAME ->
   empty world, no resume point -> autosave goes to the oldest slot 2, slot 0 untouched -> refused in game).
 - Note: input_bindings per-action salvage (COORD's "first" item) is already in 2f75317.
+
+## 2026-12-09T20:10-23:30 e2e tests (COORD: travel round trip + save/load in a new region, rebind round trip)
+- 1cbe251 hub Continue / New game committed (gates green). DONE posted.
+- New `logic/save/e2e_tests.rs`: the real loading runner + app flow (shipped plan, Boot trimmed like the world
+  tests): test_region -> travel -> Verdant Valley -> walk + item -> save -> travel back -> load -> "Entering
+  Verdant Valley" -> placement at the saved spot, inventory + unlocks restored -> menu -> quit -> new launch
+  -> continue -> Play -> "Entering the world" -> same spot.
+- Settings: `rebind_round_trips_through_restarts` (rebind -> restart -> rebind back to the default -> restart ->
+  defaults; ChangeSettingRequested `input_bindings.gameplay.crouch` -> restart keeps it).
+- Finding R9 (from that test): rebinding an action back to its default keys stored it anyway, because
+  `InputBindingsV1::from_profile` compared binding lists by order ([South, Space] vs [Space, South]); the
+  action then never got later default changes. Fix: compare as sets (`same_bindings`); unit test added.
+- Test bug fixed: a fact drained after extra frames was gone (messages live two frames); the e2e test checks the
+  slot file instead.
+
+## 2026-12-09T23:35 review_phase2 R2-2, R2-3 (COORD ASSIGN 21:33); R2-7 was already done in 1cbe251
+- R2-2: (a) dev runs without SENTINEL_CONTINUE keep the newest save's GameId (`SaveSession.keep_newest_id`, set
+  by dev.rs; `adopt_newest_game_id` once after the scan, never after a load/arrival): new world, one slot for
+  all dev runs. (b) Autosave refusals are a slot-less fact `AutosaveRefused { reason }` (handler-side, also for
+  write-time `OtherGame`); toast "Autosave off: <reason>" once per reason until a save succeeds
+  (`feedback::autosave_refusal_is_new`). Tests: autosave refusal tests now on AutosaveRefused;
+  dev_runs_keep_the_newest_game_id (dev feature); feedback dedupe unit test.
+- R2-3: `SaveSystems` set on the save chain; `handle_flow_requests` runs `.after(SaveSystems)` and treats
+  `SaveSession.continue_pending` as loading (Play waits for the scan + decision + load). Test (e2e):
+  play_waits_for_the_continue_decision (MainMenu + PlayRequested in the same frame -> the saved region).

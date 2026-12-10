@@ -48,6 +48,7 @@ fn start_new_game(world: &mut World) {
         continue_pending: false,
         continued_from: None,
         explicit_new_game: true,
+        keep_newest_id: false,
     });
     info!("new game started");
     world.write_message(NewGameStarted);

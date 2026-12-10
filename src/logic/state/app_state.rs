@@ -4,8 +4,9 @@
 //! Entering the hub also picks its intro in the same frame: `HubIntro::Cinematic` after a
 //! hand-off screen (Boot, `exit: AwaitContinue`), `HubIntro::Ready` otherwise (return trip).
 //!
-//! Play waits while a save is being loaded (`logic/save`: "Play = continue the newest save" loads it in the
-//! menu), so the world is entered where the save was, never as a new game racing the load.
+//! Play waits while a save is being loaded or the "continue the newest save" decision is still pending (`logic/save`
+//! loads it in the menu once the slot scan is done), so the world is entered where the save was, never as a new
+//! game racing the scan or the load. Ordered after `SaveSystems`.
 
 use bevy::{prelude::*, state::state::StateTransitionEvent};
 
@@ -14,7 +15,8 @@ use crate::events::messages::{
     loading::LeaveLoadingRequested,
 };
 use crate::logic::loading::LoadingSystems;
-use crate::logic::save::SaveJobs;
+use crate::logic::save::slots::SaveSession;
+use crate::logic::save::{SaveJobs, SaveSystems};
 use crate::sdk::assets::plan::{LoadingPlan, LoadingScreenId, ScreenExit};
 use crate::sdk::input::CursorLock;
 use crate::sdk::schedule::{AppState, GameSet, HubIntro};
@@ -22,7 +24,8 @@ use crate::sdk::schedule::{AppState, GameSet, HubIntro};
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(
         Update,
-        (handle_flow_requests.after(LoadingSystems), report_app_state_changes).in_set(GameSet::Logic),
+        (handle_flow_requests.after(LoadingSystems).after(SaveSystems), report_app_state_changes)
+            .in_set(GameSet::Logic),
     )
     .add_systems(OnEnter(AppState::MainMenu), free_cursor);
 }
@@ -34,6 +37,7 @@ fn handle_flow_requests(
     mut leave: MessageReader<LeaveLoadingRequested>,
     loading_plan: Option<Res<LoadingPlan>>,
     save_jobs: Option<Res<SaveJobs>>,
+    save_session: Option<Res<SaveSession>>,
     state: Res<State<AppState>>,
     mut next: ResMut<NextState<AppState>>,
     mut intro: ResMut<NextState<HubIntro>>,
@@ -41,7 +45,9 @@ fn handle_flow_requests(
 ) {
     // A Play that arrives while a save loads is kept until the load ends (only in the menu).
     let asked = play.read().count() > 0 || *play_waiting;
-    let loading_save = save_jobs.is_some_and(|jobs| jobs.is_loading());
+    // A continue still to be decided (the slot scan runs) counts as loading: Play must not start a new game.
+    let deciding = save_session.is_some_and(|session| session.continue_pending);
+    let loading_save = save_jobs.is_some_and(|jobs| jobs.is_loading()) || deciding;
     *play_waiting = asked && loading_save && *state.get() == AppState::MainMenu;
     let wants_play = asked && !loading_save;
     let wants_menu = to_menu.read().count() > 0;

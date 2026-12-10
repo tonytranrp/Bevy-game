@@ -27,8 +27,8 @@ use bevy::tasks::{IoTaskPool, Task, block_on};
 use std::path::Path;
 
 use crate::events::messages::save::{
-    AutosaveRequested, GameLoaded, GameSaved, LoadGameRequested, LoadRefused, SaveGameRequested, SaveRefusal,
-    SaveRefused,
+    AutosaveRefused, AutosaveRequested, GameLoaded, GameSaved, LoadGameRequested, LoadRefused, SaveGameRequested,
+    SaveRefusal, SaveRefused,
 };
 use crate::sdk::save::dto::game::{
     GAME_KIND, GAME_MIGRATIONS, GameId, GameSaveV2, SlotOwner, decode_payload, encode, inspect_slot,
@@ -59,6 +59,8 @@ struct Accepted {
     slot: u32,
     /// Autosaves: write only if the slot is empty or holds this game.
     guard: Option<GameId>,
+    /// An autosave (refusals become `AutosaveRefused`, without a slot).
+    autosave: bool,
 }
 
 /// A captured save waiting for its slot (the newest bytes per slot).
@@ -66,6 +68,7 @@ struct Queued {
     slot: u32,
     game_id: GameId,
     guard: Option<GameId>,
+    autosave: bool,
     bytes: Vec<u8>,
 }
 
@@ -73,6 +76,7 @@ struct Queued {
 struct WriteJob {
     slot: u32,
     game_id: GameId,
+    autosave: bool,
     task: Task<Result<u64, SaveRefusal>>,
 }
 
@@ -150,21 +154,29 @@ pub(super) fn handle_save_requests(
     mut session: ResMut<SaveSession>,
     mut jobs: ResMut<SaveJobs>,
     mut refused: MessageWriter<SaveRefused>,
+    mut autosave_refused: MessageWriter<AutosaveRefused>,
 ) {
     let state = state_of(state.as_deref());
-    let mut accept = |slot: u32, guard: Option<GameId>, jobs: &mut SaveJobs| {
+    let mut accept = |slot: u32, guard: Option<GameId>, autosave: bool, jobs: &mut SaveJobs| {
         if let Some(reason) = save_refusal(slot, &policy, &root, state) {
-            refused.write(SaveRefused { slot, reason });
+            if autosave {
+                autosave_refused.write(AutosaveRefused { reason });
+            } else {
+                refused.write(SaveRefused { slot, reason });
+            }
             return;
         }
         match jobs.accepted.iter_mut().find(|accepted| accepted.slot == slot) {
             // A manual save of the same slot in the same frame drops the guard (same bytes, the player's choice).
-            Some(accepted) => accepted.guard = accepted.guard.and(guard),
-            None => jobs.accepted.push(Accepted { slot, guard }),
+            Some(accepted) => {
+                accepted.guard = accepted.guard.and(guard);
+                accepted.autosave &= autosave;
+            }
+            None => jobs.accepted.push(Accepted { slot, guard, autosave }),
         }
     };
     for request in requests.read() {
-        accept(request.slot, None, &mut jobs);
+        accept(request.slot, None, false, &mut jobs);
     }
     if autosaves.read().count() == 0 {
         return;
@@ -186,14 +198,14 @@ pub(super) fn handle_save_requests(
             .and_then(|owners| owners.get(usize::try_from(slot).unwrap_or(usize::MAX)))
             .is_some_and(|owner| matches!(owner, SlotOwner::Game { game_id, .. } if *game_id != game));
         let guard = if foreign && takeover { None } else { Some(game) };
-        accept(slot, guard, &mut jobs);
+        accept(slot, guard, true, &mut jobs);
     } else {
         let reason = if directory.owners().is_none() || directory.is_scanning() || state != Some(AppState::InGame) {
             SaveRefusal::NotNow
         } else {
             SaveRefusal::NoFreeSlot
         };
-        refused.write(SaveRefused { slot: policy.autosave_slot, reason });
+        autosave_refused.write(AutosaveRefused { reason });
     }
 }
 
@@ -220,11 +232,17 @@ pub(super) fn start_saves(world: &mut World) {
         match encode(&save, GAME_VERSION) {
             Ok(bytes) => {
                 if let Some(mut jobs) = world.get_resource_mut::<SaveJobs>() {
-                    for Accepted { slot, guard } in accepted {
-                        let entry = Queued { slot, game_id: save.game_id, guard, bytes: bytes.clone() };
+                    for Accepted { slot, guard, autosave } in accepted {
+                        let entry = Queued { slot, game_id: save.game_id, guard, autosave, bytes: bytes.clone() };
                         match jobs.queued.iter_mut().find(|queued| queued.slot == slot) {
                             // The newest bytes win; a manual save in the queue keeps the slot unguarded.
-                            Some(queued) => *queued = Queued { guard: queued.guard.and(guard), ..entry },
+                            Some(queued) => {
+                                *queued = Queued {
+                                    guard: queued.guard.and(guard),
+                                    autosave: queued.autosave && autosave,
+                                    ..entry
+                                };
+                            }
                             None => jobs.queued.push(entry),
                         }
                     }
@@ -254,7 +272,7 @@ pub(super) fn start_saves(world: &mut World) {
     else {
         return;
     };
-    for Queued { slot, game_id, guard, bytes } in ready {
+    for Queued { slot, game_id, guard, autosave, bytes } in ready {
         let Some(path) = root.slot_path(slot) else {
             world.write_message(SaveRefused { slot, reason: SaveRefusal::Storage(StorageError::NoStorage) });
             continue;
@@ -262,7 +280,7 @@ pub(super) fn start_saves(world: &mut World) {
         let (max_bytes, backups) = (policy.max_file_bytes, policy.backups);
         let task = IoTaskPool::get().spawn(async move { commit(&path, &bytes, guard, max_bytes, backups) });
         if let Some(mut jobs) = world.get_resource_mut::<SaveJobs>() {
-            jobs.writing.push(WriteJob { slot, game_id, task });
+            jobs.writing.push(WriteJob { slot, game_id, autosave, task });
         }
     }
 }
@@ -276,6 +294,7 @@ pub(super) fn poll_saves(
     mut session: ResMut<SaveSession>,
     mut saved: MessageWriter<GameSaved>,
     mut refused: MessageWriter<SaveRefused>,
+    mut autosave_refused: MessageWriter<AutosaveRefused>,
 ) {
     let mut index = 0;
     while let Some(job) = jobs.writing.get_mut(index) {
@@ -283,7 +302,7 @@ pub(super) fn poll_saves(
             index += 1;
             continue;
         };
-        let (slot, game_id) = (job.slot, job.game_id);
+        let (slot, game_id, autosave) = (job.slot, job.game_id, job.autosave);
         jobs.writing.swap_remove(index);
         match result {
             Ok(bytes) => {
@@ -298,7 +317,11 @@ pub(super) fn poll_saves(
                     session.autosave_slot = None;
                     directory.rescan(&root, &policy);
                 }
-                refused.write(SaveRefused { slot, reason });
+                if autosave {
+                    autosave_refused.write(AutosaveRefused { reason });
+                } else {
+                    refused.write(SaveRefused { slot, reason });
+                }
             }
         }
     }

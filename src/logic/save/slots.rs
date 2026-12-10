@@ -41,6 +41,8 @@ pub struct SaveSession {
     pub continued_from: Option<u32>,
     /// The player chose "New game" (may reuse the oldest slot when every slot is taken, see the module doc).
     pub explicit_new_game: bool,
+    /// Dev builds without `SENTINEL_CONTINUE`: play on under the newest save's game id (`dev.rs`, review R2-2).
+    pub keep_newest_id: bool,
 }
 
 impl Default for SaveSession {
@@ -51,6 +53,7 @@ impl Default for SaveSession {
             continue_pending: true,
             continued_from: None,
             explicit_new_game: false,
+            keep_newest_id: false,
         }
     }
 }

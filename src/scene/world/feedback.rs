@@ -9,7 +9,9 @@ use bevy::prelude::*;
 
 use crate::events::messages::chemistry::{GatherRefused, RefineRefused};
 use crate::events::messages::energy::SiteRequestRefused;
-use crate::events::messages::save::{GameLoaded, GameSaved, LoadRefused, NewGameRefused, NewGameStarted, SaveRefused};
+use crate::events::messages::save::{
+    AutosaveRefused, GameLoaded, GameSaved, LoadRefused, NewGameRefused, NewGameStarted, SaveRefusal, SaveRefused,
+};
 use crate::events::messages::settings::{SettingRefused, SettingsFileProblem, SettingsSaveFailed};
 use crate::events::messages::ui::ShowNotification;
 use crate::events::messages::world::{LocalTeleportRefused, RegionTravelRefused};
@@ -55,6 +57,21 @@ pub fn saved_text(saved: &GameSaved) -> String {
 /// Pure: the toast for a refused or failed save.
 pub fn save_refused_text(refused: &SaveRefused) -> String {
     format!("Cannot save slot {}: {}", refused.slot, refused.reason)
+}
+
+/// Pure: the toast for a refused autosave (no slot: the rules choose it).
+pub fn autosave_refused_text(refused: &AutosaveRefused) -> String {
+    format!("Autosave off: {}", refused.reason)
+}
+
+/// Pure: whether an autosave refusal is worth a toast: the first of its reason since the last successful save
+/// (an interval autosave refused for a full disk would otherwise toast every few minutes).
+pub fn autosave_refusal_is_new(last: &mut Option<SaveRefusal>, refused: &AutosaveRefused) -> bool {
+    if last.as_ref() == Some(&refused.reason) {
+        return false;
+    }
+    *last = Some(refused.reason.clone());
+    true
 }
 
 /// Pure: the toast for a finished load.
@@ -103,6 +120,7 @@ pub fn settings_save_failed_text(failed: &SettingsSaveFailed) -> String {
 pub(super) struct Persistence<'w, 's> {
     saved: MessageReader<'w, 's, GameSaved>,
     save_refused: MessageReader<'w, 's, SaveRefused>,
+    autosave_refused: MessageReader<'w, 's, AutosaveRefused>,
     loaded: MessageReader<'w, 's, GameLoaded>,
     load_refused: MessageReader<'w, 's, LoadRefused>,
     new_game: MessageReader<'w, 's, NewGameStarted>,
@@ -117,10 +135,19 @@ pub(super) fn notify_persistence(
     mut facts: Persistence,
     visuals: Res<RegionVisuals>,
     mut notes: MessageWriter<ShowNotification>,
+    mut last_autosave_refusal: Local<Option<SaveRefusal>>,
 ) {
     let seconds = visuals.feedback.notification_secs;
     let mut texts: Vec<String> = facts.saved.read().map(saved_text).collect();
+    if !texts.is_empty() {
+        *last_autosave_refusal = None;
+    }
     texts.extend(facts.save_refused.read().map(save_refused_text));
+    for refused in facts.autosave_refused.read() {
+        if autosave_refusal_is_new(&mut last_autosave_refusal, refused) {
+            texts.push(autosave_refused_text(refused));
+        }
+    }
     texts.extend(facts.loaded.read().map(loaded_text));
     texts.extend(facts.load_refused.read().map(load_refused_text));
     texts.extend(facts.new_game.read().map(|_| new_game_text()));
@@ -231,6 +258,12 @@ mod tests {
             "Cannot start a new game: not possible right now"
         );
         assert!(new_game_text().starts_with("New game"));
+        let full = AutosaveRefused { reason: SaveRefusal::NoFreeSlot };
+        assert_eq!(autosave_refused_text(&full), "Autosave off: every slot holds another game");
+        let mut last = None;
+        assert!(autosave_refusal_is_new(&mut last, &full), "the first refusal toasts");
+        assert!(!autosave_refusal_is_new(&mut last, &full), "the same reason again does not");
+        assert!(autosave_refusal_is_new(&mut last, &AutosaveRefused { reason: SaveRefusal::NotNow }), "a new one does");
         assert_eq!(
             save_refused_text(&SaveRefused { slot: 9, reason: SaveRefusal::UnknownSlot }),
             "Cannot save slot 9: there is no such slot"

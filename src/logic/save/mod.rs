@@ -21,6 +21,8 @@ pub mod requests;
 pub mod slots;
 
 #[cfg(test)]
+mod e2e_tests;
+#[cfg(test)]
 mod tests;
 
 use bevy::app::OnAppExitSystems;
@@ -32,6 +34,11 @@ pub use requests::SaveJobs;
 use crate::sdk::assets::embedded;
 use crate::sdk::save::storage::SaveRoot;
 use crate::sdk::schedule::{AppState, GameSet, GameState, WorldSet};
+
+/// The save chain in `Update` (orders, jobs, the continue decision); the app flow runs after it, so Play sees
+/// a continue load accepted in the same frame (review R2-3).
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct SaveSystems;
 
 /// Saving and loading.
 pub struct SavePlugin;
@@ -62,6 +69,7 @@ impl Plugin for SavePlugin {
                     requests::finish_loads,
                 )
                     .chain()
+                    .in_set(SaveSystems)
                     .in_set(GameSet::Logic)
                     .after(WorldSet::Travel),
             );

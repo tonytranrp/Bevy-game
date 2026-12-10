@@ -11,7 +11,7 @@
 //! save writes the slot the player chose.
 //!
 //! Facts: `GameSaved`, `GameLoaded` (only after the disk commit / the world restore really happened),
-//! `SaveRefused`, `LoadRefused` (with the reason; nothing changed). The file work runs on the IO task pool, so a
+//! `SaveRefused`, `AutosaveRefused`, `LoadRefused` (with the reason; nothing changed). The file work runs on the IO task pool, so a
 //! fact can arrive a few frames after its order; saving works while paused.
 
 use bevy::prelude::*;
@@ -30,6 +30,13 @@ pub struct SaveGameRequested {
 /// the autosave is refused (`SaveRefusal::NoFreeSlot`).
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct AutosaveRequested;
+
+/// Fact: an autosave was refused or failed (no slot named: the rules chose it, or none was free); nothing was
+/// overwritten.
+#[derive(Message, Debug, Clone, PartialEq, Eq)]
+pub struct AutosaveRefused {
+    pub reason: SaveRefusal,
+}
 
 /// Order: load `slot` (in the game: the saved region is re-entered and the player put back; in the menu: the
 /// next "Entering the world" goes there).
