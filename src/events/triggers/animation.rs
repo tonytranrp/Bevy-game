@@ -1,4 +1,4 @@
-//! Events fired from animation clip timelines (planned).
+//! Events fired from animation clip timelines.
 
 use bevy::animation::AnimationEvent;
 
@@ -8,15 +8,9 @@ pub enum Foot {
     Right,
 }
 
-/// Added to walk/run clips with `clip.add_event(time, Footstep { .. })`.
+/// Added to the locomotion cycles' event clips (one per contact); read by the footstep presentation
+/// (`scene/characters/player/footsteps.rs`).
 #[derive(AnimationEvent, Debug, Clone, Copy)]
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "fact payload with no reader yet (UI, audio, analytics later); the dev message logger prints it"
-    )
-)]
 pub struct Footstep {
     pub foot: Foot,
 }

@@ -105,7 +105,7 @@ fn tuning_ui(ui: &mut egui::Ui, t: &mut CameraTuning) {
     ui.collapsing("aim", |ui| {
         let a = &mut t.aim;
         num(ui, "distance (m)", &mut a.distance_m, 0.01);
-        num(ui, "fov (deg)", &mut a.fov_deg, 0.5);
+        num(ui, "fov scale", &mut a.fov_scale, 0.01);
         num(ui, "shoulder offset (m)", &mut a.shoulder_offset_m, 0.01);
         num(ui, "pivot height (m)", &mut a.pivot_height_m, 0.01);
         num(ui, "blend (s)", &mut a.blend_s, 0.01);
@@ -118,6 +118,7 @@ fn tuning_ui(ui: &mut egui::Ui, t: &mut CameraTuning) {
         num(ui, "max (deg)", &mut f.max_deg, 0.5);
         num(ui, "sprint kick (deg)", &mut f.sprint_kick_deg, 0.1);
         num(ui, "kick half-life (s)", &mut f.kick_half_life_s, 0.01);
+        num(ui, "kick fall half-life (s)", &mut f.kick_fall_half_life_s, 0.01);
     });
     ui.collapsing("collision", |ui| {
         let c = &mut t.collision;

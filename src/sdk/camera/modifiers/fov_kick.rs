@@ -20,7 +20,9 @@ impl FovKick {
             return 0.0;
         }
         let goal = if sprinting { tuning.sprint_kick_deg * scale } else { 0.0 };
-        self.spring.step(goal, tuning.kick_half_life_s, dt)
+        // Widening eases in at `kick_half_life_s`, narrowing back at the slower `kick_fall_half_life_s`.
+        let half_life = if goal >= self.spring.value { tuning.kick_half_life_s } else { tuning.kick_fall_half_life_s };
+        self.spring.step(goal, half_life, dt)
     }
 }
 
@@ -45,10 +47,16 @@ mod tests {
             value = kick.step(true, 1.0, &t, 1.0 / 60.0);
         }
         assert!((value - t.sprint_kick_deg).abs() < 0.05);
-        for _ in 0..120 {
+        // Narrowing back is slower (kick_fall_half_life_s): still half-way-ish after the rise time, gone in 4 s.
+        let mut after_rise_time = 0.0;
+        for frame in 0..240 {
             value = kick.step(false, 1.0, &t, 1.0 / 60.0);
+            if frame == 35 {
+                after_rise_time = value;
+            }
         }
         assert!(value.abs() < 0.05);
+        assert!(after_rise_time > t.sprint_kick_deg * 0.3, "falls slower than it rose: {after_rise_time}");
         kick.step(true, 1.0, &t, 0.5);
         assert_exact_eq!(kick.step(true, 0.0, &t, 0.016), 0.0, "comfort off");
         let mut half = FovKick::default();

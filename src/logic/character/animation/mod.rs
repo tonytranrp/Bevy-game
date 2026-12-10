@@ -20,6 +20,26 @@ use crate::sdk::schedule::{GameSet, GameState};
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq)]
 pub struct CharacterAnimation {
     pub state: LocomotionState,
+    /// Planar acceleration (m/s^2, world), smoothed: what the body leans into.
+    pub accel: Vec3,
+    /// This frame's landing impact speed (m/s), if any (the presentation dips the body).
+    pub landed: Option<f32>,
+    last_velocity: Option<Vec3>,
+}
+
+/// Half-life (s) of the acceleration estimate: the controller's velocity moves in fixed steps, so the raw
+/// per-frame difference is noisy.
+const ACCEL_HALF_LIFE_S: f32 = 0.08;
+
+/// Pure: the next smoothed planar acceleration from the last and the current velocity.
+pub fn smoothed_accel(previous: Vec3, last: Option<Vec3>, velocity: Vec3, dt: f32) -> Vec3 {
+    let Some(last) = last.filter(|_| dt > 0.0 && velocity.is_finite()) else { return Vec3::ZERO };
+    let raw = (velocity - last).with_y(0.0) / dt;
+    if !raw.is_finite() {
+        return previous;
+    }
+    let keep = 0.5_f32.powf(dt / ACCEL_HALF_LIFE_S);
+    raw + (previous - raw) * keep
 }
 
 /// Installs the tuning and schedules [`update_animation`].
@@ -61,13 +81,30 @@ pub fn update_animation(
             .map(|landing| landing.impact_speed)
             .reduce(f32::max);
         let motion = body.and_then(|body| bodies.get(body.0).ok());
-        animation.state.step(&locomotion_input(velocity.0, motion, impact), &tuning, time.delta_secs());
+        let dt = time.delta_secs();
+        animation.state.step(&locomotion_input(velocity.0, motion, impact), &tuning, dt);
+        animation.accel = smoothed_accel(animation.accel, animation.last_velocity, velocity.0, dt);
+        animation.last_velocity = Some(velocity.0);
+        animation.landed = impact;
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn acceleration_is_planar_and_smoothed() {
+        assert_eq!(smoothed_accel(Vec3::ZERO, None, Vec3::X, 0.016), Vec3::ZERO, "first frame: none");
+        let mut a = Vec3::ZERO;
+        let mut v = Vec3::ZERO;
+        for _ in 0..60 {
+            let next = v + Vec3::new(0.0, 5.0, -3.6) / 60.0;
+            a = smoothed_accel(a, Some(v), next, 1.0 / 60.0);
+            v = next;
+        }
+        assert!((a - Vec3::NEG_Z * 3.6).length() < 0.05, "settles on the planar part: {a}");
+    }
 
     #[test]
     fn input_from_the_body() {

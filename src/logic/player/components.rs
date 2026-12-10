@@ -13,6 +13,7 @@ use crate::events::messages::player::MovementMode;
     LookIntent,
     CameraIntent,
     WantsSprint,
+    WantsWalk,
     WantsJump,
     WantsCrouch,
     CurrentMovementMode,
@@ -70,6 +71,10 @@ pub struct MoveBasis {
 /// The body's velocity this frame (m/s), from movement.
 #[derive(Component, Debug, Default, Clone, Copy, PartialEq, Deref)]
 pub struct PlayerVelocity(pub Vec3);
+
+/// The walk toggle is on (the walk toggle action flips it): the full stick / any key walks instead of running.
+#[derive(Component, Debug, Default, Clone, Copy, PartialEq, Eq, Deref, DerefMut)]
+pub struct WantsWalk(pub bool);
 
 /// Wants to sprint this frame.
 #[derive(Component, Debug, Default, Clone, Copy, Deref, DerefMut)]

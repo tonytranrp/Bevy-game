@@ -51,7 +51,10 @@ pub struct PlayerDespawned {
 pub enum MovementMode {
     #[default]
     Idle,
+    /// The true walk (1.5 m/s: walk toggle or a gentle stick tilt).
     Walk,
+    /// The default gait (4.0 m/s).
+    Run,
     Sprint,
     Crouch,
     Air,

@@ -328,14 +328,31 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   (`sdk/animation/sentinel.rs`: body clips masked off the arms, relaxed arm poses masked to each arm,
   footstep event-only clips). Every clip keys all 100 bones; the clips start at key 1 (1/24 s), so clip time
   is driven by seeks over each loop's keys (no hold frame).
-- Blend rule: `sdk/animation/locomotion.rs` (pure; idle / walk / run by speed, phase-locked cycles at
-  `speed / stride` capped at `max_playback`, air with cancelled root drop, landing by impact speed, crouch);
-  state in `logic/character/animation` (`CharacterAnimation` on the player), applied by
+- Blend rule: `sdk/animation/locomotion.rs` (pure; a 1-D blend space over `character.ron` `cycles`, ordered by
+  authored speed: slow walk 0.54, walk 1.5, jog 2.46, run 4.0, sprint 6.5 m/s; two neighbours share the weight inside
+  each `hand_over_mps`; one shared phase at `speed / blended stride`, capped at the blended `max_rate` (+25 % walks,
+  +15 % runs); air with cancelled root drop, landing by impact speed, crouch); cycles with `arms: true` (Loco_*)
+  also drive the arms (second node masked to the arms; the relaxed arm pose gets what is left). State in
+  `logic/character/animation` (`CharacterAnimation` on the player, + smoothed planar acceleration), applied by
   `scene/characters/player/sentinel.rs`. Strides and contacts measured by `tests/rig_golden/measure_clips.py`.
-- Rig followers (`sdk/animation/rig/follow.rs`, `PostUpdate` after `AnimationSystems`, before propagation):
-  knee link from the knee through the JSON table, helpers = k x source, root height cancel. Maths ported from
+  `Loco_Walk/Run/Sprint` are authored by `assets/Rig/scripts/author_cycles.py` (headless Blender; README "Locomotion
+  cycles"); export with `assets/Rig/scripts/export_rig.py` + `dedupe_glb.py`.
+- Rig stages (`PostUpdate` after `AnimationSystems`, before propagation, `RigStage` chain in `rig/follow.rs`):
+  `RootHeight` (root height cancel) -> `Lean` (`sdk/animation/secondary.rs`: whole-body lean into acceleration /
+  turns about the feet, landing dip) -> `FootIk` (`rig/foot_ik.rs` + pure solver `rig/ik.rs`: a ray per foot via
+  `sdk::physics::GroundProbe`, pelvis drops for the lower foot, knee in closed form, hip by Levenberg-Marquardt, ankle by CCD,
+  inside the JSON joint ranges, planted soles turned to the ground) -> `Followers` (knee link from the knee through the JSON
+  table, helpers = k x source) -> `Gaze` (`sdk/animation/gaze.rs`: the rigid `Body_Head` node turns about its origin
+  toward `HeadLook.target`; targets chosen by `logic/character/gaze.rs`: aim > point of interest > camera in front >
+  camera looking around > ahead while moving > idle glances). Rig maths ported from
   `tools/part-viewer/leg_rig.html` (`rig/maths.rs`); golden test `rig/golden.rs` vs `tests/rig_golden/leg_cycles.ron`
-  (re-extract with `python -I -B tests/rig_golden/extract.py` after a rig export; no LFS needed by tests).
+  (re-extract with `python -I -B tests/rig_golden/extract.py` after a rig export; no LFS needed by tests; the
+  fixture's rest translations let `rig/foot_ik_tests.rs` pose the real legs on Rapier slopes).
+- Movement (`logic/player/movement.rs`): gaits walk 1.5 (walk toggle `gameplay.walk` / stick tilt < 0.5), run 4.0
+  (default), sprint 6.5, crouch 1.6 (`controller.ron`); the command is shaped from the body's actual velocity
+  (`shaping`: per-gait acceleration / deceleration, 6 m/s^2 turn limit; Tnua itself tracks it). Fall speed capped at
+  `physics.max_fall_speed_mps` + CCD on the body. Footsteps: `scene/characters/player/footsteps.rs` (dust puff
+  placeholder per contact, ground-kind hook).
 - Self fade: `scene/characters/player/fade.rs` swaps the body's meshes to their dithered twins
   (`sdk/render/materials/dither_fade.rs`, WESL `assets/shaders/character/dither_fade*.wesl`, screen door in colour
   AND depth prepass) while the camera's `FadeAlpha` < 1; the shadow proxy keeps casting. Dev `SENTINEL_FORCE_PLAYER_FADE=<a>`.

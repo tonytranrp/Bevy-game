@@ -33,10 +33,14 @@ impl InspectState {
 
     /// Pure apart from `self`: the mouse turns the object (yaw about world up, pitch about the camera's
     /// right, which is world +X here because the camera looks north at it); the camera holds still.
-    pub fn solve(&mut self, input: &RigInput, tuning: &CameraTuning) -> ModeOutput {
+    pub fn solve(&mut self, input: &RigInput, tuning: &CameraTuning, base_fov_deg: f32) -> ModeOutput {
         self.object_rotation = rotate_held(self.object_rotation, input.look);
-        let frame =
-            RigFrame { pivot: self.object, distance_m: self.distance_m, fov_deg: tuning.aim.fov_deg, ..default() };
+        let frame = RigFrame {
+            pivot: self.object,
+            distance_m: self.distance_m,
+            fov_deg: base_fov_deg * tuning.aim.fov_scale,
+            ..default()
+        };
         ModeOutput { frame, smoothed: false, collides: false }
     }
 }
@@ -55,8 +59,8 @@ mod tests {
     fn mouse_turns_the_object_not_the_camera() {
         let tuning = CameraTuning::fallback();
         let mut state = InspectState::new(Vec3::new(0.0, 1.0, 0.0), 0.7);
-        let before = state.solve(&RigInput::default(), &tuning).frame.compose();
-        let after = state.solve(&RigInput { look: Vec2::new(0.5, 0.0), ..default() }, &tuning).frame.compose();
+        let before = state.solve(&RigInput::default(), &tuning, 60.0).frame.compose();
+        let after = state.solve(&RigInput { look: Vec2::new(0.5, 0.0), ..default() }, &tuning, 60.0).frame.compose();
         assert_eq!(before.position, after.position);
         assert!((state.object_rotation.angle_between(Quat::IDENTITY) - 0.5).abs() < 1e-5);
         assert!(((after.position - state.object).length() - 0.7).abs() < 1e-5);

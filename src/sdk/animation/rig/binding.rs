@@ -52,12 +52,31 @@ pub struct BoundLink {
     pub table: LinkTable,
 }
 
+/// The foot IK chain of a leg: indices into [`BoundLeg::joints`] in chain order (hip flexion, abduction,
+/// rotation, knee, ankle flexion, ankle inversion; each the child of the one before), plus the foot's rest
+/// facts.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BoundIkChain {
+    pub joints: [usize; 6],
+    /// The sole's normal (rig up at rest) in the last chain bone's local frame.
+    pub foot_up_local: Vec3,
+    /// Rest height of the last chain bone's origin (the ankle) in the rig's top frame (m).
+    pub ankle_rest_y: f32,
+}
+
+/// The main joint keys of the IK chain, root first.
+pub const IK_CHAIN_KEYS: [&str; 6] = ["Hip_Flex", "Hip_Abd", "Hip_Rot", "Knee", "Ankle_Flex", "Ankle_Inv"];
+
 /// One leg bound to its entities (same order as the [`LegRig`] it came from).
 #[derive(Debug, Clone, PartialEq)]
 pub struct BoundLeg {
     pub joints: Vec<BoundBone>,
+    /// Pose limits (radians) of each main joint, same order as `joints`.
+    pub limits: Vec<(f32, f32)>,
     pub helpers: Vec<BoundHelper>,
     pub link: BoundLink,
+    /// `None` when the rules lack a chain joint (only in reduced test rigs: the real rules require all).
+    pub ik: Option<BoundIkChain>,
 }
 
 /// Why a character could not be bound to its rig.
@@ -88,6 +107,24 @@ pub fn rest_world_rotation(nodes: &NamedHierarchy, name: &str) -> Result<Quat, R
     }
     chain.reverse();
     Ok(chain_rotation(chain))
+}
+
+/// The rest transform of `name` relative to the character's top node (product of the chain's rest local
+/// transforms). `Err` if a node of the chain is missing or the chain loops.
+pub fn rest_world_transform(nodes: &NamedHierarchy, name: &str) -> Result<Transform, RigBindError> {
+    let mut chain = Vec::new();
+    let mut current = Some(name);
+    while let Some(bone) = current {
+        if chain.len() > nodes.len() {
+            return Err(RigBindError::ParentLoop(name.to_owned()));
+        }
+        let Some(node) = nodes.get(bone) else {
+            return Err(RigBindError::MissingBones(vec![bone.to_owned()]));
+        };
+        chain.push(node.rest);
+        current = node.parent.as_deref();
+    }
+    Ok(chain.into_iter().rev().fold(Transform::IDENTITY, |acc, local| acc.mul_transform(local)))
 }
 
 /// Every bone `rigs` name that `nodes` lacks (sorted, no duplicates), plus the root bone.
@@ -134,7 +171,23 @@ pub fn bind_leg(rig: &LegRig, nodes: &NamedHierarchy) -> Result<BoundLeg, RigBin
         knee: rig.link.knee,
         table: rig.link.table.clone(),
     };
-    Ok(BoundLeg { joints, helpers, link })
+    let limits = rig.joints.iter().map(|joint| joint.limits_rad).collect();
+    Ok(BoundLeg { joints, limits, helpers, link, ik: bind_ik_chain(rig, nodes)? })
+}
+
+fn bind_ik_chain(rig: &LegRig, nodes: &NamedHierarchy) -> Result<Option<BoundIkChain>, RigBindError> {
+    let index = |key: &str| rig.joints.iter().position(|joint| joint.key == key);
+    let mut joints = [0; 6];
+    for (slot, key) in joints.iter_mut().zip(IK_CHAIN_KEYS) {
+        let Some(found) = index(key) else { return Ok(None) };
+        *slot = found;
+    }
+    let Some(ankle) = rig.joints.get(joints[5]) else { return Ok(None) };
+    let rest = rest_world_transform(nodes, &ankle.bone)?;
+    let foot_up_local = (rest.rotation.inverse() * Vec3::Y)
+        .try_normalize()
+        .ok_or_else(|| RigBindError::DegenerateAxis(ankle.bone.clone()))?;
+    Ok(Some(BoundIkChain { joints, foot_up_local, ankle_rest_y: rest.translation.y }))
 }
 
 /// A character's bound rig: both legs plus the root bone. Lives on the spawned scene root.
@@ -204,7 +257,13 @@ mod tests {
     fn tiny_rig() -> LegRig {
         LegRig {
             side: LegSide::Left,
-            joints: vec![MainJoint { bone: "Knee.L".into(), key: "Knee".into(), axis_world: Vec3::X, anat_sign: 1.0 }],
+            joints: vec![MainJoint {
+                bone: "Knee.L".into(),
+                key: "Knee".into(),
+                axis_world: Vec3::X,
+                anat_sign: 1.0,
+                limits_rad: crate::sdk::animation::rig::data::FULL_RANGE,
+            }],
             helpers: vec![HelperBone { bone: "Pad.L".into(), source: 0, k: 0.5, axis_world: Vec3::X }],
             link: KneeLink {
                 bone: "Link.L".into(),
@@ -234,6 +293,8 @@ mod tests {
         let expected = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2).inverse() * Vec3::X;
         assert!((knee.axis_local - expected).length() < 1e-6, "{}", knee.axis_local);
         assert_eq!(binding.root.0, Entity::from_raw_u32(1).unwrap_or(Entity::PLACEHOLDER));
+        assert_eq!(binding.legs[0].ik, None, "the tiny rig has no hip / ankle chain");
+        assert_eq!(binding.legs[0].limits, vec![crate::sdk::animation::rig::data::FULL_RANGE]);
         crate::utils::testing::assert_exact_eq!(binding.root_rest_blend, 0.0);
     }
 

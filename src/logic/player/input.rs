@@ -3,12 +3,13 @@
 use bevy::prelude::*;
 
 use crate::logic::player::components::{
-    CameraIntent, CameraPresses, LookIntent, MoveIntent, Player, WantsCrouch, WantsJump, WantsSprint,
+    CameraIntent, CameraPresses, LookIntent, MoveIntent, Player, WantsCrouch, WantsJump, WantsSprint, WantsWalk,
 };
 #[cfg(feature = "dev")]
 use crate::sdk::input::prelude::DevFreeCam;
 use crate::sdk::input::prelude::{
-    Action, ActionEvents, Actions, Aim, Crouch, GameplayInput, Jump, Look, Move, Recenter, Sprint, SwitchShoulder, Zoom,
+    Action, ActionEvents, Actions, Aim, Crouch, GameplayInput, Jump, Look, Move, Recenter, Sprint, SwitchShoulder,
+    WalkToggle, Zoom,
 };
 
 type IntentQuery<'w, 's> = Query<
@@ -22,6 +23,7 @@ type IntentQuery<'w, 's> = Query<
         &'static mut CameraIntent,
         &'static mut WantsJump,
         &'static mut WantsCrouch,
+        &'static mut WantsWalk,
     ),
     With<Player>,
 >;
@@ -37,6 +39,7 @@ pub(super) struct GameplayActions<'w, 's> {
     // comes from `ActionEvents::START` (once per press, however long the key is held).
     recenters: Query<'w, 's, &'static ActionEvents, With<Action<Recenter>>>,
     shoulders: Query<'w, 's, &'static ActionEvents, With<Action<SwitchShoulder>>>,
+    walks: Query<'w, 's, &'static ActionEvents, With<Action<WalkToggle>>>,
     aims: Query<'w, 's, &'static Action<Aim>>,
     // Jump: held value plus the press edge (latched until the movement rule passes it on).
     jumps: Query<'w, 's, (&'static Action<Jump>, &'static ActionEvents)>,
@@ -52,7 +55,12 @@ pub fn just_started(events: Option<&ActionEvents>) -> bool {
 
 pub(super) fn read_gameplay_actions(mut players: IntentQuery, actions_of: GameplayActions) {
     let a = &actions_of;
-    for (actions, mut move_intent, mut look_intent, mut sprint, mut camera, mut jump, mut crouch) in &mut players {
+    for (actions, mut move_intent, mut look_intent, mut sprint, mut camera, mut jump, mut crouch, mut walk) in
+        &mut players
+    {
+        if just_started(a.walks.iter_many(actions).matched().next()) {
+            walk.0 = !walk.0;
+        }
         move_intent.0 = a.moves.iter_many(actions).matched().next().map_or(Vec2::ZERO, |v| **v);
         look_intent.0 = a.looks.iter_many(actions).matched().next().map_or(Vec2::ZERO, |v| **v);
         sprint.0 = a.sprints.iter_many(actions).matched().next().is_some_and(|v| **v);

@@ -200,15 +200,12 @@ mod tests {
         let node = AnimationNodeIndex::new(0);
         let nodes = crate::sdk::animation::sentinel::SentinelNodes {
             idle: node,
-            walk: node,
-            run: node,
             air: node,
             land: node,
             crouch: node,
             left_arm: node,
             right_arm: node,
-            walk_steps: node,
-            run_steps: node,
+            cycles: [None; crate::sdk::animation::config::MAX_CYCLES],
         };
         let root = app
             .world_mut()

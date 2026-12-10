@@ -2,8 +2,9 @@
 //! and performance runs). Every variable is optional:
 //!
 //! - `SENTINEL_AUTOWALK=<steps>`: a script of `action:seconds` steps, comma separated, looping; actions
-//!   `idle`, `walk`, `sprint`, `crouch`, `crouchwalk`, `jump` (a held jump), `left` / `right` (walk with the
-//!   stick at 45 degrees). E.g. `idle:2,walk:3,sprint:3,jump:1,idle:2,crouch:2`.
+//!   `idle`, `walk` (walk toggle on), `run`, `sprint`, `crouch`, `crouchwalk`, `jump` (a held jump), `left` /
+//!   `right` (run with the stick at 45 degrees), `turn` (run with the stick 90 degrees right). E.g.
+//!   `idle:2,walk:3,run:3,sprint:3,jump:1,idle:2,crouch:2`.
 //! - `SENTINEL_PLAYER_AT=<x>,<z>`: once the terrain has a height there, send `PlacePlayerRequested` to put the
 //!   player on it (world-terrain logic sends this after the merge; this is the stand-in for test runs).
 //! - `SENTINEL_SCREENSHOTS=<s>,<s>,...`: in-game seconds at which to save `shot_<i>.png` of the window into
@@ -17,8 +18,11 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use super::spawn::{FallbackBody, SentinelInstance};
 use crate::events::messages::player::PlacePlayerRequested;
 use crate::logic::character::animation::CharacterAnimation;
+use crate::logic::character::gaze::GazeTarget;
 use crate::logic::player::Player;
-use crate::logic::player::components::{MoveIntent, WantsCrouch, WantsJump, WantsSprint};
+use crate::logic::player::components::{MoveIntent, WantsCrouch, WantsJump, WantsSprint, WantsWalk};
+use crate::sdk::animation::gaze::HeadLook;
+use crate::sdk::animation::rig::FootIk;
 use crate::sdk::schedule::{AppState, GameSet, GameState};
 use crate::sdk::terrain::TerrainQuery;
 
@@ -27,6 +31,8 @@ use crate::sdk::terrain::TerrainQuery;
 pub enum Action {
     Idle,
     Walk,
+    Run,
+    Turn,
     Sprint,
     Crouch,
     CrouchWalk,
@@ -43,6 +49,8 @@ pub fn parse_script(text: &str) -> Vec<(Action, f32)> {
             let action = match name.trim() {
                 "idle" => Action::Idle,
                 "walk" => Action::Walk,
+                "run" => Action::Run,
+                "turn" => Action::Turn,
                 "sprint" => Action::Sprint,
                 "crouch" => Action::Crouch,
                 "crouchwalk" => Action::CrouchWalk,
@@ -137,15 +145,17 @@ fn place_on_terrain(
     run.placed = true;
 }
 
-type Intents<'a> = (&'a mut MoveIntent, &'a mut WantsSprint, &'a mut WantsJump, &'a mut WantsCrouch);
+type Intents<'a> = (&'a mut MoveIntent, &'a mut WantsSprint, &'a mut WantsJump, &'a mut WantsCrouch, &'a mut WantsWalk);
 
 fn autowalk(time: Res<Time>, mut run: ResMut<DevRun>, mut players: Query<Intents, With<Player>>) {
     run.elapsed += time.delta_secs();
     let Some(action) = action_at(&run.script, run.elapsed) else { return };
-    for (mut walk, mut sprint, mut jump, mut crouch) in &mut players {
+    for (mut walk, mut sprint, mut jump, mut crouch, mut walking) in &mut players {
+        walking.0 = action == Action::Walk;
         let (intent, fast, jumping, crouching) = match action {
             Action::Idle => (Vec2::ZERO, false, false, false),
-            Action::Walk => (Vec2::Y, false, false, false),
+            Action::Walk | Action::Run => (Vec2::Y, false, false, false),
+            Action::Turn => (Vec2::X, false, false, false),
             Action::Sprint => (Vec2::Y, true, false, false),
             Action::Crouch => (Vec2::ZERO, false, false, true),
             Action::CrouchWalk => (Vec2::Y, false, false, true),
@@ -182,23 +192,41 @@ fn capture(mut commands: Commands, time: Res<Time>, mut run: ResMut<DevRun>, mut
     }
 }
 
-/// Every half second: the blend state (weights, phase, crouch, air) for the run log.
+/// Every half second: the blend state (weights, phase, crouch, air), the foot IK and the gaze for the run log.
 fn log_animation(
     time: Res<Time>,
     mut since: Local<f32>,
-    players: Query<(&Transform, &CharacterAnimation), With<Player>>,
+    players: Query<(&Transform, &CharacterAnimation, Option<&GazeTarget>), With<Player>>,
+    feet: Query<(&FootIk, Option<&HeadLook>)>,
 ) {
     *since += time.delta_secs();
     if *since < 0.5 {
         return;
     }
     *since = 0.0;
-    for (transform, animation) in &players {
+    for (ik, head) in &feet {
+        let r = &ik.report;
+        info!(
+            "dev player run: foot ik w {:.2} | ground {:?} | offsets {:.3?} pelvis {:.3} | planted {:.2?} | residual {:.4?} | head yaw {:.1} pitch {:.1}",
+            ik.weight,
+            r.ground,
+            r.offsets,
+            r.pelvis_drop,
+            r.planted,
+            r.ankle_error_m,
+            head.map_or(0.0, |h| h.yaw.value.to_degrees()),
+            head.map_or(0.0, |h| h.pitch.value.to_degrees()),
+        );
+    }
+    for (transform, animation, gaze) in &players {
+        if let Some(gaze) = gaze {
+            info!("dev player run: gaze {:?} at {:?} weight {:.2}", gaze.kind, gaze.point, gaze.weight);
+        }
         let s = &animation.state;
         let w = &s.weights;
         info!(
-            "dev player run: feet {:.2} | idle {:.2} walk {:.2} run {:.2} air {:.2} land {:.2} crouch {:.2} | phase {:.2} rate {:.2} tuck {:.2}",
-            transform.translation, w.idle, w.walk, w.run, w.air, w.land, w.crouch, s.phase, s.phase_rate, s.air_tuck
+            "dev player run: feet {:.2} | idle {:.2} cycles {:.2?} air {:.2} land {:.2} crouch {:.2} | phase {:.2} rate {:.2} tuck {:.2}",
+            transform.translation, w.idle, w.cycles, w.air, w.land, w.crouch, s.phase, s.phase_rate, s.air_tuck
         );
     }
 }
@@ -228,6 +256,7 @@ mod tests {
     fn scripts_parse_and_loop() {
         let script = parse_script("idle:1, walk:2,bogus:3,jump:x,sprint:0.5");
         assert_eq!(script, vec![(Action::Idle, 1.0), (Action::Walk, 2.0), (Action::Sprint, 0.5)]);
+        assert_eq!(parse_script("run:1,turn:2"), vec![(Action::Run, 1.0), (Action::Turn, 2.0)]);
         assert_eq!(action_at(&script, 0.5), Some(Action::Idle));
         assert_eq!(action_at(&script, 2.9), Some(Action::Walk));
         assert_eq!(action_at(&script, 3.2), Some(Action::Sprint));

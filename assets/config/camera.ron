@@ -4,8 +4,9 @@
 // Units: metres, seconds, degrees unless a name says otherwise.
 (
     version: 1,
-    // Mouse look defaults (radians per pixel); the player settings start from these.
-    look: (sensitivity_x: 0.003, sensitivity_y: 0.002, invert_y: false),
+    // Mouse look defaults (radians per pixel); the player settings start from these. 0.0015 rad = 0.086 deg per
+    // count (02_human_vision_and_camera.md s2.1 rule of thumb: 0.003 was very fast at 1600 DPI; ~0.0012 suggested).
+    look: (sensitivity_x: 0.0015, sensitivity_y: 0.0012, invert_y: false),
     orbit: (
         pivot_height_m: 1.55,
         shoulder_offset_m: 0.45,
@@ -19,12 +20,18 @@
         recenter_after_s: 2.5,
         recenter_half_life_s: 0.35,
         recenter_max_rate_deg_s: 60.0,
+        // Comfort (02 s3.2): the swing eases in (60 deg/s reached after 0.4 s) instead of jumping to the cap.
+        recenter_max_accel_deg_s2: 150.0,
         recenter_max_input_deg: 30.0,
         recenter_done_deg: 0.5,
-        smoothing: (position_half_life_s: 0.08, rotation_half_life_s: 0.04, distance_half_life_s: 0.15, dead_zone_m: 0.02),
+        // Rotation 0: a mouse view must follow the hand exactly (0.04 added ~58 ms of lag, 02 s2.1); the pivot's
+        // vertical half-life 0.2 filters the gait's 5-6 cm bob out of the view (horizontal stays 0.08).
+        smoothing: (position_half_life_s: 0.08, rotation_half_life_s: 0.0, vertical_half_life_s: 0.2, distance_half_life_s: 0.15, dead_zone_m: 0.02),
     ),
-    aim: (distance_m: 1.4, fov_deg: 48.0, shoulder_offset_m: 0.55, pivot_height_m: 1.6, blend_s: 0.2, max_range_m: 200.0),
-    fov: (default_deg: 60.0, min_deg: 50.0, max_deg: 75.0, sprint_kick_deg: 4.0, kick_half_life_s: 0.25),
+    // Aim FOV relative to the player's FOV (x 0.8 = 48 deg at the default 60), 02 s1.4.
+    aim: (distance_m: 1.4, fov_scale: 0.8, shoulder_offset_m: 0.55, pivot_height_m: 1.6, blend_s: 0.2, max_range_m: 200.0),
+    // Vertical FOV 45-80 (02 s1.4); the sprint kick rises with a 0.3 s half-life and falls back slower (0.45).
+    fov: (default_deg: 60.0, min_deg: 45.0, max_deg: 80.0, sprint_kick_deg: 4.0, kick_half_life_s: 0.3, kick_fall_half_life_s: 0.45),
     collision: (
         radius_m: 0.25,
         pull_in_half_life_s: 0.03,
@@ -32,17 +39,19 @@
         near_limit_m: 0.5,
         hysteresis_m: 0.05,
         obstructed_report_m: 0.5,
-        // The followed Sentinel's capsule: the lens never enters it.
+        // The followed Sentinel's capsule: the lens never enters it (the Sentinel is 1.857 m to the hood top).
         target_radius_m: 0.4,
-        target_height_m: 1.8,
+        target_height_m: 1.86,
         terrain_margin_m: 0.3,
     ),
     self_fade: (start_m: 0.6, end_m: 0.35),
-    shake: (max_angle_deg: 2.5, max_offset_m: 0.04, decay_per_s: 1.6, frequency_hz: 18.0, impulse_half_life_s: 0.12),
+    // Translational shake reads badly in 3D (02 s3.2): 1 cm at most; the rotation cap 2.5 deg is fine.
+    shake: (max_angle_deg: 2.5, max_offset_m: 0.01, decay_per_s: 1.6, frequency_hz: 18.0, impulse_half_life_s: 0.12),
     traversal: (distance_add_m: 0.8, swing_deg: 20.0, override_hold_s: 1.5),
     framing: (enabled: true, radius_m: 6.0, max_pivot_shift_m: 1.2, max_distance_add_m: 1.5),
     look_ahead: (lead_s: 0.25, max_m: 0.6, min_speed_mps: 1.0),
-    wind: (max_angle_deg: 0.3, frequency_hz: 0.4, full_speed_mps: 15.0),
+    // 0.4 Hz sat in the 0.2-0.4 Hz motion-sickness peak (02 s3.1): a smaller sway at 1 Hz.
+    wind: (max_angle_deg: 0.12, frequency_hz: 1.0, full_speed_mps: 15.0),
     interior: (blend_s: 0.5),
     // Mixed facing: the body turns toward its walk direction at this rate while exploring.
     facing: (turn_rate_deg_s: 540.0),

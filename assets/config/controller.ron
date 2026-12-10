@@ -4,7 +4,10 @@
 (
     version: 1,
     // Rapier and Tnua run in FixedUpdate at this rate; the player's visible transform is interpolated.
-    physics: (hz: 60.0, substeps: 1, gravity_mps2: 9.81),
+    // max_fall_speed_mps: character bodies never fall faster (a 20 m fall would reach 19.8 m/s plain, 34.5 m/s
+    // with the free-fall extra gravity, i.e. 0.58 m per step, more than the capsule radius: CCD is on too).
+    // Design/Research/04_traversal_and_climbing.md (COORD safety fix).
+    physics: (hz: 60.0, substeps: 1, gravity_mps2: 9.81, max_fall_speed_mps: 25.0),
     // The body. Feet at the player's origin; the capsule floats `step_height_m` above the ground (the
     // spring climbs anything lower), its top at `height_m`. Radius and height match the camera's target
     // capsule (camera.ron collision.target_*: 0.4 / 1.8; the Sentinel measures 1.857 m to the hood top).
@@ -19,10 +22,17 @@
         // landing dips stay smooth).
         feet_follow_half_life_s: 0.04,
     ),
+    // Gaits (COORD decision 2026-12-09 from Design/Research/01_human_locomotion.md s2.2-2.3, s12.4): a true walk
+    // at 1.5 m/s (walk toggle, or the stick tilted below walk_stick_tilt), the default RUN at 4.0 m/s (Froude 1.66:
+    // physically a run, walking is impossible above ~3.1 m/s for the Sentinel's 0.984 m leg), a heavy sprint at
+    // 6.5 m/s (Fr 4.4; the research's human-like 7.5 reads too light for the robot).
     walk: (
-        walk_speed_mps: 4.0,
-        sprint_speed_mps: 7.5,
+        walk_speed_mps: 1.5,
+        run_speed_mps: 4.0,
+        sprint_speed_mps: 6.5,
+        walk_stick_tilt: 0.5,
         crouch_speed_mps: 1.6,
+        // Tnua's own acceleration stays high: it tracks the shaped command (shaping below sets the feel).
         acceleration_mps2: 40.0,
         air_acceleration_mps2: 10.0,
         // Above this ground angle the body slides off.
@@ -35,6 +45,21 @@
         coyote_time_s: 0.15,
         free_fall_extra_gravity_mps2: 20.0,
     ),
+    // Velocity shaping (01_human_locomotion.md s12.4, s5): 0 -> 1.5 m/s in 0.6 s (one step), 0 -> 4.0 in 1.1 s
+    // (three steps), 4.0 -> 6.5 in 1.25 s; stops from walk / run / sprint at 3.0 / 5.5 / 5.0 m/s^2 (1-2 / 2-3 steps);
+    // turning limited to 6 m/s^2 across the velocity (yaw rate a / v: 229 deg/s walking, 86 running, 53 sprinting).
+    shaping: (
+        walk_accel_mps2: 2.5,
+        run_accel_mps2: 3.6,
+        sprint_accel_mps2: 2.0,
+        walk_decel_mps2: 3.0,
+        run_decel_mps2: 5.5,
+        sprint_decel_mps2: 5.0,
+        turn_accel_mps2: 6.0,
+    ),
+    // Uphill speed (Design/Research/04_traversal_and_climbing.md s3.5): full speed to 25 deg, slowing linearly to
+    // 0.6 at 38 deg, a 0.4 scramble up to max_slope_deg (45); no sprinting uphill above 30 deg. Downhill: unchanged.
+    slope: (full_deg: 25.0, slow_deg: 38.0, slow_factor: 0.6, scramble_factor: 0.4, no_sprint_deg: 30.0),
     jump: (
         // Apex height of the body centre above its standing height, button held.
         height_m: 1.1,

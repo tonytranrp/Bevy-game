@@ -135,7 +135,7 @@ fn climb(angle_deg: f32) -> f32 {
     let body = spawn_body(&mut app, Vec3::new(start_x, surface + 0.05, 0.0));
     steps(&mut app, 1.0);
     let before = feet(&app, body).y;
-    command(&mut app, body, walking(Vec3::X * tuning().walk.walk_speed_mps));
+    command(&mut app, body, walking(Vec3::X * tuning().walk.run_speed_mps));
     steps(&mut app, 2.0);
     feet(&app, body).y - before
 }
@@ -345,4 +345,36 @@ proptest! {
             }
         }
     }
+}
+
+/// Safety (COORD, `04_traversal_and_climbing.md`): a 60 m drop onto a 0.1 m thin slab. The fall speed is capped
+/// at `physics.max_fall_speed_mps` (25 m/s = 0.42 m per step, more than the slab is thick) and CCD keeps
+/// the body from tunnelling: it lands on the slab, not below it.
+#[test]
+fn long_falls_are_capped_and_never_tunnel_through_thin_ground() {
+    let mut app = app();
+    app.world_mut().spawn((Collider::cuboid(10.0, 0.05, 10.0), Transform::from_xyz(0.0, -0.05, 0.0)));
+    let body = spawn_body(&mut app, Vec3::new(0.0, 60.0, 0.0));
+    // The settle probe (60 m from the body centre) does not reach the slab: end the hold now, then free fall.
+    app.world_mut().entity_mut(body).insert(SettleHold { remaining_s: 0.0 });
+    let mut fastest = 0.0_f32;
+    for _ in 0..(60 * 6) {
+        app.update();
+        let v = app.world().get::<Velocity>(body).map_or(0.0, |v| -v.linear.y);
+        fastest = fastest.max(v);
+    }
+    let cap = tuning().physics.max_fall_speed_mps;
+    assert!(fastest > cap - 1.0, "the fall reached the cap: {fastest}");
+    assert!(fastest <= cap + 1e-3, "never faster than the cap: {fastest}");
+    let landed = feet(&app, body);
+    assert!(landed.y > -0.05 && landed.y < 0.3, "standing on the slab, not through it: {landed}");
+    assert!(motion(&app, body).grounded && motion(&app, body).landings >= 1);
+}
+
+#[test]
+fn capped_fall_only_touches_fast_downward_speeds() {
+    use super::controller::capped_fall;
+    assert_eq!(capped_fall(Vec3::new(1.0, -30.0, 2.0), 25.0), Vec3::new(1.0, -25.0, 2.0));
+    assert_eq!(capped_fall(Vec3::new(1.0, -10.0, 2.0), 25.0), Vec3::new(1.0, -10.0, 2.0));
+    assert_eq!(capped_fall(Vec3::new(0.0, 40.0, 0.0), 25.0), Vec3::new(0.0, 40.0, 0.0), "rising is untouched");
 }

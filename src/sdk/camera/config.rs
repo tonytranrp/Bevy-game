@@ -50,6 +50,9 @@ pub struct LookTuning {
 pub struct SmoothingTuning {
     pub position_half_life_s: f32,
     pub rotation_half_life_s: f32,
+    /// The pivot's vertical half-life (s), slower than `position_half_life_s`: filters the gait's bob out of
+    /// the view (`02_human_vision_and_camera.md` s2.1).
+    pub vertical_half_life_s: f32,
     pub distance_half_life_s: f32,
     /// The pivot ignores target moves smaller than this (m).
     pub dead_zone_m: f32,
@@ -76,6 +79,8 @@ pub struct OrbitTuning {
     pub recenter_half_life_s: f32,
     /// The swing never turns faster than this (degrees per second).
     pub recenter_max_rate_deg_s: f32,
+    /// The recenter swing speeds up / slows down at most this fast (deg/s^2): no jump from rest to the cap.
+    pub recenter_max_accel_deg_s2: f32,
     /// Auto-recenter only while the walk input is within this angle of straight ahead (degrees).
     pub recenter_max_input_deg: f32,
     /// A swing ends this close to behind the target (degrees).
@@ -87,7 +92,8 @@ pub struct OrbitTuning {
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct AimTuning {
     pub distance_m: f32,
-    pub fov_deg: f32,
+    /// Aim FOV = the player's FOV x this (relative, so a wide-FOV player keeps the same zoom feel).
+    pub fov_scale: f32,
     pub shoulder_offset_m: f32,
     pub pivot_height_m: f32,
     /// Blend in/out of aim (s).
@@ -106,6 +112,8 @@ pub struct FovTuning {
     pub sprint_kick_deg: f32,
     /// Half-life of the kick in and out (s).
     pub kick_half_life_s: f32,
+    /// Half-life of the kick going away (slower than its rise, 02 s3.2).
+    pub kick_fall_half_life_s: f32,
 }
 
 /// Boom collision against `CAMERA_BLOCKER` colliders, the target's capsule and the terrain.
@@ -355,7 +363,7 @@ impl CameraTuning {
         };
         Self {
             version: 1,
-            look: LookTuning { sensitivity_x: 0.003, sensitivity_y: 0.002, invert_y: false },
+            look: LookTuning { sensitivity_x: 0.0015, sensitivity_y: 0.0012, invert_y: false },
             orbit: OrbitTuning {
                 pivot_height_m: 1.55,
                 shoulder_offset_m: 0.45,
@@ -366,18 +374,20 @@ impl CameraTuning {
                 recenter_after_s: 2.5,
                 recenter_half_life_s: 0.35,
                 recenter_max_rate_deg_s: 60.0,
+                recenter_max_accel_deg_s2: 150.0,
                 recenter_max_input_deg: 30.0,
                 recenter_done_deg: 0.5,
                 smoothing: SmoothingTuning {
                     position_half_life_s: 0.08,
-                    rotation_half_life_s: 0.04,
+                    rotation_half_life_s: 0.0,
+                    vertical_half_life_s: 0.2,
                     distance_half_life_s: 0.15,
                     dead_zone_m: 0.02,
                 },
             },
             aim: AimTuning {
                 distance_m: 1.4,
-                fov_deg: 48.0,
+                fov_scale: 0.8,
                 shoulder_offset_m: 0.55,
                 pivot_height_m: 1.6,
                 blend_s: 0.2,
@@ -385,10 +395,11 @@ impl CameraTuning {
             },
             fov: FovTuning {
                 default_deg: 60.0,
-                min_deg: 50.0,
-                max_deg: 75.0,
+                min_deg: 45.0,
+                max_deg: 80.0,
                 sprint_kick_deg: 4.0,
-                kick_half_life_s: 0.25,
+                kick_half_life_s: 0.3,
+                kick_fall_half_life_s: 0.45,
             },
             collision: CollisionTuning {
                 radius_m: 0.25,
@@ -398,13 +409,13 @@ impl CameraTuning {
                 hysteresis_m: 0.05,
                 obstructed_report_m: 0.5,
                 target_radius_m: 0.4,
-                target_height_m: 1.8,
+                target_height_m: 1.86,
                 terrain_margin_m: 0.3,
             },
             self_fade: SelfFadeTuning { start_m: 0.6, end_m: 0.35 },
             shake: ShakeTuning {
                 max_angle_deg: 2.5,
-                max_offset_m: 0.04,
+                max_offset_m: 0.01,
                 decay_per_s: 1.6,
                 frequency_hz: 18.0,
                 impulse_half_life_s: 0.12,
@@ -412,7 +423,7 @@ impl CameraTuning {
             traversal: TraversalTuning { distance_add_m: 0.8, swing_deg: 20.0, override_hold_s: 1.5 },
             framing: FramingTuning { enabled: true, radius_m: 6.0, max_pivot_shift_m: 1.2, max_distance_add_m: 1.5 },
             look_ahead: LookAheadTuning { lead_s: 0.25, max_m: 0.6, min_speed_mps: 1.0 },
-            wind: WindTuning { max_angle_deg: 0.3, frequency_hz: 0.4, full_speed_mps: 15.0 },
+            wind: WindTuning { max_angle_deg: 0.12, frequency_hz: 1.0, full_speed_mps: 15.0 },
             interior: InteriorTuning { blend_s: 0.5 },
             facing: FacingTuning { turn_rate_deg_s: 540.0 },
             dev_free: DevFreeTuning { speed_mps: 12.0, sprint_multiplier: 5.0 },

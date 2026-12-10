@@ -16,7 +16,7 @@ use crate::sdk::settings::CameraSettings;
 pub fn movement_state(mode: MovementMode) -> MovementState {
     match mode {
         MovementMode::Idle | MovementMode::Crouch => MovementState::Idle,
-        MovementMode::Walk => MovementState::Walk,
+        MovementMode::Walk | MovementMode::Run => MovementState::Walk,
         MovementMode::Sprint => MovementState::Sprint,
         MovementMode::Air => MovementState::Air,
     }
@@ -73,6 +73,7 @@ mod tests {
         assert_eq!(movement_state(MovementMode::Idle), MovementState::Idle);
         assert_eq!(movement_state(MovementMode::Crouch), MovementState::Idle);
         assert_eq!(movement_state(MovementMode::Walk), MovementState::Walk);
+        assert_eq!(movement_state(MovementMode::Run), MovementState::Walk, "the camera treats both alike");
         assert_eq!(movement_state(MovementMode::Sprint), MovementState::Sprint);
         assert_eq!(movement_state(MovementMode::Air), MovementState::Air);
     }

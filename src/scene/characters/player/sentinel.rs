@@ -12,10 +12,15 @@ use bevy::world_serialization::WorldInstanceReady;
 use super::spawn::{FallbackBody, SentinelInstance};
 use crate::events::triggers::animation::{Foot, Footstep};
 use crate::logic::character::animation::CharacterAnimation;
+use crate::logic::character::gaze::GazeTarget;
 use crate::sdk::animation::config::{CharacterTuning, CycleTuning, FootSide};
+use crate::sdk::animation::gaze::HeadLook;
 use crate::sdk::animation::rig::binding::{NamedHierarchy, bind_rig, collect_hierarchy};
-use crate::sdk::animation::rig::{LegRig, RigBinding};
-use crate::sdk::animation::sentinel::{BodyPart, SentinelClips, SentinelNodes, apply_state, build_graph, start_nodes};
+use crate::sdk::animation::rig::{FootIk, LegRig, RigBinding};
+use crate::sdk::animation::secondary::BodyLean;
+use crate::sdk::animation::sentinel::{
+    BodyPart, CycleClips, HEAD_NODE, SentinelClips, SentinelNodes, apply_state, build_graph, start_nodes,
+};
 use crate::sdk::assets::handles::sentinel_rig::SentinelRigAssets;
 use crate::sdk::schedule::{GameSet, GameState};
 
@@ -109,11 +114,17 @@ fn find_animation_player(
     std::iter::once(root).chain(children.iter_descendants(root)).find(|entity| players.contains(*entity))
 }
 
-fn bind(
-    root: Entity,
-    inputs: &BindInputs,
-    clips_store: &mut Assets<AnimationClip>,
-) -> Result<(RigBinding, Entity, AnimationGraph, SentinelNodes), BindError> {
+/// What a successful binding produces.
+struct Bound {
+    binding: RigBinding,
+    animation_player: Entity,
+    graph: AnimationGraph,
+    nodes: SentinelNodes,
+    /// The head node and its rest rotation (`None`: no look-at, logged).
+    head: Option<(Entity, Quat)>,
+}
+
+fn bind(root: Entity, inputs: &BindInputs, clips_store: &mut Assets<AnimationClip>) -> Result<Bound, BindError> {
     let rig = inputs.rig.as_deref().ok_or(BindError::NotLoaded)?;
     let (Some(gltf), Some(left), Some(right)) =
         (inputs.gltfs.get(&rig.gltf), inputs.legs.get(&rig.left), inputs.legs.get(&rig.right))
@@ -125,17 +136,22 @@ fn bind(
     let clip =
         |name: &str| gltf.named_animations.get(name).cloned().ok_or_else(|| BindError::MissingClip(name.to_owned()));
     let names = &inputs.tuning.clips;
+    let mut cycles = Vec::with_capacity(inputs.tuning.cycles.len());
+    for cycle in &inputs.tuning.cycles {
+        cycles.push(CycleClips {
+            clip: clip(&cycle.clip)?,
+            steps: clips_store.add(footstep_clip(cycle)),
+            arms: cycle.arms,
+        });
+    }
     let clips = SentinelClips {
         idle: clip(&names.idle)?,
-        walk: clip(&names.walk)?,
-        run: clip(&names.run)?,
         air: clip(&names.air)?,
         land: clip(&names.land)?,
         crouch: clip(&names.crouch)?,
         left_arm: clip(&names.left_arm)?,
         right_arm: clip(&names.right_arm)?,
-        walk_steps: clips_store.add(footstep_clip(&inputs.tuning.walk)),
-        run_steps: clips_store.add(footstep_clip(&inputs.tuning.run)),
+        cycles,
     };
     let animation_player =
         find_animation_player(root, &inputs.children, &inputs.players).ok_or(BindError::NoAnimationPlayer)?;
@@ -145,7 +161,8 @@ fn bind(
         .map(|(name, target)| (*target, BodyPart::of(name.as_str(), ancestors(&hierarchy, name.as_str()))))
         .collect();
     let (graph, nodes) = build_graph(&clips, targets);
-    Ok((binding, animation_player, graph, nodes))
+    let head = hierarchy.get(HEAD_NODE).map(|node| (node.entity, node.rest.rotation));
+    Ok(Bound { binding, animation_player, graph, nodes, head })
 }
 
 /// Observer: a Sentinel instance's scene is ready.
@@ -161,13 +178,21 @@ fn bind_sentinel(
     let Ok(instance) = inputs.instances.get(root) else { return };
     let player = instance.player;
     match bind(root, &inputs, &mut clips) {
-        Ok((binding, animation_player, graph, nodes)) => {
+        Ok(Bound { binding, animation_player, graph, nodes, head }) => {
             let graph = graphs.add(graph);
+            if let Some((head, rest)) = head {
+                commands.entity(root).insert(HeadLook::new(inputs.tuning.gaze, head, rest));
+            } else {
+                warn!("player {player}: no {HEAD_NODE} node in the Sentinel; the head will not look around");
+            }
             if let Ok(mut animation) = animation_players.get_mut(animation_player) {
                 start_nodes(&mut animation, &nodes);
             }
             commands.entity(animation_player).insert(AnimationGraphHandle(graph));
-            commands.entity(root).insert((binding, SentinelModel { player, animation_player, nodes }));
+            let sole = inputs.tuning.model.sole_height_m;
+            let foot_ik = FootIk::new(inputs.tuning.foot_ik, sole);
+            let lean = BodyLean::new(inputs.tuning.secondary, sole);
+            commands.entity(root).insert((binding, foot_ik, lean, SentinelModel { player, animation_player, nodes }));
             for (capsule, child_of) in &inputs.fallbacks {
                 if child_of.parent() == player {
                     commands.entity(capsule).insert(Visibility::Hidden);
@@ -183,22 +208,48 @@ fn bind_sentinel(
 }
 
 /// `GameSet::Presentation`: the player's blend state on its model (weights and clip times; the root height
-/// cancel goes to the rig followers).
+/// cancel goes to the rig followers, the ground share to the foot IK).
 fn show_animation(
     tuning: Res<CharacterTuning>,
-    mut models: Query<(&SentinelModel, &mut RigBinding)>,
-    animations: Query<&CharacterAnimation>,
+    mut models: Query<(
+        &SentinelModel,
+        &mut RigBinding,
+        Option<&mut FootIk>,
+        Option<&mut HeadLook>,
+        Option<&mut BodyLean>,
+    )>,
+    animations: Query<(&CharacterAnimation, Option<&GazeTarget>, &Transform)>,
     mut players: Query<&mut AnimationPlayer>,
 ) {
-    for (model, mut binding) in &mut models {
-        let (Ok(animation), Ok(mut player)) = (animations.get(model.player), players.get_mut(model.animation_player))
+    for (model, mut binding, foot_ik, head, lean) in &mut models {
+        let (Ok((animation, gaze, body)), Ok(mut player)) =
+            (animations.get(model.player), players.get_mut(model.animation_player))
         else {
             continue;
         };
+        if let (Some(mut head), Some(gaze)) = (head, gaze) {
+            head.target = gaze.point;
+            head.half_life_s = gaze.half_life_s;
+            head.weight = gaze.weight;
+        }
         apply_state(&mut player, &model.nodes, &animation.state, &tuning);
         let blend = animation.state.root_rest_blend();
         if (binding.root_rest_blend - blend).abs() > f32::EPSILON {
             binding.root_rest_blend = blend;
+        }
+        let ground = (1.0 - animation.state.air).clamp(0.0, 1.0);
+        if let Some(mut foot_ik) = foot_ik
+            && (foot_ik.weight - ground).abs() > f32::EPSILON
+        {
+            foot_ik.weight = ground;
+        }
+        if let Some(mut lean) = lean {
+            lean.accel = animation.accel;
+            lean.forward = body.rotation * Vec3::NEG_Z;
+            lean.weight = ground;
+            if animation.landed.is_some() {
+                lean.landing = animation.landed;
+            }
         }
     }
 }
@@ -219,7 +270,7 @@ mod tests {
         use bevy::time::{TimePlugin, TimeUpdateStrategy};
 
         let tuning = CharacterTuning::fallback();
-        let clip = footstep_clip(&tuning.run);
+        let clip = footstep_clip(&tuning.cycles[2]);
         crate::utils::testing::assert_exact_eq!(clip.duration(), 1.0);
         assert!(clip.curves().is_empty(), "events only: it animates nothing");
 

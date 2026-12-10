@@ -73,6 +73,7 @@ fn validate_view(t: &CameraTuning, errors: &mut Vec<WorldDataError>) {
         bad(errors, "orbit.start_pitch_deg: must be within pitch_deg");
     }
     check_positive(errors, "orbit.recenter_max_rate_deg_s", orbit.recenter_max_rate_deg_s);
+    check_positive(errors, "orbit.recenter_max_accel_deg_s2", orbit.recenter_max_accel_deg_s2);
     if !(orbit.recenter_max_input_deg.is_finite() && (0.0..=90.0).contains(&orbit.recenter_max_input_deg)) {
         bad(errors, "orbit.recenter_max_input_deg: must be 0..=90");
     }
@@ -80,12 +81,15 @@ fn validate_view(t: &CameraTuning, errors: &mut Vec<WorldDataError>) {
     let smooth = &orbit.smoothing;
     check_non_negative(errors, "orbit.smoothing.position_half_life_s", smooth.position_half_life_s);
     check_non_negative(errors, "orbit.smoothing.rotation_half_life_s", smooth.rotation_half_life_s);
+    check_non_negative(errors, "orbit.smoothing.vertical_half_life_s", smooth.vertical_half_life_s);
     check_non_negative(errors, "orbit.smoothing.distance_half_life_s", smooth.distance_half_life_s);
     check_non_negative(errors, "orbit.smoothing.dead_zone_m", smooth.dead_zone_m);
 
     let aim = &t.aim;
     check_positive(errors, "aim.distance_m", aim.distance_m);
-    check_fov(errors, "aim.fov_deg", aim.fov_deg);
+    if !(aim.fov_scale.is_finite() && aim.fov_scale > 0.1 && aim.fov_scale <= 1.0) {
+        bad(errors, "aim.fov_scale: in (0.1, 1]");
+    }
     check_non_negative(errors, "aim.shoulder_offset_m", aim.shoulder_offset_m);
     check_non_negative(errors, "aim.pivot_height_m", aim.pivot_height_m);
     check_non_negative(errors, "aim.blend_s", aim.blend_s);
@@ -99,6 +103,7 @@ fn validate_view(t: &CameraTuning, errors: &mut Vec<WorldDataError>) {
     }
     check_non_negative(errors, "fov.sprint_kick_deg", fov.sprint_kick_deg);
     check_non_negative(errors, "fov.kick_half_life_s", fov.kick_half_life_s);
+    check_non_negative(errors, "fov.kick_fall_half_life_s", fov.kick_fall_half_life_s);
 }
 
 /// Collision, fades, shake, the Phase 2 modes' numbers, lens, blends.
@@ -253,14 +258,14 @@ mod tests {
             ("orbit.smoothing.distance_half_life_s", |t| t.orbit.smoothing.distance_half_life_s = -1.0),
             ("orbit.smoothing.dead_zone_m", |t| t.orbit.smoothing.dead_zone_m = -1.0),
             ("aim.distance_m", |t| t.aim.distance_m = 0.0),
-            ("aim.fov_deg", |t| t.aim.fov_deg = 200.0),
+            ("aim.fov_scale", |t| t.aim.fov_scale = 2.0),
             ("aim.shoulder_offset_m", |t| t.aim.shoulder_offset_m = -1.0),
             ("aim.pivot_height_m", |t| t.aim.pivot_height_m = -1.0),
             ("aim.blend_s", |t| t.aim.blend_s = -1.0),
             ("aim.max_range_m", |t| t.aim.max_range_m = 0.0),
             ("fov.min_deg", |t| t.fov.min_deg = 0.0),
             ("fov.max_deg", |t| t.fov.max_deg = 400.0),
-            ("fov.default_deg", |t| t.fov.default_deg = 80.0),
+            ("fov.default_deg", |t| t.fov.default_deg = 85.0),
             ("fov.sprint_kick_deg", |t| t.fov.sprint_kick_deg = -2.0),
             ("fov.kick_half_life_s", |t| t.fov.kick_half_life_s = -2.0),
             ("collision.radius_m", |t| t.collision.radius_m = 0.0),

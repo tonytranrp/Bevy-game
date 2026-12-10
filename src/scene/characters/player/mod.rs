@@ -5,6 +5,7 @@
 #[cfg(feature = "dev")]
 mod dev;
 mod fade;
+mod footsteps;
 pub mod lod;
 mod sentinel;
 mod spawn;
@@ -18,7 +19,7 @@ pub fn plugin(app: &mut App) {
     if !app.is_plugin_added::<RigPlugin>() {
         app.add_plugins(RigPlugin);
     }
-    app.add_plugins((spawn::plugin, sentinel::plugin, fade::plugin, lod::plugin));
+    app.add_plugins((spawn::plugin, sentinel::plugin, fade::plugin, footsteps::plugin, lod::plugin));
     #[cfg(feature = "dev")]
     app.add_plugins(dev::plugin);
 }

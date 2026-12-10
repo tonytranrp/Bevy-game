@@ -15,7 +15,7 @@ use super::actions::DevFreeCam;
 use super::actions::{
     Aim, Continue, Crouch, GameplayInput, HubBack, HubConfirm, HubInput, Jump, LoadingBack, LoadingConfirm,
     LoadingInput, LoadingSkip, Look, MenuBack, MenuInput, Move, Pause, Recenter, Sprint, SwitchShoulder, TitleInput,
-    Zoom,
+    WalkToggle, Zoom,
 };
 use super::apply::InputActionId;
 use super::rebind::BindingProfile;
@@ -71,6 +71,8 @@ const fn button(
 
 pub const SPRINT: ButtonAction =
     button("gameplay.sprint", "Sprint", "gameplay", &[key(KeyCode::ShiftLeft), pad(GamepadButton::LeftThumb)]);
+/// The walk toggle: keyboard only (a gamepad walks by tilting the stick less).
+pub const WALK: ButtonAction = button("gameplay.walk", "Walk", "gameplay", &[key(KeyCode::AltLeft)]);
 pub const JUMP: ButtonAction =
     button("gameplay.jump", "Jump", "gameplay", &[key(KeyCode::Space), pad(GamepadButton::South)]);
 pub const CROUCH: ButtonAction =
@@ -112,6 +114,7 @@ pub const LOADING_QUIT: ButtonAction =
 /// Every rebindable button action.
 const BUTTON_ACTIONS: &[ButtonAction] = &[
     SPRINT,
+    WALK,
     JUMP,
     CROUCH,
     RECENTER,
@@ -209,6 +212,7 @@ pub fn spawn_gameplay_actions(commands: &mut Commands, context: Entity) {
     );
 
     spawn_button::<GameplayInput, Sprint>(commands, context, &SPRINT, ());
+    spawn_button::<GameplayInput, WalkToggle>(commands, context, &WALK, Press::default());
     spawn_button::<GameplayInput, Jump>(commands, context, &JUMP, ());
     spawn_button::<GameplayInput, Crouch>(commands, context, &CROUCH, ());
 
@@ -295,6 +299,7 @@ pub fn gameplay_prompts(profile: &BindingProfile) -> Vec<(&'static str, String)>
         (MOVE.1, keyboard_mouse_labels(&move_keys)),
         (LOOK.1, keyboard_mouse_labels(&[Binding::mouse_motion()])),
         buttons(&SPRINT),
+        buttons(&WALK),
         buttons(&JUMP),
         buttons(&CROUCH),
         (ZOOM.1, keyboard_mouse_labels(&[Binding::mouse_wheel()])),

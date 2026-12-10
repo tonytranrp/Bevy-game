@@ -5,15 +5,16 @@ Run from the repository root after the rig export changes (standard library only
 
     python -I -B tests/rig_golden/extract.py [assets/Rig/export/Sentinel_Rig.glb]
 
-What it writes, for every `Leg_Cycle_*` clip:
+What it writes, for every `Leg_Cycle_*` and `Loco_*` clip:
 - 12 samples at keyframe times (spread evenly over the clip's keyframes) and 4 samples halfway between the
   keyframes where a knee moves fastest (where the clips' linear interpolation of the non-linear knee link
   is furthest from the live follower);
 - per sample: the Root bone's translation and, for both legs, every main joint, helper and knee link bone's
   local rotation as a delta from its rest rotation (`rest^-1 * q`, sign-normalised so w >= 0; stored as
   x, y, z with w = sqrt(1 - x^2 - y^2 - z^2)), sampled exactly like glTF says (LINEAR = slerp, STEP);
-- once: the rest local rotation and parent of every node on those bones' chains (the test rebuilds the
-  rest world rotations, and so the local axes, with the same code the game uses).
+- once: the rest local rotation, translation and parent of every node on those bones' chains (the test
+  rebuilds the rest world rotations, and so the local axes, with the same code the game uses; the foot IK
+  tests rebuild the real leg geometry from the translations).
 """
 
 import json
@@ -78,11 +79,11 @@ def main():
     for index in chain_nodes:
         parent = glb.parent.get(index)
         parent_name = f'Some("{glb.name(parent)}")' if parent is not None else 'None'
-        lines.append(f'        (name: "{glb.name(index)}", parent: {parent_name}, rotation: {fmt(glb.rest(index)[1], 8)}),')
+        lines.append(f'        (name: "{glb.name(index)}", parent: {parent_name}, rotation: {fmt(glb.rest(index)[1], 8)}, translation: {fmt(glb.rest(index)[0], 6)}),')
     lines.append('    ],')
     lines.append('    bones: [' + ', '.join(f'"{name}"' for name in bones) + '],')
     lines.append('    clips: [')
-    for name in sorted(n for n in glb.animations if n.startswith('Leg_Cycle_')):
+    for name in sorted(n for n in glb.animations if n.startswith(('Leg_Cycle_', 'Loco_'))):
         clip = glb.clip(name)
         keys = clip.keyframe_times()
         picks = sorted({round(i * (len(keys) - 1) / (KEY_SAMPLES - 1)) for i in range(KEY_SAMPLES)})

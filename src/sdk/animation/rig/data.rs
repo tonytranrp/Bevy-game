@@ -63,6 +63,19 @@ pub struct MainJoint {
     pub axis_world: Vec3,
     /// +1 or -1: pose angle = anatomical angle * sign.
     pub anat_sign: f32,
+    /// The joint's range in pose radians (min, max): `range_human_deg` x `anat_sign`; the full turn when the
+    /// JSON has no range. The foot IK keeps its joints inside it.
+    pub limits_rad: (f32, f32),
+}
+
+/// The range of a joint without one in the JSON (pose radians).
+pub const FULL_RANGE: (f32, f32) = (-std::f32::consts::PI, std::f32::consts::PI);
+
+/// Pure: a JSON anatomical range (degrees) to pose radians, ordered: `pose = anatomical * sign`.
+pub fn pose_limits(range_human_deg: Option<[f32; 2]>, anat_sign: f32) -> Option<(f32, f32)> {
+    let [a, b] = range_human_deg?;
+    let (a, b) = ((a * anat_sign).to_radians(), (b * anat_sign).to_radians());
+    (a.is_finite() && b.is_finite()).then(|| (a.min(b), a.max(b)))
 }
 
 /// One helper bone: `pose = k * pose(source)` about its own axis.
@@ -136,6 +149,8 @@ pub enum RigDataError {
     LinkTable(#[from] LinkTableError),
     #[error("knee link table key {0:?} is not a number")]
     LinkKey(String),
+    #[error("bone {bone}: range_human_deg {range:?} is not a finite (min, max) pair")]
+    Range { bone: String, range: [f32; 2] },
 }
 
 // --------------------------------------------------------------------------- JSON shape (serde)
@@ -155,6 +170,8 @@ struct BoneJson {
     rig_axis: Option<String>,
     axis_world_gltf: Option<[f32; 3]>,
     anat_sign: Option<f32>,
+    #[serde(default)]
+    range_human_deg: Option<[f32; 2]>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -241,7 +258,19 @@ fn validate(json: LegJointsJson) -> Result<LegRig, Vec<RigDataError>> {
             errors.push(RigDataError::Sign { bone: bone.name.clone(), sign });
         }
         let axis_world = unit_axis(&bone.name, axis, &mut errors);
-        joints.push(MainJoint { bone: bone.name.clone(), key, axis_world, anat_sign: sign.signum() });
+        let limits_rad = match (bone.range_human_deg, pose_limits(bone.range_human_deg, sign.signum())) {
+            (None, _) => FULL_RANGE,
+            (Some(range), None) => {
+                errors.push(RigDataError::Range { bone: bone.name.clone(), range });
+                FULL_RANGE
+            }
+            (Some([a, b]), Some(limits)) if a > b => {
+                errors.push(RigDataError::Range { bone: bone.name.clone(), range: [a, b] });
+                limits
+            }
+            (Some(_), Some(limits)) => limits,
+        };
+        joints.push(MainJoint { bone: bone.name.clone(), key, axis_world, anat_sign: sign.signum(), limits_rad });
     }
     for required in REQUIRED_JOINTS {
         if !joints.iter().any(|joint| joint.key == required) {
@@ -333,6 +362,12 @@ mod tests {
             }
             crate::utils::testing::assert_exact_eq!(rig.link.table.swing_deg(0.0), 0.0);
             assert_eq!(rig.bone_names().count(), 12 + 6 + 1);
+            // Ranges: the knee flexes -5..140 deg (sign +1); the hip flexion's sign is -1 (pose = -anatomical).
+            let limits = |key: &str| rig.joints.iter().find(|j| j.key == key).map(|j| j.limits_rad).expect(key);
+            let deg = |(a, b): (f32, f32)| (a.to_degrees().round(), b.to_degrees().round());
+            assert_eq!(deg(limits("Knee")), (-5.0, 140.0));
+            assert_eq!(deg(limits("Hip_Flex")), (-120.0, 20.0));
+            assert_eq!(deg(limits("Ankle_Flex")), (-20.0, 50.0));
         }
     }
 
@@ -423,5 +458,28 @@ mod tests {
             errors_of(&with(r#"["Knee_Link_Upper.L", "Knee_Link_Lower.L"]"#, r#"["Knee_Link_Lower.L"]"#)).as_slice(),
             [RigDataError::Link(_)]
         ));
+        assert!(matches!(
+            errors_of(&with(r#""Knee.L", "rig_axis": "X", "axis_world_gltf": [1, 0, 0], "anat_sign": 1"#,
+                r#""Knee.L", "rig_axis": "X", "axis_world_gltf": [1, 0, 0], "anat_sign": 1, "range_human_deg": [140, -5]"#))
+            .as_slice(),
+            [RigDataError::Range { .. }]
+        ));
+    }
+
+    #[test]
+    fn ranges_become_pose_limits() {
+        let rig = parse_leg_rig(&with(
+            r#""Hip_Flex.L", "rig_axis": "X", "axis_world_gltf": [1, 0, 0], "anat_sign": -1"#,
+            r#""Hip_Flex.L", "rig_axis": "X", "axis_world_gltf": [1, 0, 0], "anat_sign": -1, "range_human_deg": [-20, 120]"#,
+        ))
+        .expect("valid");
+        let hip = rig.joints.iter().find(|j| j.key == "Hip_Flex").expect("hip");
+        assert!(
+            (hip.limits_rad.0 + 120f32.to_radians()).abs() < 1e-6
+                && (hip.limits_rad.1 - 20f32.to_radians()).abs() < 1e-6
+        );
+        let knee = rig.joints.iter().find(|j| j.key == "Knee").expect("knee");
+        assert_eq!(knee.limits_rad, FULL_RANGE, "no range in the JSON: the full turn");
+        assert_eq!(pose_limits(Some([f32::NAN, 1.0]), 1.0), None);
     }
 }
