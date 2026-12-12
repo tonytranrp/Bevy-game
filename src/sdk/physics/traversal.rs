@@ -12,6 +12,7 @@ use bevy_rapier3d::parry::shape::{Ball, Capsule};
 use bevy_rapier3d::prelude::{GravityScale, QueryFilter, ReadRapierContext, ShapeCastOptions, Velocity};
 use bevy_tnua::TnuaToggle;
 
+pub use super::climb::SurfaceKind;
 use super::config::{ControllerTuning, TraversalTuning};
 use super::controller::{CharacterBody, CharacterMotion};
 use super::groups::ground_probe_groups;
@@ -24,12 +25,15 @@ pub struct ShapeHit {
     /// Contact point and outward normal on the hit collider (world).
     pub point: Vec3,
     pub normal: Vec3,
+    /// The hit collider's entity.
+    pub entity: Entity,
 }
 
 /// Scene queries for traversal (solid, non-sensor colliders; character bodies skipped).
 #[derive(SystemParam)]
 pub struct TraversalProbe<'w, 's> {
     rapier: ReadRapierContext<'w, 's>,
+    surfaces: Query<'w, 's, &'static SurfaceKind>,
 }
 
 impl TraversalProbe<'_, '_> {
@@ -49,9 +53,15 @@ impl TraversalProbe<'_, '_> {
             compute_impact_geometry_on_penetration: true,
             ..ShapeCastOptions::with_max_time_of_impact(length)
         };
-        let (_, hit) = context.cast_shape(start, Quat::IDENTITY, dir, &Ball::new(radius), options, Self::filter())?;
+        let (entity, hit) =
+            context.cast_shape(start, Quat::IDENTITY, dir, &Ball::new(radius), options, Self::filter())?;
         let (point, normal) = hit.details.map_or((start, Vec3::ZERO), |d| (d.witness1, d.normal1));
-        Some(ShapeHit { distance: hit.time_of_impact.clamp(0.0, length), point, normal })
+        Some(ShapeHit { distance: hit.time_of_impact.clamp(0.0, length), point, normal, entity })
+    }
+
+    /// The surface tag of a collider (`None`: untagged).
+    pub fn surface(&self, entity: Entity) -> Option<SurfaceKind> {
+        self.surfaces.get(entity).ok().copied()
     }
 
     /// True if a vertical capsule (`radius`, its lowest point at `bottom`, `height` tall) overlaps anything.

@@ -18,7 +18,9 @@ pub fn movement_state(mode: MovementMode) -> MovementState {
         MovementMode::Idle | MovementMode::Crouch => MovementState::Idle,
         MovementMode::Walk | MovementMode::Run => MovementState::Walk,
         MovementMode::Sprint => MovementState::Sprint,
-        MovementMode::Air => MovementState::Air,
+        MovementMode::Air | MovementMode::Slide => MovementState::Air,
+        // Close to a wall and slow: the camera treats it like standing.
+        MovementMode::Climb => MovementState::Idle,
     }
 }
 

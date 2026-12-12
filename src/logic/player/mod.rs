@@ -10,10 +10,13 @@
 //! `FixedUpdate` (`sdk::physics`).
 
 pub mod body;
+pub mod climb;
 pub mod components;
 mod input;
 pub mod movement;
 pub mod query;
+pub mod slide;
+pub mod stamina;
 #[cfg(test)]
 mod tests;
 pub mod traversal;
@@ -58,7 +61,7 @@ impl Plugin for PlayerPlugin {
             )
             .add_systems(
                 Update,
-                (traversal::start_mantles, movement::drive_movement)
+                (traversal::start_mantles, climb::update_climbing, slide::update_slides, movement::drive_movement)
                     .chain()
                     .in_set(PlayerMovementSet)
                     .in_set(GameSet::Logic)

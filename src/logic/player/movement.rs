@@ -49,6 +49,7 @@ type MoverQuery<'w, 's> = Query<
             &'static MoveBasis,
             &'static WantsWalk,
             Has<super::traversal::JumpLatch>,
+            Option<&'static super::slide::Sliding>,
         ),
         Option<&'static PlayerBody>,
         &'static mut Transform,
@@ -236,7 +237,7 @@ pub(super) fn drive_movement(
     let dt = time.delta_secs();
     for (
         player,
-        (intent, sprint, mut jump, crouch, basis, walk, latched),
+        (intent, sprint, mut jump, crouch, basis, walk, latched, sliding),
         body,
         mut transform,
         mut current,
@@ -256,7 +257,12 @@ pub(super) fn drive_movement(
             // Shaped from the last command, or from what the body really does when that is far off (a wall that
             // stops it also stops the ramp); in the air the controller's air acceleration rules, and the command
             // is the plain wish.
-            let commanded = if motion.grounded && !motion.held {
+            // On a wall the climb rule moves the body: no walk command (it would also be the air wish after a jump off).
+            let commanded = if motion.climbing {
+                Vec3::ZERO
+            } else if let Some(sliding) = sliding {
+                super::slide::slide_velocity(sliding.normal, direction, &tuning)
+            } else if motion.grounded && !motion.held {
                 shape_velocity(shaping_base(command.velocity, motion.velocity, &tuning), wanted, &tuning, dt)
             } else {
                 wanted
@@ -268,6 +274,8 @@ pub(super) fn drive_movement(
                 jump_pressed: command.jump_pressed || (jump.pressed && !basis.locked && !latched),
                 // Off a ledge: Tnua's coyote time also ends once the body has covered coyote_distance_m.
                 jump_blocked: latched
+                    || motion.climbing
+                    || sliding.is_some()
                     || (motion.grounded
                         && motion.unsupported_s > coyote_s(motion.velocity.with_y(0.0).length(), &tuning)),
                 crouch: crouch.0 && !basis.locked,
@@ -278,7 +286,13 @@ pub(super) fn drive_movement(
             }
             velocity.set_if_neq(PlayerVelocity(motion.velocity));
             report_counts(player, motion, &mut reported, &mut facts);
-            movement_mode(!motion.grounded && !motion.held, motion.crouching, moving, gait)
+            if motion.climbing {
+                MovementMode::Climb
+            } else if sliding.is_some() {
+                MovementMode::Slide
+            } else {
+                movement_mode(!motion.grounded && !motion.held, motion.crouching, moving, gait)
+            }
         } else {
             let shaped = shape_velocity(velocity.0, wanted, &tuning, dt);
             transform.translation += shaped * dt;

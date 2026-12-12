@@ -76,6 +76,25 @@
         step_min_m: 0.3, step_up_max_m: 0.6, low_max_m: 1.2, high_max_m: 2.2,
         step_up_s: 0.25, low_s: 0.55, high_s: 1.1, rise_share: 0.55,
     ),
+    // Climbing (Design/Research/04_traversal_and_climbing.md s2.2, s3.3, s4.2): a face steeper than 65 deg tagged
+    // climbable (SurfaceKind Rock / Ladder), or untagged and steeper than 70 deg (lead decision 2026-12-10), with
+    // two of three probes (0.6 / 1.2 / 1.8 m) agreeing within 30 deg. Walk into it for 0.25 s (from the air: at
+    // once, falling slower than 8 m/s). Up / side / down 0.8 / 1.0 / 1.2 m/s ("heavy and deliberate"); jump off
+    // backward at 60 % jump height, 3 m/s out; no regrab for 0.4 s; out of stamina: 0.5 s slip, then fall;
+    // hands over the top: a 1.2 s climb-over mantle.
+    climb: (
+        probe_heights_m: (0.6, 1.2, 1.8), probe_radius_m: 0.2, reach_m: 0.5,
+        min_wall_deg: 65.0, untagged_min_deg: 70.0, max_overhang_deg: 15.0, max_normal_spread_deg: 30.0,
+        up_mps: 0.8, side_mps: 1.0, down_mps: 1.2, wall_gap_m: 0.15,
+        enter_hold_s: 0.25, max_catch_fall_mps: 8.0, regrab_s: 0.4, ground_exit_m: 0.3,
+        jump_off_out_mps: 3.0, jump_off_height_scale: 0.6, slip_s: 0.5, top_out_s: 1.2,
+    ),
+    // Stamina (s3.3, Genshin's numbers): pool 100, regen 25/s after 1.5 s without a drain, only on walkable ground;
+    // climbing costs 8/s moving (12.5 s, ~10 m of climb) and 3/s holding still; a climb needs 20 to start.
+    stamina: (max: 100.0, regen_per_s: 25.0, regen_delay_s: 1.5, climb_per_s: 8.0, hold_per_s: 3.0, start_min: 20.0),
+    // Slides (s3.5): ground steeper than walk.max_slope_deg (45) for 0.1 s slides toward 8 m/s downhill, the stick
+    // steers +-2 m/s; flatter than 40 deg for 0.15 s ends it. No jumps while sliding (the 60 % slide jump is planned).
+    slide: (enter_s: 0.1, exit_deg: 40.0, exit_s: 0.15, max_mps: 8.0, steer_mps: 2.0, ground_probe_m: 1.6),
     jump: (
         // Apex height of the body centre above its standing height, button held.
         height_m: 1.1,

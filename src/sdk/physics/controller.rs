@@ -107,6 +107,8 @@ pub struct CharacterMotion {
     pub held: bool,
     /// Being carried over a ledge (`traversal::MantleMotion`): the controller is off.
     pub mantling: bool,
+    /// On a wall (`climb::ClimbMotion`): the controller is off.
+    pub climbing: bool,
     /// Seconds since the ground sensor last had ground under it (0 while standing; counts through coyote time).
     pub unsupported_s: f32,
     /// Highest body centre of the current airborne phase, and the drop of the last landing (m).
@@ -385,6 +387,7 @@ pub struct CharacterBodies<'w, 's> {
         ),
         With<CharacterBody>,
     >,
+    climbs: Query<'w, 's, &'static mut super::climb::ClimbMotion>,
 }
 
 impl CharacterBodies<'_, '_> {
@@ -407,8 +410,10 @@ impl CharacterBodies<'_, '_> {
         *track = BodyTrack::snap(centre);
         *motion = CharacterMotion { jumps: motion.jumps, landings: motion.landings, held: true, ..default() };
         *command = CharacterCommand::default();
+        // A placement ends any move in progress.
         self.commands
             .entity(body)
+            .remove::<(super::traversal::MantleMotion, super::climb::ClimbMotion)>()
             .insert((SettleHold { remaining_s: self.tuning.settle.timeout_s }, TnuaToggle::Disabled));
         true
     }
@@ -432,12 +437,75 @@ impl CharacterBodies<'_, '_> {
         true
     }
 
-    /// Float height (body centre above the feet when standing).
+    /// Puts a body on a wall with unit `normal` (out of the wall); it stays where it is until
+    /// [`Self::set_climb_velocity`] moves it. `false` if `body` is not a character body or is already moving.
+    pub fn start_climb(&mut self, body: Entity, normal: Vec3) -> bool {
+        let Ok((_, mut velocity, _, _, _, _, mut motion, _)) = self.bodies.get_mut(body) else { return false };
+        if !normal.is_normalized() || motion.mantling || motion.climbing || motion.held {
+            return false;
+        }
+        motion.climbing = true;
+        *velocity = Velocity::zero();
+        self.commands.entity(body).insert((
+            super::climb::ClimbMotion { normal, velocity: Vec2::ZERO, wall_lost: false },
+            TnuaToggle::Disabled,
+        ));
+        true
+    }
+
+    /// The wanted speed on the wall (x = right, y = up, m/s); `false` if the body is not climbing.
+    pub fn set_climb_velocity(&mut self, body: Entity, velocity: Vec2) -> bool {
+        let Ok(mut climb) = self.climbs.get_mut(body) else { return false };
+        let velocity = if velocity.is_finite() { velocity } else { Vec2::ZERO };
+        if climb.velocity != velocity {
+            climb.velocity = velocity;
+        }
+        true
+    }
+
+    /// The climb state of a body (`None` when it is not on a wall).
+    pub fn climb(&self, body: Entity) -> Option<&super::climb::ClimbMotion> {
+        self.climbs.get(body).ok()
+    }
+
+    /// Takes a body off its wall and hands it back to the controller moving at `velocity` (a jump off, or zero).
+    /// A fall from here is measured from here. `false` if the body is not climbing.
+    pub fn stop_climb(&mut self, body: Entity, velocity: Vec3) -> bool {
+        let Ok((transform, mut body_velocity, _, _, _, _, mut motion, _)) = self.bodies.get_mut(body) else {
+            return false;
+        };
+        if !motion.climbing {
+            return false;
+        }
+        motion.climbing = false;
+        motion.airborne = false;
+        motion.air_top_y = transform.translation.y;
+        body_velocity.linear = if velocity.is_finite() { velocity } else { Vec3::ZERO };
+        self.commands
+            .entity(body)
+            .remove::<super::climb::ClimbMotion>()
+            .insert((TnuaToggle::Enabled, GravityScale(1.0)));
+        true
+    }
+
+    /// A fall (for the landing tier) starts from here: sliding down a slope is not a fall.
+    pub fn reset_fall(&mut self, body: Entity) {
+        if let Ok((transform, _, _, _, _, _, mut motion, _)) = self.bodies.get_mut(body) {
+            motion.air_top_y = transform.translation.y;
+        }
+    }
+
+    /// The body's centre (`None` for other entities); its feet are [`Self::float_height`] below.
+    pub fn centre(&self, body: Entity) -> Option<Vec3> {
+        self.bodies.get(body).ok().map(|(transform, ..)| transform.translation)
+    }
+
     /// What a character body reports (`None` for other entities).
     pub fn motion(&self, body: Entity) -> Option<&CharacterMotion> {
         self.bodies.get(body).ok().map(|(_, _, _, _, _, _, motion, _)| motion)
     }
 
+    /// Float height (body centre above the feet when standing).
     pub fn float_height(&self) -> f32 {
         self.tuning.body.float_height_m()
     }
@@ -450,7 +518,13 @@ pub fn plugin(app: &mut App) {
         .configure_sets(FixedUpdate, CharacterSet::Track.after(PhysicsSet::Writeback))
         .add_systems(
             FixedUpdate,
-            (refresh_body_globals, settle_bodies, super::traversal::drive_mantles, cap_fall_speed)
+            (
+                refresh_body_globals,
+                settle_bodies,
+                super::traversal::drive_mantles,
+                super::climb::drive_climbs,
+                cap_fall_speed,
+            )
                 .chain()
                 .in_set(CharacterSet::Prepare),
         )

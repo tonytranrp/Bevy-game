@@ -128,7 +128,10 @@ impl Plugin for EventsPlugin {
             p::PlayerSpawned, p::PlayerDespawned, p::MovementModeChanged,
             p::PlayerJumped, p::PlayerLanded,
         ]);
-        register_messages!(app, "traversal", [tr::MantleStarted, tr::MantleFinished]);
+        register_messages!(app, "traversal", [
+            tr::MantleStarted, tr::MantleFinished, tr::ClimbStarted, tr::ClimbFinished,
+            tr::StaminaDepleted, tr::StaminaRecovered, tr::SlideStarted, tr::SlideFinished,
+        ]);
         register_messages!(app, "camera", [
             cam::CameraModeRequested, cam::CameraCutRequested, cam::CameraShakeRequested, cam::CameraImpulseRequested,
             cam::CameraInteractionRequested, cam::CinematicRequested, cam::CameraPresetRequested,
