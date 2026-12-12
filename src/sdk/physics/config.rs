@@ -6,6 +6,8 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 
+pub use super::climb_config::{ClimbTuning, SlideTuning, StaminaTuning};
+
 use crate::sdk::assets::embedded::EmbeddedData;
 use crate::sdk::world::validate::WorldDataError;
 
@@ -172,6 +174,9 @@ pub struct ControllerTuning {
     pub shaping: ShapingTuning,
     pub slope: SlopeTuning,
     pub traversal: TraversalTuning,
+    pub climb: ClimbTuning,
+    pub stamina: StaminaTuning,
+    pub slide: SlideTuning,
     pub jump: JumpTuning,
     pub crouch: CrouchTuning,
     pub settle: SettleTuning,
@@ -242,6 +247,9 @@ impl ControllerTuning {
                 high_s: 1.1,
                 rise_share: 0.55,
             },
+            climb: ClimbTuning::fallback(),
+            stamina: StaminaTuning::fallback(),
+            slide: SlideTuning::fallback(),
             jump: JumpTuning {
                 height_m: 1.1,
                 shorten_extra_gravity_mps2: 40.0,
@@ -371,6 +379,7 @@ impl EmbeddedData for ControllerTuning {
             bad(&mut errors, "walk: walk_speed_mps <= run_speed_mps <= sprint_speed_mps");
         }
         validate_traversal(&self.traversal, &mut errors);
+        super::climb_config::validate(&self.climb, &self.stamina, &self.slide, walk.max_slope_deg, &mut errors);
         let slope = &self.slope;
         if !(0.0 <= slope.full_deg && slope.full_deg < slope.slow_deg && slope.slow_deg <= walk.max_slope_deg) {
             bad(&mut errors, "slope: 0 <= full_deg < slow_deg <= walk.max_slope_deg");

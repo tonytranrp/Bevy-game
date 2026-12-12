@@ -42,6 +42,7 @@ pub fn duration(kind: MantleKind, tuning: &ControllerTuning) -> f32 {
         MantleKind::StepUp => t.step_up_s,
         MantleKind::Low => t.low_s,
         MantleKind::High => t.high_s,
+        MantleKind::ClimbOver => tuning.climb.top_out_s,
     }
 }
 
@@ -79,7 +80,7 @@ pub fn start_mantles(
             // Locked: a jump pressed during the move is kept (buffered) and fires on exit.
             continue;
         }
-        if !motion.grounded || motion.held || basis.locked {
+        if !motion.grounded || motion.held || motion.climbing || basis.locked {
             continue;
         }
         let direction = world_move_direction(intent.0, basis.yaw);

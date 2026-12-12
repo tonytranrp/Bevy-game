@@ -232,3 +232,24 @@ Worktree `Bevy game-worktrees/motion`, branch `phase2/motion`, from 65f4d9f. Tim
   (controller.ron); `gaze.aim_point_m` 30, `follow_aim_point_m` 10, `glance_point_m` 5 (character.ron); the
   gaze "moving" test now uses `locomotion.idle_to_walk_mps.1` (0.4) like the clips (was 0.5).
 - Test fix: walking_jumping_and_landing expects ~3.5 m in the first second (22 m/s^2 start).
+
+## Round 4: climbing, stamina, slides (lead 2026-12-10)
+
+- Merged infra/integration (fast-forward to b81e876).
+- Climb (doc 04 s2.2, s3.3, s4.2-4.4): surfaces tagged `SurfaceKind` (Rock / Ladder climbable, NoClimb never) from
+  65 deg; untagged faces from 70 deg (lead's rule "tagged climbable or > 70 deg"; doc 04 said untagged = never:
+  the lead's newer decision wins). Probe: 3 sphere sweeps at 0.6 / 1.2 / 1.8 m, two must hit, normals within 30 deg,
+  overhangs to 15 deg. Grab: walk into it 0.25 s on the ground, at once in the air (falling < 8 m/s), stamina >= 20,
+  0.4 s regrab lock after let-go / jump-off / exhaustion. On the wall the body moves kinematically like the mantle
+  (Tnua off, gravity off), re-probing the wall each fixed step to keep a 0.15 m gap; blocked moves stay put.
+  Exits: TopOut = `find_ledge` toward the wall while pushing up (or when the wall ends) -> a 1.2 s ClimbOver mantle;
+  Ground (climbing down with walkable ground within 0.3 m); LetGo (Crouch); JumpOff (Jump: 3 m/s out, 60 % jump
+  height, JumpLatch); Exhausted (0.5 s slip down, then fall); SurfaceLost. Not done: lunge, ledge hang / shimmy, wet
+  rock penalty, Tnua radar gate, climb clips (the body shows the current pose; facing the wall).
+- Stamina: pure `step_stamina`, exact for any frame length (the regen delay boundary is split inside a frame; test
+  over 30 / 60 / 144 / 240 fps). Scramble drain (38-45 deg uphill) not done.
+- Slides (s3.5): ground (ray from the body centre, 1.6 m) steeper than walk.max_slope_deg (45) for 0.1 s -> slide;
+  < 40 deg or no ground for 0.15 s -> out. Velocity command 8 m/s downhill +-2 m/s steer (Tnua's slip does the
+  rest), jumps blocked (the 60 % slide jump needs a scaled Tnua jump: planned), the fall height resets every frame of
+  a slide (the run-out is no hard landing). Uses the physics normal, not the smoothed terrain normal (works on props;
+  the timers absorb seam flicker).

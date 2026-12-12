@@ -10,7 +10,12 @@
 //! - [`CameraProbe`]: the sphere sweep of the camera boom.
 //! - [`GroundProbe`]: rays straight down for the feet (foot IK), skipping character bodies.
 //! - [`traversal`]: ledge probes and the mantle motion (rules in `logic/player/traversal.rs`).
+//! - [`climb`]: surface tags, the climb-surface probe and the climb motion (rules in `logic/player/climb.rs`).
 
+pub mod climb;
+mod climb_config;
+#[cfg(test)]
+mod climb_tests;
 pub mod config;
 pub mod controller;
 #[cfg(test)]

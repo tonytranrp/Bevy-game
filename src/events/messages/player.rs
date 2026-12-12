@@ -58,6 +58,10 @@ pub enum MovementMode {
     Sprint,
     Crouch,
     Air,
+    /// On a wall (`logic/player/climb.rs`).
+    Climb,
+    /// Sliding down a too-steep slope (`logic/player/slide.rs`).
+    Slide,
 }
 
 /// Fact: the player started walking, sprinting, stopped, ...

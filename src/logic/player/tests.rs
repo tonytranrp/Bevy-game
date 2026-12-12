@@ -214,3 +214,148 @@ fn jump_at_a_one_metre_ledge_mantles_onto_it() {
     let feet = feet(&app, player).translation;
     assert!((feet.y - 1.0).abs() < 0.15 && feet.z < -0.8, "on the block: {feet}");
 }
+
+/// Runs `seconds` collecting every message of type `M`.
+fn collect<M: Message + Clone>(app: &mut App, cursor: &mut MessageCursor<M>, seconds: f32, out: &mut Vec<M>) {
+    for _ in 0..crate::utils::math::cast::f32_to_u32_saturating((seconds * 60.0).round()) {
+        app.update();
+        out.extend(drain(app, cursor));
+    }
+}
+
+/// A 4 m wall, 10 m deep, its face 0.9 m north of the origin.
+fn tall_wall(app: &mut App) -> Entity {
+    app.world_mut()
+        .spawn((crate::sdk::physics::wall_collider(Vec3::new(3.0, 2.0, 5.0)), Transform::from_xyz(0.0, 2.0, -5.9)))
+        .id()
+}
+
+/// Walking into an (untagged, vertical) wall grabs it after the hold, climbs it at 0.8 m/s and tops out with a
+/// climb-over mantle onto the top; the climb costs stamina.
+#[test]
+fn walking_into_a_wall_climbs_it_and_tops_out() {
+    use crate::events::messages::traversal::{ClimbEndReason, ClimbFinished, ClimbStarted, MantleFinished, MantleKind};
+    let mut app = app();
+    tall_wall(&mut app);
+    let (player, _) = player_bundle(app.world_mut(), Vec3::ZERO);
+    run(&mut app, 1.0);
+    let (mut started, mut finished, mut mantled, mut modes) = (
+        MessageCursor::<ClimbStarted>::default(),
+        MessageCursor::<ClimbFinished>::default(),
+        MessageCursor::<MantleFinished>::default(),
+        MessageCursor::<MovementModeChanged>::default(),
+    );
+    let (mut starts, mut ends, mut mantles, mut changes) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    app.world_mut().get_mut::<MoveIntent>(player).expect("intent").0 = Vec2::Y;
+    for _ in 0..(60 * 8) {
+        app.update();
+        starts.extend(drain(&app, &mut started));
+        ends.extend(drain(&app, &mut finished));
+        mantles.extend(drain(&app, &mut mantled));
+        changes.extend(drain(&app, &mut modes).into_iter().map(|change| change.to));
+        if !mantles.is_empty() {
+            break;
+        }
+    }
+    app.world_mut().get_mut::<MoveIntent>(player).expect("intent").0 = Vec2::ZERO;
+    run(&mut app, 0.5);
+    assert_eq!(starts.len(), 1, "{starts:?}");
+    assert_eq!(starts[0].surface, None, "untagged and vertical");
+    assert_eq!(ends.iter().map(|end| end.reason).collect::<Vec<_>>(), vec![ClimbEndReason::TopOut]);
+    assert_eq!(mantles.first().map(|m| m.kind), Some(MantleKind::ClimbOver), "{mantles:?}");
+    assert!(changes.contains(&MovementMode::Climb), "{changes:?}");
+    let on_top = feet(&app, player).translation;
+    assert!((on_top.y - 4.0).abs() < 0.15 && on_top.z < -0.9, "on the top: {on_top}");
+    let stamina = app.world().get::<super::stamina::Stamina>(player).expect("stamina").value;
+    assert!((70.0..92.0).contains(&stamina), "about 8/s for ~2.3 s of climbing: {stamina}");
+}
+
+/// A wall tagged `NoClimb` is never grabbed, however long the player walks into it.
+#[test]
+fn a_no_climb_wall_is_not_climbed() {
+    use crate::events::messages::traversal::ClimbStarted;
+    let mut app = app();
+    let wall = tall_wall(&mut app);
+    app.world_mut().entity_mut(wall).insert(crate::sdk::physics::climb::SurfaceKind::NoClimb);
+    let (player, _) = player_bundle(app.world_mut(), Vec3::ZERO);
+    run(&mut app, 1.0);
+    app.world_mut().get_mut::<MoveIntent>(player).expect("intent").0 = Vec2::Y;
+    let (mut cursor, mut starts) = (MessageCursor::<ClimbStarted>::default(), Vec::new());
+    collect(&mut app, &mut cursor, 2.0, &mut starts);
+    assert!(starts.is_empty(), "{starts:?}");
+}
+
+/// On the wall: Crouch lets go (the body falls back to the ground), and after a regrab Jump pushes off backward.
+#[test]
+fn letting_go_and_jumping_off() {
+    use crate::events::messages::traversal::{ClimbEndReason, ClimbFinished};
+    use crate::logic::player::components::WantsCrouch;
+    let mut app = app();
+    tall_wall(&mut app);
+    let (player, _) = player_bundle(app.world_mut(), Vec3::ZERO);
+    run(&mut app, 1.0);
+    let (mut cursor, mut ends) = (MessageCursor::<ClimbFinished>::default(), Vec::new());
+    // Grab and climb ~1 m, then let go.
+    app.world_mut().get_mut::<MoveIntent>(player).expect("intent").0 = Vec2::Y;
+    collect(&mut app, &mut cursor, 1.6, &mut ends);
+    app.world_mut().get_mut::<MoveIntent>(player).expect("intent").0 = Vec2::ZERO;
+    *app.world_mut().get_mut::<WantsCrouch>(player).expect("crouch") = WantsCrouch(true);
+    collect(&mut app, &mut cursor, 0.1, &mut ends);
+    *app.world_mut().get_mut::<WantsCrouch>(player).expect("crouch") = WantsCrouch(false);
+    collect(&mut app, &mut cursor, 1.5, &mut ends);
+    assert_eq!(ends.iter().map(|end| end.reason).collect::<Vec<_>>(), vec![ClimbEndReason::LetGo]);
+    assert!(feet(&app, player).translation.y.abs() < 0.15, "back on the ground: {}", feet(&app, player).translation);
+    // Grab again, climb a little, jump off: the body flies away from the wall (+Z).
+    app.world_mut().get_mut::<MoveIntent>(player).expect("intent").0 = Vec2::Y;
+    collect(&mut app, &mut cursor, 1.0, &mut ends);
+    app.world_mut().get_mut::<MoveIntent>(player).expect("intent").0 = Vec2::ZERO;
+    let before = feet(&app, player).translation;
+    *app.world_mut().get_mut::<WantsJump>(player).expect("jump") = WantsJump { held: true, pressed: true };
+    collect(&mut app, &mut cursor, 0.5, &mut ends);
+    assert_eq!(ends.last().map(|end| end.reason), Some(ClimbEndReason::JumpOff), "{ends:?}");
+    let after = feet(&app, player).translation;
+    // 3 m/s out, braked by the air control toward the released stick (10 m/s^2): ~0.45 m.
+    assert!(after.z - before.z > 0.3, "pushed off the wall: {before} -> {after}");
+}
+
+/// A 55 degree ramp (steeper than the walkable 45): the player slides down it toward the slide speed, reports the
+/// slide, and the run-out onto flat ground is not a hard landing.
+#[test]
+fn a_too_steep_ramp_is_slid_down() {
+    use crate::events::messages::traversal::{SlideFinished, SlideStarted};
+    let mut app = app();
+    let angle = 55f32.to_radians();
+    let rotation = Quat::from_rotation_x(angle);
+    let centre = Vec3::new(0.0, 3.0, 0.0);
+    app.world_mut().spawn((
+        crate::sdk::physics::wall_collider(Vec3::new(2.0, 0.25, 6.0)),
+        Transform::from_translation(centre).with_rotation(rotation),
+    ));
+    // A point 3 m up the slope from the ramp's middle, on its surface.
+    let on_ramp = centre + rotation * Vec3::Y * 0.25 - rotation * Vec3::Z * 3.0;
+    let (player, _) = player_bundle(app.world_mut(), on_ramp + Vec3::Y * 0.3);
+    let (mut starts, mut ends, mut landings, mut modes) = (
+        MessageCursor::<SlideStarted>::default(),
+        MessageCursor::<SlideFinished>::default(),
+        MessageCursor::<PlayerLanded>::default(),
+        MessageCursor::<MovementModeChanged>::default(),
+    );
+    let (mut started, mut finished, mut landed, mut changes) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    for _ in 0..(60 * 4) {
+        app.update();
+        started.extend(drain(&app, &mut starts));
+        finished.extend(drain(&app, &mut ends));
+        landed.extend(drain(&app, &mut landings));
+        changes.extend(drain(&app, &mut modes).into_iter().map(|change| change.to));
+    }
+    assert_eq!(started.len(), 1, "{started:?}");
+    assert!((started[0].slope_deg - 55.0).abs() < 3.0, "{:?}", started[0]);
+    assert_eq!(finished.len(), 1, "ends on the flat: {finished:?}");
+    assert!(changes.contains(&MovementMode::Slide), "{changes:?}");
+    let end = feet(&app, player).translation;
+    assert!(end.z > 2.4 && end.y.abs() < 0.15, "slid down onto the flat: {end}");
+    assert!(
+        landed.iter().all(|landing| landing.tier == crate::events::messages::player::LandingTier::Light),
+        "a slide is not a fall: {landed:?}"
+    );
+}

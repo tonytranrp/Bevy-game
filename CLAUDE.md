@@ -378,7 +378,15 @@ utils  <-  sdk  <-  events  <-  logic  <-  scene        (arrow = "may be importe
   camera cuts / blends until the stick turns > 8 deg or is released. Traversal (`sdk/physics/traversal.rs` probes +
   `MantleMotion`, rules `logic/player/traversal.rs`, doc 04): walking into a 0.3-0.6 m step steps up, Jump at a
   0.6-1.2 / 1.2-2.2 m ledge mantles low / high (facts `MantleStarted`, `MantleFinished`; `JumpLatch`); landings carry
-  `drop_height_m` + `LandingTier` (light landings show only the dip). Footsteps: `scene/characters/player/footsteps.rs` (dust puff
+  `drop_height_m` + `LandingTier` (light landings show only the dip). Climbing (`sdk/physics/climb.rs`: `SurfaceKind`
+  tags, `find_climb_surface`, `ClimbMotion` driven in the fixed steps; rules + stamina `logic/player/{climb,stamina}.rs`):
+  walls tagged `Rock` / `Ladder` from 65 deg or untagged from 70 deg; walk into one 0.25 s (air: at once), stick moves
+  0.8 up / 1.0 side / 1.2 down m/s, exits TopOut (`ClimbOver` mantle), Ground, LetGo (Crouch), JumpOff (Jump),
+  Exhausted (0.5 s slip), SurfaceLost; stamina 100, 8/s climbing, 3/s holding, regen 25/s after 1.5 s on the ground.
+  Slides (`logic/player/slide.rs`): steeper than `walk.max_slope_deg` for 0.1 s, out below 40 deg for 0.15 s, 8 m/s
+  downhill +-2 m/s steer, no jumps. Facts `ClimbStarted`, `ClimbFinished { reason }`, `StaminaDepleted`,
+  `StaminaRecovered`, `SlideStarted`, `SlideFinished`; modes `Climb`, `Slide`. Tuning `controller.ron` `climb`,
+  `stamina`, `slide`. Footsteps: `scene/characters/player/footsteps.rs` (dust puff
   placeholder per contact, ground-kind hook).
 - Self fade: `scene/characters/player/fade.rs` swaps the body's meshes to their dithered twins
   (`sdk/render/materials/dither_fade.rs`, WESL `assets/shaders/character/dither_fade*.wesl`, screen door in colour
