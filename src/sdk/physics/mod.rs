@@ -35,7 +35,7 @@ use bevy_rapier3d::prelude::{
 use bevy_tnua::prelude::TnuaControllerPlugin;
 use bevy_tnua_rapier3d::prelude::TnuaRapier3dPlugin;
 
-pub use config::ControllerTuning;
+pub use config::{ControllerTuning, StaminaTuning};
 pub use controller::{
     BodyTrack, CharacterBodies, CharacterCommand, CharacterControlConfig, CharacterMotion, CharacterScheme,
 };

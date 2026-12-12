@@ -15,12 +15,11 @@ use crate::sdk::settings::CameraSettings;
 /// Pure: the camera's view of a movement mode.
 pub fn movement_state(mode: MovementMode) -> MovementState {
     match mode {
-        MovementMode::Idle | MovementMode::Crouch => MovementState::Idle,
+        // Climbing is close to a wall and slow: the camera treats it like standing.
+        MovementMode::Idle | MovementMode::Crouch | MovementMode::Climb => MovementState::Idle,
         MovementMode::Walk | MovementMode::Run => MovementState::Walk,
         MovementMode::Sprint => MovementState::Sprint,
         MovementMode::Air | MovementMode::Slide => MovementState::Air,
-        // Close to a wall and slow: the camera treats it like standing.
-        MovementMode::Climb => MovementState::Idle,
     }
 }
 

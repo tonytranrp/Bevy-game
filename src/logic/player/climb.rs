@@ -36,6 +36,7 @@ const STICK_PUSH: f32 = 0.3;
 
 /// A player's climb timers.
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq)]
+#[expect(clippy::struct_field_names, reason = "every field is a time in seconds; the _s suffix is the unit")]
 pub struct Climber {
     /// Seconds spent walking into a climbable wall.
     pub hold_s: f32,
@@ -236,18 +237,18 @@ fn on_wall(
     }
     let into_wall = (-climb.normal).with_y(0.0).normalize_or(Vec3::NEG_Z);
     // Hands over a walkable top while climbing up (or the wall ran out under the hands).
-    if input.intent.y > STICK_PUSH || climb.wall_lost {
-        if let Some(ledge) = find_ledge(ctx.probe, ctx.feet, into_wall, t) {
-            if !bodies.stop_climb(body, Vec3::ZERO) {
-                return None;
-            }
-            if !bodies.start_mantle(body, ledge.stand, t.climb.top_out_s) {
-                return Some(ClimbEndReason::SurfaceLost);
-            }
-            let kind = MantleKind::ClimbOver;
-            facts.mantled.write(MantleStarted { player: ctx.player, kind, height_m: ledge.height });
-            return Some(ClimbEndReason::TopOut);
+    if (input.intent.y > STICK_PUSH || climb.wall_lost)
+        && let Some(ledge) = find_ledge(ctx.probe, ctx.feet, into_wall, t)
+    {
+        if !bodies.stop_climb(body, Vec3::ZERO) {
+            return None;
         }
+        if !bodies.start_mantle(body, ledge.stand, t.climb.top_out_s) {
+            return Some(ClimbEndReason::SurfaceLost);
+        }
+        let kind = MantleKind::ClimbOver;
+        facts.mantled.write(MantleStarted { player: ctx.player, kind, height_m: ledge.height });
+        return Some(ClimbEndReason::TopOut);
     }
     if climb.wall_lost {
         return bodies.stop_climb(body, Vec3::ZERO).then_some(ClimbEndReason::SurfaceLost);
