@@ -25,8 +25,11 @@
     // (Design/Research/02_human_vision_and_camera.md), never closer than min_distance_m (the chunk under
     // the camera keeps LOD 0) and never closer than the previous hand-over. Flat chunks switch early,
     // rough ones late; lod_distances_m above are then only the fallback when this is removed.
-    // COORD 2026-12-10: 2 px (1 px kept LOD 0 out to ~1.6 km on the eroded 1 m grid: ~4.7 M triangles a pass).
-    screen_error: Some((max_error_px: 2.0, screen_height_px: 1440.0, vfov_deg: 60.0, min_distance_m: 100.0, error_quantile: 1.0)),
+    // COORD 2026-12-10: 2 px (1 px kept LOD 0 out to ~1.6 km on the eroded 1 m grid: ~4.7 M triangles a pass),
+    // measured at the 95th percentile of each chunk's samples (the sharpest 5 %, road cuts and erosion channels,
+    // dominated the maximum). Captures at 3 fixed spots: 1 px max, 2 px max and 2 px p95 look equal (mean pixel
+    // difference <= 0.3 of 255, perf LOG round 3), so the cheapest one ships.
+    screen_error: Some((max_error_px: 2.0, screen_height_px: 1440.0, vfov_deg: 60.0, min_distance_m: 100.0, error_quantile: 0.95)),
     // Sun shadows from LOD 1 of every chunk (a quarter of LOD 0's triangles), lowered by its own worst error and
     // drawn only into shadow maps (render layer 7, the shadow-only layer the player's proxy uses too). On rough
     // terrain the 1 px rule above keeps LOD 0 out to ~1.5 km, so the visible LODs would put ~4.7 M triangles into

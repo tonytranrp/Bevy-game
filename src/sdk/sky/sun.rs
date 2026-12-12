@@ -98,14 +98,27 @@ pub fn moon_bundle(state: &SunState, tuning: &SkyTuning) -> impl Bundle {
 }
 
 /// Writes only the values that changed, so an idle light does not trigger change detection.
-fn apply(params: LightParams, light: &mut Mut<DirectionalLight>, transform: &mut Mut<Transform>) {
+fn apply(params: LightParams, shown: bool, item: (Mut<DirectionalLight>, Mut<Transform>, Option<Mut<Visibility>>)) {
+    let (mut light, mut transform, visibility) = item;
     light.reborrow().map_unchanged(|light| &mut light.illuminance).set_if_neq(params.illuminance);
     light.reborrow().map_unchanged(|light| &mut light.shadow_maps_enabled).set_if_neq(params.shadows);
     transform.reborrow().map_unchanged(|transform| &mut transform.rotation).set_if_neq(params.rotation);
+    if let Some(mut visibility) = visibility {
+        visibility.set_if_neq(if shown { Visibility::Inherited } else { Visibility::Hidden });
+    }
+}
+
+/// Pure: which of the two lights take part in rendering, `(sun, moon)`. Only one at a time: the sun while it is
+/// up, else the moon while it gives light. Bevy sorts directional lights with shadow-less ones first, so a
+/// dark moon (no shadows) used to be light 0, the one `bevy_grass` and other "the sun" shaders read: blades
+/// turned toward the moon went black at noon. A hidden light is not extracted at all.
+pub fn lights_shown(sun: &LightParams, moon: &LightParams) -> (bool, bool) {
+    let sun_up = sun.illuminance > 0.0;
+    (sun_up, !sun_up && moon.illuminance > 0.0)
 }
 
 /// The light components the driver writes.
-type LightItem = (&'static mut DirectionalLight, &'static mut Transform);
+type LightItem = (&'static mut DirectionalLight, &'static mut Transform, Option<&'static mut Visibility>);
 
 /// `Update`: points and dims the sun and moon from [`SunState`] (writes only on change).
 pub fn drive_lights(
@@ -115,12 +128,13 @@ pub fn drive_lights(
     mut moons: Query<LightItem, (With<Moon>, Without<Sun>)>,
 ) {
     let sun = sun_light(&state, &tuning.sun);
-    for (mut light, mut transform) in &mut suns {
-        apply(sun, &mut light, &mut transform);
-    }
     let moon = moon_light(&state.moon, state.illuminance_scale, &tuning.moon);
-    for (mut light, mut transform) in &mut moons {
-        apply(moon, &mut light, &mut transform);
+    let (sun_shown, moon_shown) = lights_shown(&sun, &moon);
+    for item in &mut suns {
+        apply(sun, sun_shown, item);
+    }
+    for item in &mut moons {
+        apply(moon, moon_shown, item);
     }
 }
 
@@ -160,5 +174,18 @@ mod tests {
         let set = MoonState { elevation_deg: -5.0, ..full };
         assert_exact_eq!(moon_light(&set, 1.0, &tuning.moon).illuminance, 0.0);
         assert!(!moon_light(&full, 1.0, &tuning.moon).shadows, "moon shadows off in sky.ron");
+    }
+
+    #[test]
+    fn one_light_at_a_time() {
+        let tuning = SkyTuning::parse(SkyTuning::embedded_text()).expect("valid");
+        let up = SunState { elevation_deg: 45.0, ..SunState::default() };
+        let down = SunState { elevation_deg: -20.0, ..SunState::default() };
+        let full = MoonState { elevation_deg: 40.0, azimuth_deg: 0.0, phase: 1.0 };
+        let moon = moon_light(&full, 1.0, &tuning.moon);
+        assert_eq!(lights_shown(&sun_light(&up, &tuning.sun), &moon), (true, false), "day: the sun only");
+        assert_eq!(lights_shown(&sun_light(&down, &tuning.sun), &moon), (false, true), "night: the moon only");
+        let dark = moon_light(&MoonState { phase: 0.0, ..full }, 1.0, &tuning.moon);
+        assert_eq!(lights_shown(&sun_light(&down, &tuning.sun), &dark), (false, false));
     }
 }
