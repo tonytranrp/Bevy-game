@@ -32,9 +32,10 @@ pub fn button_sized(label: &'static str, font: TextFont, width: f32) -> impl Bun
 }
 
 /// A button `width` x `height` pixels (compact rows, e.g. the pause menu's settings list).
-pub fn button_box(label: &'static str, font: TextFont, width: f32, height: f32) -> impl Bundle {
+pub fn button_box(label: impl Into<String>, font: TextFont, width: f32, height: f32) -> impl Bundle {
+    let label: String = label.into();
     (
-        Name::new(label),
+        Name::new(label.clone()),
         Button,
         Hovered::default(),
         Node {

@@ -17,11 +17,14 @@ use crate::sdk::assets::handles::ui::UiFonts;
 use crate::sdk::assets::ui_tuning::UiTuning;
 use crate::sdk::save::dto::game::{GameId, SlotOwner};
 use crate::sdk::schedule::{GameSet, GameState};
+use crate::sdk::settings::AccessibilitySettings;
 use crate::sdk::world::RegionCatalog;
 
-/// Width of a slot's description (px).
+/// Width of a slot's description (designed px, times the text scale; longer lines wrap).
 const DESCRIPTION_PX: f32 = 520.0;
-/// The SAVE button (px).
+/// Widest description (screen px): with the SAVE button it still fits a 1280 px window at text scale 2.
+const DESCRIPTION_MAX_PX: f32 = 820.0;
+/// The SAVE button (designed px, times the text scale).
 const SAVE_BUTTON_PX: (f32, f32) = (110.0, 32.0);
 
 /// A SAVE button: which slot.
@@ -43,7 +46,7 @@ pub fn plugin(app: &mut App) {
 
 /// Builds the panel into `body` (`pause.rs` adds the BACK button).
 pub fn spawn_panel(commands: &mut Commands, body: Entity, fonts: &UiFonts, tuning: &UiTuning) {
-    commands.entity(body).with_child((Text::new("SAVE GAME"), fonts.display(tuning.text.pause_title)));
+    commands.entity(body).with_child((Text::new("SAVE GAME"), fonts.display(tuning.text.pause_button)));
     commands
         .entity(body)
         .with_child((SlotRows, Node { flex_direction: FlexDirection::Column, row_gap: px(6), ..default() }));
@@ -85,6 +88,7 @@ pub fn slot_line(slot: u32, owner: Option<&SlotOwner>, current: GameId, region: 
 /// Fills the rows once, then keeps every slot's line current (exclusive: reads the directory and the catalog).
 pub fn refresh_slots(world: &mut World) {
     let slots = world.get_resource::<SavePolicy>().map_or(0, |policy| policy.slots);
+    let scale = world.get_resource::<AccessibilitySettings>().map_or(1.0, AccessibilitySettings::text_scale);
     let font_px = world.get_resource::<UiTuning>().map_or(14.0, |tuning| tuning.text.pause_hint);
     let display = world
         .get_resource::<UiFonts>()
@@ -106,9 +110,10 @@ pub fn refresh_slots(world: &mut World) {
                 SlotText(slot),
                 Text::new(String::new()),
                 TextFont { font_size: FontSize::Px(font_px), ..default() },
-                Node { width: px(DESCRIPTION_PX), ..default() },
+                Node { width: px((DESCRIPTION_PX * scale).min(DESCRIPTION_MAX_PX)), ..default() },
             ));
-            row.with_child((button_box("SAVE", display.clone(), SAVE_BUTTON_PX.0, SAVE_BUTTON_PX.1), SaveToSlot(slot)));
+            let (width, height) = (SAVE_BUTTON_PX.0 * scale, SAVE_BUTTON_PX.1 * scale);
+            row.with_child((button_box("SAVE", display.clone(), width, height), SaveToSlot(slot)));
         }
     }
     let now = SystemTime::now();

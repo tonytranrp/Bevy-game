@@ -231,3 +231,27 @@ Cargo: `CARGO_TARGET_DIR=<main checkout>/target`, `CARGO_BUILD_JOBS=6`.
 - 4. Pause SAVE GAME panel: one row per slot from `SlotDirectory` (SlotOwner::Game now carries the region): short
   game id / "this game", region name, "5 min ago"; SAVE -> SaveGameRequested { slot }. Tests: pure lines +
   a_save_button_sends_one_save_for_its_slot.
+
+## 2026-12-10T05:20 COORD round 5: audio foundation + lobby music (merged infra/integration 155f18b, fast-forward)
+- bevy_seedling 0.9.0 = the Bevy 0.20 line (crates.io max_stable 0.9.0, 2026-11-24; crate source pins bevy_* 0.20,
+  Firewheel 0.15). Features cpal/ogg/wav/flac; `firewheel` 0.15 added only for `peak_meter_node` (seedling's
+  "effects" pulls every effect node and fft-convolver). One alsa-sys (0.4) in the lock, so Linux links once.
+- No device / CI: seedling's cpal start is a `Result` system in PostStartup and Bevy's default error handler
+  panics, so `sdk/audio/backend.rs` adds seedling only with a default output device; `cfg(test)` and
+  `SENTINEL_AUDIO=off` never do. Seedling's own mock backend is test/profiling-only and spawns a thread, so unit
+  tests run the deck/rules without seedling at all.
+- Mixer on the `Empty` template: Master (MainBus) -> peak meter -> limiter (headroom = -ceiling, 1.5 dB) ->
+  output; Music/Ambience/Sfx/Ui/Vo `VolumeNode` buses follow the `audio` settings section (perceptual faders).
+  Seedling registers the peak meter's state but not the node without "effects": registered here.
+- Music deck + `MusicCueRequested` (handler scene/audio) + lobby rules (logic/audio, one order per change).
+  SoundCueRequested moved onto the Ui pool (silent until audio.ron lists a file: cheap, done).
+- Dev run (worktree has a git-ignored copy of lobby.ogg): boot fade 0.02 -> 0.85 over 4 s with the playhead
+  moving and the master peak rising -82 -> -35 dBFS; MainMenu 0.85 -> 1.0 over 3 s (peaks -12..-30 dBFS);
+  MatchStarting + LoadingGame -> 2 s fade -> idle; AUTO_RETURN to the menu -> re-decode (~0.3 s) then 2 s fade in.
+  Loop not observed (runs shorter than the track; seedling RepeatEndlessly). Missing file (renamed, restored,
+  sha256 identical): one info line, phase=missing, no error, no toast.
+- Settings: `SettingsSection::choices` (camera.shoulder, graphics.profile, graphics.aa_override) -> FieldKind::Choice,
+  < / > cycles with wrap. Pause SETTINGS panel rebuilt as tabs per section + pages sized to the text scale (rows
+  area 390 px: 12 rows at 1x, 6 at 2x), widths scaled. Dev `SENTINEL_PAUSE_SCREENSHOT`. First capture: the
+  display font has no - + < > [ ] glyphs (boxes): symbol buttons now use Bevy's default font, the open tab gets
+  the accent border.

@@ -1,8 +1,9 @@
 # 01 — Music and voice plan (DO LATER)
 
-Status: **planned, not started** (written 2026-12-09). Nothing here is built yet; `sdk/audio` is a log-only stub and
-Bevy's `audio` feature stays off until `bevy_seedling` is added (see `Design/Research/09_spatial_audio_and_soundscape.md`
-section 7 for the mixer, loudness and library research this plan builds on).
+Status: **foundation built (2026-12-10)**: `bevy_seedling` 0.9 in `sdk/audio` (buses, limiter, `audio` settings
+section), a one-file music deck with real-time fades, and the lobby track wired to the lobby states (local file only,
+see section 2). Stems, bar-line layer changes, VO and ambience are still to do. Bevy's `audio` feature stays off (see
+`Design/Research/09_spatial_audio_and_soundscape.md` section 7 for the mixer, loudness and library research).
 
 ## 1. Musical direction: "nature + machine"
 
@@ -139,10 +140,13 @@ use first.
 
 ## 7. Do-later checklist (in order)
 
-- [ ] Add `bevy_seedling` in `sdk/audio` (Bevy 0.20 check), the buses, the limiter and the `audio` settings section.
-- [ ] Music player: synced stems, bar-line layer changes, loop points, `music.ron`.
+- [x] Add `bevy_seedling` in `sdk/audio` (Bevy 0.20 check), the buses, the limiter and the `audio` settings section.
+      (2026-12-10: seedling 0.9 / Firewheel 0.15; no output device or unit tests = no seedling; `CLAUDE.md` "Audio".)
+- [ ] Music player: synced stems, bar-line layer changes, loop points, `music.ron`. (Started: `MusicDeck` plays one
+      file per cue, looped whole, fades in real time; cues and the lobby rules are in `assets/config/audio.ron`.)
 - [ ] **Lobby piece** (section 2): brief a composer, get the 4 stems + intro sting + countdown sting; wire the lobby
-      states and messages listed above.
+      states and messages listed above. (Wired with one local placeholder file: fade in at boot, full in the lobby,
+      fade out on `MatchStarting` / leaving the menu, back in on "Main menu"; stems and stings still to do.)
 - [ ] Verdant Valley theme (day + night) and three event cues (arrival, dawn / dusk, site powered on).
 - [ ] Ambience beds per zone and time of day (doc 09 section 6).
 - [ ] Voice: decide the voiced roles, write the first script (lobby announcer + visor AI onboarding), send the

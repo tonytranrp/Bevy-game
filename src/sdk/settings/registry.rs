@@ -88,6 +88,13 @@ pub trait SettingsSection: 'static {
         None
     }
 
+    /// The values a choice field (an enum, an option of one) can take, as RON text in cycle order, for a
+    /// settings screen (`fields.rs`); empty for every other field (the default).
+    fn choices(field: &str) -> &'static [&'static str] {
+        let _ = field;
+        &[]
+    }
+
     /// Upgrades the RON text of an older `version` to the current one (none by default).
     fn migrate(version: u32, text: &str) -> Result<String, String> {
         let _ = text;
@@ -119,6 +126,8 @@ pub struct SectionEntry {
     pub load: fn(&mut World, u32, &str) -> SectionLoad,
     /// Sets `field` to the RON text `value` (validated; out-of-range values are refused, not clamped).
     pub set: fn(&mut World, &str, &str) -> Result<(), FieldError>,
+    /// The values of a choice field (see [`SettingsSection::choices`]).
+    pub choices: fn(&str) -> &'static [&'static str],
 }
 
 /// Every registered section, in registration order.
@@ -230,6 +239,7 @@ fn entry<S: SettingsSection>() -> SectionEntry {
         capture: capture_text::<S>,
         load: |world, version, text| load_with::<S>(world, version, text, S::apply),
         set: |world, field, value| set_with::<S>(world, field, value, S::apply),
+        choices: S::choices,
     }
 }
 
@@ -269,6 +279,7 @@ impl RegisterSettingsSection for App {
                 Some(apply) => set_with::<S>(world, field, value, apply),
                 None => set_with::<S>(world, field, value, S::apply),
             },
+            choices: S::choices,
         });
         self.insert_resource(CustomApply::<S>(apply));
         self

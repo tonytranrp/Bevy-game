@@ -130,6 +130,13 @@ impl SettingsSection for CameraSection {
             ]
         )
     }
+
+    fn choices(field: &str) -> &'static [&'static str] {
+        match field {
+            "shoulder" => &["Left", "Centre", "Right"],
+            _ => &[],
+        }
+    }
 }
 
 /// Stored form of the `accessibility` section. `reduce_flashing` and `ui_scale` came later: files without them
@@ -227,11 +234,45 @@ impl SettingsSection for GraphicsSection {
     fn set_field(data: &mut Self::Data, field: &str, value: &str) -> Result<(), FieldError> {
         settings_fields!(data, field, value, [profile, aa_override])
     }
+
+    fn choices(field: &str) -> &'static [&'static str] {
+        match field {
+            "profile" => &["Low", "Medium", "High", "Ultra"],
+            // `None` = the preset's own anti-aliasing.
+            "aa_override" => &["None", "Some(Off)", "Some(Fxaa)", "Some(Smaa)", "Some(Taa)"],
+            _ => &[],
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Every listed choice parses as its field, and the stored text of each value is one of the choices (so a
+    /// settings screen can find the current one).
+    #[test]
+    fn choices_parse_and_cover_the_stored_text() {
+        let mut camera = CameraSectionV1::from_settings(&CameraSettings::from_tuning(&CameraTuning::fallback()));
+        for choice in CameraSection::choices("shoulder") {
+            CameraSection::set_field(&mut camera, "shoulder", choice).expect("a shoulder choice parses");
+            let text = ron::to_string(&camera.shoulder).expect("serialises");
+            assert_eq!(&text, choice);
+        }
+        let mut graphics = GraphicsSectionV1 { profile: RenderProfileKind::High, aa_override: None };
+        for field in ["profile", "aa_override"] {
+            for choice in GraphicsSection::choices(field) {
+                GraphicsSection::set_field(&mut graphics, field, choice).expect("a graphics choice parses");
+                let text = match field {
+                    "profile" => ron::to_string(&graphics.profile),
+                    _ => ron::to_string(&graphics.aa_override),
+                }
+                .expect("serialises");
+                assert_eq!(&text, choice);
+            }
+        }
+        assert!(CameraSection::choices("fov_deg").is_empty() && AccessibilitySection::choices("ui_scale").is_empty());
+    }
 
     /// The accessibility section: the new fields read from old files, validate their range and set by name.
     #[test]

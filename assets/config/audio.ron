@@ -1,0 +1,37 @@
+// Audio tuning (sdk/audio/tuning.rs, `AudioTuning`). Embedded at compile time and validated; an invalid file
+// logs an error and the built-in fallback (the same values) is used. Player volumes are the `audio` settings
+// section, not this file. Paths are relative to `assets/`.
+(
+    version: 1,
+    // Look-ahead limiter on the master bus: output ceiling (dBFS, -6..=0), attack and release (seconds).
+    limiter: (ceiling_db: -1.5, attack_secs: 0.005, release_secs: 0.15),
+    // Music cues: the files tried in order (the first that exists plays, looped whole) and a trim (dB, -40..=6).
+    // `_local/` is git-ignored (bought tracks, never pushed): without the file the cue stays silent (one info log).
+    music: {
+        "lobby": (
+            files: ["Audio/Music/_local/lobby.flac", "Audio/Music/_local/lobby.wav", "Audio/Music/_local/lobby.ogg"],
+            volume_db: 0.0,
+        ),
+    },
+    // Lobby music rules (logic/audio). Levels are fader positions 0..=1 (1 = the cue at its trim; a fader is
+    // perceptual: 0.5 is about -25 dB). Fades are real seconds (0..=30).
+    lobby: (
+        cue: "lobby",
+        // Boot loading screen and title moment.
+        intro_level: 0.85,
+        // The hand-off cinematic and the lobby.
+        full_level: 1.0,
+        // From silence at the boot screen.
+        boot_fade_in_secs: 4.0,
+        // Intro -> full (over the ~3 s hand-off).
+        ready_fade_secs: 3.0,
+        // From silence when "Main menu" returns from a game.
+        return_fade_in_secs: 2.0,
+        // `MatchStarting` or leaving the main menu.
+        fade_out_secs: 2.0,
+    ),
+    // One-shot cues (`SoundCueRequested`, front-end keyframes) -> file. None recorded yet: unlisted cues are silent.
+    sound_cues: {},
+    // Dev builds: seconds between two "dev audio: ..." log lines while music is audible.
+    dev_log_secs: 1.0,
+)

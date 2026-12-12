@@ -43,6 +43,8 @@ pub fn plugin(app: &mut App) {
         .add_systems(OnExit(GameState::Paused), report_closed(MenuId::Pause))
         .add_systems(Update, build_panel.in_set(GameSet::Presentation).run_if(in_state(GameState::Paused)))
         .add_plugins((pause_settings::plugin, pause_saves::plugin));
+    #[cfg(feature = "dev")]
+    app.add_plugins(super::pause_dev::plugin);
 }
 
 fn reset_panel(mut panel: ResMut<PausePanel>) {

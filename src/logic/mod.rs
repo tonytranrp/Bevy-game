@@ -1,5 +1,6 @@
 //! Game rules. Owns the gameplay components. Never imports `scene/`.
 
+pub mod audio;
 pub mod camera;
 pub mod character;
 pub mod chemistry;
@@ -31,6 +32,7 @@ impl Plugin for LogicPlugin {
             loading::LoadingPlugin,
             frontend::plugin,
             input::plugin,
+            audio::plugin,
         ))
         .add_plugins((
             world::WorldRulesPlugin,
