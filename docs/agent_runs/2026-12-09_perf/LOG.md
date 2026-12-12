@@ -351,3 +351,19 @@ edges dominate the max).
   `SENTINEL_GRASS_BLADE` for before/after captures.
 - Sentinel_Lod.glb regenerated for the d3fe68e rig export (the stale-LOD test failed after the merge).
 - R2-6: rig busy (R, pelvis round 3): dedupe command posted to R, not run.
+
+### Round 3 captures (dev build cbbfd68, noon unless noted; `captures/r3_*`)
+
+- Terrain rule: the same 3 fixed camera spots (0, 1, 3 of camera.ron) with 1 px max (reference), 2 px max and
+  2 px p95 (`SENTINEL_TERRAIN_SSE`). Mean absolute pixel difference to the reference: spot 0 0.06 / 0.13, spot 1
+  0.55 / 0.28 (the lake's ripples move between runs), spot 3 0.06 / 0.09 (of 255); pixels off by > 20: <= 0.024 %.
+  They look equal, so the cheapest ships: **2 px at the 95th percentile** (terrain.ron `error_quantile: 0.95`).
+  Caveat: static shots cannot show LOD pops while moving.
+- Reservoir: the north shore wall band is gone (`r3_reservoir_banks_noon.jpg`).
+- Pad: 0.9 removed the flare but the disc still read as a bright flat plate; 0.4 ships.
+- Grass: the blade colour change made almost no difference; the blades stayed near black at noon. Cause found:
+  Bevy sorts directional lights shadow-less first, so the moon (no shadows, dark at noon) was light 0, the light
+  bevy_grass treats as "the sun" (blades turn their normal toward it): at noon the blades faced the moon.
+  Fix (sdk/sky/sun.rs `lights_shown`): one directional light at a time, the sun while it is up, else the moon
+  while it gives light (a hidden light is not extracted). Re-capture pending the next build.
+- Visor (side view at dusk, spot 2 + player 5 m away): too small/dark to judge; re-capture pending.

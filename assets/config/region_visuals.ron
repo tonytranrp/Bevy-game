@@ -11,7 +11,7 @@
         radius_m: 1.5,
         thickness_m: 0.2,
         locked: (color: (0.36, 0.37, 0.40), roughness: 0.6, emissive: (0.0, 0.0, 0.0), emissive_strength: 0.0),
-        unlocked: (color: (0.20, 0.55, 0.85), roughness: 0.6, emissive: (0.30, 0.75, 1.0), emissive_strength: 0.9),
+        unlocked: (color: (0.20, 0.55, 0.85), roughness: 0.6, emissive: (0.30, 0.75, 1.0), emissive_strength: 0.4),
     ),
     // Standing on a pad: within radius_m horizontally and between below_m under and above_m over the pad's
     // origin. It fires once, and again only after leaving by rearm_margin_m more. TUNING.

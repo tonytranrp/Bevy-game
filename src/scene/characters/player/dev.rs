@@ -3,7 +3,8 @@
 //!
 //! - `SENTINEL_AUTOWALK=<steps>`: a script of `action:seconds` steps, comma separated, looping; actions
 //!   `idle`, `walk` (walk toggle on), `run`, `sprint`, `crouch`, `crouchwalk`, `jump` (a held jump), `left` /
-//!   `right` (run with the stick at 45 degrees), `turn` (run with the stick 90 degrees right). E.g.
+//!   `right` (run with the stick at 45 degrees), `turn` (run with the stick 90 degrees right), `back` (run toward
+//!   the camera: the body turns to face it, for front captures). E.g.
 //!   `idle:2,walk:3,run:3,sprint:3,jump:1,idle:2,crouch:2`.
 //! - `SENTINEL_PLAYER_AT=<x>,<z>`: after the arrival placement, once the terrain has a height there, send
 //!   `PlacePlayerRequested` to put the
@@ -40,6 +41,8 @@ pub enum Action {
     Jump,
     Left,
     Right,
+    /// Walk toward the camera (the body turns to face it: front captures).
+    Back,
 }
 
 /// Pure: parses `action:seconds,...` (unknown actions and bad numbers are skipped).
@@ -57,6 +60,7 @@ pub fn parse_script(text: &str) -> Vec<(Action, f32)> {
                 "crouchwalk" => Action::CrouchWalk,
                 "jump" => Action::Jump,
                 "left" => Action::Left,
+                "back" => Action::Back,
                 "right" => Action::Right,
                 _ => return None,
             };
@@ -170,6 +174,7 @@ fn autowalk(time: Res<Time>, mut run: ResMut<DevRun>, mut players: Query<Intents
             Action::Jump => (Vec2::Y, false, true, false),
             Action::Left => (Vec2::new(-1.0, 1.0).normalize(), false, false, false),
             Action::Right => (Vec2::new(1.0, 1.0).normalize(), false, false, false),
+            Action::Back => (Vec2::NEG_Y, false, false, false),
         };
         walk.0 = intent;
         sprint.0 = fast;
