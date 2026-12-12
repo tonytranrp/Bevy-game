@@ -1,0 +1,207 @@
+{
+ "views": 40,
+ "changed_percent_all": 0.0575,
+ "max_view_percent": 0.3911,
+ "per_view": {
+  "CLOSE_y000_p+10.png": {
+   "char_px": 181322,
+   "changed_px": 48,
+   "percent": 0.0265
+  },
+  "CLOSE_y000_p-10.png": {
+   "char_px": 177597,
+   "changed_px": 87,
+   "percent": 0.049
+  },
+  "CLOSE_y045_p+10.png": {
+   "char_px": 178352,
+   "changed_px": 119,
+   "percent": 0.0667
+  },
+  "CLOSE_y045_p-10.png": {
+   "char_px": 173321,
+   "changed_px": 157,
+   "percent": 0.0906
+  },
+  "CLOSE_y090_p+10.png": {
+   "char_px": 108544,
+   "changed_px": 110,
+   "percent": 0.1013
+  },
+  "CLOSE_y090_p-10.png": {
+   "char_px": 104054,
+   "changed_px": 407,
+   "percent": 0.3911
+  },
+  "CLOSE_y135_p+10.png": {
+   "char_px": 176879,
+   "changed_px": 100,
+   "percent": 0.0565
+  },
+  "CLOSE_y135_p-10.png": {
+   "char_px": 165697,
+   "changed_px": 95,
+   "percent": 0.0573
+  },
+  "CLOSE_y180_p+10.png": {
+   "char_px": 175615,
+   "changed_px": 43,
+   "percent": 0.0245
+  },
+  "CLOSE_y180_p-10.png": {
+   "char_px": 168349,
+   "changed_px": 47,
+   "percent": 0.0279
+  },
+  "CLOSE_y225_p+10.png": {
+   "char_px": 178319,
+   "changed_px": 106,
+   "percent": 0.0594
+  },
+  "CLOSE_y225_p-10.png": {
+   "char_px": 168099,
+   "changed_px": 86,
+   "percent": 0.0512
+  },
+  "CLOSE_y270_p+10.png": {
+   "char_px": 108484,
+   "changed_px": 19,
+   "percent": 0.0175
+  },
+  "CLOSE_y270_p-10.png": {
+   "char_px": 104206,
+   "changed_px": 103,
+   "percent": 0.0988
+  },
+  "CLOSE_y315_p+10.png": {
+   "char_px": 181592,
+   "changed_px": 48,
+   "percent": 0.0264
+  },
+  "CLOSE_y315_p-10.png": {
+   "char_px": 177003,
+   "changed_px": 46,
+   "percent": 0.026
+  },
+  "GAME_y000_p+10.png": {
+   "char_px": 32437,
+   "changed_px": 8,
+   "percent": 0.0247
+  },
+  "GAME_y000_p+35.png": {
+   "char_px": 28954,
+   "changed_px": 8,
+   "percent": 0.0276
+  },
+  "GAME_y000_p-10.png": {
+   "char_px": 33085,
+   "changed_px": 8,
+   "percent": 0.0242
+  },
+  "GAME_y045_p+10.png": {
+   "char_px": 34286,
+   "changed_px": 9,
+   "percent": 0.0262
+  },
+  "GAME_y045_p+35.png": {
+   "char_px": 29569,
+   "changed_px": 7,
+   "percent": 0.0237
+  },
+  "GAME_y045_p-10.png": {
+   "char_px": 35137,
+   "changed_px": 24,
+   "percent": 0.0683
+  },
+  "GAME_y090_p+10.png": {
+   "char_px": 22531,
+   "changed_px": 9,
+   "percent": 0.0399
+  },
+  "GAME_y090_p+35.png": {
+   "char_px": 20725,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y090_p-10.png": {
+   "char_px": 21366,
+   "changed_px": 29,
+   "percent": 0.1357
+  },
+  "GAME_y135_p+10.png": {
+   "char_px": 34537,
+   "changed_px": 15,
+   "percent": 0.0434
+  },
+  "GAME_y135_p+35.png": {
+   "char_px": 31018,
+   "changed_px": 10,
+   "percent": 0.0322
+  },
+  "GAME_y135_p-10.png": {
+   "char_px": 34356,
+   "changed_px": 10,
+   "percent": 0.0291
+  },
+  "GAME_y180_p+10.png": {
+   "char_px": 33023,
+   "changed_px": 19,
+   "percent": 0.0575
+  },
+  "GAME_y180_p+35.png": {
+   "char_px": 30732,
+   "changed_px": 12,
+   "percent": 0.039
+  },
+  "GAME_y180_p-10.png": {
+   "char_px": 32619,
+   "changed_px": 12,
+   "percent": 0.0368
+  },
+  "GAME_y225_p+10.png": {
+   "char_px": 34496,
+   "changed_px": 20,
+   "percent": 0.058
+  },
+  "GAME_y225_p+35.png": {
+   "char_px": 31016,
+   "changed_px": 8,
+   "percent": 0.0258
+  },
+  "GAME_y225_p-10.png": {
+   "char_px": 34412,
+   "changed_px": 12,
+   "percent": 0.0349
+  },
+  "GAME_y270_p+10.png": {
+   "char_px": 22530,
+   "changed_px": 2,
+   "percent": 0.0089
+  },
+  "GAME_y270_p+35.png": {
+   "char_px": 20749,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y270_p-10.png": {
+   "char_px": 21365,
+   "changed_px": 11,
+   "percent": 0.0515
+  },
+  "GAME_y315_p+10.png": {
+   "char_px": 34588,
+   "changed_px": 3,
+   "percent": 0.0087
+  },
+  "GAME_y315_p+35.png": {
+   "char_px": 29674,
+   "changed_px": 5,
+   "percent": 0.0168
+  },
+  "GAME_y315_p-10.png": {
+   "char_px": 35438,
+   "changed_px": 6,
+   "percent": 0.0169
+  }
+ }
+}

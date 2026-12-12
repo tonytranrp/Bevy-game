@@ -1,0 +1,450 @@
+{
+ "per_k": {
+  "0.0": {
+   "flex": {
+    "poses": 10,
+    "cross_side": 2671,
+    "cross_back": 0,
+    "cross_motor": 189,
+    "cross_all": 3028,
+    "gap": 24243,
+    "max_cross_pose": 407
+   },
+   "abd": {
+    "poses": 6,
+    "cross_side": 1124,
+    "cross_back": 0,
+    "cross_motor": 364,
+    "cross_all": 1486,
+    "gap": 10096,
+    "max_cross_pose": 277
+   },
+   "rot": {
+    "poses": 5,
+    "cross_side": 777,
+    "cross_back": 0,
+    "cross_motor": 378,
+    "cross_all": 1167,
+    "gap": 8142,
+    "max_cross_pose": 413
+   }
+  },
+  "0.1": {
+   "flex": {
+    "poses": 10,
+    "cross_side": 4300,
+    "cross_back": 500,
+    "cross_motor": 188,
+    "cross_all": 5055,
+    "gap": 34127,
+    "max_cross_pose": 669
+   },
+   "abd": {
+    "poses": 6,
+    "cross_side": 1782,
+    "cross_back": 561,
+    "cross_motor": 404,
+    "cross_all": 2575,
+    "gap": 11025,
+    "max_cross_pose": 479
+   },
+   "rot": {
+    "poses": 5,
+    "cross_side": 1181,
+    "cross_back": 500,
+    "cross_motor": 377,
+    "cross_all": 2017,
+    "gap": 8908,
+    "max_cross_pose": 596
+   }
+  },
+  "0.2": {
+   "flex": {
+    "poses": 10,
+    "cross_side": 4519,
+    "cross_back": 504,
+    "cross_motor": 188,
+    "cross_all": 5422,
+    "gap": 47039,
+    "max_cross_pose": 750
+   },
+   "abd": {
+    "poses": 6,
+    "cross_side": 1993,
+    "cross_back": 827,
+    "cross_motor": 384,
+    "cross_all": 3039,
+    "gap": 12041,
+    "max_cross_pose": 723
+   },
+   "rot": {
+    "poses": 5,
+    "cross_side": 1372,
+    "cross_back": 742,
+    "cross_motor": 377,
+    "cross_all": 2448,
+    "gap": 9815,
+    "max_cross_pose": 713
+   }
+  },
+  "0.3": {
+   "flex": {
+    "poses": 10,
+    "cross_side": 4274,
+    "cross_back": 556,
+    "cross_motor": 185,
+    "cross_all": 5403,
+    "gap": 58604,
+    "max_cross_pose": 730
+   },
+   "abd": {
+    "poses": 6,
+    "cross_side": 2406,
+    "cross_back": 1028,
+    "cross_motor": 379,
+    "cross_all": 3726,
+    "gap": 13705,
+    "max_cross_pose": 1112
+   },
+   "rot": {
+    "poses": 5,
+    "cross_side": 1534,
+    "cross_back": 1056,
+    "cross_motor": 376,
+    "cross_all": 2919,
+    "gap": 11176,
+    "max_cross_pose": 1033
+   }
+  },
+  "0.35": {
+   "flex": {
+    "poses": 10,
+    "cross_side": 4140,
+    "cross_back": 677,
+    "cross_motor": 184,
+    "cross_all": 5449,
+    "gap": 64550,
+    "max_cross_pose": 799
+   },
+   "abd": {
+    "poses": 6,
+    "cross_side": 2513,
+    "cross_back": 1168,
+    "cross_motor": 405,
+    "cross_all": 4091,
+    "gap": 14927,
+    "max_cross_pose": 1315
+   },
+   "rot": {
+    "poses": 5,
+    "cross_side": 1709,
+    "cross_back": 1216,
+    "cross_motor": 376,
+    "cross_all": 3229,
+    "gap": 12576,
+    "max_cross_pose": 1137
+   }
+  },
+  "0.4": {
+   "flex": {
+    "poses": 10,
+    "cross_side": 4159,
+    "cross_back": 597,
+    "cross_motor": 183,
+    "cross_all": 5466,
+    "gap": 69924,
+    "max_cross_pose": 747
+   },
+   "abd": {
+    "poses": 6,
+    "cross_side": 2803,
+    "cross_back": 1155,
+    "cross_motor": 411,
+    "cross_all": 4381,
+    "gap": 16537,
+    "max_cross_pose": 1272
+   },
+   "rot": {
+    "poses": 5,
+    "cross_side": 1770,
+    "cross_back": 1157,
+    "cross_motor": 376,
+    "cross_all": 3265,
+    "gap": 13699,
+    "max_cross_pose": 1019
+   }
+  },
+  "0.45": {
+   "flex": {
+    "poses": 10,
+    "cross_side": 3962,
+    "cross_back": 518,
+    "cross_motor": 183,
+    "cross_all": 5319,
+    "gap": 74401,
+    "max_cross_pose": 791
+   },
+   "abd": {
+    "poses": 6,
+    "cross_side": 2828,
+    "cross_back": 1234,
+    "cross_motor": 411,
+    "cross_all": 4578,
+    "gap": 18006,
+    "max_cross_pose": 1369
+   },
+   "rot": {
+    "poses": 5,
+    "cross_side": 1864,
+    "cross_back": 1007,
+    "cross_motor": 376,
+    "cross_all": 3243,
+    "gap": 14641,
+    "max_cross_pose": 953
+   }
+  },
+  "0.5": {
+   "flex": {
+    "poses": 10,
+    "cross_side": 3763,
+    "cross_back": 580,
+    "cross_motor": 184,
+    "cross_all": 5302,
+    "gap": 78452,
+    "max_cross_pose": 741
+   },
+   "abd": {
+    "poses": 6,
+    "cross_side": 2806,
+    "cross_back": 1294,
+    "cross_motor": 411,
+    "cross_all": 4709,
+    "gap": 19377,
+    "max_cross_pose": 1285
+   },
+   "rot": {
+    "poses": 5,
+    "cross_side": 2065,
+    "cross_back": 957,
+    "cross_motor": 376,
+    "cross_all": 3378,
+    "gap": 15477,
+    "max_cross_pose": 992
+   }
+  },
+  "0.55": {
+   "flex": {
+    "poses": 10,
+    "cross_side": 3784,
+    "cross_back": 588,
+    "cross_motor": 185,
+    "cross_all": 5440,
+    "gap": 82036,
+    "max_cross_pose": 705
+   },
+   "abd": {
+    "poses": 6,
+    "cross_side": 2652,
+    "cross_back": 1159,
+    "cross_motor": 411,
+    "cross_all": 4542,
+    "gap": 20682,
+    "max_cross_pose": 1247
+   },
+   "rot": {
+    "poses": 5,
+    "cross_side": 2169,
+    "cross_back": 928,
+    "cross_motor": 376,
+    "cross_all": 3450,
+    "gap": 16343,
+    "max_cross_pose": 966
+   }
+  },
+  "0.6": {
+   "flex": {
+    "poses": 10,
+    "cross_side": 3571,
+    "cross_back": 557,
+    "cross_motor": 185,
+    "cross_all": 5336,
+    "gap": 85352,
+    "max_cross_pose": 624
+   },
+   "abd": {
+    "poses": 6,
+    "cross_side": 2644,
+    "cross_back": 1187,
+    "cross_motor": 411,
+    "cross_all": 4604,
+    "gap": 21728,
+    "max_cross_pose": 1325
+   },
+   "rot": {
+    "poses": 5,
+    "cross_side": 2188,
+    "cross_back": 1022,
+    "cross_motor": 376,
+    "cross_all": 3597,
+    "gap": 17227,
+    "max_cross_pose": 1070
+   }
+  },
+  "0.65": {
+   "flex": {
+    "poses": 10,
+    "cross_side": 3479,
+    "cross_back": 513,
+    "cross_motor": 185,
+    "cross_all": 5303,
+    "gap": 88016,
+    "max_cross_pose": 626
+   },
+   "abd": {
+    "poses": 6,
+    "cross_side": 2719,
+    "cross_back": 1245,
+    "cross_motor": 411,
+    "cross_all": 4797,
+    "gap": 22807,
+    "max_cross_pose": 1359
+   },
+   "rot": {
+    "poses": 5,
+    "cross_side": 2253,
+    "cross_back": 1028,
+    "cross_motor": 376,
+    "cross_all": 3671,
+    "gap": 18298,
+    "max_cross_pose": 1151
+   }
+  },
+  "0.7": {
+   "flex": {
+    "poses": 10,
+    "cross_side": 3573,
+    "cross_back": 586,
+    "cross_motor": 185,
+    "cross_all": 5481,
+    "gap": 90472,
+    "max_cross_pose": 675
+   },
+   "abd": {
+    "poses": 6,
+    "cross_side": 2563,
+    "cross_back": 1222,
+    "cross_motor": 411,
+    "cross_all": 4710,
+    "gap": 23732,
+    "max_cross_pose": 1216
+   },
+   "rot": {
+    "poses": 5,
+    "cross_side": 2331,
+    "cross_back": 1030,
+    "cross_motor": 376,
+    "cross_all": 3746,
+    "gap": 19446,
+    "max_cross_pose": 1098
+   }
+  }
+ },
+ "choice": {
+  "side.flex": 0.0,
+  "side.abd": 0.0,
+  "side.rot": 0.0,
+  "back.flex": 0.0,
+  "back.abd": 0.0,
+  "back.rot": 0.0
+ },
+ "summary": {
+  "method": "left leg, GAME 24 views; poses Hip_Flex -25..110 step 15, Hip_Abd -15..35 step 10, Hip_Rot -30..30 step 15; both plates and all axes at k; crossing px of pairs with a side / back plate (hit within 3 mm of the crossing), gap px = fill surfaces + back faces seen; mandated range 0.3..0.7 step 0.05 plus 0.0 / 0.1 / 0.2 for reference",
+  "table": [
+   {
+    "k": 0.0,
+    "crossing_px": 4572,
+    "gap_px": 42481,
+    "score": 47053
+   },
+   {
+    "k": 0.1,
+    "crossing_px": 8824,
+    "gap_px": 54060,
+    "score": 62884
+   },
+   {
+    "k": 0.2,
+    "crossing_px": 9957,
+    "gap_px": 68895,
+    "score": 78852
+   },
+   {
+    "k": 0.3,
+    "crossing_px": 10854,
+    "gap_px": 83485,
+    "score": 94339
+   },
+   {
+    "k": 0.35,
+    "crossing_px": 11423,
+    "gap_px": 92053,
+    "score": 103476
+   },
+   {
+    "k": 0.4,
+    "crossing_px": 11641,
+    "gap_px": 100160,
+    "score": 111801
+   },
+   {
+    "k": 0.45,
+    "crossing_px": 11413,
+    "gap_px": 107048,
+    "score": 118461
+   },
+   {
+    "k": 0.5,
+    "crossing_px": 11465,
+    "gap_px": 113306,
+    "score": 124771
+   },
+   {
+    "k": 0.55,
+    "crossing_px": 11280,
+    "gap_px": 119061,
+    "score": 130341
+   },
+   {
+    "k": 0.6,
+    "crossing_px": 11169,
+    "gap_px": 124307,
+    "score": 135476
+   },
+   {
+    "k": 0.65,
+    "crossing_px": 11237,
+    "gap_px": 129121,
+    "score": 140358
+   },
+   {
+    "k": 0.7,
+    "crossing_px": 11305,
+    "gap_px": 133650,
+    "score": 144955
+   }
+  ],
+  "chosen": {
+   "Hip_Plate_Side": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "Hip_Plate_Back": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  },
+  "why": "lowest crossing + gap score inside the user range 0.3..0.7 on every axis for both plates; below 0.3 the score keeps falling (k 0 = plates fixed: 6,282 px less crossing over the 21 poses) because the dominant crossing is the side band against the cuff at the leg opening, which every k only shifts between the belt and the cuff seams"
+ }
+}

@@ -1,0 +1,426 @@
+{
+ "worst": {
+  "blender": [
+   0.3090101377692475,
+   "Leg_Cycle_Run Hip_Motor.L 15.875"
+  ],
+  "game": [
+   0.13705608332957003,
+   "Loco_Sprint Hip_Plate_Side.L 3.5"
+  ]
+ },
+ "per_action": {
+  "L3_Arm_Demo": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_C_ElbowTwist": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_C_FistCurl": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_C_Opposition": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_C_SpreadCurl": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_C_WristFlexDev": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_P_Poses": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_Pose_Fist": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_Pose_Grip": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_Pose_Open": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_Pose_Point": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_Pose_Relaxed": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_Pose_ThumbsUp": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_PoseLibrary": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Elbow": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Forearm_Twist": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Index_01": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Index_02": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Index_03": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Index_Spread": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Middle_01": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Middle_02": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Middle_03": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Middle_Spread": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Pinky_01": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Pinky_02": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Pinky_03": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Pinky_Spread": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Ring_01": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Ring_02": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Ring_03": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Ring_Spread": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Thumb_02": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Thumb_03": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Thumb_CMC_Abd": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Thumb_CMC_Flex": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Wrist_Dev": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "L3_S_Wrist_Flex": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_Crouch": {
+   "blender_deg": 0.056,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_HighStep": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_Idle": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_JumpTuck": {
+   "blender_deg": 0.0396,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_Kneel": {
+   "blender_deg": 0.056,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_Land": {
+   "blender_deg": 0.0791,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_Run": {
+   "blender_deg": 0.309,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_Sit": {
+   "blender_deg": 0.056,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_Walk": {
+   "blender_deg": 0.0791,
+   "game_deg": 0.0
+  },
+  "Leg_Pose_Crouch": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Leg_Pose_HighStepL": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Leg_Pose_JumpTuck": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Leg_Pose_KneelL": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Leg_Pose_RunSwing": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Leg_Pose_Sit": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Leg_Pose_Stand": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Leg_Pose_WalkContact": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Leg_Pose_WalkPushOff": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Leg_PoseLibrary": {
+   "blender_deg": 0.0396,
+   "game_deg": 0.0
+  },
+  "Loco_Run": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0969
+  },
+  "Loco_Sprint": {
+   "blender_deg": 0.0,
+   "game_deg": 0.1371
+  },
+  "Loco_Walk": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_Arm_Demo": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_C_ElbowTwist": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_C_FistCurl": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_C_Opposition": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_C_SpreadCurl": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_C_WristFlexDev": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_P_Poses": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_Pose_Fist": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_Pose_Grip": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_Pose_Open": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_Pose_Point": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_Pose_Relaxed": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_Pose_ThumbsUp": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_PoseLibrary": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Elbow": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Forearm_Twist": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Index_01": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Index_02": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Index_03": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Index_Spread": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Middle_01": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Middle_02": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Middle_03": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Middle_Spread": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Pinky_01": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Pinky_02": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Pinky_03": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Pinky_Spread": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Ring_01": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Ring_02": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Ring_03": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Ring_Spread": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Thumb_02": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Thumb_03": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Thumb_CMC_Abd": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Thumb_CMC_Flex": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Wrist_Dev": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "R3_S_Wrist_Flex": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Shoulder_Demo": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Shoulder_Pitch_Demo": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Test_Combined": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Test_Pitch": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  },
+  "Test_Yaw": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  }
+ }
+}

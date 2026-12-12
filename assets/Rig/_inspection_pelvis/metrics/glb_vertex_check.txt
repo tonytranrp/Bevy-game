@@ -1,0 +1,4 @@
+2 matches in 1 files:
+
+C:/.../rig_R/glbv71.log:3:GLBV dumped 108
+C:/.../rig_R/glbv71.log:209:GLBV worst error m 1.8082053543366783e-07

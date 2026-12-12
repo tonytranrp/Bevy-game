@@ -6,7 +6,7 @@ arms v3 file, legs v4 / v5) were removed on 2026-12-07; the tracked ones are sti
 
 | File | What |
 |---|---|
-| `Sentinel_Rig.blend` | Body + shoulders (v2 rig) + both arms (v3) + both skinned legs (v6) in armature `Sentinel_Rig` (Git LFS, compressed). `Body_Torso` / `Body_Head` hang on the `Root` bone, so the whole body follows the root height offsets of the leg cycles. |
+| `Sentinel_Rig.blend` | Body + shoulders (v2 rig) + both arms (v3) + legs (v6) + pelvis (v7: split plates on follower bones, hip actuators, fills) in armature `Sentinel_Rig` (Git LFS, compressed). `Body_Torso` / `Body_Head` hang on the `Root` bone, so the whole body follows the root height offsets of the leg cycles. |
 | `export/Sentinel_Rig.glb` | Whole character: 167 meshes, one skin of all 100 bones, 103 actions (arm, shoulder and leg tests, poses, cycles, the `Loco_*` locomotion cycles); textures and materials de-duplicated after export (9 textures, 5 materials) |
 | `export/Sentinel_Arm_Left.glb`, `export/Sentinel_Arm_Right.glb` | One arm each (rigid bone-parented parts, arm actions) |
 | `export/Sentinel_Leg_Left.glb`, `export/Sentinel_Leg_Right.glb` | One leg each (skinned, max 4 influences, deform bones only) |
@@ -286,6 +286,190 @@ stretch ≤ 0.30, volume ≥ 0.85, 0 visible flips.
 - JSON reloaded and validated against the scene: 0 mismatches on both sides.
 - Meshy: not used (0 credits). The two gaps that remain (rear link window, right pouch crossing) are between moving rigid parts.
   A cover would have to compress ~70 % or sit inside the same crossing.
+
+## v7 pelvis (2026-12-09): rigid plates on follower bones, hip actuators, belt split, Meshy fills — NOT clean
+
+File: `Sentinel_Rig.blend`; export `export/Sentinel_Rig.glb` (104 joints, 296 nodes, 191 meshes, 103 actions, deduped
+15 textures / 7 materials). Game data: `hip_plates_v7`, `hip_motor_v7`, `v7_notes` in both leg JSONs (additive,
+schema unchanged). Scripts: `scripts/pelvis_*.py` (rebuild chain in `_inspection_pelvis/LOG.md`, section 5).
+Pictures, metrics, Meshy ledger and the full log: `_inspection_pelvis/` (`plan/`, `before/`, `after/`, `sheets/`,
+`zoom/`, `videos/`, `metrics/`, `meshy/LEDGER.md`, `HANDOFF_M.md`). The leg-only and arm-only glbs are v6 (not
+re-exported).
+
+### What changed
+- **Split along the real seams.** `Body_Torso` carried the whole pelvis armour. A groove-score watershed (86 plates)
+  picks whole plates, every border is then snapped to the groove bottom (91.8 % of border vertices on groove-bottom
+  vertices, mean offset 0.15 mm; whole faces only, no vertex moved): `Pelvis_Belt` (belt, six buckles, the hanger
+  plates under it, the pouch stumps) and `Pelvis_Centre` (crotch plate between the user's red lines, crotch bridge,
+  lumbar plate, spine channel, tailbone) on `Pelvis`; per side `<Side>_Hip_Plate_Side` (thigh-top band, front
+  strips) and `<Side>_Hip_Plate_Back` (butt plates, split on the centre channel); `Body_Torso` keeps the upper torso.
+- **Follower bones** `Hip_Plate_Side.<s>`, `Hip_Plate_Back.<s>` (children of `Pelvis`, head on the hip pivot, rest =
+  `Hip_Flex.<s>`): delta = R(flex axis, k f) R(abd axis, k a) R(rot axis, k r) about the rest hip axes, k = 0.3 on
+  every axis (k search 0.0..0.7, LOG section 6). Baked at every frame of all 103 actions (worst half-frame error
+  0.64 deg in Leg_Cycle_Run).
+- **No skin band any more**: `01_Hip`, `02_Thigh`, `Thigh_Strap` rigid on `Hip_Rot` (stretch 0 everywhere; v6 band:
+  up to 2.12 = 212 % at flex 110).
+- **Hip actuators** (Meshy meshy-7.5 multi-image-to-3d from Blender blockout renders, retextured in the armour
+  style): stator on `Pelvis`, rotor on `Hip_Flex` (spins exactly about the drum axis = the measured flex axis), seen
+  through a round window in the cuff side with a socket cup behind it; 18,000 tris per side.
+- **Belt and accessories**: belt pouches stay separate rigid objects on `Pelvis`; the pouch / stump caps (the user's
+  "grey card") are deleted, the pouch meets its stump directly. `Right_Thigh_Pouch` moved 45 mm down the thigh.
+- **Fills** (D5): 10 mm walls inside every moving cut edge and the cuff top rims, liners 14 mm behind the moving
+  plates (6,000 tris per side), the v5 hip ball / socket; one atlas retextured by Meshy (material `Pelvis_Fill`).
+  The planar leg caps and cuff caps are gone; no grey or untextured surface is left (grey px 0 in every pose).
+- Meshy: 3 tasks, 55 credits (`_inspection_pelvis/meshy/LEDGER.md`).
+
+### Numbers (GAME = 24 views 3.5511 m, 50 deg, 1280x720; crossing = new intersection px within 3 mm of the
+crossing line, hip region; see LOG section 7 for every sweep, cycle and the CLOSE checks)
+
+| Sweep (left) | before v6: crossing median / max, stretch | after v7: crossing median / max, stretch |
+|---|---|---|
+| Hip_Flex -25..110 | 138 / 202 px, 2.12 | 494 / 721 px, 0 |
+| Hip_Abd -15..35 | 137 / 169 px, 0.67 | 457 / 1,038 px, 0 |
+| Hip_Rot -30..30 | 164 / 190 px, 0.40 | 480 / 805 px, 0 |
+
+- Rest look: 1.97 % of character px change over 40 GAME / CLOSE views, all of it the right thigh pouch's new place
+  and the two motors (`after/rest_diff_close.jpg`); everything else identical.
+- glb: one skin, <= 4 influences, weights sum to 1 (1e-7), vertex error vs Blender <= 1.8e-7 m at rest, Loco_Walk
+  and Crouch; every animation has plate channels; golden fixture `tests/rig_golden/leg_cycles.ron` re-extracted
+  byte-identical.
+
+### Clean ranges and what is left
+- Gate "GAME crossing <= 15 px": met at **no** angle (before v6 neither: 112-164 px median). The stretch gate
+  (<= 30 %) is met everywhere (0), the grey / untextured gate everywhere (0 px), the right-pouch crossing is gone.
+- The remaining crossings are sliding seams between rigid shells of one sculpted surface: the thigh-top band
+  against the cuff along the leg opening, the band against its own liner (the 14 mm inset folds through the plate
+  in tight concave spots) and walls meeting walls inside opened gaps. Next steps (not done): a smoothed, deeper
+  liner; a 3-4 mm tuck of the cuff rim under the band (a real overlap); walls set back 1 mm per side.
+
+## v7.1 pelvis (2026-12-10): hinged butt plates, tucked seams, closed shells, motor bezels
+
+Round 2 of v7 (COORD review: the butt plate swung out from the glute at mid flex, toothed motor windows, crossings,
+holes at deep flex). Script `scripts/pelvis_v71.py` on the v7 blend; LOG section "v7.1" has every step measured.
+- **Butt plates hinge at their top edge** (`Hip_Plate_Back.<s>` head = the plate's top border, not the hip ball) and
+  follow little: k flex 0.15 / abduction 0.05 / rotation 0.05 (below the user's 0.3..0.7 range on purpose: COORD
+  allowed it where it measures better; the plate stays tight on the glute). **Side band** k 0.7 / 0.15 / 0.1 (flex
+  inside the user range; abduction / rotation below it).
+- **Real overlaps**: the cuff rim is tucked 3.5 mm under the band, the plates' borders 2.5 mm under the belt /
+  centre (the butt plate also under the band). Original vertices of the cuff and plates move <= 3.5 mm there.
+- **Closed shells instead of liners**: walls (double-sided, set back 1.5 mm), inner skins under every moving plate,
+  inner shells under the belt and centre, cuff caps closing the thigh tube on the wall loop. Liners removed.
+- **Motor windows**: closed bezel rings over the window edge (no teeth); drums 14 % smaller for clearance.
+- Fill atlas re-textured by Meshy (task 01a25e25, 10 credits). Leg-only / arm-only glbs re-exported (`scripts/export_parts.py`).
+
+| Gate (GAME, both legs) | v6 | v7 | v7.1 |
+|---|---|---|---|
+| crossing median flex / abd / rot, left (px) | 138 / 137 / 164 | 494 / 457 / 480 | 124 / 86 / 142 |
+| crossing median flex / abd / rot, right (px) | 154 / 112 / 120 | 424 / 350 / 391 | 88 / 110 / 101 |
+| see-through at flex 110 / 109 (px, gate 50) | 10 / 8 | 1,724 / 1,846 | 87 / 88 |
+| band stretch max | 2.12 | 0 | 0 |
+| grey / untextured px | 0 | 0 | 0 |
+| clean range at <= 15 px | rest only | rest only | abd -3..1, rot -4..2 / -2..2, flex none |
+
+## v7.2 pelvis (2026-12-10): drum always in its window, fills in the armour look, side band k, 80k budget
+
+Round 3 (COORD: black glossy bulbs under the butt plates, ragged edges, torn side band at flex 60, motor drum missing
+at abd 35 / rot 30). A HYBRID skinned-border version was built and measured first and rejected:
+- band stretch 2.6-6.6 against the 0.30 gate;
+- crossing 2-3x v7.1;
+- see `_inspection_pelvis/v72_hybrid/RESULT.md`.
+
+v7.2 keeps the v7.1 rigid plates. Script `scripts/pelvis_v72.py` on the v7.1 blend, then `scripts/pelvis_bake.py`;
+LOG section "v7.2" has every step.
+- **Motor**: stator on `Hip_Rot.<s>` (with its window); rotor on the new bone `Hip_Motor.<s>` (counter-spin = -flex,
+  baked; JSON `hip_motor_v7.spin_bone`). The drum can no longer leave the window.
+- **No black fills**: the hip ball, cuff caps, walls, skins, inner shells, window cups and bezels use the armour's own
+  materials and maps (UVs projected from the armour they sit under; balls and caps: mirrored tiles of a plain
+  cuff-texture patch). `Pelvis_Fill` (the glossy Meshy fill maps) removed.
+- **Side band** k 0.85 / 0.5 / 0.1 (was 0.7 / 0.15 / 0.1). Butt plates unchanged (hinged, 0.15 / 0.05 / 0.05).
+- **Budget** (new pelvis geometry <= 80k), 79,957 triangles (v7.1 had 137,105):
+  - hip sockets (hidden inside the balls) deleted, balls decimated;
+  - motor stators lose their never-visible faces, then are decimated to 4,700 per side (looks unchanged);
+  - plate skins and inner shells kept whole (decimating them tripled the see-through).
+
+### v7.2 verification (round 4, 2026-12-11)
+
+Verifier `scripts/pelvis_verify.py` fixed first (LOG "A2"): the CLOSE see-through baseline was cast on a shifted 2-px
+lattice (a CLOSE rest pose itself counted 1,768 px: the v7.1 / v7.2 CLOSE back numbers of round 3 were that artefact),
+cycle frames now take their own pose with both hips at rest as baseline (Root motion counted 2,400 px), and the
+drum_miss grid rides on the stator (in the rotor frame the static right pouch "hid" 0-697 samples as the hub spun).
+v6 and v7.1 were re-measured with the same verifier (GAME). Both legs, every 2 deg, GAME = 24 views, CLOSE = 16 views;
+cycles every frame (Loco_* also every half frame, GAME + CLOSE). CSVs: `_inspection_pelvis/v73/metrics/`.
+
+| Gate | v6 | v7 (round 1) | v7.1 | v7.2 |
+|---|---|---|---|---|
+| G1 stretch max | 2.12 | 0 | 0 | 0 PASS |
+| G2 GAME crossing median flex / abd / rot, L (px) | 140 / 125 / 161 | 494 / 457 / 480 | 124 / 86 / 142 | 78 / 49 / 110 |
+| G2 same, R | 152 / 112 / 114 | 424 / 350 / 391 | 88 / 110 / 101 | 72 / 98 / 84 |
+| G2 GAME crossing max L / R | 213 / 204 | 1,038 / 642 | 344 / 327 | 252 / 232 FAIL |
+| G2 clean range <= 15 px | rot 0 | none | abd -3..1, rot -4..2 / -2..2 | abd -1 / -1..1, rot -4..4 / -2..2 |
+| G3 GAME see-through max flex / abd / rot, L | 15 / 13 / 12 | 1,724 / 300 / 310 | 99 / 50 / 48 | 106 / 35 / 37 FAIL |
+| G3 same, R | 17 / 15 / 14 | 1,846 / 657 / 139 | 110 / 77 / 54 | 110 / 73 / 38 FAIL |
+| G3 CLOSE see-through max flex / abd / rot L / R | - | - | - | 452 / 144 / 168, 724 / 288 / 100 FAIL |
+| G4 grey / untextured px | 0 (41 caps) | 0 | 0 | 0; but the black pouch-mount face (D2) and the hollow behind the thigh (D1) are seen: FAIL |
+| G5 drum_miss | - | - | 2,289 (drum left the window) | 0 both sides, every sweep and combined pose PASS |
+| G6 rest diff | - | 1.97 % vs v6 | - | 0.058 % vs v7.1 (max view 0.39 %) |
+| G7 right pouch crossing | 28-884 px | 0 | 0 | 0 PASS |
+| G8 glb | - | PASS | PASS | one skin 106 joints, <= 4 infl., sums 1 +- 1e-7, all 103 clips with plate + motor channels, JSON 0 mismatches, golden identical; vertex error 5.07 mm = loose stator vertices (no faces) |
+| G10 budget (80k / 20k motor / 6k fill) | - | 36k motors | 137,105 | 79,957 / 7,110 / side skins 10,000 FAIL |
+| G10 bake error (game / Blender) | - | 0.64 | 1.50 | 0.137 PASS / 2.15 FAIL |
+
+Cycles (GAME crossing median / max, see-through max): Loco_Walk 149 / 263, 113; Loco_Run 119 / 178, 141; Loco_Sprint
+135 / 221, 125; Walk 136 / 203, 111; Run 111 / 189, 143; Idle 89 / 142, 74; Crouch 425 / 456, 177; Kneel 296 / 359, 126;
+Sit 449 / 449, 194; HighStep 230 / 270, 111; Land 319 / 319, 163; JumpTuck 403 / 411, 181. v6 on the same verifier
+(Loco_Walk / Run / Sprint / Crouch): see `v73/metrics/v6_cyc.csv`.
+Pictures: `_inspection_pelvis/v73/before/` (defects D1-D10 and the GAME / CLOSE views at 8 poses),
+`v73/sheets/*_v72.jpg` (every spot x 16 poses x 3 directions at 2x / 4x / 8x), `v73/videos/*_v72.mp4`.
+Defects found (LOG "B1"): D1 hollow + comb-tooth walls behind / below the flexed thigh, D2 black pouch-mount face on
+the right cuff (every pose), D3 hole at the crotch at flex 30-60, D4-D5 cuff rim / side band biting the butt plate
+past flex 90 / 30, D6-D7 slots at rotation / abduction, D8 stair-stepped seams, D9 window bore teeth at 8x, D10 torn
+strips under the motor at flex 90-110.
+
+## v7.3 pelvis (2026-12-11): pouch-mount face textured, cleanup, quarter-frame bake - NOT clean
+
+Round 4. Script `scripts/pelvis_v73.py` on the v7.2 blend (default steps `clean,pouchcap`), then
+`scripts/pelvis_bake.py --step 0.25`, exports, JSON, golden, part glbs, LODs; LOG "Round 4" has every step.
+- **D2 fixed**: the right cuff / thigh carry a raised pouch-mount face (a planar cut, 11 mm proud) whose UVs sat on one
+  dark texel; the v7 pouch move exposed it as a flat black panel in every pose. Its 553 faces now take planar UVs into
+  the cuff's plain armour patch (same material): changed pixels' luminance 0.072 -> 0.156 (armour 0.14-0.18).
+- **Cleanup**: loose stator vertices and zero-area cap faces removed (glb vertex error 5.07 mm -> 1.9e-7 m).
+- **Bake**: follower keys every quarter frame in the blend (Blender playback 2.15 -> 0.31 deg); the glb samples integer
+  frames (0.137 deg, unchanged size).
+- **Tried, measured, rejected** (still runnable as optional steps, LOG "B2"): a ball-joint housing sphere about the hip
+  pivot filling the gap behind the flexed thigh (the cuff itself sweeps through any static fill there: crossing x3-4,
+  or nothing left once every crossing is excluded); smoothing the plate borders / wall bottoms against the comb teeth
+  (crossing -8..-18 % but see-through +9-16 px, past 50); side band k_rot 0.2-0.3 / k_abd 0.4-0.7 (see-through > 50).
+- Meshy: no task run this round (balance 2,047 read through the new v2 client); the one part with a quality case
+  (the housing) was rejected on geometry before texturing.
+
+| Gate (both legs, GAME 24 / CLOSE 16 views, every 2 deg) | v7.2 | v7.3 |
+|---|---|---|
+| G1 stretch | 0 | 0 PASS |
+| G2 GAME crossing median flex / abd / rot L, R (px) | 78 / 49 / 110, 72 / 98 / 84 | same FAIL (<= 15 gate) |
+| G2 clean range <= 15 px | abd -1 / -1..1, rot -4..4 / -2..2, flex none | same |
+| G3 see-through max GAME flex / abd / rot L, R | 106 / 35 / 37, 110 / 73 / 38 | 106 / 36 / 39, 109 / 73 / 39 FAIL |
+| G3 CLOSE see-through max L, R | 452 / 144 / 168, 724 / 288 / 100 | 452 / 144 / 168, 724 / 284 / 108 FAIL |
+| G4 grey px / looked at | 0 / black pouch face + hollow behind thigh | 0 / pouch face fixed; hollow + comb teeth behind the flexed thigh remain FAIL |
+| G5 drum_miss | 0 | 0 PASS |
+| G6 rest diff | 0.058 % vs v7.1 | 0.097 % vs v7.2 (max view 0.36 %): the pouch face only PASS |
+| G7 right pouch crossing | 0 | 0 PASS |
+| G8 glb | vertex error 5.07 mm (loose verts) | one skin 106 joints, <= 4 infl., sums 1, 1.9e-7 m, all clips with plate + motor channels, JSON 0, golden identical PASS |
+| G9 Rust | - | test 746 / dev 757 passed (1 ignored, not rig), clippy clean, architecture 57, mesh_lod 23 PASS |
+| G10 budget / bake | 79,957; side skins 10k; 0.137 / 2.15 deg | 79,817; side skins 10k > 6k (FAIL, R8: not decimated); 0.137 / 0.31 deg PASS |
+
+Combined poses (GAME crossing, see-through): both legs f60 a20 210 / 147, f90 r20 412 / 168 px.
+Cycles (every frame + half frame, GAME + CLOSE; crossing median / max, see-through max GAME / CLOSE, drum): Loco_Walk
+149 / 263, 113 / 480, 0; Loco_Run 118 / 178, 141 / 788, 0; Loco_Sprint 129 / 221, 123 / 772, 0 (v7.2: 149 / 119 / 135
+median; its right drum 180-328 was the rotor-frame grid artefact, 0 with the stator grid). Leg_Cycle_* (GAME, every
+frame): identical to v7.2 within 1 px (Walk 136 / 203, Run 111 / 189, Idle 89, Crouch 425, Kneel 296, Sit 449, HighStep
+230, Land 319, JumpTuck 402 median crossing), drum_miss 0 in every frame (`v73/metrics/v73_cyc_leg.csv`).
+What is left (pictures `_inspection_pelvis/v73/before/`, `after/`, `sheets/pair_v72_v73_*.jpg`): D1 the gap behind /
+below the flexed thigh (hollow, planar cuff cap, comb-tooth band walls) from flex 30, visible at CLOSE, a dark patch of
+a few px at the GAME camera; D3 crotch hole at flex 30-60; D4 / D5 cuff rim and side band biting the butt plate past
+flex 90 / 30; D6 / D7 slots at rotation / abduction; D8 stair-stepped seams (4x); D9 window bore teeth (8x); D10 strips
+under the motor at flex 90-110. Next steps that the measurements point to: a second side-band row split on the real
+seam behind the motor (its own lower k), and rebuilding the band's border walls from a resampled smooth border
+together with the neighbour's tuck (both sides of a seam at once, so no slit opens).
 
 ## Locomotion cycles (2026-12-09): Loco_Walk / Loco_Run / Loco_Sprint
 

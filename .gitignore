@@ -12,3 +12,6 @@ tools/part-viewer/cape_motion/
 # Licensed / personal music copies: never pushed (the repo is public)
 assets/Audio/Music/_local/*
 !assets/Audio/Music/_local/README.md
+
+# Python bytecode
+__pycache__/

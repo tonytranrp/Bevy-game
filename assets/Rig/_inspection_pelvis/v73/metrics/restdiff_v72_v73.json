@@ -1,0 +1,207 @@
+{
+ "views": 40,
+ "changed_percent_all": 0.0965,
+ "max_view_percent": 0.355,
+ "per_view": {
+  "CLOSE_y000_p+10.png": {
+   "char_px": 181322,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "CLOSE_y000_p-10.png": {
+   "char_px": 177597,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "CLOSE_y045_p+10.png": {
+   "char_px": 178352,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "CLOSE_y045_p-10.png": {
+   "char_px": 173321,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "CLOSE_y090_p+10.png": {
+   "char_px": 108544,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "CLOSE_y090_p-10.png": {
+   "char_px": 104054,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "CLOSE_y135_p+10.png": {
+   "char_px": 176879,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "CLOSE_y135_p-10.png": {
+   "char_px": 165697,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "CLOSE_y180_p+10.png": {
+   "char_px": 175615,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "CLOSE_y180_p-10.png": {
+   "char_px": 168349,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "CLOSE_y225_p+10.png": {
+   "char_px": 178319,
+   "changed_px": 633,
+   "percent": 0.355
+  },
+  "CLOSE_y225_p-10.png": {
+   "char_px": 168099,
+   "changed_px": 525,
+   "percent": 0.3123
+  },
+  "CLOSE_y270_p+10.png": {
+   "char_px": 108484,
+   "changed_px": 320,
+   "percent": 0.295
+  },
+  "CLOSE_y270_p-10.png": {
+   "char_px": 104206,
+   "changed_px": 73,
+   "percent": 0.0701
+  },
+  "CLOSE_y315_p+10.png": {
+   "char_px": 181592,
+   "changed_px": 622,
+   "percent": 0.3425
+  },
+  "CLOSE_y315_p-10.png": {
+   "char_px": 177003,
+   "changed_px": 500,
+   "percent": 0.2825
+  },
+  "GAME_y000_p+10.png": {
+   "char_px": 32437,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y000_p+35.png": {
+   "char_px": 28954,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y000_p-10.png": {
+   "char_px": 33085,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y045_p+10.png": {
+   "char_px": 34286,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y045_p+35.png": {
+   "char_px": 29569,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y045_p-10.png": {
+   "char_px": 35137,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y090_p+10.png": {
+   "char_px": 22531,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y090_p+35.png": {
+   "char_px": 20725,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y090_p-10.png": {
+   "char_px": 21366,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y135_p+10.png": {
+   "char_px": 34537,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y135_p+35.png": {
+   "char_px": 31018,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y135_p-10.png": {
+   "char_px": 34356,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y180_p+10.png": {
+   "char_px": 33023,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y180_p+35.png": {
+   "char_px": 30732,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y180_p-10.png": {
+   "char_px": 32619,
+   "changed_px": 0,
+   "percent": 0.0
+  },
+  "GAME_y225_p+10.png": {
+   "char_px": 34496,
+   "changed_px": 91,
+   "percent": 0.2638
+  },
+  "GAME_y225_p+35.png": {
+   "char_px": 31016,
+   "changed_px": 82,
+   "percent": 0.2644
+  },
+  "GAME_y225_p-10.png": {
+   "char_px": 34412,
+   "changed_px": 79,
+   "percent": 0.2296
+  },
+  "GAME_y270_p+10.png": {
+   "char_px": 22530,
+   "changed_px": 33,
+   "percent": 0.1465
+  },
+  "GAME_y270_p+35.png": {
+   "char_px": 20749,
+   "changed_px": 40,
+   "percent": 0.1928
+  },
+  "GAME_y270_p-10.png": {
+   "char_px": 21365,
+   "changed_px": 3,
+   "percent": 0.014
+  },
+  "GAME_y315_p+10.png": {
+   "char_px": 34588,
+   "changed_px": 73,
+   "percent": 0.2111
+  },
+  "GAME_y315_p+35.png": {
+   "char_px": 29674,
+   "changed_px": 4,
+   "percent": 0.0135
+  },
+  "GAME_y315_p-10.png": {
+   "char_px": 35438,
+   "changed_px": 53,
+   "percent": 0.1496
+  }
+ }
+}

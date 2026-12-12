@@ -14579,5 +14579,462 @@
   "hip": "LBS band 4..160 mm: stretch 0.0185 per deg (0.30 at ~16 deg, 2.1 at 110), visible front-crease folds from 54 deg; right leg: Right_Thigh_Pouch (rigid on Hip_Rot.R) spans the band and cuts into 01_Hip from 1 deg",
   "toes": "15 mm base->tip band: stretch 2.4-3.2 at -45, neighbour tip caps visible when one claw moves alone",
   "pose_actions": "Leg_Pose_* actions have no Root channel (no ground offset): reset Root before playing them"
+ },
+ "hip_plates_v7": {
+  "rule": "world delta of a plate bone (about its own head: the hip pivot for Hip_Plate_Side, the hinge on the butt plate top edge for Hip_Plate_Back (v7.1); rest hip axes) = R(axis_flex, k.flex * flex_pose) * R(axis_abd, k.abd * abd_pose) * R(axis_rot, k.rot * rot_pose); *_pose = anatomical angle * anat_sign of Hip_Flex / Hip_Abd / Hip_Rot (pose radians); same nesting as the hip chain. Local pose rotation = rest^-1 * delta * rest (rest = rest_rotation_blender_wxyz; the bone head is the pivot, so no translation). Optional clamp_deg > 0 limits the delta angle.",
+  "pivot_blender_m": [
+   -0.109741,
+   -0.0096147,
+   -0.0198036
+  ],
+  "pivot_gltf_m": [
+   -0.109741,
+   -0.0198036,
+   0.0096147
+  ],
+  "axes_world_blender": {
+   "Hip_Flex": [
+    1.0,
+    -0.0,
+    0.0
+   ],
+   "Hip_Abd": [
+    -1e-07,
+    1.0,
+    0.0
+   ],
+   "Hip_Rot": [
+    -0.1694366,
+    -0.0262755,
+    -0.9851908
+   ]
+  },
+  "axes_world_gltf": {
+   "Hip_Flex": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "Hip_Abd": [
+    -1e-07,
+    0.0,
+    -1.0
+   ],
+   "Hip_Rot": [
+    -0.1694366,
+    -0.9851908,
+    0.0262755
+   ]
+  },
+  "anat_sign": {
+   "Hip_Flex": -1,
+   "Hip_Abd": -1,
+   "Hip_Rot": 1
+  },
+  "bones": {
+   "Hip_Plate_Side.R": {
+    "parent": "Pelvis",
+    "head_blender_m": [
+     -0.109741,
+     -0.0096147,
+     -0.0198036
+    ],
+    "head_gltf_m": [
+     -0.109741,
+     -0.0198036,
+     0.0096147
+    ],
+    "pivot": "hip pivot",
+    "rest_rotation_blender_wxyz": [
+     0.6976171,
+     -0.7164708,
+     0.0,
+     -0.0
+    ],
+    "deform": true,
+    "follow_of": [
+     "Hip_Flex.R",
+     "Hip_Abd.R",
+     "Hip_Rot.R"
+    ],
+    "k": {
+     "flex": 0.85,
+     "abd": 0.5,
+     "rot": 0.1
+    },
+    "clamp_deg": 0.0,
+    "parts": [
+     "Right_Hip_Plate_Side",
+     "Right_Hip_Plate_Side_Fill",
+     "Right_Hip_Plate_Side_Skin"
+    ]
+   },
+   "Hip_Plate_Back.R": {
+    "parent": "Pelvis",
+    "head_blender_m": [
+     -0.0582439,
+     0.1151781,
+     0.1331185
+    ],
+    "head_gltf_m": [
+     -0.0582439,
+     0.1331185,
+     -0.1151781
+    ],
+    "pivot": "hinge at the butt plate top edge (v7.1)",
+    "rest_rotation_blender_wxyz": [
+     0.6976171,
+     -0.7164708,
+     0.0,
+     -0.0
+    ],
+    "deform": true,
+    "follow_of": [
+     "Hip_Flex.R",
+     "Hip_Abd.R",
+     "Hip_Rot.R"
+    ],
+    "k": {
+     "flex": 0.15,
+     "abd": 0.05,
+     "rot": 0.05
+    },
+    "clamp_deg": 0.0,
+    "parts": [
+     "Right_Hip_Plate_Back",
+     "Right_Hip_Plate_Back_Fill",
+     "Right_Hip_Plate_Back_Skin"
+    ]
+   }
+  },
+  "baked": "keyed in every action at every frame of its range with the evaluated rule (LINEAR quaternion keys); half-frame slerp vs rule <= 0.5 deg",
+  "k_search": {
+   "method": "left leg, GAME 24 views; poses Hip_Flex -25..110 step 15, Hip_Abd -15..35 step 10, Hip_Rot -30..30 step 15; both plates and all axes at k; crossing px of pairs with a side / back plate (hit within 3 mm of the crossing), gap px = fill surfaces + back faces seen; mandated range 0.3..0.7 step 0.05 plus 0.0 / 0.1 / 0.2 for reference",
+   "table": [
+    {
+     "k": 0.0,
+     "crossing_px": 4572,
+     "gap_px": 42481,
+     "score": 47053
+    },
+    {
+     "k": 0.1,
+     "crossing_px": 8824,
+     "gap_px": 54060,
+     "score": 62884
+    },
+    {
+     "k": 0.2,
+     "crossing_px": 9957,
+     "gap_px": 68895,
+     "score": 78852
+    },
+    {
+     "k": 0.3,
+     "crossing_px": 10854,
+     "gap_px": 83485,
+     "score": 94339
+    },
+    {
+     "k": 0.35,
+     "crossing_px": 11423,
+     "gap_px": 92053,
+     "score": 103476
+    },
+    {
+     "k": 0.4,
+     "crossing_px": 11641,
+     "gap_px": 100160,
+     "score": 111801
+    },
+    {
+     "k": 0.45,
+     "crossing_px": 11413,
+     "gap_px": 107048,
+     "score": 118461
+    },
+    {
+     "k": 0.5,
+     "crossing_px": 11465,
+     "gap_px": 113306,
+     "score": 124771
+    },
+    {
+     "k": 0.55,
+     "crossing_px": 11280,
+     "gap_px": 119061,
+     "score": 130341
+    },
+    {
+     "k": 0.6,
+     "crossing_px": 11169,
+     "gap_px": 124307,
+     "score": 135476
+    },
+    {
+     "k": 0.65,
+     "crossing_px": 11237,
+     "gap_px": 129121,
+     "score": 140358
+    },
+    {
+     "k": 0.7,
+     "crossing_px": 11305,
+     "gap_px": 133650,
+     "score": 144955
+    }
+   ],
+   "chosen": {
+    "Hip_Plate_Side": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "Hip_Plate_Back": [
+     0.3,
+     0.3,
+     0.3
+    ]
+   },
+   "why": "lowest crossing + gap score inside the user range 0.3..0.7 on every axis for both plates; below 0.3 the score keeps falling (k 0 = plates fixed: 6,282 px less crossing over the 21 poses) because the dominant crossing is the side band against the cuff at the leg opening, which every k only shifts between the belt and the cuff seams",
+   "v7_1": {
+    "method": "left leg, GAME 24 views, 21 poses (flex -25..110/15, abd -15..35/10, rot -30..30/15); medians of crossing px per sweep; back-face (see-through) px at flex 110",
+    "steps": [
+     {
+      "build": "v7 (k 0.3 all, pivot hip ball)",
+      "median_flex_abd_rot": [
+       494,
+       457,
+       480
+      ],
+      "note": "2 deg sweeps"
+     },
+     {
+      "build": "hinged back plate + cuff tuck + liners removed, back k 0.1/0.15/0.2/0.3",
+      "median_flex_abd_rot_by_back_k": {
+       "0.1": [
+        542,
+        606,
+        623
+       ],
+       "0.15": [
+        536,
+        614,
+        619
+       ],
+       "0.2": [
+        538,
+        636,
+        624
+       ],
+       "0.3": [
+        544,
+        666,
+        623
+       ]
+      },
+      "note": "a fixed torso leg cap crossed the moving band (3,050 px) -> dropped"
+     },
+     {
+      "build": "rim walls 2.5 mm, no torso cap",
+      "median": [
+       378,
+       318,
+       331
+      ]
+     },
+     {
+      "build": "+ plate tucks under belt / centre (2.5 mm)",
+      "median": [
+       344,
+       299,
+       292
+      ]
+     },
+     {
+      "build": "+ belt walls 3 mm, drum r 0.91, side flex k 0.3 / 0.6 / 0.85",
+      "median_by_side_flex": {
+       "0.3": [
+        294,
+        252,
+        260
+       ],
+       "0.6": [
+        236,
+        252,
+        260
+       ],
+       "0.85": [
+        204,
+        252,
+        260
+       ]
+      }
+     },
+     {
+      "build": "+ thin plate skins near the cuff rim, side [0.7,0.15,0.15] back [0.15,0.05,0.05]",
+      "median": [
+       115,
+       105,
+       163
+      ]
+     },
+     {
+      "build": "+ closed wall loops, cuff caps on the wall loop",
+      "median": [
+       128,
+       125,
+       174
+      ],
+      "back_px_flex110": 109
+     },
+     {
+      "build": "+ drum r 0.86, side rot 0.1",
+      "median": [
+       109,
+       118,
+       156
+      ],
+      "back_px_flex110": 114
+     },
+     {
+      "build": "+ belt / centre inner shells, double-sided walls and window cups (FINAL)",
+      "median": [
+       100,
+       98,
+       162
+      ],
+      "back_px_flex110": 74
+     }
+    ],
+    "chosen": {
+     "Hip_Plate_Side": [
+      0.7,
+      0.15,
+      0.1
+     ],
+     "Hip_Plate_Back": [
+      0.15,
+      0.05,
+      0.05
+     ]
+    },
+    "why": "side band flex k 0.7 halves the relative turn at the cuff seam (the main crossing) while the band slides under the belt; abduction / rotation and the hinged butt plate below 0.3 (COORD round 2 allows it where it measures better)"
+   },
+   "v7_2": {
+    "date": "2026-12-10",
+    "final": {
+     "Hip_Plate_Side": [
+      0.85,
+      0.5,
+      0.1
+     ],
+     "Hip_Plate_Back": [
+      0.15,
+      0.05,
+      0.05
+     ]
+    },
+    "why": "v7.2 (motor drum on Hip_Rot): side k_flex 0.7 -> 0.85 (the band lagged the cuff and its back edge tore out behind the motor; GAME crossing median flex 100 -> 66 px), side k_abd 0.15 -> 0.5 (at abd 35 the band covered the drum edge: 23 of 2289 drum samples -> 0; crossing median abd 72 -> 50 px).",
+    "tried_left_leg_GAME_median_cross_flex_abd_rot": {
+     "side 0.7/0.15/0.1": [
+      100,
+      72,
+      122
+     ],
+     "side 0.85/0.15/0.1": [
+      66,
+      72,
+      122
+     ],
+     "side 1.0/0.15/0.1": [
+      82,
+      72,
+      122
+     ],
+     "side 0.85/0.3/0.1 (abd only)": [
+      null,
+      56.5,
+      null
+     ],
+     "side 0.85/0.5/0.1 (abd only)": [
+      null,
+      50.5,
+      null
+     ]
+    }
+   }
+  }
+ },
+ "hip_motor_v7": {
+  "stator": {
+   "object": "Right_Hip_Motor_Stator",
+   "bone": "Hip_Rot.R",
+   "note": "v7.2: moves with the cuff (its window is on Hip_Rot), so the drum never leaves the window",
+   "triangles": 4699
+  },
+  "rotor": {
+   "object": "Right_Hip_Motor_Rotor",
+   "bone": "Hip_Motor.R",
+   "note": "v7.2: on the spin bone below; relative to the drum it turns by the flex pose angle like v7.1 (where it was on Hip_Flex and the drum on Pelvis)",
+   "triangles": 875
+  },
+  "spin_bone": {
+   "name": "Hip_Motor.R",
+   "parent": "Hip_Rot.R",
+   "head_blender_m": [
+    -0.1789405,
+    -0.0096147,
+    -0.0198036
+   ],
+   "head_gltf_m": [
+    -0.1789405,
+    -0.0198036,
+    0.0096147
+   ],
+   "deform": true,
+   "rest_rotation_blender_wxyz": [
+    0.7071068,
+    0.0,
+    -1e-07,
+    -0.7071068
+   ],
+   "spin_of": "Hip_Flex.R",
+   "k_spin": -1.0,
+   "rule": "local pose rotation = R(local +Y, k_spin * flex_pose) with flex_pose = anatomical flex * anat_sign of Hip_Flex (radians); local +Y = the rest flex axis (axis_world_*); no translation. Baked in every action like the plates."
+  },
+  "window_fills": [
+   "Right_01_Hip_Window_Fill",
+   "Right_02_Thigh_Window_Fill"
+  ],
+  "bezel": {
+   "object": "Right_Hip_Motor_Bezel",
+   "bone": "Hip_Rot.R"
+  },
+  "axis_world_blender": [
+   1.0,
+   -0.0,
+   0.0
+  ],
+  "axis_world_gltf": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "pivot_blender_m": [
+   -0.109741,
+   -0.0096147,
+   -0.0198036
+  ],
+  "stator_radius_m": 0.035,
+  "window_radius_m": 0.0365,
+  "source": "Meshy multi-image-to-3d 01a25d6d-0b2d-7660-906a-5193c9e1309c (meshy-7.5), retextured 01a25d71-55f7-7515-8d19-0d2c9ea1ae82 in the armour style; see _inspection_pelvis/meshy/LEDGER.md"
+ },
+ "v7_notes": {
+  "date": "2026-12-09",
+  "what": "pelvis rebuilt: Body_Torso split along the plate grooves into Pelvis_Belt / Pelvis_Centre (bone Pelvis) and per side Hip_Plate_Side / Hip_Plate_Back (follower bones above); cuff (01_Hip), 02_Thigh and Thigh_Strap rigid on Hip_Rot (no hip deform band any more); fills (*_Fill, *_Skin, *_Window_Fill, ball / socket / caps; v7.2: armour materials, see v7_2); hip actuators (hip_motor_v7).",
+  "superseded": "deform_bands_v6 Hip_Rot chain and weights_v6 of 01_Hip / 02_Thigh / Thigh_Strap: these parts now have one weight (Hip_Rot) on every vertex. helpers_v6 (Hip_Flex_H, Hip_Abd_H, Hip_Half) stay keyed and valid but carry no weights.",
+  "game": "the clips carry baked plate keys; for exact blends compute hip_plates_v7 live like the helpers (HANDOFF_M.md).",
+  "v7_2": "2026-12-10: motor stator on Hip_Rot (its window is on the cuff), rotor on the new spin bone Hip_Motor.<s> (hip_motor_v7.spin_bone, baked); every fill (ball, socket, cuff caps, walls, skins, cups, bezel) uses the armour materials (Material.050 / Body_Armour_Torso / Material.001), Pelvis_Fill removed; Hip_Plate_Side k = 0.85 / 0.5 / 0.1."
  }
 }

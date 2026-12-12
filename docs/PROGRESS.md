@@ -1,13 +1,13 @@
-# Progress plan (updated 2026-12-11)
+# Progress plan (updated 2026-12-12)
 
 One page for "where is everything". Status words: **Done** (built, tested, in `main`), **Partial** (some of it
 in `main`, the rest listed), **Not done** (not started or only a stub). Design sources: `Design/Environment
 Design/08_roadmap.md` (milestones), `Design/Research/` (docs 01-10), `Design/GAME-Camera.md`.
 
 Since 2026-12-11 all work happens on `main` in the main checkout. The phase-2 worktrees (`fixes`, `motion`,
-`perf`) were merged into `main` and removed; their logs stay in `docs/agent_runs/2026-12-09_*`. Only the rig
-agent (R) still works in its own worktree (`Bevy game-worktrees/rig`, branch `phase2/rig`) until it finishes;
-its result is merged into `main` afterwards.
+`perf`) were merged into `main` and removed; their logs stay in `docs/agent_runs/2026-12-09_*`. The rig agent's
+branch (`phase2/rig`, round 4) was merged on 2026-12-12 and its worktree removed; its brief and status are in
+`docs/agent_runs/2026-12-11_rig_R/`. No worktrees remain.
 
 ## Roadmap milestones
 
@@ -42,12 +42,21 @@ its result is merged into `main` afterwards.
 - Not done (doc 06): shared input buffer for all buttons (only jump has one), facing spring, pivot clip on
   reversals, stop clips + 2-frame stick debounce.
 
-### Character, rig, animation (`assets/Rig`, `sdk/animation`) — Partial (agent R working now)
+### Character, rig, animation (`assets/Rig`, `sdk/animation`) — Partial
 - Done in `main`: rigged Sentinel, locomotion blend space (slow walk -> sprint), arm layers, foot IK, lean, gaze,
   body LODs + shadow proxy, self fade, visor glow.
-- In progress (agent R, branch `phase2/rig`, 13 commits not in `main` yet): pelvis rig v7.2 (hip plates on follower
-  bones, visible hip motors), then v7.3 polish, `Sentinel_Rig.glb` dedupe (review R2-6) and an LOD regen. Brief:
-  `Bevy game-worktrees/rig/docs/agent_runs/2026-12-11_rig_R/BRIEF.md`; status `.../STATUS.md` there.
+- **Pelvis rig v7.3, Partial (merged 2026-12-12, agent R round 4):** hip plates on partial-follow bones, visible
+  hip motors (drum always inside its window), re-baked, re-exported, LODs regenerated (LOD0 81.5 k ... LOD3 4.7 k,
+  shadow 5.7 k tris). Passing: no stretch, no drum misses, rest pose unchanged, right pouch clear, glb exact, bake
+  error 0.14 deg, total 79.8 k tris, all Rust tests. Fixed in v7.3: the black panel above the right thigh pouch,
+  loose stator vertices, the Blender-playback bake error.
+  Still failing (game-camera gates): crossings (median 49-110 px, gate 15) and see-through behind the thigh (max
+  ~110 px, gate 50). Open defects: D1 gap behind the thigh when the leg swings forward (the main one), D3 crotch hole
+  at flex 30-60 deg, D4/D5 cuff rim and side band biting the butt plate (flex > 90 / > 30), D6/D7 slots at rotation /
+  abduction, D8 stair-stepped seams, D9 toothed motor window edge, D10 strips under the motor at flex 90-110; side-band
+  fills are 10 k tris each (budget 6 k). Rejected after measuring: ball-joint housing sphere, smoothed plate borders,
+  side-band k search. Not run: the part viewer's `__selfTest()` in a browser; no Meshy work this round.
+  Pictures and video: `assets/Rig/_inspection_pelvis/v73/`; log `docs/agent_runs/2026-12-11_rig_R/STATUS.md`.
 - Not done: climb / slide / mantle clips, stop and pivot clips, hit reactions (doc 05).
 
 ### Terrain, sky, water, grass (`sdk/terrain`, `sdk/sky`, `sdk/water`, `sdk/foliage`) — Partial

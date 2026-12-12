@@ -1,0 +1,46 @@
+{
+ "worst": {
+  "blender": [
+   2.1474863936894675,
+   "Leg_Cycle_Run Hip_Motor.R 5.5"
+  ],
+  "game": [
+   0.13705608332957003,
+   "Loco_Sprint Hip_Plate_Side.L 3.5"
+  ]
+ },
+ "per_action": {
+  "Leg_Cycle_Crouch": {
+   "blender_deg": 0.9379,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_JumpTuck": {
+   "blender_deg": 0.6668,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_Land": {
+   "blender_deg": 1.1446,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_Run": {
+   "blender_deg": 2.1475,
+   "game_deg": 0.0
+  },
+  "Leg_Cycle_Walk": {
+   "blender_deg": 0.6367,
+   "game_deg": 0.0
+  },
+  "Loco_Run": {
+   "blender_deg": 0.0969,
+   "game_deg": 0.0969
+  },
+  "Loco_Sprint": {
+   "blender_deg": 0.1371,
+   "game_deg": 0.1371
+  },
+  "Loco_Walk": {
+   "blender_deg": 0.0,
+   "game_deg": 0.0
+  }
+ }
+}

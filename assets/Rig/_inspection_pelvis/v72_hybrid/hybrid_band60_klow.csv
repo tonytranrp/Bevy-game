@@ -1,0 +1,22 @@
+test,value,G_px,G_cross,G_cross_side,G_cross_back,G_cross_motor,G_back,G_fill,G_grey,G_cap,C_px,C_cross,C_back,C_fill,C_grey,C_cap,stretch,pairs
+S_Hip_Flex.L:-25:110:15,-25.0,187681,263,0,0,0,1125,0,0,46,0,0,0,0,0,0,2.6721,Left_01_Hip|Left_02_Thigh:141 Pelvis_Armour|Belt_Pouch_Left:86 Pelvis_Armour|Left_01_Hip:23 Left_02_Thigh|Left_Thigh_Strap:13
+S_Hip_Flex.L:-25:110:15,-10.0,186734,503,0,0,0,828,0,0,34,0,0,0,0,0,0,0.7673,Left_02_Thigh|Left_Thigh_Strap:297 Left_01_Hip|Left_02_Thigh:123 Pelvis_Armour|Belt_Pouch_Left:78 Pelvis_Armour|Left_01_Hip:5
+S_Hip_Flex.L:-25:110:15,5.0,186190,202,0,0,0,617,0,0,30,0,0,0,0,0,0,0.4515,Left_01_Hip|Left_02_Thigh:111 Pelvis_Armour|Belt_Pouch_Left:90 Left_02_Thigh|Left_Thigh_Strap:1
+S_Hip_Flex.L:-25:110:15,20.0,187402,261,0,0,0,1030,0,0,47,0,0,0,0,0,0,2.4149,Left_01_Hip|Left_02_Thigh:158 Pelvis_Armour|Belt_Pouch_Left:103
+S_Hip_Flex.L:-25:110:15,35.0,186825,236,0,0,0,1161,0,0,61,0,0,0,0,0,0,4.4746,Left_01_Hip|Left_02_Thigh:126 Pelvis_Armour|Belt_Pouch_Left:108 Pelvis_Armour|Left_01_Hip:2
+S_Hip_Flex.L:-25:110:15,50.0,184822,198,0,0,0,1297,0,0,75,0,0,0,0,0,0,6.4682,Pelvis_Armour|Belt_Pouch_Left:110 Left_01_Hip|Left_02_Thigh:79 Pelvis_Armour|Left_01_Hip:9
+S_Hip_Flex.L:-25:110:15,65.0,183161,226,0,0,0,1364,0,0,73,0,0,0,0,0,0,8.3428,Pelvis_Armour|Belt_Pouch_Left:112 Left_01_Hip|Left_02_Thigh:105 Pelvis_Armour|Left_01_Hip:9
+S_Hip_Flex.L:-25:110:15,80.0,180975,203,0,0,0,1415,0,0,79,0,0,0,0,0,0,10.0608,Pelvis_Armour|Belt_Pouch_Left:107 Left_01_Hip|Left_02_Thigh:74 Pelvis_Armour|Left_01_Hip:12 Pelvis_Armour|Left_02_Thigh:10
+S_Hip_Flex.L:-25:110:15,95.0,178880,278,0,0,0,1429,0,0,83,0,0,0,0,0,0,11.5903,Pelvis_Armour|Belt_Pouch_Left:103 Pelvis_Armour|Left_02_Thigh:97 Left_01_Hip|Left_02_Thigh:52 Pelvis_Armour|Left_01_Hip:26
+S_Hip_Flex.L:-25:110:15,110.0,177300,311,0,0,0,1375,0,299,83,0,0,0,0,0,0,12.9037,Pelvis_Armour|Belt_Pouch_Left:96 Pelvis_Armour|Left_02_Thigh:67 Left_01_Hip|Left_Hip_Ball:61 Left_01_Hip|Left_02_Thigh:37
+S_Hip_Abd.L:-15:35:10,-15.0,185491,254,0,0,0,642,0,0,29,0,0,0,0,0,0,2.0927,Left_01_Hip|Left_02_Thigh:193 Left_02_Thigh|Left_Thigh_Strap:38 Pelvis_Armour|Belt_Pouch_Left:23
+S_Hip_Abd.L:-15:35:10,-5.0,185628,223,0,0,0,302,0,0,24,0,0,0,0,0,0,0.3867,Left_01_Hip|Left_02_Thigh:116 Left_02_Thigh|Left_Thigh_Strap:75 Pelvis_Armour|Left_01_Hip:18 Pelvis_Armour|Belt_Pouch_Left:14
+S_Hip_Abd.L:-15:35:10,5.0,185368,335,0,0,0,318,0,0,34,0,0,0,0,0,0,0.5267,Left_02_Thigh|Left_Thigh_Strap:135 Pelvis_Armour|Belt_Pouch_Left:91 Left_01_Hip|Left_02_Thigh:90 Pelvis_Armour|Left_01_Hip:19
+S_Hip_Abd.L:-15:35:10,15.0,186048,465,0,0,0,734,0,0,44,0,0,0,0,0,0,2.2417,Left_02_Thigh|Left_Thigh_Strap:180 Left_01_Hip|Left_02_Thigh:132 Pelvis_Armour|Belt_Pouch_Left:92 Pelvis_Armour|Left_01_Hip:61
+S_Hip_Abd.L:-15:35:10,25.0,185631,449,0,0,0,937,0,0,50,0,0,0,0,0,0,4.0596,Left_01_Hip|Left_02_Thigh:192 Left_02_Thigh|Left_Thigh_Strap:134 Pelvis_Armour|Belt_Pouch_Left:93 Pelvis_Armour|Left_01_Hip:30
+S_Hip_Abd.L:-15:35:10,35.0,185146,482,0,0,0,1018,0,4,58,0,0,0,0,0,0,5.8975,Left_01_Hip|Left_02_Thigh:239 Pelvis_Armour|Belt_Pouch_Left:93 Left_02_Thigh|Left_Thigh_Strap:87 Pelvis_Armour|Left_01_Hip:57
+S_Hip_Rot.L:-30:30:15,-30.0,186699,383,0,0,0,863,0,0,39,0,0,0,0,0,0,5.8801,Left_01_Hip|Left_02_Thigh:215 Pelvis_Armour|Belt_Pouch_Left:91 Left_02_Thigh|Left_Thigh_Strap:66 Pelvis_Armour|Left_01_Hip:11
+S_Hip_Rot.L:-30:30:15,-15.0,186037,311,0,0,0,667,0,0,30,0,0,0,0,0,0,2.8312,Left_01_Hip|Left_02_Thigh:160 Left_02_Thigh|Left_Thigh_Strap:102 Pelvis_Armour|Belt_Pouch_Left:29 Pelvis_Armour|Left_01_Hip:18
+S_Hip_Rot.L:-30:30:15,0.0,185488,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0026,
+S_Hip_Rot.L:-30:30:15,15.0,185363,511,0,0,0,666,0,0,34,0,0,0,0,0,0,2.7892,Left_02_Thigh|Left_Thigh_Strap:220 Left_01_Hip|Left_02_Thigh:184 Pelvis_Armour|Belt_Pouch_Left:76 Pelvis_Armour|Left_01_Hip:31
+S_Hip_Rot.L:-30:30:15,30.0,185509,619,0,0,0,878,0,0,36,0,0,0,0,0,0,5.6452,Left_02_Thigh|Left_Thigh_Strap:311 Left_01_Hip|Left_02_Thigh:219 Pelvis_Armour|Belt_Pouch_Left:80 Pelvis_Armour|Left_01_Hip:8

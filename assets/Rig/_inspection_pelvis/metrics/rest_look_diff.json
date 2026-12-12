@@ -1,0 +1,207 @@
+{
+ "views": 40,
+ "changed_percent_all": 1.9674,
+ "max_view_percent": 7.3654,
+ "per_view": {
+  "CLOSE_y000_p+10.png": {
+   "char_px": 182027,
+   "changed_px": 2745,
+   "percent": 1.508
+  },
+  "CLOSE_y000_p-10.png": {
+   "char_px": 178349,
+   "changed_px": 3463,
+   "percent": 1.9417
+  },
+  "CLOSE_y045_p+10.png": {
+   "char_px": 178537,
+   "changed_px": 1276,
+   "percent": 0.7147
+  },
+  "CLOSE_y045_p-10.png": {
+   "char_px": 173613,
+   "changed_px": 1453,
+   "percent": 0.8369
+  },
+  "CLOSE_y090_p+10.png": {
+   "char_px": 108572,
+   "changed_px": 929,
+   "percent": 0.8557
+  },
+  "CLOSE_y090_p-10.png": {
+   "char_px": 104075,
+   "changed_px": 1210,
+   "percent": 1.1626
+  },
+  "CLOSE_y135_p+10.png": {
+   "char_px": 177408,
+   "changed_px": 1513,
+   "percent": 0.8528
+  },
+  "CLOSE_y135_p-10.png": {
+   "char_px": 166131,
+   "changed_px": 1790,
+   "percent": 1.0775
+  },
+  "CLOSE_y180_p+10.png": {
+   "char_px": 176497,
+   "changed_px": 3116,
+   "percent": 1.7655
+  },
+  "CLOSE_y180_p-10.png": {
+   "char_px": 169187,
+   "changed_px": 4340,
+   "percent": 2.5652
+  },
+  "CLOSE_y225_p+10.png": {
+   "char_px": 178944,
+   "changed_px": 4076,
+   "percent": 2.2778
+  },
+  "CLOSE_y225_p-10.png": {
+   "char_px": 168768,
+   "changed_px": 4312,
+   "percent": 2.555
+  },
+  "CLOSE_y270_p+10.png": {
+   "char_px": 108514,
+   "changed_px": 4495,
+   "percent": 4.1423
+  },
+  "CLOSE_y270_p-10.png": {
+   "char_px": 104230,
+   "changed_px": 7677,
+   "percent": 7.3654
+  },
+  "CLOSE_y315_p+10.png": {
+   "char_px": 182323,
+   "changed_px": 5421,
+   "percent": 2.9733
+  },
+  "CLOSE_y315_p-10.png": {
+   "char_px": 177870,
+   "changed_px": 5790,
+   "percent": 3.2552
+  },
+  "GAME_y000_p+10.png": {
+   "char_px": 32546,
+   "changed_px": 457,
+   "percent": 1.4042
+  },
+  "GAME_y000_p+35.png": {
+   "char_px": 29023,
+   "changed_px": 412,
+   "percent": 1.4196
+  },
+  "GAME_y000_p-10.png": {
+   "char_px": 33199,
+   "changed_px": 553,
+   "percent": 1.6657
+  },
+  "GAME_y045_p+10.png": {
+   "char_px": 34337,
+   "changed_px": 248,
+   "percent": 0.7223
+  },
+  "GAME_y045_p+35.png": {
+   "char_px": 29604,
+   "changed_px": 162,
+   "percent": 0.5472
+  },
+  "GAME_y045_p-10.png": {
+   "char_px": 35199,
+   "changed_px": 271,
+   "percent": 0.7699
+  },
+  "GAME_y090_p+10.png": {
+   "char_px": 22534,
+   "changed_px": 141,
+   "percent": 0.6257
+  },
+  "GAME_y090_p+35.png": {
+   "char_px": 20730,
+   "changed_px": 1,
+   "percent": 0.0048
+  },
+  "GAME_y090_p-10.png": {
+   "char_px": 21368,
+   "changed_px": 160,
+   "percent": 0.7488
+  },
+  "GAME_y135_p+10.png": {
+   "char_px": 34637,
+   "changed_px": 298,
+   "percent": 0.8604
+  },
+  "GAME_y135_p+35.png": {
+   "char_px": 31105,
+   "changed_px": 329,
+   "percent": 1.0577
+  },
+  "GAME_y135_p-10.png": {
+   "char_px": 34442,
+   "changed_px": 396,
+   "percent": 1.1498
+  },
+  "GAME_y180_p+10.png": {
+   "char_px": 33149,
+   "changed_px": 480,
+   "percent": 1.448
+  },
+  "GAME_y180_p+35.png": {
+   "char_px": 30779,
+   "changed_px": 383,
+   "percent": 1.2444
+  },
+  "GAME_y180_p-10.png": {
+   "char_px": 32749,
+   "changed_px": 668,
+   "percent": 2.0398
+  },
+  "GAME_y225_p+10.png": {
+   "char_px": 34579,
+   "changed_px": 566,
+   "percent": 1.6368
+  },
+  "GAME_y225_p+35.png": {
+   "char_px": 31073,
+   "changed_px": 521,
+   "percent": 1.6767
+  },
+  "GAME_y225_p-10.png": {
+   "char_px": 34496,
+   "changed_px": 625,
+   "percent": 1.8118
+  },
+  "GAME_y270_p+10.png": {
+   "char_px": 22535,
+   "changed_px": 628,
+   "percent": 2.7868
+  },
+  "GAME_y270_p+35.png": {
+   "char_px": 20752,
+   "changed_px": 170,
+   "percent": 0.8192
+  },
+  "GAME_y270_p-10.png": {
+   "char_px": 21368,
+   "changed_px": 955,
+   "percent": 4.4693
+  },
+  "GAME_y315_p+10.png": {
+   "char_px": 34695,
+   "changed_px": 744,
+   "percent": 2.1444
+  },
+  "GAME_y315_p+35.png": {
+   "char_px": 29749,
+   "changed_px": 529,
+   "percent": 1.7782
+  },
+  "GAME_y315_p-10.png": {
+   "char_px": 35559,
+   "changed_px": 740,
+   "percent": 2.081
+  }
+ }
+}

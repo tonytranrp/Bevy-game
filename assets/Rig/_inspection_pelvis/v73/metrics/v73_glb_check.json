@@ -1,0 +1,62 @@
+{
+ "skins": [
+  [
+   "Sentinel_Rig",
+   106
+  ]
+ ],
+ "nodes": 304,
+ "meshes": 197,
+ "animations": 103,
+ "textures": 12,
+ "images": 12,
+ "materials": 6,
+ "skin_attribute_sets": [
+  [
+   "JOINTS_0",
+   "WEIGHTS_0"
+  ]
+ ],
+ "max_influences": 4,
+ "weight_sum_max_error": 1.043081283569336e-07,
+ "v7_nodes": {
+  "Hip_Motor.L": "Hip_Rot.L",
+  "Hip_Motor.R": "Hip_Rot.R",
+  "Hip_Plate_Back.L": "Pelvis",
+  "Hip_Plate_Back.R": "Pelvis",
+  "Hip_Plate_Side.L": "Pelvis",
+  "Hip_Plate_Side.R": "Pelvis",
+  "Left_01_Hip_Fill": "Hip_Rot.L",
+  "Left_01_Hip_Window_Fill": "Hip_Rot.L",
+  "Left_02_Thigh_Window_Fill": "Hip_Rot.L",
+  "Left_Hip_Motor_Bezel": "Hip_Rot.L",
+  "Left_Hip_Motor_Rotor": "Hip_Motor.L",
+  "Left_Hip_Motor_Stator": "Hip_Rot.L",
+  "Left_Hip_Plate_Back": "Hip_Plate_Back.L",
+  "Left_Hip_Plate_Back_Fill": "Hip_Plate_Back.L",
+  "Left_Hip_Plate_Back_Skin": "Hip_Plate_Back.L",
+  "Left_Hip_Plate_Side": "Hip_Plate_Side.L",
+  "Left_Hip_Plate_Side_Fill": "Hip_Plate_Side.L",
+  "Left_Hip_Plate_Side_Skin": "Hip_Plate_Side.L",
+  "Pelvis_Belt": "Pelvis",
+  "Pelvis_Belt_Fill": "Pelvis",
+  "Pelvis_Belt_Inner_Skin": "Pelvis",
+  "Pelvis_Centre": "Pelvis",
+  "Pelvis_Centre_Fill": "Pelvis",
+  "Pelvis_Centre_Inner_Skin": "Pelvis",
+  "Right_01_Hip_Fill": "Hip_Rot.R",
+  "Right_01_Hip_Window_Fill": "Hip_Rot.R",
+  "Right_02_Thigh_Window_Fill": "Hip_Rot.R",
+  "Right_Hip_Motor_Bezel": "Hip_Rot.R",
+  "Right_Hip_Motor_Rotor": "Hip_Motor.R",
+  "Right_Hip_Motor_Stator": "Hip_Rot.R",
+  "Right_Hip_Plate_Back": "Hip_Plate_Back.R",
+  "Right_Hip_Plate_Back_Fill": "Hip_Plate_Back.R",
+  "Right_Hip_Plate_Back_Skin": "Hip_Plate_Back.R",
+  "Right_Hip_Plate_Side": "Hip_Plate_Side.R",
+  "Right_Hip_Plate_Side_Fill": "Hip_Plate_Side.R",
+  "Right_Hip_Plate_Side_Skin": "Hip_Plate_Side.R"
+ },
+ "animations_without_plate_channels": [],
+ "texture_sizes_note": "image sizes: see the blend (glb images are embedded PNG/JPEG)"
+}

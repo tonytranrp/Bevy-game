@@ -162,6 +162,8 @@ addEventListener('resize', resize); resize();
 const J = { L: {}, R: {} };        // joints: {side,key,label,bone,restQ,axis,sign,min,max,clean,value}
 const H = { L: [], R: [] };        // helpers: {bone,restQ,axis,src,k}
 const LINK = { L: null, R: null }; // {bone,restQ,axis,table:[...],min,max}
+const PLATES = { L: [], R: [] };   // v7 hip plate followers: {bone,restQ,axes:{Hip_Flex,Hip_Abd,Hip_Rot},k:{flex,abd,rot},clamp}
+const MOTORS = { L: null, R: null }; // v7.2 motor rotor spin bones: {bone,restQ,axis(local +Y),k} (JSON hip_motor_v7.spin_bone)
 let gltf, mixer, root, rootRestPos, groundY = 0, skeletonHelper, footSamples = [];
 let mode = 'pose', paused = false, currentAction = null, dirty = true, selected = null, drag = null;
 const allBonesRest = new Map();
@@ -222,6 +224,20 @@ for (const s of SIDES) {
     const srcKey = h.rule.source.replace(/\.[LR]$/, '');
     H[s].push({ bone, restQ: bone.quaternion.clone(), axis: localAxis(bone, b2g(h.axis_world_blender)), src: srcKey, k: h.rule.k ?? 0.5 });
   }
+  // v7: plate followers (JSON hip_plates_v7): local pose = PROD over Hip_Flex, Hip_Abd, Hip_Rot of
+  // R(world hip axis seen in the plate bone's rest frame, k x hip pose angle); same nesting as the hip chain.
+  const hp = js.hip_plates_v7;
+  if (hp) for (const [pn, pb] of Object.entries(hp.bones)) {
+    const bone = byName(pn);
+    if (!bone) continue;
+    const axes = {};
+    for (const [key, ax] of Object.entries(hp.axes_world_gltf)) axes[key] = localAxis(bone, new THREE.Vector3(...ax));
+    PLATES[s].push({ bone, restQ: bone.quaternion.clone(), axes, k: pb.k, clamp: pb.clamp_deg || 0 });
+  }
+  // v7.2: the rotor's spin bone (child of Hip_Rot) turns about its own +Y (= the rest flex axis) by k_spin x the
+  // Hip_Flex pose angle (k_spin = -1: the hub keeps turning against the drum, the drum stays in its window).
+  const sb = js.hip_motor_v7 && js.hip_motor_v7.spin_bone;
+  if (sb) { const bone = byName(sb.name); if (bone) MOTORS[s] = { bone, restQ: bone.quaternion.clone(), axis: new THREE.Vector3(0, 1, 0), k: sb.k_spin }; }
 }
 
 // feet-on-ground samples: skinned vertices of foot, heel and toe parts
@@ -261,6 +277,23 @@ function helperQuat(s, h) {
   const poseDeg = src ? src.value * src.sign : 0;      // drivers: helper pose = k x source pose
   return h.restQ.clone().multiply(new THREE.Quaternion().setFromAxisAngle(h.axis, h.k * poseDeg * DEG));
 }
+const PLATE_KEYS = [['Hip_Flex', 'flex'], ['Hip_Abd', 'abd'], ['Hip_Rot', 'rot']];
+function plateQuat(s, p) {
+  const d = new THREE.Quaternion();
+  for (const [key, kk] of PLATE_KEYS) {
+    const j = J[s][key]; if (!j) continue;
+    d.multiply(new THREE.Quaternion().setFromAxisAngle(p.axes[key], p.k[kk] * j.value * j.sign * DEG));
+  }
+  if (p.clamp > 0) {
+    const ang = 2 * Math.acos(Math.min(1, Math.abs(d.w)));
+    if (ang / DEG > p.clamp) d.slerp(new THREE.Quaternion(), 1 - p.clamp * DEG / ang);
+  }
+  return p.restQ.clone().multiply(d);
+}
+function motorQuat(s, m) {
+  const j = J[s].Hip_Flex; const pose = j ? j.value * j.sign : 0;
+  return m.restQ.clone().multiply(new THREE.Quaternion().setFromAxisAngle(m.axis, m.k * pose * DEG));
+}
 function linkQuat(s) {
   const L = LINK[s]; const kn = J[s].Knee;
   return L.restQ.clone().multiply(new THREE.Quaternion().setFromAxisAngle(L.axis, linkSwing(s, kn.value * kn.sign) * DEG));
@@ -268,6 +301,8 @@ function linkQuat(s) {
 function applySide(s) {
   for (const j of Object.values(J[s])) j.bone.quaternion.copy(jointQuat(j));
   for (const h of H[s]) h.bone.quaternion.copy(helperQuat(s, h));
+  for (const p of PLATES[s]) p.bone.quaternion.copy(plateQuat(s, p));
+  if (MOTORS[s]) MOTORS[s].bone.quaternion.copy(motorQuat(s, MOTORS[s]));   // v7.2 rotor counter-spin
   if (LINK[s]) LINK[s].bone.quaternion.copy(linkQuat(s));
 }
 function readBack(j) {          // anatomical angle from the bone's current rotation (clip playback)
@@ -289,7 +324,7 @@ function applyAll() {
   settleGround();
 }
 const legBoneSet = new Set();
-for (const s of SIDES) { for (const j of Object.values(J[s])) legBoneSet.add(j.bone); for (const h of H[s]) legBoneSet.add(h.bone); if (LINK[s]) legBoneSet.add(LINK[s].bone); }
+for (const s of SIDES) { for (const j of Object.values(J[s])) legBoneSet.add(j.bone); for (const h of H[s]) legBoneSet.add(h.bone); for (const p of PLATES[s]) legBoneSet.add(p.bone); if (LINK[s]) legBoneSet.add(LINK[s].bone); }
 function isLegBone(b) { return legBoneSet.has(b) || b === root; }
 
 // ---------- UI: joints ----------
@@ -614,10 +649,11 @@ function solveFoot(s, targetWorld) {
 }
 
 // ---------- self test (run in the console: __selfTest()) ----------
-// Plays every baked leg cycle, reads the main joints back, recomputes the helper bones, the rocker link
+// Plays every baked leg cycle, reads the main joints back, recomputes the helper bones, the v7 hip plate
+// followers (plateMaxDeg), the v7.2 motor rotor spin (motorMaxDeg), the rocker link
 // and the feet-on-ground root height with this page's rules, and compares them with the baked clip.
 window.__selfTest = () => {
-  const out = { helperMaxDeg: 0, linkMaxDeg: 0, offAxisMaxDeg: 0, rootMaxMm: 0, samples: 0, worst: {} };
+  const out = { helperMaxDeg: 0, plateMaxDeg: 0, plates: 0, motorMaxDeg: 0, motors: 0, linkMaxDeg: 0, offAxisMaxDeg: 0, rootMaxMm: 0, samples: 0, worst: {} };
   const wasMode = mode; const groundOn = document.getElementById('optGround').checked;
   document.getElementById('optGround').checked = true;
   const note = (k, v, where) => { if (v > out[k]) { out[k] = v; out.worst[k] = where; } };
@@ -629,6 +665,8 @@ window.__selfTest = () => {
       for (const s of SIDES) {
         for (const j of Object.values(J[s])) { j.value = readBack(j); note('offAxisMaxDeg', j.bone.quaternion.angleTo(jointQuat(j)) / DEG, `${where} ${j.key}.${s}`); }
         for (const h of H[s]) note('helperMaxDeg', h.bone.quaternion.angleTo(helperQuat(s, h)) / DEG, `${where} ${h.bone.name}`);
+        for (const p of PLATES[s]) { note('plateMaxDeg', p.bone.quaternion.angleTo(plateQuat(s, p)) / DEG, `${where} ${p.bone.name}`); out.plates = Math.max(out.plates, PLATES.L.length + PLATES.R.length); }
+        if (MOTORS[s]) { note('motorMaxDeg', MOTORS[s].bone.quaternion.angleTo(motorQuat(s, MOTORS[s])) / DEG, `${where} ${MOTORS[s].bone.name}`); out.motors = (MOTORS.L ? 1 : 0) + (MOTORS.R ? 1 : 0); }
         if (LINK[s]) note('linkMaxDeg', LINK[s].bone.quaternion.angleTo(linkQuat(s)) / DEG, `${where} link.${s}`);
       }
       const clipQ = new Map([...allBonesRest.keys()].map(b => [b, b.quaternion.clone()]));
@@ -663,7 +701,7 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 refreshUI();
-window.__rig = { J, H, LINK, gltf, root, groundY, useCam, setMode, mixer, clips, readBack, jointQuat, helperQuat, linkQuat };
+window.__rig = { J, H, PLATES, MOTORS, motorQuat, LINK, gltf, root, groundY, useCam, setMode, mixer, clips, readBack, jointQuat, helperQuat, plateQuat, linkQuat };
 </script>
 </body>
 </html>

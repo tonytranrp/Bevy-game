@@ -1,0 +1,47 @@
+test,value,G_px,G_cross,G_cross_side,G_cross_back,G_cross_motor,G_back,G_fill,G_grey,G_cap,C_px,C_cross,C_back,C_fill,C_grey,C_cap,stretch,pairs
+S_Hip_Flex.L:-25:110:15,-25.0,187645,132,0,0,0,8,0,0,13,832356,584,1256,0,0,0,0.4937,Left_01_Hip|Left_02_Thigh:659 Left_02_Thigh|Left_Thigh_Strap:57
+S_Hip_Flex.L:-25:110:15,-10.0,186723,67,0,0,0,9,0,0,15,820460,292,1256,0,0,0,0.1918,Left_01_Hip|Left_02_Thigh:323 Left_02_Thigh|Left_Thigh_Strap:36
+S_Hip_Flex.L:-25:110:15,5.0,186149,54,0,0,0,7,0,0,10,816400,312,1252,0,0,0,0.0922,Left_01_Hip|Left_02_Thigh:290 Left_02_Thigh|Left_Thigh_Strap:76
+S_Hip_Flex.L:-25:110:15,20.0,187226,128,0,0,0,10,0,0,15,827332,640,1284,0,0,0,0.369,Left_01_Hip|Left_02_Thigh:544 Left_02_Thigh|Left_Thigh_Strap:224
+S_Hip_Flex.L:-25:110:15,35.0,186632,139,0,0,0,7,0,0,11,825332,704,1140,0,0,0,0.6587,Left_01_Hip|Left_02_Thigh:538 Left_02_Thigh|Left_Thigh_Strap:305
+S_Hip_Flex.L:-25:110:15,50.0,184832,155,0,0,0,6,0,0,13,811800,752,1496,0,0,0,0.9595,Left_01_Hip|Left_02_Thigh:634 Left_02_Thigh|Left_Thigh_Strap:273
+S_Hip_Flex.L:-25:110:15,65.0,183590,121,0,0,0,10,0,0,15,803516,724,1136,0,0,0,1.2595,Left_01_Hip|Left_02_Thigh:543 Left_02_Thigh|Left_Thigh_Strap:302
+S_Hip_Flex.L:-25:110:15,80.0,182040,180,0,0,0,14,0,0,18,795316,848,1384,0,0,0,1.5547,Left_01_Hip|Left_02_Thigh:669 Left_02_Thigh|Left_Thigh_Strap:359
+S_Hip_Flex.L:-25:110:15,95.0,180717,174,0,0,0,11,0,0,15,790352,952,1500,0,0,0,1.8423,Left_01_Hip|Left_02_Thigh:722 Left_02_Thigh|Left_Thigh_Strap:404
+S_Hip_Flex.L:-25:110:15,110.0,179834,173,0,0,0,12,0,0,19,787912,1000,1408,0,0,0,2.1203,Left_02_Thigh|Left_Thigh_Strap:664 Left_01_Hip|Left_02_Thigh:489 Body_Torso|Left_02_Thigh:20
+S_Hip_Abd.L:-15:35:10,-15.0,185205,169,0,0,0,7,0,0,12,817536,808,1280,0,0,0,0.2773,Left_01_Hip|Left_02_Thigh:843 Left_02_Thigh|Left_Thigh_Strap:134
+S_Hip_Abd.L:-15:35:10,-5.0,185514,104,0,0,0,10,0,0,17,812444,516,1276,0,0,0,0.0932,Left_01_Hip|Left_02_Thigh:585 Left_02_Thigh|Left_Thigh_Strap:35
+S_Hip_Abd.L:-15:35:10,5.0,185455,82,0,0,0,7,0,0,12,810092,440,1076,0,0,0,0.0943,Left_01_Hip|Left_02_Thigh:470 Left_02_Thigh|Left_Thigh_Strap:52
+S_Hip_Abd.L:-15:35:10,15.0,186336,124,0,0,0,5,0,0,14,815236,632,1092,0,0,0,0.2857,Left_01_Hip|Left_02_Thigh:656 Left_02_Thigh|Left_Thigh_Strap:100
+S_Hip_Abd.L:-15:35:10,25.0,186234,140,0,0,0,5,0,0,14,816620,688,864,0,0,0,0.4788,Left_01_Hip|Left_02_Thigh:649 Left_02_Thigh|Left_Thigh_Strap:179
+S_Hip_Abd.L:-15:35:10,35.0,186116,138,0,0,0,3,0,0,10,816980,724,816,0,0,0,0.6719,Left_01_Hip|Left_02_Thigh:654 Left_02_Thigh|Left_Thigh_Strap:208
+S_Hip_Rot.L:-30:30:10,-30.0,186506,190,0,0,0,8,0,0,10,819840,932,1052,0,0,0,0.3986,Left_01_Hip|Left_02_Thigh:1016 Left_02_Thigh|Left_Thigh_Strap:106
+S_Hip_Rot.L:-30:30:10,-20.0,186170,177,0,0,0,6,0,0,13,816396,860,1056,0,0,0,0.2583,Left_01_Hip|Left_02_Thigh:924 Left_02_Thigh|Left_Thigh_Strap:113
+S_Hip_Rot.L:-30:30:10,-10.0,185677,122,0,0,0,8,0,0,15,812732,660,1076,0,0,0,0.1259,Left_01_Hip|Left_02_Thigh:702 Left_02_Thigh|Left_Thigh_Strap:80
+S_Hip_Rot.L:-30:30:10,0.0,185488,0,0,0,0,0,0,0,0,809376,0,1256,0,0,0,0.0026,
+S_Hip_Rot.L:-30:30:10,10.0,184948,146,0,0,0,10,0,0,14,807876,696,1076,0,0,0,0.1252,Left_01_Hip|Left_02_Thigh:783 Left_02_Thigh|Left_Thigh_Strap:59
+S_Hip_Rot.L:-30:30:10,20.0,185334,164,0,0,0,12,0,0,17,810852,820,1076,0,0,0,0.258,Left_01_Hip|Left_02_Thigh:880 Left_02_Thigh|Left_Thigh_Strap:104
+S_Hip_Rot.L:-30:30:10,30.0,185650,173,0,0,0,10,0,0,17,813680,856,1024,0,0,0,0.3954,Left_01_Hip|Left_02_Thigh:965 Left_02_Thigh|Left_Thigh_Strap:64
+S_Hip_Flex.R:-25:110:15,-25.0,186919,168,0,0,0,10,0,0,12,829420,628,1236,0,0,0,0.4755,Right_02_Thigh|Right_Thigh_Pouch:307 Right_01_Hip|Right_Thigh_Pouch:183 Right_02_Thigh|Right_Thigh_Strap:180 Right_01_Hip|Right_02_Thigh:126
+S_Hip_Flex.R:-25:110:15,-10.0,186519,109,0,0,0,7,0,0,9,820264,488,1252,0,0,0,0.1865,Right_01_Hip|Right_Thigh_Pouch:195 Right_02_Thigh|Right_Thigh_Pouch:167 Right_02_Thigh|Right_Thigh_Strap:157 Right_01_Hip|Right_02_Thigh:78
+S_Hip_Flex.R:-25:110:15,5.0,185687,133,0,0,0,10,0,0,14,812480,592,1252,0,0,0,0.0928,Right_01_Hip|Right_Thigh_Pouch:345 Right_02_Thigh|Right_Thigh_Strap:122 Right_02_Thigh|Right_Thigh_Pouch:116 Right_01_Hip|Right_02_Thigh:85
+S_Hip_Flex.R:-25:110:15,20.0,186899,176,0,0,0,6,0,0,12,826212,772,1312,0,0,0,0.3762,Right_02_Thigh|Right_Thigh_Strap:277 Right_02_Thigh|Right_Thigh_Pouch:266 Right_01_Hip|Right_Thigh_Pouch:262 Right_01_Hip|Right_02_Thigh:143
+S_Hip_Flex.R:-25:110:15,35.0,185839,165,0,0,0,12,0,0,16,822608,884,1256,0,0,0,0.6743,Right_02_Thigh|Right_Thigh_Pouch:389 Right_02_Thigh|Right_Thigh_Strap:244 Right_01_Hip|Right_02_Thigh:215 Right_01_Hip|Right_Thigh_Pouch:201
+S_Hip_Flex.R:-25:110:15,50.0,183553,154,0,0,0,3,0,0,11,805072,840,1144,0,0,0,0.9782,Right_02_Thigh|Right_Thigh_Pouch:374 Right_01_Hip|Right_Thigh_Pouch:222 Right_02_Thigh|Right_Thigh_Strap:220 Right_01_Hip|Right_02_Thigh:178
+S_Hip_Flex.R:-25:110:15,65.0,181829,171,0,0,0,8,0,0,14,792176,848,1220,0,0,0,1.2831,Right_02_Thigh|Right_Thigh_Strap:354 Right_02_Thigh|Right_Thigh_Pouch:293 Right_01_Hip|Right_Thigh_Pouch:199 Right_01_Hip|Right_02_Thigh:173
+S_Hip_Flex.R:-25:110:15,80.0,179787,147,0,0,0,7,0,0,12,780464,632,1392,0,0,0,1.583,Right_02_Thigh|Right_Thigh_Strap:262 Right_02_Thigh|Right_Thigh_Pouch:250 Right_01_Hip|Right_Thigh_Pouch:159 Right_01_Hip|Right_02_Thigh:108
+S_Hip_Flex.R:-25:110:15,95.0,178113,153,0,0,0,9,0,0,11,774396,744,1380,0,0,0,1.8783,Right_02_Thigh|Right_Thigh_Strap:333 Right_02_Thigh|Right_Thigh_Pouch:261 Right_01_Hip|Right_Thigh_Pouch:211 Right_01_Hip|Right_02_Thigh:92
+S_Hip_Flex.R:-25:110:15,110.0,177188,193,0,0,0,15,0,0,16,772240,996,1412,0,0,0,2.1669,Right_02_Thigh|Right_Thigh_Strap:380 Right_02_Thigh|Right_Thigh_Pouch:320 Right_01_Hip|Right_02_Thigh:182 Right_01_Hip|Right_Thigh_Pouch:172
+S_Hip_Abd.R:-15:35:10,-15.0,186157,130,0,0,0,6,0,0,8,815256,564,1472,0,0,0,0.2822,Right_01_Hip|Right_Thigh_Pouch:334 Right_02_Thigh|Right_Thigh_Strap:214 Right_01_Hip|Right_02_Thigh:69 Right_02_Thigh|Right_Thigh_Pouch:46
+S_Hip_Abd.R:-15:35:10,-5.0,185840,125,0,0,0,8,0,0,11,811584,476,1440,0,0,0,0.0936,Right_01_Hip|Right_Thigh_Pouch:429 Right_02_Thigh|Right_Thigh_Strap:126 Right_01_Hip|Right_02_Thigh:30 Right_02_Thigh|Right_Thigh_Pouch:16
+S_Hip_Abd.R:-15:35:10,5.0,185251,115,0,0,0,12,0,0,12,811288,428,1228,0,0,0,0.0928,Right_02_Thigh|Right_Thigh_Pouch:188 Right_02_Thigh|Right_Thigh_Strap:159 Right_01_Hip|Right_Thigh_Pouch:135 Right_01_Hip|Right_02_Thigh:43
+S_Hip_Abd.R:-15:35:10,15.0,185289,107,0,0,0,9,0,0,16,816072,416,1484,0,0,0,0.2768,Right_02_Thigh|Right_Thigh_Strap:217 Right_02_Thigh|Right_Thigh_Pouch:148 Right_01_Hip|Right_Thigh_Pouch:71 Right_01_Hip|Right_02_Thigh:63
+S_Hip_Abd.R:-15:35:10,25.0,183812,108,0,0,0,13,0,0,14,811324,444,1256,0,0,0,0.4568,Right_02_Thigh|Right_Thigh_Strap:219 Right_02_Thigh|Right_Thigh_Pouch:217 Right_01_Hip|Right_02_Thigh:68 Right_01_Hip|Right_Thigh_Pouch:28
+S_Hip_Abd.R:-15:35:10,35.0,181681,107,0,0,0,7,0,0,9,802716,492,1256,0,0,0,0.6298,Right_02_Thigh|Right_Thigh_Pouch:273 Right_02_Thigh|Right_Thigh_Strap:214 Right_01_Hip|Right_02_Thigh:81 Right_01_Hip|Right_Thigh_Pouch:17
+S_Hip_Rot.R:-30:30:10,-30.0,185390,138,0,0,0,7,0,0,8,811500,696,1308,0,0,0,0.4036,Right_02_Thigh|Right_Thigh_Strap:312 Right_01_Hip|Right_02_Thigh:197 Right_02_Thigh|Right_Thigh_Pouch:173 Right_01_Hip|Right_Thigh_Pouch:152
+S_Hip_Rot.R:-30:30:10,-20.0,184983,155,0,0,0,7,0,0,10,808504,576,1472,0,0,0,0.2621,Right_02_Thigh|Right_Thigh_Strap:266 Right_02_Thigh|Right_Thigh_Pouch:253 Right_01_Hip|Right_02_Thigh:134 Right_01_Hip|Right_Thigh_Pouch:78
+S_Hip_Rot.R:-30:30:10,-10.0,185253,120,0,0,0,8,0,0,11,807812,464,1248,0,0,0,0.1272,Right_02_Thigh|Right_Thigh_Pouch:278 Right_02_Thigh|Right_Thigh_Strap:196 Right_01_Hip|Right_Thigh_Pouch:89 Right_01_Hip|Right_02_Thigh:21
+S_Hip_Rot.R:-30:30:10,0.0,185488,0,0,0,0,0,0,0,0,809376,0,1256,0,0,0,0.0026,
+S_Hip_Rot.R:-30:30:10,10.0,185691,122,0,0,0,7,0,0,12,809632,512,1480,0,0,0,0.1255,Right_02_Thigh|Right_Thigh_Strap:203 Right_01_Hip|Right_Thigh_Pouch:177 Right_02_Thigh|Right_Thigh_Pouch:142 Right_01_Hip|Right_02_Thigh:88
+S_Hip_Rot.R:-30:30:10,20.0,185656,104,0,0,0,5,0,0,10,810968,432,1408,0,0,0,0.2564,Right_02_Thigh|Right_Thigh_Strap:207 Right_02_Thigh|Right_Thigh_Pouch:180 Right_01_Hip|Right_Thigh_Pouch:75 Right_01_Hip|Right_02_Thigh:45
+S_Hip_Rot.R:-30:30:10,30.0,185716,97,0,0,0,6,0,0,8,812912,360,1408,0,0,0,0.3924,Right_02_Thigh|Right_Thigh_Strap:225 Right_02_Thigh|Right_Thigh_Pouch:109 Right_01_Hip|Right_Thigh_Pouch:87 Right_Thigh_Pouch|Right_Thigh_Strap:19

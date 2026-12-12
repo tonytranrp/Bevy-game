@@ -1,0 +1,76 @@
+{
+ "glb_meshes": 197,
+ "blend_objects": 197,
+ "mismatches": [
+  [
+   "Right_06_Hand",
+   62282,
+   62264
+  ],
+  [
+   "Left_Hip_Motor_Stator",
+   4699,
+   4695
+  ],
+  [
+   "Left_01_Hip_Cap",
+   1033,
+   1032
+  ],
+  [
+   "Right_Hip_Motor_Stator",
+   4699,
+   4696
+  ],
+  [
+   "Right_01_Hip_Cap",
+   901,
+   900
+  ]
+ ],
+ "glb_only": [],
+ "new_pelvis_tris": 79957,
+ "motor_tris_per_side": {
+  "Left": 7110,
+  "Right": 7110
+ },
+ "largest_fill": [
+  "Right_Hip_Plate_Side_Skin",
+  10000
+ ],
+ "fills_over_6000": {
+  "Left_Hip_Plate_Side_Skin": 9998,
+  "Right_Hip_Plate_Side_Skin": 10000
+ },
+ "new_objects": {
+  "Left_Hip_Plate_Side_Fill": 3988,
+  "Left_Hip_Plate_Back_Fill": 1368,
+  "Right_Hip_Plate_Side_Fill": 3928,
+  "Right_Hip_Plate_Back_Fill": 1356,
+  "Pelvis_Belt_Fill": 2468,
+  "Pelvis_Belt_Inner_Skin": 5999,
+  "Pelvis_Centre_Inner_Skin": 3000,
+  "Pelvis_Centre_Fill": 2300,
+  "Left_Hip_Plate_Side_Skin": 9998,
+  "Left_Hip_Plate_Back_Skin": 5000,
+  "Right_Hip_Plate_Side_Skin": 10000,
+  "Right_Hip_Plate_Back_Skin": 4998,
+  "Left_Hip_Ball": 1900,
+  "Left_Hip_Motor_Stator": 4699,
+  "Left_Hip_Motor_Rotor": 875,
+  "Left_01_Hip_Window_Fill": 812,
+  "Left_02_Thigh_Window_Fill": 616,
+  "Left_01_Hip_Fill": 1410,
+  "Left_Hip_Motor_Bezel": 1536,
+  "Left_01_Hip_Cap": 1033,
+  "Right_Hip_Ball": 1900,
+  "Right_Hip_Motor_Stator": 4699,
+  "Right_Hip_Motor_Rotor": 875,
+  "Right_01_Hip_Window_Fill": 768,
+  "Right_02_Thigh_Window_Fill": 612,
+  "Right_01_Hip_Fill": 1382,
+  "Right_Hip_Motor_Bezel": 1536,
+  "Right_01_Hip_Cap": 901
+ },
+ "glb_bytes": 170060972
+}
